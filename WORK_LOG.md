@@ -3,6 +3,10 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-12-01
+
+- **Issue #158** (closed): create-pr.sh exits 126 when the private config defaults tier exceeds the 128 KiB argument limit
+
 ### 2026-11-30
 
 - **PR #177**: chore(loom): resync installed Loom to v0.20.59
