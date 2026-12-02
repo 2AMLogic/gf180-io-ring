@@ -458,11 +458,7 @@ def parse_spice(path):
                 prm[m.group(1)] = float(m.group(2))
         nets = tuple(tok[1:5]) if model.startswith(("nfet", "pfet")) else tuple(tok[1:3])
         devs.append({"name": tok[0], "model": model, "p": prm, "n": nets})
-    diodes = []
-    for ln in text.splitlines():
-        if ln.startswith("D_"):
-            diodes.append(ln.split()[0])
-    return devs, diodes
+    return devs
 
 
 def classify(d):
@@ -616,7 +612,7 @@ GPIO_CORE_PINS = [(n, 12.0 + i * 10.0, 347.5)
 def build_gpio():
     c, wr = new_cell("gpio")
     pad_landing(c, wr)
-    devs, _ = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
+    devs = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
     by = {d["name"]: d for d in devs}
     # pad-side clamps (178 um^2 each, spec ESD network): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
@@ -655,7 +651,7 @@ def build_gpio():
 
 def build_supply(name, rail_dev_net, big_thick):
     c, wr = new_cell(name)
-    devs, _ = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
+    devs = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
     bigs = [d for d in devs if d["model"].startswith(("nfet", "pfet"))]
     caps = [d for d in devs if d["model"].startswith("cap")]
     y = 70.0
@@ -680,7 +676,7 @@ def build_supply(name, rail_dev_net, big_thick):
 
 def build_core_pad():
     c, wr = new_cell("core_pad")
-    devs, _ = parse_spice(os.path.join(ROOT, "design", "core_pad.spice"))
+    devs = parse_spice(os.path.join(ROOT, "design", "core_pad.spice"))
     y = 70.0
     for cp in [d for d in devs if d["model"].startswith("cap")]:
         p = cp["p"]
