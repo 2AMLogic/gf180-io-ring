@@ -751,27 +751,15 @@ def build_ring():
     width = {"filler": SIDE_FILL}
     cellref = {n: layout.cell(n) for n in
                ("gpio", "dvdd_pad", "dvss_pad", "core_pad", "corner", "filler")}
-    # (rotation code, corner placement, cell origin function)
-    rots = [0, 1, 2, 3]  # R0, R90, R180, R270
+    origins = [(0, 0), (total, 0), (total, total), (0, total)]
     gp = 0
-    for s in range(4):
-        r = rots[s]
-        # corner at the start of side s
-        cpos = [(0, 0), (total, 0), (total, total), (0, total)][s]
-        ring_c.insert(pya.CellInstArray(cellref["corner"].cell_index(),
-                                        pya.Trans(r, False, um(cpos[0]), um(cpos[1]))))
+    for rotation, (x, y) in enumerate(origins):  # R0, R90, R180, R270
+        side_tr = pya.Trans(rotation, False, um(x), um(y))
+        ring_c.insert(pya.CellInstArray(cellref["corner"].cell_index(), side_tr))
         t = CORNER
         for n in seq:
             w = width.get(n, PITCH)
-            if s == 0:
-                org = (t, 0)
-            elif s == 1:
-                org = (total, t)
-            elif s == 2:
-                org = (total - t, total)
-            else:
-                org = (0, total - t)
-            tr = pya.Trans(r, False, um(org[0]), um(org[1]))
+            tr = side_tr * pya.Trans(um(t), 0)
             ring_c.insert(pya.CellInstArray(cellref[n].cell_index(), tr))
             if n == "gpio":
                 lbl = "PAD%d" % gp
