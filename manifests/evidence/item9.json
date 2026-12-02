@@ -101,7 +101,7 @@
         "role": "testbench",
         "path": "sim/mc/collect.py",
         "passed": true,
-        "content_hash": "sha256:41e9284aec73a3ecb4166a329a6320f54d0cc3af493104a7566207be21c94d00"
+        "content_hash": "sha256:561e3575ff6f4f79e555381b67c031142fa4076220c89475a48034176f46c583"
       },
       {
         "check": "present",

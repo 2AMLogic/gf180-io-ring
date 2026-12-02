@@ -82,7 +82,7 @@ def check_report(path, expect_n):
     for n, vs in names.items():
         if len(set(vs)) < 2 or statistics.pstdev(vs) == 0:
             bad.append(f"{n}: zero variance over {len(vs)} samples (sw_stat_* did not reach the devices)")
-    return bad[:6], rep
+    return bad[:6]
 
 
 def table_row(stem, m, ctl):
@@ -114,7 +114,7 @@ def main():
         if not os.path.exists(rpath):
             problems.append(f"{stem}: no report")
             continue
-        bad, _ = check_report(rpath, n)
+        bad = check_report(rpath, n)
         problems += [f"{stem}: {b}" for b in bad]
         if bad:
             continue
