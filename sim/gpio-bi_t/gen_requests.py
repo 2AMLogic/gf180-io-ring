@@ -20,13 +20,13 @@ includes a missing file), bad-model-path (models.lib does not exist), bad-load (
 load current of 1 kA, far outside the model's range), bad-measure (the transient is
 stopped before the 10-90 % crossings happen, so the .meas cannot be evaluated).
 """
-import json
 import os
 import shutil
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from gpio_common import DVDD, ILOAD, TEMPS, dvdd_nominal, process_axis, vlabel  # noqa: E402
+from gpio_common import (DVDD, ILOAD, TEMPS, dvdd_nominal, process_axis, request,  # noqa: E402
+                         vlabel, write)
 
 # name: (DVDD low/nominal/high, load current at the spec VOL/VOH point). Both are ratified
 # spec rows, defined once in sim/gpio_common.py; this bench takes the axis without the
@@ -116,20 +116,12 @@ def write_probe(out, modeldir, kind):
     text = netlist(deck, "5v", DECKS[deck], dvdd, iload, modeldir)
     if kind == "bad-include":
         text = text.replace(".include bi_t.sp", ".include does-not-exist.sp")
-    lib = modeldir + ("/missing" if kind == "bad-model-path" else "") + "/sm141064.ngspice"
+    libdir = modeldir + ("/missing" if kind == "bad-model-path" else "")
     analysis = dict(DECKS[deck]["analysis"])
     if kind == "bad-measure":
         analysis["args"] = "20p 1n 0 50p"
-    with open(os.path.join(out, "probe.sp"), "w") as f:
-        f.write(text)
-    req = {"netlist": "probe.sp", "engine": "ngspice",
-           "models": {"pdk": "gf180mcuD", "lib": lib},
-           "corners": {"process": ["typical"], "temperature_c": [25]},
-           "analysis": analysis, "measurements": DECKS[deck]["meas"],
-           "options": {"stage_model_inputs": True, "timeout_s": 120}}
-    with open(os.path.join(out, "probe.json"), "w") as f:
-        json.dump(req, f, indent=2)
-        f.write("\n")
+    write(out, "probe", text, request("probe.sp", libdir, analysis, DECKS[deck]["meas"],
+                                      {"process": ["typical"], "temperature_c": [25]}, timeout=120))
     print("probe")
 
 
@@ -150,20 +142,9 @@ def main():
         for mode, (dvdds, iload) in MODES.items():
             for dvdd in dvdds:
                 stem = f"{deck}_{mode}_{vlabel(dvdd)}"
-                with open(os.path.join(out, stem + ".sp"), "w") as f:
-                    f.write(netlist(deck, mode, d, dvdd, iload, modeldir))
-                req = {
-                    "netlist": stem + ".sp",
-                    "engine": "ngspice",
-                    "models": {"pdk": "gf180mcuD", "lib": f"{modeldir}/sm141064.ngspice"},
-                    "corners": {"process": process_axis(), "temperature_c": TEMPS},
-                    "analysis": d["analysis"],
-                    "measurements": d["meas"],
-                    "options": {"stage_model_inputs": True, "timeout_s": 600},
-                }
-                with open(os.path.join(out, stem + ".json"), "w") as f:
-                    json.dump(req, f, indent=2)
-                    f.write("\n")
+                write(out, stem, netlist(deck, mode, d, dvdd, iload, modeldir),
+                      request(stem + ".sp", modeldir, d["analysis"], d["meas"],
+                              {"process": process_axis(), "temperature_c": TEMPS}))
                 names.append(stem)
     print("\n".join(names))
 
