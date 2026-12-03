@@ -1,6 +1,6 @@
 {
-  "loom_version": "0.20.78",
-  "loom_commit": "c3a2e87b79f4993fb669247f887add4288b1a875",
+  "loom_version": "0.20.79",
+  "loom_commit": "119291226e7def4aa37f112971c63039fab3d463",
   "requires_daemon": "0.20.62",
   "install_date": "2026-10-17",
   "loom_source_remote": "git@github.com:rjwalters/loom.git",
