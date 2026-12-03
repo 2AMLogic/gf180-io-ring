@@ -7,6 +7,9 @@ triage role. Newest first.
 
 ### 2026-12-03
 
+- **Issue #201** (closed): Define the ngspice request envelope once in sim/gpio_common.py
+- **PR #202**: refactor: define the klt sim request envelope once in gpio_common
+- **PR #198**: chore(loom): resync installed Loom to v0.20.79
 - **Issue #146** (closed): Preserve both item-2 KLayout reproduction records and reject out-of-range regeneration writes
 - **PR #193**: fix: guard layout regen by KLayout range and keep dual provenance
 
