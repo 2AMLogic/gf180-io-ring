@@ -3,6 +3,17 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Entries
+
+### 2026-12-02
+
+- **Issue #191** (closed): Reuse each ring corner transform to place the cells along its side
+- **PR #192**: refactor: place ring cells with their side transform
+- **Issue #154** (closed): Release each Monte Carlo report after validation
+- **PR #190**: perf: release Monte Carlo reports after validation
+- **Issue #149** (closed): Drop the discarded diode-name list from the layout netlist parser
+- **PR #189**: refactor: return the device list directly from parse_spice
+
 ### 2026-12-01
 
 - **Issue #158** (closed): create-pr.sh exits 126 when the private config defaults tier exceeds the 128 KiB argument limit
