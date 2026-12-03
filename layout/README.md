@@ -12,21 +12,47 @@ that run does and does not cover).
 ## Regenerate
 
 ```console
-klayout -b -r layout/gen_ring.py      # writes layout/gf180_io_ring.gds
-layout/regen.sh                       # runs it twice (about 20 s each), asserts equal bytes, rewrites manifests/evidence/item2.json
-layout/regen.sh --check               # regenerate and compare to the committed stream
+klayout -b -r layout/gen_ring.py             # writes layout/gf180_io_ring.gds
+layout/regen.sh                              # checks KLayout is in 0.28.16..0.30.12, runs gen_ring.py twice (about 20 s each), asserts equal bytes, updates manifests/evidence/item2.json
+layout/regen.sh --check                      # regenerate and byte-compare to the committed stream without writing item2.json
+python3 -I layout/selftest.py                # version-guard and provenance selftest (stub klayout; chained in CI)
 klayout -b -r layout/check_connectivity.py   # shorts / opens / unreached nets per cell
 ```
 
-After a change, rerun `layout/regen.sh`, put the new `content_hash` of
-`manifests/evidence/item2.json` in `manifests/gf180-io-ring.json`, and
-regenerate the verdict of record (see `manifests/README.md`).
+Write mode (`layout/regen.sh`) probes `klayout -v` before the first generator
+invocation and refuses to run or open `manifests/evidence/item2.json` for
+writing if the probe fails, is unreadable, or falls outside `0.28.16` through
+`0.30.12` inclusive. When the regenerated GDS SHA-256 matches the existing
+envelope, write mode preserves `provenance.klayout_version` and every recorded
+reproduction tied to that digest (running either `0.28.16` or `0.30.12` leaves
+both records intact and byte-stable). If a layout change produces a new GDS
+SHA-256, records for the old hash are dropped and only the running release is
+recorded against the new hash; update the cited GDS `content_hash` for item 2 in
+`manifests/gf180-io-ring.json` and regenerate the verdict of record (see
+`manifests/README.md`).
 
-Pins: KLayout 0.28.16 (`klayout -v`), klt 0.8.0 (`klt --version` via
-`uvx --from "klayout-tools==0.8.0" klt`). The stream is written with
-`gds2_write_timestamps = False`, so it is byte-stable (the byte hash of two
-runs matched). The `regen.sh --check` comparison is only meaningful with the
-same KLayout version; CI does not run it (CI has no pinned KLayout).
+Check mode (`layout/regen.sh --check`) performs a byte comparison only and does
+not apply the write-range guard or touch `manifests/evidence/item2.json`, so a
+newer KLayout release can be evaluated before deciding whether to widen the
+tolerated range.
+
+Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layout-regen.md),
+operator ruling on issue #146, 2026-12-02 UTC, round `20261201-r23`, question
+`r23-io146`, option `a`):
+
+- **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
+  inclusive (`klayout -v`).
+- **Recorded KLayout reproductions (evidence):** the committed stream
+  (`sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332`) has
+  recorded byte-identical reproductions under KLayout `0.28.16` (original
+  producer) and `0.30.12`. Intermediate releases in the tolerated range have no
+  recorded reproduction unless run and recorded against the stream hash.
+- **klt:** `0.8.0` (`klt --version` via `uvx --from "klayout-tools==0.8.0" klt`).
+
+The stream is written with `gds2_write_timestamps = False`, so it is byte-stable
+(the byte hash of two runs matched). CI does not run `regen.sh --check` (CI has
+no KLayout installed); CI runs `layout/selftest.py` via
+`sim/characterization/selftest.py` to test the write guard and provenance logic.
 
 PDK: open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`gf180mcuD`, as
 resolved by `klt pdk find`); layer numbers are from its
