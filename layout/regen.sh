@@ -18,17 +18,14 @@ fi
 
 if [ "${1:-}" = "--check" ]; then
   want=$(sha256sum "$GDS" | cut -d' ' -f1)
-  restore_committed() {
-    if [ -f "$GDS.committed" ]; then
-      mv "$GDS.committed" "$GDS"
-    fi
-  }
-  trap restore_committed EXIT
-  cp "$GDS" "$GDS.committed"
-  klayout -b -r layout/gen_ring.py >/dev/null
-  got=$(sha256sum "$GDS" | cut -d' ' -f1)
-  restore_committed
-  trap - EXIT
+  # gen_ring.py reads ../design and writes the GDS beside its own source.
+  scratch=$(mktemp -d)
+  trap 'rm -rf -- "$scratch"' EXIT
+  mkdir "$scratch/layout"
+  cp layout/gen_ring.py "$scratch/layout/gen_ring.py"
+  ln -s "$PWD/design" "$scratch/design"
+  (cd "$scratch" && klayout -b -r layout/gen_ring.py >/dev/null)
+  got=$(sha256sum "$scratch/$GDS" | cut -d' ' -f1)
   [ "$want" = "$got" ] || { echo "layout is stale: committed $want, regenerated $got" >&2; exit 1; }
   echo "reproducible: sha256:$got"
   exit 0
@@ -42,8 +39,16 @@ parse = lambda s: tuple(int(p) for p in s.split("."))
 min_v, max_v = parse(min_s), parse(max_s)
 range_desc = f"{min_s} through {max_s} (inclusive)"
 
+def unreadable(detail):
+    sys.exit(
+        f"refusing to write: unreadable KLayout version probe output {detail}; "
+        f"supported write range is {range_desc}. Use --check to compare bytes without writing."
+    )
+
 try:
-    proc = subprocess.run(["klayout", "-v"], capture_output=True, text=True, check=False)
+    proc = subprocess.run(["klayout", "-v"], capture_output=True, encoding="utf-8", check=False)
+except UnicodeDecodeError as exc:
+    unreadable(str(exc))
 except OSError as exc:
     print(
         f"refusing to write: failed to probe KLayout version ('klayout -v': {exc}); "
@@ -66,16 +71,13 @@ lines = proc.stdout.splitlines()
 first_line = lines[0].strip() if lines else ""
 m = re.match(r"^KLayout[ \t]+(\d+)\.(\d+)\.(\d+)$", first_line)
 if not m:
-    shown = repr(first_line) if first_line else "<empty>"
-    print(
-        f"refusing to write: unreadable KLayout version probe output {shown}; "
-        f"supported write range is {range_desc}. Use --check to compare bytes without writing.",
-        file=sys.stderr,
-    )
-    sys.exit(1)
+    unreadable(repr(first_line) if first_line else "<empty>")
 
 ver_s = ".".join(m.groups())
-ver = tuple(int(p) for p in m.groups())
+try:
+    ver = parse(ver_s)
+except ValueError as exc:
+    unreadable(str(exc))
 if not (min_v <= ver <= max_v):
     print(
         f"refusing to write: detected KLayout {ver_s} is outside the supported write range "

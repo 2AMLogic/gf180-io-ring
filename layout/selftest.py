@@ -26,13 +26,13 @@ Checks:
      old hash and records only the running release against the new hash.
   5. `--check` mode remains available with an out-of-range version (0.30.13)
      so a new release can be evaluated without touching the envelope.
-  6. The committed `manifests/evidence/item2.json` carries the original 0.28.16
-     provenance, the documented 0.28.16..0.30.12 write range, and both
-     reproduction records tied to the committed GDS SHA-256.
+  6. The envelope binds its producer and reproduction records to the current
+     GDS. The original stream retains its producer and both historic records.
 """
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -42,12 +42,12 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 REGEN = os.path.join(HERE, "regen.sh")
-ITEM2 = os.path.join(REPO, "manifests", "evidence", "item2.json")
-GDS = os.path.join(REPO, "layout", "gf180_io_ring.gds")
+ITEM2 = "manifests/evidence/item2.json"
+GDS = "layout/gf180_io_ring.gds"
 
 MIN_VER = "0.28.16"
 MAX_VER = "0.30.12"
-COMMITTED_HASH = (
+HISTORICAL_HASH = (
     "sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332"
 )
 
@@ -186,41 +186,44 @@ def gen_calls(calls: list[str]) -> list[str]:
     return [c for c in calls if c.startswith("gen:")]
 
 
-def check_committed_envelope() -> list[str]:
+def check_committed_envelope(root: str) -> list[str]:
     errors: list[str] = []
-    with open(GDS, "rb") as f:
+    with open(os.path.join(root, GDS), "rb") as f:
         actual_gds_hash = sha256_bytes(f.read())
-    if actual_gds_hash != COMMITTED_HASH:
-        errors.append(
-            f"committed GDS hash {actual_gds_hash} != expected {COMMITTED_HASH}"
-        )
-    with open(ITEM2, encoding="utf-8") as f:
+    with open(os.path.join(root, ITEM2), encoding="utf-8") as f:
         env = json.load(f)
     prov = env.get("provenance") or {}
-    if prov.get("klayout_version") != MIN_VER:
-        errors.append(
-            f"committed item2.json provenance.klayout_version={prov.get('klayout_version')!r}, expected {MIN_VER!r}"
-        )
+    producer = prov.get("klayout_version")
     expected_range = {"min": MIN_VER, "max": MAX_VER}
     if prov.get("klayout_version_range") != expected_range:
         errors.append(
             f"committed item2.json provenance.klayout_version_range={prov.get('klayout_version_range')!r}, expected {expected_range!r}"
         )
     regen = prov.get("regeneration") or {}
-    expected_repros = [
-        {"klayout_version": MIN_VER, "regenerated_hash": COMMITTED_HASH},
-        {"klayout_version": MAX_VER, "regenerated_hash": COMMITTED_HASH},
-    ]
-    if regen.get("reproductions") != expected_repros:
-        errors.append(
-            f"committed item2.json provenance.regeneration.reproductions={regen.get('reproductions')!r}, expected {expected_repros!r}"
-        )
-    if regen.get("regenerated_hash") != COMMITTED_HASH:
-        errors.append(
-            f"committed item2.json regenerated_hash={regen.get('regenerated_hash')!r}, expected {COMMITTED_HASH!r}"
-        )
-    if (prov.get("input") or {}).get("content_hash") != COMMITTED_HASH:
+    if regen.get("regenerated_hash") != actual_gds_hash:
+        errors.append("committed item2.json regenerated_hash does not match GDS")
+    if (prov.get("input") or {}).get("content_hash") != actual_gds_hash:
         errors.append("committed item2.json input.content_hash does not match GDS")
+    versions = set()
+    records = regen.get("reproductions")
+    if not isinstance(records, list):
+        return errors + ["committed item2.json is missing its reproduction list"]
+    for record in records:
+        if not isinstance(record, dict) or record.get("regenerated_hash") != actual_gds_hash:
+            errors.append(f"reproduction does not match the current GDS: {record!r}")
+            continue
+        version = record.get("klayout_version")
+        if isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version):
+            versions.add(version)
+        else:
+            errors.append(f"invalid KLayout reproduction version: {version!r}")
+    if not isinstance(producer, str) or producer not in versions:
+        errors.append(f"no reproduction for producer {producer!r} on the current GDS")
+    if actual_gds_hash == HISTORICAL_HASH:
+        if producer != MIN_VER or not {MIN_VER, MAX_VER}.issubset(versions):
+            errors.append(
+                f"historical GDS requires producer {MIN_VER} and reproductions from {MIN_VER} and {MAX_VER}"
+            )
     return errors
 
 
@@ -228,11 +231,11 @@ def main() -> int:
     failures: list[str] = []
 
     # 1. Check committed envelope structure
-    errs = check_committed_envelope()
+    errs = check_committed_envelope(REPO)
     if errs:
         failures.append("committed-envelope: " + "; ".join(errs))
     else:
-        print("ok [committed-envelope]: 0.28.16 producer, range 0.28.16..0.30.12, both reproductions tied to committed GDS hash")
+        print("ok [committed-envelope]: producer and reproduction records match the current GDS")
 
     seed_gds = b"dummy-gds-bytes-v1\n"
     seed_hash = sha256_bytes(seed_gds)
@@ -272,8 +275,11 @@ def main() -> int:
                 print(f"ok [endpoint-{endpoint}]: write x2 reproduces envelope byte-identically")
 
         # 3. Intermediate in-range versions (including 0.30.2 vs 0.30.12 numeric check)
+        with open(os.path.join(REPO, GDS), "rb") as f:
+            current_gds = f.read()
+        current_hash = sha256_bytes(current_gds)
         for mid in ("0.29.0", "0.30.2"):
-            root, bindir, log_path = make_sandbox(tmp, seed_gds, seed_env)
+            root, bindir, log_path = make_sandbox(tmp, current_gds, make_seed_envelope(current_hash))
             proc, calls = run_regen(
                 root, bindir, log_path, ver_out=f"KLayout {mid}\n"
             )
@@ -298,11 +304,13 @@ def main() -> int:
             want_vers = [MIN_VER, mid, MAX_VER]
             got_vers = [r.get("klayout_version") for r in repros if isinstance(r, dict)]
             if got_vers != want_vers or any(
-                r.get("regenerated_hash") != seed_hash for r in repros
+                r.get("regenerated_hash") != current_hash for r in repros
             ):
                 failures.append(
                     f"in-range-{mid}: unexpected reproductions {repros!r}"
                 )
+            elif errors := check_committed_envelope(root):
+                failures.append(f"in-range-{mid}: CI rejected updated envelope: {errors}")
             else:
                 print(f"ok [in-range-{mid}]: preserved endpoints and recorded {mid} in version order")
 
@@ -313,6 +321,8 @@ def main() -> int:
             ("above-range-0.30.13", {"ver_out": "KLayout 0.30.13\n"}, ["0.30.13", MIN_VER, MAX_VER]),
             ("probe-failed", {"ver_out": "", "ver_err": "boom", "ver_rc": 1}, [MIN_VER, MAX_VER]),
             ("probe-empty", {"ver_out": ""}, [MIN_VER, MAX_VER]),
+            ("probe-non-text", {"ver_out": os.fsdecode(b"\xff")}, ["unreadable", MIN_VER, MAX_VER]),
+            ("probe-oversized-number", {"ver_out": "KLayout 0.30." + "9" * 5000}, [MIN_VER, MAX_VER]),
             ("probe-malformed-word", {"ver_out": "KLayout dev\n"}, ["KLayout dev", MIN_VER, MAX_VER]),
             ("probe-malformed-short", {"ver_out": "KLayout 0.30\n"}, ["KLayout 0.30", MIN_VER, MAX_VER]),
             ("probe-malformed-suffix", {"ver_out": "KLayout 0.30.12-rc1\n"}, ["0.30.12-rc1", MIN_VER, MAX_VER]),
@@ -431,6 +441,8 @@ def main() -> int:
                 failures.append(
                     f"geometry-change: old reproductions leaked: {regen.get('reproductions')!r}"
                 )
+            elif errors := check_committed_envelope(root):
+                failures.append(f"geometry-change: CI rejected updated envelope: {errors}")
             else:
                 print("ok [geometry-change]: new GDS hash drops old 0.28.16 evidence and records only running 0.30.12")
 
@@ -463,6 +475,19 @@ def main() -> int:
                     failures.append("check-out-of-range: item2.json modified")
                 else:
                     print("ok [check-out-of-range]: --check evaluates 0.30.13 without touching item2.json")
+
+        # A failed copy may already have written a partial destination.
+        root, bindir, log_path = make_sandbox(tmp, seed_gds, seed_env)
+        copy_stub = os.path.join(bindir, "cp")
+        with open(copy_stub, "w", encoding="utf-8") as f:
+            f.write('#!/usr/bin/env bash\nprintf partial > "${!#}"\nexit 27\n')
+        os.chmod(copy_stub, 0o755)
+        proc, calls = run_regen(root, bindir, log_path, args=["--check"])
+        with open(os.path.join(root, GDS), "rb") as f:
+            if proc.returncode != 27 or calls or f.read() != seed_gds:
+                failures.append("check-copy-failure: expected an early failure with intact GDS bytes")
+            else:
+                print("ok [check-copy-failure]: original GDS survived a partial copy")
 
     if failures:
         for msg in failures:

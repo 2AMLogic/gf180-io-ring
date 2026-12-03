@@ -37,7 +37,8 @@ newer KLayout release can be evaluated before deciding whether to widen the
 tolerated range.
 
 Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layout-regen.md),
-operator ruling on issue #146, 2026-12-02 UTC, round `20261201-r23`, question
+[operator ruling on issue #146](https://github.com/2AMLogic/gf180-io-ring/issues/146#issuecomment-7361966748),
+2026-12-02 UTC, round `20261201-r23`, question
 `r23-io146`, option `a`):
 
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
