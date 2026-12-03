@@ -6,6 +6,11 @@ different corners than the design's; the ratified spec limits below live here fo
 reason, so the Monte Carlo campaign, the corner sweep and the foundry comparison table
 cannot grade against three different copies of one spec row.
 
+The `klt sim` request envelope (`request`) and its `.sp` + `.json` write pair (`write`) live
+here for the same reason: every bench hands the engine the same shape, so a change to the
+models block, the staged model inputs or a timeout is made once. Each caller passes its own
+corners, analysis and measurements, and adds what only it has (`monte_carlo`).
+
 Each constant names the `spec/io-ring.md` row it comes from. These are the ratified values:
 change one only through a spec change and a decision record, never to make a result pass.
 Benches need different *shapes* of the same numbers (the corner sweep wants the three-point
@@ -14,6 +19,7 @@ so the values are shared and each caller selects what it needs.
 """
 import json
 import math
+import os
 import sys
 
 PASSIVES = ["diode_{}", "res_{}", "moscap_{}"]
@@ -84,6 +90,21 @@ def load(path):
 
 def finite(v):
     return isinstance(v, (int, float)) and math.isfinite(v)
+
+
+def request(netlist, modeldir, analysis, meas, corners, timeout=600):
+    return {"netlist": netlist, "engine": "ngspice",
+            "models": {"pdk": "gf180mcuD", "lib": f"{modeldir}/sm141064.ngspice"},
+            "corners": corners, "analysis": analysis, "measurements": meas,
+            "options": {"stage_model_inputs": True, "timeout_s": timeout}}
+
+
+def write(out, stem, text, req):
+    with open(os.path.join(out, stem + ".sp"), "w") as f:
+        f.write(text)
+    with open(os.path.join(out, stem + ".json"), "w") as f:
+        json.dump(req, f, indent=2)
+        f.write("\n")
 
 
 # Display scaling for the record tables. Shared so the design record and the foundry

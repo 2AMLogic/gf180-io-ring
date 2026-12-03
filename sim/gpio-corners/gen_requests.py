@@ -23,7 +23,6 @@ Spot fleet.
 the local debug probe in run.sh --probe; a single corner is the one thing a dispatch host
 may run locally.
 """
-import json
 import os
 import shutil
 import sys
@@ -31,7 +30,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from gpio_common import (C_PAD_MAX, DVDD, EDGE_MAX, HYST_MIN, ILOAD, R_PULL, TEMPS,  # noqa: E402
                          VDD_CORE, VOH_DROP_MAX, VOL_MAX, VT_MINUS_FRAC_MIN,
-                         VT_PLUS_FRAC_MAX, process_axis)
+                         VT_PLUS_FRAC_MAX, process_axis, request, write)
 
 # mode -> DVDD (low, nominal, high), load current at the spec VOL/VOH point, VOH drop limit,
 # rise/fall limit, hysteresis limit. Every value is a ratified spec row, defined once in
@@ -156,13 +155,6 @@ def header(deck, mode, doc, modeldir, extra_includes=("gpio.spice",)):
             f".include {modeldir}/design.ngspice"] + [f".include {i}" for i in extra_includes]
 
 
-def request(netlist, modeldir, analysis, meas, corners, timeout=600):
-    return {"netlist": netlist, "engine": "ngspice",
-            "models": {"pdk": "gf180mcuD", "lib": f"{modeldir}/sm141064.ngspice"},
-            "corners": corners, "analysis": analysis, "measurements": meas,
-            "options": {"stage_model_inputs": True, "timeout_s": timeout}}
-
-
 def grid_corners():
     return {"process": process_axis(), "temperature_c": TEMPS}
 
@@ -278,14 +270,6 @@ def esd_rail_release_netlist(modeldir):
             mspice("v_gate_pk_pwr", ".meas tran v_gate_pk_pwr MAX v(xrail.gio)", "V")]
     return ("\n".join(lines) + "\n",
             {"kind": "tran", "args": f"1n {T_REL_STOP} 0 1n"}, meas)
-
-
-def write(out, stem, text, req):
-    with open(os.path.join(out, stem + ".sp"), "w") as f:
-        f.write(text)
-    with open(os.path.join(out, stem + ".json"), "w") as f:
-        json.dump(req, f, indent=2)
-        f.write("\n")
 
 
 def main():

@@ -28,7 +28,6 @@ must refuse it (zero variance is not a pass).
 --probe writes ONE single-corner, non-MC request (typical, 25 C, 5 V) per deck for the
 local sanity check in run.sh --dry-run.
 """
-import json
 import os
 import re
 import sys
@@ -36,7 +35,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from gpio_common import (DVDD, HYST_MIN, ILOAD, R_PULL, TEMPS, VOH_DROP_MAX,  # noqa: E402
                          VOL_MAX, VT_MINUS_FRAC_MIN, VT_PLUS_FRAC_MAX, dvdd_nominal,
-                         process_axis, vdd_core_nominal)
+                         process_axis, request, vdd_core_nominal, write)
 
 MC_N = 300
 MC_SEED = 20261027
@@ -169,21 +168,12 @@ def main():
                 if probe and mode != "5v":
                     continue
                 stem = f"{deck}_{mode}_{'m' if t < 0 else ''}{abs(t)}C"
-                with open(os.path.join(out, stem + ".sp"), "w") as f:
-                    f.write(netlist(deck, mode, d, modeldir, 0 if nostat else 1))
-                req = {
-                    "netlist": stem + ".sp", "engine": "ngspice",
-                    "models": {"pdk": "gf180mcuD", "lib": f"{modeldir}/sm141064.ngspice"},
-                    "corners": {"process": [PROCESS], "temperature_c": [t]},
-                    "analysis": d["analysis"], "measurements": d["meas"],
-                    "options": {"stage_model_inputs": True, "timeout_s": 600},
-                }
+                req = request(stem + ".sp", modeldir, d["analysis"], d["meas"],
+                              {"process": [PROCESS], "temperature_c": [t]})
                 if not probe:
                     req["monte_carlo"] = {"n": 10 if nostat else MC_N, "seed": MC_SEED,
                                           "vary": "both"}
-                with open(os.path.join(out, stem + ".json"), "w") as f:
-                    json.dump(req, f, indent=2)
-                    f.write("\n")
+                write(out, stem, netlist(deck, mode, d, modeldir, 0 if nostat else 1), req)
                 names.append(stem)
     print("\n".join(names))
 
