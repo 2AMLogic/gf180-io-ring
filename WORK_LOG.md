@@ -5,6 +5,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **Issue #146** (closed): Preserve both item-2 KLayout reproduction records and reject out-of-range regeneration writes
+- **PR #193**: fix: guard layout regen by KLayout range and keep dual provenance
+
 ### 2026-12-02
 
 - **Issue #191** (closed): Reuse each ring corner transform to place the cells along its side
