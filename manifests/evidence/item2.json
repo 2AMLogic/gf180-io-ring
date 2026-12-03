@@ -8,6 +8,10 @@
   "provenance": {
     "klt_version": "0.8.0",
     "klayout_version": "0.28.16",
+    "klayout_version_range": {
+      "min": "0.28.16",
+      "max": "0.30.12"
+    },
     "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7 (gf180mcuD)",
     "deck": null,
     "input": {
@@ -19,7 +23,17 @@
     },
     "regeneration": {
       "generator": "klayout -b -r layout/gen_ring.py",
-      "regenerated_hash": "sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332"
+      "regenerated_hash": "sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332",
+      "reproductions": [
+        {
+          "klayout_version": "0.28.16",
+          "regenerated_hash": "sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332"
+        },
+        {
+          "klayout_version": "0.30.12",
+          "regenerated_hash": "sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332"
+        }
+      ]
     }
   }
 }

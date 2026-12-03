@@ -34,7 +34,11 @@ change that moves a published ratio fails here. It then runs
 sim/mc/selftest.py the same way (issue #165): the Monte Carlo harness is
 cold-started from a byte copy of its run.sh with a double for everything it
 calls, so the recorded result, the terminal message and the exit status
-cannot decide a campaign's verdict three ways again.
+cannot decide a campaign's verdict three ways again. It then runs
+layout/selftest.py the same way (issue #146): layout/regen.sh is exercised
+with a stub klayout on PATH so out-of-range or unreadable version probes
+cannot invoke the generator or overwrite manifests/evidence/item2.json, and
+supported writes preserve hash-matched reproduction records.
 
 Before the single-orphan-row pairing rung was removed, both mis-citations built
 at exit 0 and rendered one clamp's number against the other clamp's limit, so
@@ -206,8 +210,17 @@ def main():
         return 1
     print("ok [mc]: campaign-verdict selftest passes")
 
-    print("selftest: all citation-join, single-load, pex-generator, bi_t-replay and "
-          "mc-verdict cases pass")
+    layout = subprocess.run(
+        [sys.executable, "-I", os.path.join(REPO, "layout", "selftest.py")],
+        capture_output=True, text=True, check=False)
+    sys.stdout.write(layout.stdout)
+    if layout.returncode != 0:
+        print(f"FAIL [layout]: rc={layout.returncode}\n{layout.stderr}")
+        return 1
+    print("ok [layout]: regen guard and provenance selftest passes")
+
+    print("selftest: all citation-join, single-load, pex-generator, bi_t-replay, "
+          "mc-verdict and layout-regen cases pass")
     return 0
 
 
