@@ -97,7 +97,8 @@ second=$(sha256sum "$GDS" | cut -d' ' -f1)
 [ "$first" = "$second" ] || { echo "generator is not byte-stable" >&2; exit 1; }
 
 python3 -I - "$second" "$klayout_ver" "$MIN_KLAYOUT_VERSION" "$MAX_KLAYOUT_VERSION" "$ENVELOPE" <<'PY'
-import json, os, re, sys
+import json, os, re, stat, sys, tempfile
+from pathlib import Path
 
 h = "sha256:" + sys.argv[1]
 ver, min_s, max_s, env_path = sys.argv[2:6]
@@ -110,6 +111,7 @@ primary_kv = None
 if os.path.exists(env_path):
     with open(env_path, encoding="utf-8") as f:
         existing = json.load(f)
+        envelope_mode = stat.S_IMODE(os.fstat(f.fileno()).st_mode)
     old_prov = existing.get("provenance") or {}
     old_regen = old_prov.get("regeneration") or {}
     old_hash = old_regen.get("regenerated_hash")
@@ -126,6 +128,10 @@ if os.path.exists(env_path):
         repro_by_ver[old_kv] = h
     if isinstance(old_kv, str) and old_kv in repro_by_ver:
         primary_kv = old_kv
+else:
+    mask = os.umask(0)
+    os.umask(mask)
+    envelope_mode = 0o666 & ~mask
 
 repro_by_ver[ver] = h
 if primary_kv is None:
@@ -164,7 +170,16 @@ env = {
     },
 }
 
-with open(env_path, "w", encoding="utf-8") as f:
-    f.write(json.dumps(env, indent=2) + "\n")
+# The next run reads this history. Publish only after the buffered write closes.
+staged = tempfile.NamedTemporaryFile(
+    mode="w", encoding="utf-8", dir=os.path.dirname(env_path), delete=False
+)
+try:
+    with staged:
+        staged.write(json.dumps(env, indent=2) + "\n")
+        os.fchmod(staged.fileno(), envelope_mode)
+    os.replace(staged.name, env_path)
+finally:
+    Path(staged.name).unlink(missing_ok=True)
 print("item2 envelope:", h)
 PY

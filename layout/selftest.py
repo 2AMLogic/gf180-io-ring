@@ -28,16 +28,22 @@ Checks:
      so a new release can be evaluated without touching the envelope.
   6. The envelope binds its producer and reproduction records to the current
      GDS. The original stream retains its producer and both historic records.
+  7. A partial envelope write preserves the last complete file and its records
+     across a retry.
 """
+import errno
 import hashlib
 import json
 import os
 import re
+import resource
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -120,6 +126,7 @@ def run_regen(
     ver_err: str = "",
     ver_rc: int = 0,
     gds_payload: str | None = None,
+    preexec_fn: Callable[[], None] | None = None,
 ) -> tuple[subprocess.CompletedProcess[str], list[str]]:
     if os.path.exists(log_path):
         os.unlink(log_path)
@@ -141,7 +148,10 @@ def run_regen(
         env.pop("KLAYOUT_STUB_GDS_PAYLOAD", None)
 
     cmd = [os.path.join(root, "layout", "regen.sh")] + (args or [])
-    proc = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        cmd, env=env, capture_output=True, text=True, check=False,
+        preexec_fn=preexec_fn,
+    )
     calls: list[str] = []
     if os.path.exists(log_path):
         with open(log_path, encoding="utf-8") as f:
@@ -184,6 +194,28 @@ def make_seed_envelope(gds_hash: str) -> dict:
 
 def gen_calls(calls: list[str]) -> list[str]:
     return [c for c in calls if c.startswith("gen:")]
+
+
+def check_partial_write(root: str, bindir: str, log_path: str) -> list[str]:
+    def limit_file_size():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (512, 512))
+
+    envelope = Path(root, ITEM2)
+    saved = envelope.read_bytes()
+    # Retry at an endpoint so a lost intermediate record cannot be recreated.
+    probe = f"KLayout {MAX_VER}\n"
+    proc, calls = run_regen(root, bindir, log_path, ver_out=probe, preexec_fn=limit_file_size)
+    errors = []
+    if proc.returncode == 0 or len(gen_calls(calls)) != 2 or f"[Errno {errno.EFBIG}]" not in proc.stderr:
+        errors.append(f"expected a short write after generation, got rc={proc.returncode}, {proc.stderr!r}")
+    if envelope.read_bytes() != saved:
+        errors.append("partial write damaged the previous envelope")
+    if set(envelope.parent.iterdir()) != {envelope}:
+        errors.append("partial write left a temporary file in the evidence directory")
+    retry, _ = run_regen(root, bindir, log_path, ver_out=probe)
+    if retry.returncode or envelope.read_bytes() != saved:
+        errors.append(f"retry failed to preserve all three records, rc={retry.returncode}")
+    return errors
 
 
 def check_committed_envelope(root: str) -> list[str]:
@@ -313,6 +345,10 @@ def main() -> int:
                 failures.append(f"in-range-{mid}: CI rejected updated envelope: {errors}")
             else:
                 print(f"ok [in-range-{mid}]: preserved endpoints and recorded {mid} in version order")
+                if errors := check_partial_write(root, bindir, log_path):
+                    failures.append(f"partial-write-{mid}: " + "; ".join(errors))
+                else:
+                    print(f"ok [partial-write-{mid}]: short write and retry preserved all three records")
 
         # 4. Rejected writes: out-of-range, failed probe, malformed responses
         rejected_cases = [
