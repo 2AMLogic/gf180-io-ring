@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #204**: chore(loom): resync installed Loom to v0.20.84
+
 ### 2026-12-03
 
 - **Issue #201** (closed): Define the ngspice request envelope once in sim/gpio_common.py
