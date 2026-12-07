@@ -4,7 +4,7 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-07T06:03:57Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T21:46:17Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -23,7 +23,6 @@ _None._
 
 - **#20**: T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell *(held)*
 - **#21**: T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring *(held)*
-- **#48**: T1 item 5 (corner verification): close the two declared ESD gaps (core VDD-VSS rail clamp budget, VDD/DVDD coupling DR) holding item 5 at partial_coverage *(held)*
 - **#61**: gpio-pex: extracted leg errors ngspice_fatal on diode model diode_nd2ps_06v0 (follow-on from PR #60) *(held)*
 
 ## Ready
@@ -48,7 +47,7 @@ _None._
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#50**: feat: simulate the core VDD-VSS clamp against a proposed budget and propose no VDD/DVDD coupling
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -62,13 +61,12 @@ Issues carrying `loom:curated`.
 
 - **#5**: Track the gap to T1 (klayout-tools design-evidence-tiers.md) *(curated)*
 - **#45**: Evaluate DVDD/DVSS rail clamp release after the pulse (no-latch) in the esd_rail bench *(curated)* *(held)*
-- **#48**: T1 item 5 (corner verification): close the two declared ESD gaps (core VDD-VSS rail clamp budget, VDD/DVDD coupling DR) holding item 5 at partial_coverage *(curated)* *(held)*
 - **#61**: gpio-pex: extracted leg errors ngspice_fatal on diode model diode_nd2ps_06v0 (follow-on from PR #60) *(curated)* *(held)*
 - **#76**: Follow-on: Work identified in PR #70 *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#217**: Remove the generated schematic-leg wrapper from GPIO PEX *(hermit)* *(held)*
 
 ## Epics
 
@@ -80,13 +78,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 4 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
-| Held, no other bucket | 2 |
-| PRs awaiting review | 1 |
+| Held, no other bucket | 1 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 5 |
-| Architect / Hermit proposals | 0 |
+| Curated | 4 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
