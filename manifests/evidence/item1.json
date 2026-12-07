@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/core_pad.sch",
         "passed": true,
-        "content_hash": "sha256:6712cb7e7bdb899216833aa2f7dce1cd0200449f58f6343f5b29ee3b9d148c80"
+        "content_hash": "sha256:d126cb4f95d400727ab1b16cc12af299f2084e7c41c914adfdb246144d86cd75"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "derived",
         "path": "design/core_pad.spice",
         "passed": true,
-        "content_hash": "sha256:8aca29e5a3c6516db28fb897638454df870ed6b457a4eb64738ff08e30f16bd6"
+        "content_hash": "sha256:a611e7abab90ed19ec477a172e6a0f6d74ff2a4386f8e185a786666f30560ed9"
       },
       {
         "check": "present",
@@ -157,7 +157,7 @@
         "role": "derived",
         "path": "design/io_ring.spice",
         "passed": true,
-        "content_hash": "sha256:80e6805e2bdaa60ed6fa03f01be64bb8204ca2d4aa3ed084be60aa5a6bf45459"
+        "content_hash": "sha256:72c6b94c1cf4219587e726c218095f7b370b0e256b0ff8a1b9f8033c8db76120"
       },
       {
         "check": "command",
@@ -316,16 +316,168 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.8.0",
+    "klt_version": "0.9.2",
     "klayout_version": null,
     "pdk": null,
     "deck": null,
     "input": {
-      "path": {
-        "path": "design/item1-inventory.json",
-        "scope": "repo"
-      },
-      "content_hash": "sha256:ac7379d7bfdf14ccfcdbc9ae02136f7f6900ae54bdd20741215bafb4923a5d06"
+      "paths": [
+        {
+          "path": {
+            "path": "design/core_pad.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:d126cb4f95d400727ab1b16cc12af299f2084e7c41c914adfdb246144d86cd75"
+        },
+        {
+          "path": {
+            "path": "design/core_pad.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:a611e7abab90ed19ec477a172e6a0f6d74ff2a4386f8e185a786666f30560ed9"
+        },
+        {
+          "path": {
+            "path": "design/core_pad.sym",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8abeb0f5824fccedc87f03b2178b59c4bd0f83a2181a75bff4dd95578a469920"
+        },
+        {
+          "path": {
+            "path": "design/corner.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:aa8cb990f8a74a430cc13addb37fde77145180b54f61552ea1d8f92918205911"
+        },
+        {
+          "path": {
+            "path": "design/corner.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:443e50c6c90cca195b33de19ec022a154c632827ffd0c7ecca9793deb8186e2d"
+        },
+        {
+          "path": {
+            "path": "design/corner.sym",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8abeb0f5824fccedc87f03b2178b59c4bd0f83a2181a75bff4dd95578a469920"
+        },
+        {
+          "path": {
+            "path": "design/dvdd_pad.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:e643a510a783287913b28f909ea8aa666ce4c97963f216ca47cc36d62fc1d604"
+        },
+        {
+          "path": {
+            "path": "design/dvdd_pad.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8e9950d10694275eab8be69475ae6b432aea1cbd1ac7f11192c106df10af234e"
+        },
+        {
+          "path": {
+            "path": "design/dvdd_pad.sym",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8abeb0f5824fccedc87f03b2178b59c4bd0f83a2181a75bff4dd95578a469920"
+        },
+        {
+          "path": {
+            "path": "design/dvss_pad.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:459e4ebcbf304a17e2fe53f3e429d094ed5ed819178245bc55dd8334f411dd25"
+        },
+        {
+          "path": {
+            "path": "design/dvss_pad.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:004f938afb4b49ca29cbd451377dc067b3d8e17ec698cc1c2b693abe864d95cf"
+        },
+        {
+          "path": {
+            "path": "design/dvss_pad.sym",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8abeb0f5824fccedc87f03b2178b59c4bd0f83a2181a75bff4dd95578a469920"
+        },
+        {
+          "path": {
+            "path": "design/filler.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8aeece831fbbdc31ec475172d7f421ea847528939dca4c3bdca15d69b9a81a09"
+        },
+        {
+          "path": {
+            "path": "design/filler.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:ef221af85edadb3ce2af1127f359f5d07f698a0a189e7735415ecb12925485a8"
+        },
+        {
+          "path": {
+            "path": "design/filler.sym",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:8abeb0f5824fccedc87f03b2178b59c4bd0f83a2181a75bff4dd95578a469920"
+        },
+        {
+          "path": {
+            "path": "design/gpio.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:e654763d40d55d5ad6541496dc8a973070310e4f0bb4df299481d350d210be3d"
+        },
+        {
+          "path": {
+            "path": "design/gpio.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:238ca88261007cbb21f07d2ff7ee4568ab58661d1102e33bc2adbffd0d814a19"
+        },
+        {
+          "path": {
+            "path": "design/gpio.sym",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:e6267c480d01a956712b283104bb922eca95f802ac4d5933d4e77c93db089ab7"
+        },
+        {
+          "path": {
+            "path": "design/io_ring.sch",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:cb222f39b671dbb1bdfc0765f96f1a79355ad2df25ec803b64afbd2a447f0fc9"
+        },
+        {
+          "path": {
+            "path": "design/io_ring.spice",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:72c6b94c1cf4219587e726c218095f7b370b0e256b0ff8a1b9f8033c8db76120"
+        },
+        {
+          "path": {
+            "path": "design/item1-inventory.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:ac7379d7bfdf14ccfcdbc9ae02136f7f6900ae54bdd20741215bafb4923a5d06"
+        },
+        {
+          "path": {
+            "path": "design/xschemrc",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:85b4bc171162225388d3690d09d48218b37a94d0f7a24d21be48e957f63c664a"
+        }
+      ],
+      "content_hash": "sha256:1c7d526bdb381e4dcaa5b9d04f14734702ad8c0e297106ae9ecf8785f763b52c"
     }
   }
 }

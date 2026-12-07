@@ -13,6 +13,10 @@ sim/build/
 flow/build/
 # local klt install, created by the setup script
 .venv/
+# pnpm drops these on every `pnpm test` / `pnpm check:all` (no dependencies);
+# the repo does not commit node state
+node_modules/
+pnpm-lock.yaml
 # >>> loom-managed (do not edit) >>>
 # Loom runtime state (don't commit these)
 .loom-in-use
@@ -77,6 +81,7 @@ flow/build/
 .loom/api-keys-*/
 .loom/account-health.json
 .loom/account-health.lock
+.loom/account-ranking.codex
 .loom/CANARY
 .loom/*.log
 .loom/*.sock
@@ -85,14 +90,22 @@ flow/build/
 .loom/.install.lock
 .loom/logs/
 .loom/.resync-in-progress
+.loom/.*-*-started
 .loom/gh-config/
 .loom/gh-config.*/
 .loom/gh-config-*/
 .loom/gh-config-by-owner/
 .loom/gh-config-by-owner.*/
 .loom/gh-config-by-owner-*/
-.loom-local/
+/.loom-local/
+/node_modules/
+/pnpm-lock.yaml
 # <<< loom-managed <<<
+
+# loom-daemon's per-provider account ranking cache: live runtime state the
+# daemon rewrites on its own schedule (never builder output). Kept outside the
+# managed block above so a resync preserves the rule (#166).
+/.loom/account-ranking.*
 
 # Repo Skills machine-local install metadata (absolute source path + timestamp)
 .claude/skills/repo/.install-local.json

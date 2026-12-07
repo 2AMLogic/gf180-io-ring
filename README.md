@@ -6,9 +6,32 @@ fillers, assembled into a closed ring — designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the
 open-source xschem + ngspice flow.
 
-**Status: specification ratified; pre-silicon evidence is simulation-only.** The spec is
-ratified, the PDK is pinned, and the smoke, ESD-clamp sizing and foundry `bi_t`
-characterization records are committed under `sim/*/records/`. No pad cell is drawn yet.
+**Status: all ring cells drawn and rule-clean; pre-silicon evidence only, nothing is ESD-rated.**
+The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
+grades 9 of the 11 tier-1 items `met`: design sources (1), layout (2), DRC (3), LVS (4),
+corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and structural power delivery (11).
+`layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
+corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
+
+The core clamp peaked at 3.881 V across 15 simulated corners against the 4.0 V budget
+in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md).
+[DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
+coupling on the basis of the shared substrate. The cross-domain path has no simulation.
+
+Open items:
+
+- **Item 7, post-layout verification: `no_evidence`.** A local probe produced numeric GPIO
+  deltas at one corner. The PEX generator produces all 19 GPIO grid requests and excludes
+  the supply-pad decks. The fleet configuration pins klt 0.9.2. The fleet plans to deploy
+  a 0.10.0 runner once that release is tagged and published to PyPI
+  ([fleet decision](https://github.com/2AMLogic/2am/issues/7873#issuecomment-7175639517)).
+  The #61 probe must override the 0.9.0 client default with a 0.10.x client to match the
+  planned runner's major and minor version and use the diode `area=`/`pj=` fix on both sides.
+  The full grid (#20) needs a numeric extracted GPIO result from that probe on the deployed runner.
+- **Item 8, characterization report: `no_evidence`.** Tracked in #21.
+
+The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:
+the evidence is simulated clamp behaviour plus rule-clean layout.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -83,9 +106,10 @@ and that the layout satisfies the ESD and latch-up rules — nothing more.
 
 Maturity ladder: porting plan recorded → spec ratified → GPIO cell simulated
 across PVT → cells DRC/LVS-clean → ring assembled, DRC/LVS/ERC-clean →
-shuttle seat → measured silicon. **Current position: spec ratified
-(`spec/io-ring.md`); smoke simulation, ESD-clamp sizing and the foundry `bi_t`
-comparison are recorded; the first drawn cell is next.**
+shuttle seat → measured silicon. **Current position: ring assembled and DRC/LVS/ERC-clean
+(items 2 to 4 and 11 `met`); corner verification (item 5) `met`. Post-layout (item 7) and
+characterization (item 8) evidence open; no shuttle
+seat, no silicon.**
 
 ## Reproduce
 
@@ -97,11 +121,27 @@ dispatch worker the multi-corner grids go to the batch fleet.
 sim/smoke/run.sh                      # model smoke bench; --bad-model-path is its negative control
 sim/esd_clamp/run.sh                  # pad-clamp diode sizing; --bad-model-path is its negative control
 sim/gpio-bi_t/run.sh                  # foundry bi_t vs targets; --dry-run validates without simulating
-uvx --from "klayout-tools==0.8.0" klt signoff \
+sim/gpio-corners/run.sh               # item 5: 22 requests -> `klt sim` batch fleet
+sim/gpio-corners/run.sh --dry-run     # generate and validate every request; no simulation
+sim/gpio-corners/run.sh --probe       # local, ONE corner per deck: debug only
+sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `klt sim --backend batch`
+sim/mc/run.sh --dry-run               # generate, `klt sim --dry-run`, check seed determinism
+sim/gpio-pex/run.sh                   # item 7 bench: 19 requests, each `klt pex --backend batch`
+sim/gpio-pex/run.sh --probe           # one corner of one deck, local, for debugging
+layout/regen.sh                       # regenerate the ring GDS twice, assert equal bytes, rewrite the item-2 envelope
+layout/regen.sh --check               # regenerate and compare to the committed stream
+uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \
+    --inventory manifests/item10-inventory.json \
+    -o manifests/item10-attestation.json       # re-attest item 10 first
+uvx --from "klayout-tools==0.9.2" klt signoff \
     --manifest manifests/gf180-io-ring.json \
     --tiers-doc manifests/design-evidence-tiers.md \
     --format json > manifests/gf180-io-ring.signoff.json
 ```
+
+The `sim/gpio-corners`, `sim/mc` and `sim/gpio-pex` grids run on the Spot batch fleet only, with no
+local fallback; `--probe` is the single-corner local exception. DRC, LVS and ERC regeneration
+commands are in [`manifests/README.md`](manifests/README.md).
 
 See [`sim/README.md`](sim/README.md) and [`manifests/README.md`](manifests/README.md).
 
@@ -109,9 +149,10 @@ See [`sim/README.md`](sim/README.md) and [`manifests/README.md`](manifests/READM
 
 ```
 spec/          ratified spec, porting plan + decision records
-design/        pad cell schematics (xschem): driver, receiver, level shifter, ESD
+design/        pad cell schematics (xschem) and netlists: gpio, supply pads, corner, filler, ring
 sim/           testbenches + PVT corner results (ngspice)
-layout/        cell and ring GDS + DRC/LVS/ERC reports
+layout/        ring generator, regen script and ring GDS
+manifests/     block manifest, signoff verdict of record, evidence/ (DRC, LVS, ERC reports)
 measurements/  silicon characterization (empty until tape-out)
 ```
 

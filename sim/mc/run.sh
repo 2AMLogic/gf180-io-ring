@@ -52,17 +52,11 @@ gen() {  # gen DIR [generator flags]: write requests, print the stems
 }
 
 submit() {  # submit REQDIR STEM REPORT: one request to the fleet, report to REPORT
-  local rc try
+  local rc
   [ -s "$3" ] && python3 -I -c "import json,sys; json.load(open(sys.argv[1]))" "$3" 2>/dev/null && return 0
-  # without --wait-for-capacity: a launch refused at the fleet's instance cap
-  # (BATCH_MAX_CONCURRENT_INSTANCES) is retried with a fixed backoff, up to 60 tries; nothing runs locally
-  for try in $(seq 1 60); do
-    (cd "$1" && $KLT_SIM sim "$2.json" --backend batch --format json -o "$OUT/art/$2" > "$3" 2> "${3%.json}.stderr"); rc=$?
-    if [ "$rc" != 0 ] && [ "$rc" != 3 ] && grep -q "exceeds BATCH_MAX_CONCURRENT_INSTANCES" "$3" "${3%.json}.stderr" 2>/dev/null; then
-      sleep 60; continue
-    fi
-    break
-  done
+  # --wait-for-capacity 600: a launch refused at the fleet's capacity cap
+  # (batch_no_capacity / batch_concurrency_cap) waits with backoff inside klt; nothing runs locally
+  (cd "$1" && $KLT_SIM sim "$2.json" --backend batch --wait-for-capacity 600 --format json -o "$OUT/art/$2" > "$3" 2> "${3%.json}.stderr"); rc=$?
   case "$rc" in 0|3) ;; *) echo "mc: batch submit of $2 exited $rc (see ${3%.json}.stderr); not falling back to local" >&2; rm -f "$3"; return 1 ;; esac
 }
 
@@ -133,8 +127,15 @@ echo "mc: repeat run of pulldown_5v_25C: $REPRO"
   echo "- repeat run of \`pulldown_5v_25C\` (same request, resubmitted): $REPRO"; } > "$OUT/meta.txt"
 
 python3 -I "$HERE/collect.py" "$OUT" --yield-cmd "$KLT_YIELD"; CRC=$?
+RESULT=INVALID; RC=1
+if [ "$SUBMITRC" = 0 ] && [ "$REPRO" = identical ]; then
+  case "$CRC" in 0) RESULT=PASS; RC=0 ;; 3) RESULT=ROWS_FAIL; RC=3 ;; esac
+fi
 { echo "date_utc=$STAMP"; echo "open_pdks=$OPEN_PDKS"; echo "variant=$VARIANT"; echo "submit_rc=$SUBMITRC"; echo "repeat=$REPRO"
-  echo "result=$([ "$CRC" = 0 ] && [ "$SUBMITRC" = 0 ] && [ "$REPRO" = identical ] && echo PASS || { [ "$CRC" = 3 ] && echo ROWS_FAIL || echo INVALID; })"; } > "$OUT/record.txt"
-if [ "$SUBMITRC" -ne 0 ] || [ "$CRC" = 1 ] || [ "$REPRO" != identical ]; then echo "mc: INVALID (record kept: $OUT)" >&2; exit 1; fi
-echo "record: $OUT"; [ "$CRC" = 3 ] && { echo "mc: data valid, some rows miss their target yield"; exit 3; }
-echo "mc: PASS"
+  echo "result=$RESULT"; } > "$OUT/record.txt"
+case "$RESULT" in
+  PASS) echo "record: $OUT"; echo "mc: PASS" ;;
+  ROWS_FAIL) echo "record: $OUT"; echo "mc: data valid, some rows miss their target yield" ;;
+  *) echo "mc: INVALID (record kept: $OUT)" >&2 ;;
+esac
+exit "$RC"

@@ -89,11 +89,11 @@ fleet). The earlier record `20261027T064449Z` (600 µm, peak 10.5–13.5 V again
    `VDD`/`DVDD` coupling are unchanged and unsimulated; the bench still declares them
    as gaps.
 
-## Amendment 2 (issue #48): core `VDD`↔`VSS` clamp sizing against the DR-0004 budget
+## Amendment 2 (issue #48): core `VDD`↔`VSS` clamp sizing against the DR-0008 budget
 
 Appended; decision items 1–4 and Amendment 1 are left as written. Evidence:
 `sim/gpio-corners/records/20261028T182957Z/` (`esd_core_rail`, 15 PVT corners, batch
-fleet). The budget is DR-0004's 4.0 V, **Proposed** and an assumption, not a spec row.
+fleet). The budget is the 4.0 V design assumption accepted in DR-0008.
 
 1. **The captured clamp could not be simulated as drawn.** Item 2's 400 µm as one
    `nf=40` instance does not bin on the fleet (`could not find a valid modelname`, as in
@@ -136,5 +136,5 @@ fleet). The budget is DR-0004's 4.0 V, **Proposed** and an assumption, not a spe
 6. **Cost.** The core-supply pad cell's clamp group grows to fill the cell: the generator
    draws each `m=` copy, as for the `DVDD` clamp, and `build_core_pad` asserts the rows
    stay under 346 µm of the 350 µm depth. Normal-operation leakage is not simulated.
-7. **Still open.** The `VDD`/`DVDD` coupling: DR-0005 (Proposed) records it as not
-   applicable.
+7. **Cross-domain coupling.** DR-0005 retires the dedicated `VDD`/`DVDD` coupling
+   as inapplicable for the shared-substrate topology.

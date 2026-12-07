@@ -43,8 +43,8 @@ and #20.
 
 Rail clamp devices: [DR-0003](../spec/decisions/0003-rail-clamp-devices.md). The cell
 set rows are still `pending: sky130-io-ring#2`; if the origin changes one, this
-table follows. The `VDD`/`DVDD` cross-domain coupling is not drawn: DR-0005 (Proposed)
-records it as not applicable. Port names are identical in every cell so the
+table follows. The ring omits a dedicated `VDD`/`DVDD` coupling, as recorded in
+[DR-0005](../spec/decisions/0005-vdd-dvdd-coupling.md). Port names are identical in every cell so the
 layout and LVS issues (#15, #17) can bind to them. In the supply, corner and filler
 cells the rails are ports with no devices attached, standing for continuity by
 abutment.

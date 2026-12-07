@@ -28,26 +28,29 @@ must refuse it (zero variance is not a pass).
 --probe writes ONE single-corner, non-MC request (typical, 25 C, 5 V) per deck for the
 local sanity check in run.sh --dry-run.
 """
-import json
 import os
 import re
-import shutil
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from gpio_common import (DVDD, HYST_MIN, ILOAD, R_PULL, TEMPS, VOH_DROP_MAX,  # noqa: E402
+                         VOL_MAX, VT_MINUS_FRAC_MIN, VT_PLUS_FRAC_MAX, dvdd_nominal,
+                         process_axis, request, vdd_core_nominal, write)
 
 MC_N = 300
 MC_SEED = 20261027
-MODES = {  # name: (DVDD, load current at the spec VOL/VOH point, hysteresis limit, VOH drop limit)
-    "5v": (5.0, 4e-3, 0.4, 0.5),
-    "3v3": (3.3, 2e-3, 0.25, 0.4),
-}
-VDD_CORE = 3.3
-TEMPS = [-40, 25, 125]
+# name: (DVDD, load current at the spec VOL/VOH point, hysteresis limit, VOH drop limit).
+# Every value is a ratified spec row, defined once in sim/gpio_common.py. The reduced
+# campaign (README.md) runs the nominal supply point only, so this selects the nominal
+# point of the shared DVDD axis rather than carrying its own number.
+MODES = {m: (dvdd_nominal(m), ILOAD[m], HYST_MIN[m], VOH_DROP_MAX[m]) for m in DVDD}
+VDD_CORE = vdd_core_nominal()  # scalar: the campaign holds core VDD at its nominal point
 TARGET_YIELD = 0.98
 
-# gf180mcu has no all-device corner section: a bundle loads the MOS section plus the diode
-# (pad clamps), resistor and MOS-capacitor sections, all typical.
-PROCESS = {"name": "typical",
-           "sections": ["typical", "diode_typical", "res_typical", "moscap_typical"]}
+# The campaign runs the typical process only (README.md "Campaign"): that entry of the
+# shared process axis, taken by name so the corner sweep and this campaign cannot load
+# different model sections for one corner.
+PROCESS = next(p for p in process_axis() if p["name"] == "typical")
 
 BASE = {"a": "0", "oe": "0", "ie": "0", "pu": "0", "pd": "0"}
 
@@ -64,9 +67,9 @@ def decks(mode):
             temps=TEMPS, pins={"ie": "{vdd}"},
             extra="Vpad pad 0 PWL(0 0 100u {dvdd} 200u 0)",
             analysis={"kind": "tran", "args": "0.1u 200u 0 0.1u"},
-            meas=[{"name": "vt_plus", "unit": "V", "limits": lim(max=0.7 * dvdd),
+            meas=[{"name": "vt_plus", "unit": "V", "limits": lim(max=VT_PLUS_FRAC_MAX * dvdd),
                    "spice": ".meas tran vt_plus FIND v(pad) WHEN v(y)='0.5*vdd' RISE=1"},
-                  {"name": "vt_minus", "unit": "V", "limits": lim(min=0.3 * dvdd),
+                  {"name": "vt_minus", "unit": "V", "limits": lim(min=VT_MINUS_FRAC_MIN * dvdd),
                    "spice": ".meas tran vt_minus FIND v(pad) WHEN v(y)='0.5*vdd' FALL=1"},
                   {"name": "hyst", "unit": "V", "limits": lim(min=hyst),
                    "spice": ".meas tran hyst PARAM='vt_plus-vt_minus'"}]),
@@ -74,7 +77,7 @@ def decks(mode):
             doc="VOL: A=0, OE=1; sink current from DVDD into PAD",
             temps=TEMPS, pins={"oe": "{vdd}"}, extra="Iload dvdd pad DC {iload}",
             analysis={"kind": "op", "args": ""},
-            meas=[{"name": "vol", "expr": "v(pad)", "unit": "V", "limits": lim(max=0.4)}]),
+            meas=[{"name": "vol", "expr": "v(pad)", "unit": "V", "limits": lim(max=VOL_MAX)}]),
         "voh": dict(
             doc="VOH: A=1, OE=1; source current from PAD to ground",
             temps=TEMPS, pins={"a": "{vdd}", "oe": "{vdd}"}, extra="Iload pad 0 DC {iload}",
@@ -86,17 +89,17 @@ def decks(mode):
             temps=[25], pins={"pu": "{vdd}"}, extra="Vpad pad 0 DC {0.5*dvdd}",
             analysis={"kind": "op", "args": ""},
             meas=[{"name": "r_pullup", "expr": "0.5*v(dvdd)/abs(i(vpad))", "unit": "ohm",
-                   "limits": lim(min=25e3, max=100e3)}]),
+                   "limits": lim(min=R_PULL[0], max=R_PULL[1])}]),
         "pulldown": dict(
             doc="pull-down equivalent resistance, PAD held at DVDD/2, OE=IE=0, PD=1",
             temps=[25], pins={"pd": "{vdd}"}, extra="Vpad pad 0 DC {0.5*dvdd}",
             analysis={"kind": "op", "args": ""},
             meas=[{"name": "r_pulldown", "expr": "0.5*v(dvdd)/abs(i(vpad))", "unit": "ohm",
-                   "limits": lim(min=25e3, max=100e3)}]),
+                   "limits": lim(min=R_PULL[0], max=R_PULL[1])}]),
     }
 
 
-def netlist(deck, mode, d, modeldir, stem, stat=1):
+def netlist(deck, mode, d, modeldir, stat=1):
     dvdd, iload = MODES[mode][:2]
     pins = dict(BASE, **d["pins"])
     lines = [f"* own-design gpio, deck {deck}, {mode} mode: {d['doc']}",
@@ -165,21 +168,12 @@ def main():
                 if probe and mode != "5v":
                     continue
                 stem = f"{deck}_{mode}_{'m' if t < 0 else ''}{abs(t)}C"
-                with open(os.path.join(out, stem + ".sp"), "w") as f:
-                    f.write(netlist(deck, mode, d, modeldir, stem, 0 if nostat else 1))
-                req = {
-                    "netlist": stem + ".sp", "engine": "ngspice",
-                    "models": {"pdk": "gf180mcuD", "lib": f"{modeldir}/sm141064.ngspice"},
-                    "corners": {"process": [PROCESS], "temperature_c": [t]},
-                    "analysis": d["analysis"], "measurements": d["meas"],
-                    "options": {"stage_model_inputs": True, "timeout_s": 600},
-                }
+                req = request(stem + ".sp", modeldir, d["analysis"], d["meas"],
+                              {"process": [PROCESS], "temperature_c": [t]})
                 if not probe:
                     req["monte_carlo"] = {"n": 10 if nostat else MC_N, "seed": MC_SEED,
                                           "vary": "both"}
-                with open(os.path.join(out, stem + ".json"), "w") as f:
-                    json.dump(req, f, indent=2)
-                    f.write("\n")
+                write(out, stem, netlist(deck, mode, d, modeldir, 0 if nostat else 1), req)
                 names.append(stem)
     print("\n".join(names))
 

@@ -1,16 +1,16 @@
 # DR-0005: No dedicated `VDD`/`DVDD` cross-domain coupling
 
-**Status: Proposed.** Awaiting operator ratification. Agents do not accept their own
-spec proposals; until this record is Accepted, T1 item 5 must not be read as `met`.
+**Status: Accepted.** The operator ratified this decision in attended round
+`20261206-r27`, Q18, option `a`. [Ruling on PR #50](https://github.com/2AMLogic/gf180-io-ring/pull/50#issuecomment-7473369774)
 
 ## Context
 
 `spec/io-ring.md` §ESD network lists, for "core rails ↔ I/O rails": "shared p-substrate
 between `DVSS` and `VSS`; `VDD`/`DVDD` coupled by a clamp or diode pair, decision
 record to follow". DR-0003 left the record open. No cell draws such a coupling, and
-`manifests/gf180-io-ring.json` declares `esd_vdd_dvdd_coupling` as a gap.
+`manifests/gf180-io-ring.json` listed `esd_vdd_dvdd_coupling` as a gap before this decision.
 
-## Proposal
+## Decision
 
 **None drawn: the coupling is "not applicable" in this ring.** The spec's "clamp or
 diode pair" is read as the candidates, and this record picks neither.
@@ -39,13 +39,13 @@ a path the two existing clamps and the common substrate already provide.
 
 ## Consequences
 
-- `esd_vdd_dvdd_coupling` is removed from the manifest's declared gaps, on ratification.
+- `esd_vdd_dvdd_coupling` is retired from item 5's declared gaps by this decision.
   `spec/io-ring.md` keeps its sentence until the operator edits it; this record does not
   edit the ratified spec.
 - The cross path is argued from the netlist and the merged substrate. It is **not
   simulated** here: no bench forces `VDD` against `DVDD` through both clamps, so the
   statement is a design argument, not a measured result. A bench for it would be a new
   request beside `esd_rail` and `esd_core_rail`.
-- It depends on the `DVSS`/`VSS` merge. If #40 decides to isolate the two grounds, this
-  record must be revisited.
+- The decision depends on the shared substrate confirmed in DR-0004 (#40).
+  Isolating the grounds would require revisiting this decision.
 - No rating or qualification is claimed.

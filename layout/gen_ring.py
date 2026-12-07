@@ -74,7 +74,6 @@ STUBS = [
     ("DVSS", 264.0, 279.0), ("DVDD", 280.0, 295.0), ("VDD", 310.0, 317.0),
     ("VSS", 318.0, 325.0), ("DVDD", 326.0, 341.0), ("DVSS", 342.4, 348.4),
 ]
-STUB_X = [(0.0, 1.0), (PITCH - 1.0, PITCH)]
 RAIL_LAYERS = ["M3", "M4", "M5"]
 
 
@@ -90,7 +89,7 @@ def check_stubs():
         assert b0 < a1, "stub overlap %s %s" % ((a0, b0), (a1, b1))
 
 
-def stub_stack(cell, x0, x1, y0, y1, net, text=True):
+def stub_stack(cell, x0, x1, y0, y1, net):
     for lyr in RAIL_LAYERS:
         box(cell, lyr, x0, y0, x1, y1)
     # one column of Via3/Via4 at 0.56 um pitch joins the three layers
@@ -100,22 +99,14 @@ def stub_stack(cell, x0, x1, y0, y1, net, text=True):
         for v in ("V3", "V4"):
             box(cell, v, xc - 0.13, y, xc + 0.13, y + 0.26)
         y += 0.56
-    if text:
-        for lyr in ("M3_LBL", "M4_LBL", "M5_LBL"):
-            label(cell, lyr, net, xc, (y0 + y1) / 2.0)
+    for lyr in ("M3_LBL", "M4_LBL", "M5_LBL"):
+        label(cell, lyr, net, xc, (y0 + y1) / 2.0)
 
 
 def rails(cell, width=PITCH, height=DEPTH):
     for net, a, b in STUBS:
         for x0, x1 in ((0.0, 1.0), (width - 1.0, width)):
             stub_stack(cell, x0, x1, a, b, net)
-
-
-def tie_bar(cell, net, x_to, y):
-    """M3 bar from the left-edge stub segment of `net` at height y to x_to."""
-    seg = [s for s in STUBS if s[0] == net and s[1] <= y <= s[2]]
-    assert seg, "no %s stub at y=%s" % (net, y)
-    box(cell, "M3", 0.0, y - 0.25, x_to, y + 0.25)
 
 
 # --- wiring: terminals, rail trunks, grid router -------------------------------
@@ -383,9 +374,9 @@ def contacts(cell, x0, y0, x1, y1, enc=0.12):
         y += CT + 0.25
 
 
-def mos(cell, x, y, kind, w, l, nf, thick, rows=1, nets=None, wr=None):
+def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr):
     """nf-finger MOS, W total split over fingers (and `rows` stacked blocks).
-    nets = (drain, gate, source); with `wr` the S/D columns get Metal2 straps
+    nets = (drain, gate, source); the S/D columns get Metal2 straps
     (source = even columns at the top, drain = odd columns at the bottom) and
     the gates a poly bar with one contact. Returns (x1, y1) of the drawn extent
     (COMP + poly, before implant)."""
@@ -412,18 +403,17 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows=1, nets=None, wr=None):
         box(cell, imp, x - IMP_ENC, y0 - IMP_ENC, x + width + IMP_ENC, y1 + IMP_ENC)
         dg_y0 = y0 if dg_y0 is None else dg_y0
         dg_y1 = y1
-        if wr:
-            drain, gate, source = nets
-            for par, net, yv in ((0, source, y1 - 0.37), (1, drain, y0 + 0.37)):
-                cols = [x + i * pitch + SD / 2 for i in range(par, per_row + 1, 2)]
-                for xc in cols:
-                    wr.via1(net, xc, yv)
-                if len(cols) > 1:
-                    wr.m2rect(net, cols[0] - VPAD / 2, yv - VPAD / 2, cols[-1] + VPAD / 2, yv + VPAD / 2)
-                wr.terminal(net, cols[0], yv)
-            g0, g1 = x + SD, x + SD + (per_row - 1) * pitch + l
-            box(cell, "POLY", g0, y1 + 0.25, g1, y1 + 0.95)
-            wr.poly_contact(gate, g0 + min(l, 1.0) / 2, y1 + 0.6)
+        drain, gate, source = nets
+        for par, net, yv in ((0, source, y1 - 0.37), (1, drain, y0 + 0.37)):
+            cols = [x + i * pitch + SD / 2 for i in range(par, per_row + 1, 2)]
+            for xc in cols:
+                wr.via1(net, xc, yv)
+            if len(cols) > 1:
+                wr.m2rect(net, cols[0] - VPAD / 2, yv - VPAD / 2, cols[-1] + VPAD / 2, yv + VPAD / 2)
+            wr.terminal(net, cols[0], yv)
+        g0, g1 = x + SD, x + SD + (per_row - 1) * pitch + l
+        box(cell, "POLY", g0, y1 + 0.25, g1, y1 + 0.95)
+        wr.poly_contact(gate, g0 + min(l, 1.0) / 2, y1 + 0.6)
         ytop = y1 + 1.4
     if thick:
         # one marker over all stacked rows, so no sub-minimum gap between rows
@@ -431,7 +421,7 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows=1, nets=None, wr=None):
     return x + width, ytop - 0.4
 
 
-def ring(cell, x0, y0, x1, y1, kind, net, wr=None):
+def ring(cell, x0, y0, x1, y1, kind, net, wr):
     """Non-broken tap ring around (x0,y0)-(x1,y1): P+ tap for 'p' substrate
     (tied DVSS/VSS), N+ tap inside an Nwell for 'n' well (tied DVDD/VDD)."""
     o = RING_W
@@ -446,9 +436,8 @@ def ring(cell, x0, y0, x1, y1, kind, net, wr=None):
     if kind == "n":
         box(cell, "NWELL", ox0 - 0.6, oy0 - 0.6, ox1 + 0.6, oy1 + 0.6)
     label(cell, "M1_LBL", net, ox0 + 0.5, oy0 + 0.5)
-    if wr:
-        wr.via1(net, ox0 + 0.5, (y0 + y1) / 2)
-        wr.terminal(net, ox0 + 0.5, (y0 + y1) / 2)
+    wr.via1(net, ox0 + 0.5, (y0 + y1) / 2)
+    wr.terminal(net, ox0 + 0.5, (y0 + y1) / 2)
     return ox0, oy0, ox1, oy1
 
 
@@ -469,11 +458,7 @@ def parse_spice(path):
                 prm[m.group(1)] = float(m.group(2))
         nets = tuple(tok[1:5]) if model.startswith(("nfet", "pfet")) else tuple(tok[1:3])
         devs.append({"name": tok[0], "model": model, "p": prm, "n": nets})
-    diodes = []
-    for ln in text.splitlines():
-        if ln.startswith("D_"):
-            diodes.append(ln.split()[0])
-    return devs, diodes
+    return devs
 
 
 def classify(d):
@@ -484,7 +469,7 @@ def classify(d):
 MAXW = 67.5
 
 
-def place_group(cell, devs, y, kind, thick, net, wr=None):
+def place_group(cell, devs, y, kind, thick, net, wr):
     """Pack single/multi-finger devices of one flavour into rows inside a tap
     ring tied to `net`. Returns the y above the group's outer ring."""
     x0 = RING_W + 1.5 + 1.0
@@ -547,7 +532,7 @@ def place_clamp_array(cell, d, y, net, wr, thick=True):
     return gy1 + RING_W + 1.5
 
 
-def diode(cell, x, y, kind, area_w, area_h, net=None, wr=None):
+def diode(cell, x, y, kind, area_w, area_h, net, wr):
     """diode_nd2ps_06v0 (N+/Psub) or diode_pd2nw_06v0 (P+/Nwell), 10 x 17.8."""
     box(cell, "COMP", x, y, x + area_w, y + area_h)
     box(cell, "DIODE_MK", x, y, x + area_w, y + area_h)
@@ -559,27 +544,25 @@ def diode(cell, x, y, kind, area_w, area_h, net=None, wr=None):
         box(cell, "NWELL", x - 1.0, y - 1.0, x + area_w + 1.0, y + area_h + 1.0)
     contacts(cell, x, y, x + area_w, y + area_h, enc=0.3)
     box(cell, "M1", x + 0.2, y + 0.2, x + area_w - 0.2, y + area_h - 0.2)
-    if wr:
-        wr.via1(net, x + area_w / 2, y + area_h / 2)
-        wr.terminal(net, x + area_w / 2, y + area_h / 2)
+    wr.via1(net, x + area_w / 2, y + area_h / 2)
+    wr.terminal(net, x + area_w / 2, y + area_h / 2)
 
 
-def mos_cap(cell, x, y, w, h, thick, gate=None, body=None, wr=None):
+def mos_cap(cell, x, y, w, h, thick, gate, body, wr):
     box(cell, "COMP", x, y, x + w, y + h)
     box(cell, "MOS_CAP_MK", x, y, x + w, y + h)
     box(cell, "POLY", x + 1.0, y - 0.3, x + w - 1.0, y + h + 0.3)
     box(cell, "NPLUS", x - IMP_ENC, y - IMP_ENC, x + w + IMP_ENC, y + h + IMP_ENC)
     if thick:
         box(cell, "DUALGATE", x - 0.5, y - 0.5, x + w + 0.5, y + h + 0.5)
-    if wr:
-        # gate: poly lead above the plate; body: both diffusion strips beside the poly
-        box(cell, "POLY", x + 1.0, y + h, x + 2.2, y + h + 1.15)
-        wr.poly_contact(gate, x + 1.6, y + h + 0.8)
-        for sx in (x + 0.2, x + w - 0.8):
-            contacts(cell, sx, y + 0.3, sx + 0.6, y + h - 0.3, enc=0.19)
-            box(cell, "M1", sx, y + 0.3, sx + 0.6, y + h - 0.3)
-            wr.via1(body, sx + 0.3, y + h / 2)
-            wr.terminal(body, sx + 0.3, y + h / 2)
+    # gate: poly lead above the plate; body: both diffusion strips beside the poly
+    box(cell, "POLY", x + 1.0, y + h, x + 2.2, y + h + 1.15)
+    wr.poly_contact(gate, x + 1.6, y + h + 0.8)
+    for sx in (x + 0.2, x + w - 0.8):
+        contacts(cell, sx, y + 0.3, sx + 0.6, y + h - 0.3, enc=0.19)
+        box(cell, "M1", sx, y + 0.3, sx + 0.6, y + h - 0.3)
+        wr.via1(body, sx + 0.3, y + h / 2)
+        wr.terminal(body, sx + 0.3, y + h / 2)
 
 
 # --- cells --------------------------------------------------------------------
@@ -621,10 +604,15 @@ def pick(devs, kind, thick, bulk, names=None, skip=()):
     return out
 
 
+# gpio: core-side pins on Metal2 along the top edge, port order of gpio.spice
+GPIO_CORE_PINS = [(n, 12.0 + i * 10.0, 347.5)
+                  for i, n in enumerate(("A", "OE", "IE", "PU", "PD", "Y"))]
+
+
 def build_gpio():
     c, wr = new_cell("gpio")
     pad_landing(c, wr)
-    devs, _ = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
+    devs = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
     by = {d["name"]: d for d in devs}
     # pad-side clamps (178 um^2 each, spec ESD network): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
@@ -654,9 +642,8 @@ def build_gpio():
         yc = place_group(c, g, yc, kind, False, bulk, wr)
     assert placed == len(devs), (placed, len(devs))
     assert yc < 346, "gpio overflows the cell: %s" % yc
-    # core-side pins on Metal2 along the top edge, port order of gpio.spice
-    for i, n in enumerate(("A", "OE", "IE", "PU", "PD", "Y")):
-        pin(c, n, 12.0 + i * 10.0, 347.5, wr)
+    for n, px, py in GPIO_CORE_PINS:
+        pin(c, n, px, py, wr)
     assert not wr.route(), wr.unrouted
     wr.close_gaps()
     return c
@@ -664,7 +651,7 @@ def build_gpio():
 
 def build_supply(name, rail_dev_net, big_thick):
     c, wr = new_cell(name)
-    devs, _ = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
+    devs = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
     bigs = [d for d in devs if d["model"].startswith(("nfet", "pfet"))]
     caps = [d for d in devs if d["model"].startswith("cap")]
     y = 70.0
@@ -689,7 +676,7 @@ def build_supply(name, rail_dev_net, big_thick):
 
 def build_core_pad():
     c, wr = new_cell("core_pad")
-    devs, _ = parse_spice(os.path.join(ROOT, "design", "core_pad.spice"))
+    devs = parse_spice(os.path.join(ROOT, "design", "core_pad.spice"))
     y = 70.0
     for cp in [d for d in devs if d["model"].startswith("cap")]:
         p = cp["p"]
@@ -764,35 +751,22 @@ def build_ring():
     width = {"filler": SIDE_FILL}
     cellref = {n: layout.cell(n) for n in
                ("gpio", "dvdd_pad", "dvss_pad", "core_pad", "corner", "filler")}
-    # (rotation code, corner placement, cell origin function)
-    rots = [0, 1, 2, 3]  # R0, R90, R180, R270
+    origins = [(0, 0), (total, 0), (total, total), (0, total)]
     gp = 0
-    for s in range(4):
-        r = rots[s]
-        # corner at the start of side s
-        cpos = [(0, 0), (total, 0), (total, total), (0, total)][s]
-        ring_c.insert(pya.CellInstArray(cellref["corner"].cell_index(),
-                                        pya.Trans(r, False, um(cpos[0]), um(cpos[1]))))
+    for rotation, (x, y) in enumerate(origins):  # R0, R90, R180, R270
+        side_tr = pya.Trans(rotation, False, um(x), um(y))
+        ring_c.insert(pya.CellInstArray(cellref["corner"].cell_index(), side_tr))
         t = CORNER
         for n in seq:
             w = width.get(n, PITCH)
-            if s == 0:
-                org = (t, 0)
-            elif s == 1:
-                org = (total, t)
-            elif s == 2:
-                org = (total - t, total)
-            else:
-                org = (0, total - t)
-            tr = pya.Trans(r, False, um(org[0]), um(org[1]))
+            tr = side_tr * pya.Trans(um(t), 0)
             ring_c.insert(pya.CellInstArray(cellref[n].cell_index(), tr))
             if n == "gpio":
                 lbl = "PAD%d" % gp
                 p = tr * pya.Point(um(37.5), um(32.0))
                 ring_c.shapes(LI["M5_LBL"]).insert(pya.Text(lbl, p.x, p.y))
-                for pn, px in zip(("A", "OE", "IE", "PU", "PD", "Y"),
-                                  [12.0 + i * 10.0 for i in range(6)]):
-                    q = tr * pya.Point(um(px), um(347.5))
+                for pn, px, py in GPIO_CORE_PINS:
+                    q = tr * pya.Point(um(px), um(py))
                     ring_c.shapes(LI["M2_LBL"]).insert(
                         pya.Text(pn + str(gp), q.x, q.y))
                 gp += 1
