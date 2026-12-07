@@ -4,12 +4,12 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-04T02:44:34Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T01:07:09Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#213**: chore(loom): resync installed Loom to v0.20.95 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -22,6 +22,8 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#20**: T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell *(held)*
+- **#21**: T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring *(held)*
+- **#48**: T1 item 5 (corner verification): close the two declared ESD gaps (core VDD-VSS rail clamp budget, VDD/DVDD coupling DR) holding item 5 at partial_coverage *(held)*
 - **#61**: gpio-pex: extracted leg errors ngspice_fatal on diode model diode_nd2ps_06v0 (follow-on from PR #60) *(held)*
 
 ## Ready
@@ -52,7 +54,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#213**: chore(loom): resync installed Loom to v0.20.95 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -76,14 +78,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
-| Held, no other bucket | 3 |
+| Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 5 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
