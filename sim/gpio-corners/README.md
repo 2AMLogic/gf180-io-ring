@@ -8,7 +8,7 @@ spec row is relaxed.
 
 ## Cold start
 
-    sim/gpio-corners/run.sh                    # 21 requests -> `klt sim` batch fleet
+    sim/gpio-corners/run.sh                    # 22 requests -> `klt sim` batch fleet
     sim/gpio-corners/run.sh --dry-run          # generate and validate every request; no simulation
     sim/gpio-corners/run.sh --resume RECORD    # resubmit only the requests without a report
     sim/gpio-corners/run.sh --probe            # local, ONE corner per deck (typical, 25 C): debug only
@@ -23,6 +23,10 @@ errored or non-finite measurement. A row that misses its target does not fail th
 the result, and the request's envelope reads `fail`, which keeps item 5 unmet.
 
 Then regenerate `manifests/gf180-io-ring.signoff.json` (see `manifests/README.md`).
+
+In the [2026-10-28 batch record](records/20261028T182957Z/record.md), “DR-0004”
+refers to the clamp budget subsequently accepted as [DR-0008](../../spec/decisions/0008-core-rail-clamp-budget.md).
+The coupling decision kept its original number, [DR-0005](../../spec/decisions/0005-vdd-dvdd-coupling.md).
 
 ## `--probe` records are not evidence
 
@@ -64,6 +68,7 @@ fleet" below): 135 points per row.
 | `pullup_*`, `pulldown_*` | op | the same over the whole grid, report only |
 | `esd_pad` | op | pad clamp diodes in the cell, forward drop at 1.33 A and 1 mA |
 | `esd_rail` | tran, 130 ns | `DVDD`-`DVSS` rail clamp **unpowered**: peak `DVDD` under the pulse |
+| `esd_core_rail` | tran, 130 ns | peak `VDD` of the unpowered core rail clamp against the 4.0 V budget |
 | `esd_rail_release` | tran, 5 us | the same clamp with the rail **powered**: release after the pulse, report only |
 
 ## Conventions and limits
@@ -75,8 +80,12 @@ fleet" below): 135 points per row.
 - **ESD assumptions, not spec rows**: 1.33 A is 2 kV / 1.5 kohm HBM arithmetic and the 3.0 V
   forward-drop budget is the one recorded in `design/README.md`. The spec states no number
   for either. Turn-on (forward drop at 1 mA) is reported without a limit.
-- **Declared gaps** (manifest `spec_rows`): the core `VDD`-`VSS` rail clamp (no spec'd voltage
-  budget for 3.3 V devices) and the `VDD`/`DVDD` coupling (not drawn). They keep item 5 unmet.
+- **Declared gaps** (manifest `spec_rows`): none. DR-0008 gives the core `VDD`-`VSS` clamp a 4.0 V peak budget
+  (an assumption, not a spec row) and the `esd_core_rail` request checks it; DR-0005 retires the
+  `VDD`/`DVDD` coupling as not applicable (argued from the merged substrate, not simulated).
+- **Core rail clamp.** `esd_core_rail`: the same 1.33 A / 10 ns-rise pulse into `VDD` of
+  `core_pad.spice`, peak `VDD` against 4.0 V, at the 15 corners. The clamp is 56 x 100 um via `m=56` and
+  the trigger inverter `pfet` 8 x 50 um, `nfet` 4 x 70 um (DR-0003 Amendment 2).
 - **Rail clamp on the fleet.** `gen_requests.py` always writes the `esd_rail` request: a 1.33 A /
   10 ns-rise pulse into `dvdd_pad.spice`, peak `DVDD` against the 6 V budget (the `*_06v0`
   device class of `design/README.md`; an assumption, not a spec row). Simulated clamp behaviour

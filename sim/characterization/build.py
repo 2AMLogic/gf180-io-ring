@@ -65,6 +65,7 @@ ALIAS = {
     "esd_pad_up": "esd_pad_clamp",
     "esd_pad_dn": "esd_pad_clamp",
     "esd_rail": "esd_rail_clamp",
+    "esd_core_rail": "esd_core_rail_clamp",
 }
 
 #: spine row prefix -> (spec/io-ring.md section, GitHub-style anchor). Navigation only:
@@ -92,7 +93,7 @@ def load_collect(repo):
     spec = importlib.util.spec_from_file_location("gpio_corners_collect", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    for attr in ("ROWS", "CONTEXT", "KEY", "fmt"):
+    for attr in ("ROWS", "CONTEXT", "KEY", "fmt", "measurement_row"):
         if not hasattr(mod, attr):
             fail(f"sim/gpio-corners/collect.py no longer exports {attr}")
     return mod
@@ -118,18 +119,6 @@ def spec_section(row_id):
         if row_id.startswith(prefix):
             return {"section": section[0], "anchor": section[1]}
     raise AssertionError("SPEC_SECTIONS must end with a catch-all")
-
-
-def mode_of(stem):
-    """Supply mode carried by a request stem, exactly as collect.py derives it."""
-    return "3v3" if "3v3" in stem else ("-" if stem.startswith("esd") else "5v")
-
-
-def derived_id(stem, base, rows_table):
-    """(request stem, measurement base name) -> the row id collect.py would emit."""
-    rid = rows_table[base][0]
-    mode = mode_of(stem)
-    return rid if mode == "-" else f"{rid}_{mode}"
 
 
 def rel_margin(value, limits):
@@ -176,7 +165,7 @@ def temp_key(label):
 
 
 def measurements_of(repo, relpath, cited_rows, collect):
-    """Yield (cited_row, base, measurement) for every limited measurement we can place.
+    """Return (cited_row, label, unit, measurement) for every limited measurement we can place.
 
     A measurement whose base name is unknown to both `ROWS` and `CONTEXT` is a hard
     error: it is a new measurement nobody has mapped to a spec row, and dropping it
@@ -202,10 +191,10 @@ def measurements_of(repo, relpath, cited_rows, collect):
         if not hard_limits(m.get("limits")):
             fail(f"{relpath}: measurement {name!r} maps to a spec row but declares no "
                  f"min/max limit, so no verdict can be read from it")
-        did = derived_id(stem, base, collect.ROWS)
+        did, label, unit = collect.measurement_row(stem, base)
         for cand in (did, ALIAS.get(did)):
             if cand is not None and cand in cited_rows:
-                placed.append((cand, base, m))
+                placed.append((cand, label, unit, m))
                 break
         else:
             unbound.append((did, base, m))
@@ -214,7 +203,7 @@ def measurements_of(repo, relpath, cited_rows, collect):
     # measurements onto such a row would render them against the orphan row's limits
     # at exit 0 -- one clamp's forward drop reported as another clamp's -- so an
     # unresolvable join is always refused, never guessed at.
-    reached = {row for row, _, _ in placed}
+    reached = {row for row, _, _, _ in placed}
     orphan_rows = [r for r in cited_rows if r not in reached]
     if orphan_rows and unbound:
         fail(f"{relpath}: cited for {orphan_rows} but no measurement resolves to any of "
@@ -234,8 +223,8 @@ def corner_cell(repo, citations, collect):
         relpath = cit.get("file")
         if not relpath:
             fail(f"{MANIFEST}: an item-{ITEM_CORNER} citation has no 'file'")
-        for cited_row, base, m in measurements_of(repo, relpath, cit.get("rows") or [],
-                                                  collect):
+        for cited_row, label, unit, m in measurements_of(repo, relpath, cit.get("rows") or [],
+                                                         collect):
             spine = ALIAS.get(cited_row, cited_row)
             worst = m.get("worst_case") or {}
             value = worst.get("value")
@@ -243,10 +232,9 @@ def corner_cell(repo, citations, collect):
                 fail(f"{relpath}: measurement {m['name']!r} has no finite worst_case.value")
             limits = hard_limits(m.get("limits"))
             contributions.setdefault(spine, []).append({
-                "base": base,
                 "measurement": m["name"],
-                "unit": m.get("unit") or collect.ROWS[base][2],
-                "label": collect.ROWS[base][1],
+                "unit": m.get("unit") or unit,
+                "label": label,
                 "limits": limits,
                 "value": value,
                 "binding_corner": worst.get("corner_id"),
@@ -288,8 +276,8 @@ def mc_cell(repo, citations, collect):
         relpath = cit.get("file")
         if not relpath:
             fail(f"{MANIFEST}: an item-{ITEM_MC} citation has no 'file'")
-        for cited_row, base, m in measurements_of(repo, relpath, cit.get("rows") or [],
-                                                  collect):
+        for cited_row, _, unit, m in measurements_of(repo, relpath, cit.get("rows") or [],
+                                                     collect):
             spine = ALIAS.get(cited_row, cited_row)
             emp = ((m.get("yield") or {}).get("empirical")) or {}
             low = (emp.get("confidence_interval") or {}).get("low")
@@ -303,7 +291,7 @@ def mc_cell(repo, citations, collect):
                      f"the conditions behind its yield are unknown")
             contributions.setdefault(spine, []).append({
                 "measurement": m["name"],
-                "unit": m.get("unit") or collect.ROWS[base][2],
+                "unit": m.get("unit") or unit,
                 "limits": hard_limits(m.get("limits")),
                 "target_yield": (m.get("limits") or {}).get("target_yield"),
                 "estimate": emp["estimate"],
@@ -383,8 +371,6 @@ def build(repo, collect=None):
         gap = entry.get("gap")
         corner, mc = corners.get(rid), mcs.get(rid)
         if gap:
-            # A declared gap is read from the manifest, never hard-coded here: #48 /
-            # PR #50 is in flight to close both of the current ones.
             status = "no_evidence"
         elif corner is None and mc is None:
             status = "no_evidence"

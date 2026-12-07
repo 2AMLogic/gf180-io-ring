@@ -8,15 +8,18 @@ open-source xschem + ngspice flow.
 
 **Status: all ring cells drawn and rule-clean; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
-grades 8 of the 11 tier-1 items `met`: design sources (1), layout (2), DRC (3), LVS (4),
-Monte Carlo (6), testbenches (9), repo hygiene (10) and structural power delivery (11).
+grades 9 of the 11 tier-1 items `met`: design sources (1), layout (2), DRC (3), LVS (4),
+corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and structural power delivery (11).
 `layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
-corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`. Open:
+corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
 
-- **Item 5, corner verification: `partial_coverage`.** The GPIO rows are cited; two declared
-  ESD gaps remain, the core `VDD`-`VSS` rail clamp (not simulated, no voltage budget in the spec)
-  and the `VDD`/`DVDD` cross-domain coupling (not drawn yet), both tracked in #48. The rail clamp
-  release after the pulse (#45) is a related open evaluation, not a declared gap.
+The core clamp peaked at 3.881 V across 15 simulated corners against the 4.0 V budget
+in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md).
+[DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
+coupling on the basis of the shared substrate. The cross-domain path has no simulation.
+
+Open items:
+
 - **Item 7, post-layout verification: `no_evidence`.** A local probe produced numeric GPIO
   deltas at one corner. The PEX generator produces all 19 GPIO grid requests and excludes
   the supply-pad decks. The fleet configuration pins klt 0.9.2. The fleet plans to deploy
@@ -104,8 +107,8 @@ and that the layout satisfies the ESD and latch-up rules — nothing more.
 Maturity ladder: porting plan recorded → spec ratified → GPIO cell simulated
 across PVT → cells DRC/LVS-clean → ring assembled, DRC/LVS/ERC-clean →
 shuttle seat → measured silicon. **Current position: ring assembled and DRC/LVS/ERC-clean
-(items 2 to 4 and 11 `met`); GPIO simulated across PVT with item 5 at `partial_coverage` (open
-ESD gaps, both in #48); post-layout (item 7) and characterization (item 8) evidence open; no shuttle
+(items 2 to 4 and 11 `met`); corner verification (item 5) `met`. Post-layout (item 7) and
+characterization (item 8) evidence open; no shuttle
 seat, no silicon.**
 
 ## Reproduce
@@ -118,7 +121,7 @@ dispatch worker the multi-corner grids go to the batch fleet.
 sim/smoke/run.sh                      # model smoke bench; --bad-model-path is its negative control
 sim/esd_clamp/run.sh                  # pad-clamp diode sizing; --bad-model-path is its negative control
 sim/gpio-bi_t/run.sh                  # foundry bi_t vs targets; --dry-run validates without simulating
-sim/gpio-corners/run.sh               # item 5: 19 requests -> `klt sim` batch fleet
+sim/gpio-corners/run.sh               # item 5: 22 requests -> `klt sim` batch fleet
 sim/gpio-corners/run.sh --dry-run     # generate and validate every request; no simulation
 sim/gpio-corners/run.sh --probe       # local, ONE corner per deck: debug only
 sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `klt sim --backend batch`

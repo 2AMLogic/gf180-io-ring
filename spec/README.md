@@ -12,10 +12,12 @@ Decision records:
 
 - [DR-0001](decisions/0001-esd-structure-from-gf180-tmds-tx.md): ESD structure from `gf180-tmds-tx` (partial adopt)
 - [DR-0002](decisions/0002-pvt-corner-set.md): PVT corner set and the thick-oxide corner limitation
-- [DR-0003](decisions/0003-rail-clamp-devices.md): rail-clamp devices for `DVDD`/`DVSS` and the core rails (Amendment 1: transient sizing)
+- [DR-0003](decisions/0003-rail-clamp-devices.md): rail-clamp devices for `DVDD`/`DVSS` and the core rails (Amendments 1 and 2 size the I/O and core rail clamps)
 - [DR-0004](decisions/0004-pex-merged-dvss-vss.md): `DVSS` and `VSS` are one extracted net; pex ties the declared pins
-- [DR-0006](decisions/0006-powered-rail-transient-duty.md): duty and peak budget for a transient on a powered `DVDD` rail (DR-0005 is reserved by open PR #50)
+- [DR-0005](decisions/0005-vdd-dvdd-coupling.md): no dedicated `VDD`/`DVDD` coupling in the shared-substrate ring
+- [DR-0006](decisions/0006-powered-rail-transient-duty.md): duty and peak budget for a transient on a powered `DVDD` rail
 - [DR-0007](decisions/0007-klayout-version-range-for-layout-regen.md): tolerated KLayout version range (`0.28.16`–`0.30.12`) and write guard for layout regeneration
+- [DR-0008](decisions/0008-core-rail-clamp-budget.md): 4.0 V peak budget for the unpowered core rail clamp
 
 Rows marked `pending: sky130-io-ring#2` wait on the origin; when it ratifies, a
 decision record updates them. Spec changes go through a decision record.

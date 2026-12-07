@@ -10,7 +10,8 @@ output: the machine-readable gap-to-T1 checklist.
   pinned to the cited artifact's `content_hash`. Item 1 cites
   `evidence/item1.json`, item 2 cites `evidence/item2.json`, item 3 cites
   `evidence/item3/io_ring.json`, item 4 cites `evidence/item4/io_ring.json`, item 9 cites `evidence/item9.json`, item 10 cites
-  `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report; every other item is still `unmet` / `no_evidence`.
+  `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report. Items 5 and 6 cite the corner and Monte Carlo envelopes
+  described below. Items 7 and 8 still have no cited evidence.
 - **`evidence/item1.json`**: the item-1 attestation envelope, produced from
   `design/item1-inventory.json` (`klt signoff --attest 1`, needs `klt` >= 0.8.0,
   hence the pin). Regenerate it whenever a design source or netlist changes; see

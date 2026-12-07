@@ -44,7 +44,7 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332`) has
+  (`sha256:2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904`) has
   recorded byte-identical reproductions under KLayout `0.28.16` (original
   producer) and `0.30.12`. Intermediate releases in the tolerated range have no
   recorded reproduction unless run and recorded against the stream hash.
@@ -71,7 +71,9 @@ filler; same mix as `design/io_ring.sch`). Cell and pin names follow
 
 `m=` copies of a device are drawn as separate devices (`klt lvs` expands `m` into unit
 devices). The `DVDD`/`DVSS` pad clamp is 48 such copies in rows of 2 + 2 with a shared
-P+ tap bar between the pairs, so every NCOMP stays within the 5/6 V tap distance.
+P+ tap bar between the pairs, so every NCOMP stays within the 5/6 V tap distance. The
+core-supply pad clamp is 56 copies drawn the same way (3.3 V devices, no ESD marker); its
+rows fit under the generator's 346 µm limit (an assertion in `build_core_pad`).
 
 ## Wiring
 
