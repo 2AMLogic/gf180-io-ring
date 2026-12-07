@@ -109,17 +109,17 @@ fleet). The budget is the 4.0 V design assumption accepted in DR-0008.
 3. **Why this size.** As in Amendment 1, width alone does not meet the budget; the
    inverter drive matters as much. Where the peak falls depends on temperature. At
    -40 °C it falls at the end of the 10 ns rise, before the gate is driven (`ss`:
-   `v_peak` 3.205 V, `v_end` 3.035 V). At 125 °C, including the binding `ss`/125 °C
-   corner, `v_peak` - `v_end` is at most 0.011 V (3.881 V vs 3.870 V), so the binding
-   corner is set by the clamp on-resistance on the plateau, Ron(T), not by the edge
-   transient. The 0.12 V margin is therefore a hot-corner Ron figure. Self-heating is
-   not modelled (about 5 W for 100 ns at that corner). Host probes at `ss`/125 °C (not records) peaked at 4.2 V (4800 µm, inverter
+   `v_peak` 3.205 V, `v_end` 3.035 V). At 125 °C the largest difference between
+   `v_peak` and `v_end` is 0.01124 V, at `ss` (3.88147 V and 3.87023 V).
+   The clamp on-resistance on the plateau, Ron(T), sets the 0.12 V margin at
+   this corner. The simulation omits self-heating despite about 5 W of clamp
+   dissipation for 100 ns. Host probes at `ss`/125 °C (not records) peaked at 4.2 V (4800 µm, inverter
    `pfet` 200 µm and `nfet` 160 µm), 4.4 V (6400 µm, the same inverter) and 3.6 V (6400 µm,
    inverter `pfet` 400 µm and `nfet` 320 µm). The peak is not monotone in clamp width. 5600 µm is
    the largest clamp group the 350 µm cell holds: 64 copies overflow `build_core_pad`'s
    346 µm limit, and the inverter `nfet` was made 14-finger so 56 copies fit.
 4. **Result (simulated clamp behaviour, not a rating).** Peak `VDD` under the 1.33 A /
-   10 ns-rise pulse is at most 3.88 V (`ss`/125 °C, worst of 15) against the 4.0 V
+   10 ns-rise pulse reaches 3.88147 V (`ss`/125 °C, worst of 15) against the 4.0 V
    budget, 15/15 corners within it. `v_end` (`VDD` at 110 ns, inside the 100 ns plateau)
    is 2.75–3.87 V. The margin to the budget at the binding corner is 0.12 V, so a budget
    below about 3.9 V would send the clamp back for another resize. **Not evaluated:**

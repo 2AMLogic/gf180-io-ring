@@ -1,7 +1,12 @@
 # DR-0008: Peak-voltage budget for the core `VDD`↔`VSS` rail clamp
 
-**Status: Accepted.** The operator ratified this decision in attended round
+**Status: Accepted.** The operator chose the 4.0 V budget in round
 `20261206-r27`, Q18, option `a`. [Ruling on PR #50](https://github.com/2AMLogic/gf180-io-ring/pull/50#issuecomment-7473369774)
+
+This decision is ratified on merge only if the independent EE reviewer has approved
+DR-0003 Amendment 2’s hot-corner explanation at the commit being merged. The earlier
+market assessment stands. If the ratification procedure requires a market key on that
+commit, renew it before merge. [EE recheck scope](https://github.com/2AMLogic/gf180-io-ring/pull/50#issuecomment-6637360770)
 
 The proposal was numbered DR-0004 at ratification. That number now identifies the
 merged-ground PEX decision on `main`.

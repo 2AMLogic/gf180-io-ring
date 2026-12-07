@@ -40,8 +40,8 @@ in `io_ring`, where it is compared (as an empty circuit).
    request ... not independently verified". The netlists are not edited. The
    same compare **without** the hint is committed in `manifests/evidence/item4/raw/`:
    `corner`, `dvdd_pad`, `dvss_pad`, `core_pad` are `match` there too, but
-   `gpio` is `mismatch` (52 entries: 34 `device.unmatched`, 9 `net.merged`, 8
-   `net.split`, 1 `topology`) and `io_ring` is `mismatch` (2763 entries). That
+   `gpio` is `mismatch` (56 entries: 38 `device.unmatched`, 9 `net.merged`, 8
+   `net.split`, 1 `topology`) and `io_ring` is `mismatch` (9947 entries). That
    is the substrate short, not a wiring error: it is an honest consequence of
    the drawing, and whether the design should isolate the domains is a design
    decision for the spec, not something this item decides.
