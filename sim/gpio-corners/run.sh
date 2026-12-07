@@ -98,11 +98,17 @@ while read -r stem; do
   case "$RC" in 0|3|4) ;; *) SUBRC=1; echo "gpio-corners: submit failed for $stem (see $OUT/klt-sim-$stem.stderr); not falling back to local" >&2 ;; esac
 done < "$OUT/requests.list"
 
+# DUT list from the requests this record actually holds (a --resume keeps the original requests.list):
+# esd_core_rail -> core_pad, esd_rail* -> dvdd_pad, every other deck -> gpio.
+DUTS=""
+grep -qvE '^esd_(core_)?rail' "$OUT/requests.list" && DUTS="\`design/gpio.spice\`"
+grep -qE '^esd_rail' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/dvdd_pad.spice\`"
+grep -qE '^esd_core_rail' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/core_pad.spice\`"
 { echo "- date (UTC): $STAMP"
   echo "- open_pdks revision (pinned, sim/toolchain.json): \`$OPEN_PDKS\`, variant \`$VARIANT\`"
   echo "- ngspice on the submitting host: \`$NGSPICE_VERSION\` (the fleet's own is per request below)"
   echo "- klt client: \`$($KLT_CLIENT --version 2>&1 | tail -1)\`; backend: batch (one \`klt sim\` request at a time)"
-  echo "- repo commit: \`$(git -C "$REPO" rev-parse HEAD 2>/dev/null)\`; DUT: \`design/gpio.spice\`, \`design/dvdd_pad.spice\`, \`design/core_pad.spice\`"
+  echo "- repo commit: \`$(git -C "$REPO" rev-parse HEAD 2>/dev/null)\`; DUT: $DUTS"
   echo "- models staged with each job (\`stage_model_inputs\`): the pinned revision's sm141064.ngspice"
 } > "$OUT/meta.txt"
 

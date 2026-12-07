@@ -23,7 +23,7 @@ deck `gf180mcu`), reference the item-1 netlist `design/<cell>.spice` unedited,
 | `core_pad` | `manifests/evidence/item4/core_pad.json` | `match` | 4 |
 | `corner` | `manifests/evidence/item4/corner.json` | `match` | 4 |
 
-`io_ring` compares 267 nets and 1296 devices, all matched. The manifest cites
+`io_ring` compares 267 nets and 7504 devices, all matched. The manifest cites
 the `io_ring` report; the others are per-cell evidence. `filler` (and the
 unplaced `filler_5`, `filler_1`) has no devices or nets, so the layout netlist
 has no circuit for it and `klt lvs` cannot take it as a top; it is instantiated

@@ -204,6 +204,11 @@ def main():
                 "corner: typical, 25 C, nominal `DVDD`, `VDD` 3.3 V). Pins not named by a deck "
                 "are 0; core-side inputs swing 0..`VDD`. Diode, resistor and MOS-capacitor "
                 "sections follow typical/ff/ss; fs and sf use typical passives.")
+    when = lambda cond, *items: items if cond else ()
+    # what this record's request list actually simulated (a --resume keeps the original list)
+    has_rail = "esd_rail" in stems
+    has_core = "esd_core_rail" in stems
+    has_rel = any(x.startswith("esd_rail_release") for x in stems)
     md = [title, "", lead, "", open(meta).read().strip(), "",
           "## Known limitation (quoted from spec/io-ring.md, section PVT corners; DR-0002)", "",
           "> " + limitation(spec).replace("\n", "\n> "), "",
@@ -231,17 +236,28 @@ def main():
            "forward-drop number; the 3.0 V budget is the assumption recorded in design/README.md "
            "(half the 6.0 V device class) and is not a spec row. Turn-on voltage at 1 mA is reported "
            "(`vf_*_1ma`, results.tsv), without a limit.",
+           *when(has_rail,
            "- **ESD rail clamp (simulated transient).** The `DVDD` pad cell (RC-triggered `nfet_06v0`, "
            "DR-0003 as amended; 48 x 100 um via `m=48`, trigger-inverter `pfet` 10 x 10 um via `m=10`, since one wider instance does not bin on the fleet) is unpowered; a "
            "1.33 A / 10 ns-rise pulse is forced into `DVDD`. The 6 V peak limit is the `*_06v0` device class, "
            "an assumption and not a spec row. Simulated clamp behaviour only: nothing here is an ESD rating.",
+           ),
+           *when(has_core,
            "- **ESD core rail clamp (simulated transient).** The core-supply pad cell (RC-triggered "
            "`nfet_03v3`, DR-0003 as amended twice; 56 x 100 um via `m=56`, trigger inverter `pfet` 8 x 50 um and "
            "`nfet` 4 x 70 um) is unpowered; the same 1.33 A / 10 ns-rise pulse is forced into `VDD`. The 4.0 V "
            "peak limit is the DR-0008 budget: an assumption and not a spec row. Simulated clamp "
            "behaviour only: nothing here is an ESD rating.",
-           "- **No declared gaps.** The `VDD`/`DVDD` coupling is the subject of DR-0005: no "
-           "dedicated cross-domain structure is drawn, so nothing is simulated for it here.",
+           ),
+           *when(not has_core,
+           "- **Core rail clamp: NOT MEASURED in this record.** The request list of this run has no "
+           "`esd_core_rail` deck, so the core `VDD`-`VSS` clamp (`design/core_pad.spice`) has no "
+           "simulated row here and no core-rail peak is reported or implied; the record that carries "
+           "`esd_core_rail` is the one that measures it.",
+           ),
+           "- **No cross-domain structure simulated.** The `VDD`/`DVDD` coupling is the subject of "
+           "DR-0005: no dedicated cross-domain structure is drawn, so nothing is simulated for it here.",
+           *when(has_rel,
            "- **ESD rail clamp release, rail powered (`esd_rail_release`).** The same pad cell and the "
            "same 1.33 A / 10 ns-rise pulse as `esd_rail`, but `DVDD` is held at its nominal 5 V through "
            "a 50 ohm series resistance and the window runs to 5 us, about ten times DR-0003 decision "
@@ -255,9 +271,11 @@ def main():
            "declared bench assumptions (`gen_requests.py`), not spec rows. The current row is the whole "
            "rail's current (clamp plus trigger), not the clamp FET's drain current. Simulated clamp "
            "behaviour only: nothing here is an ESD rating.",
+           ),
            "", "## Open questions for a decision record", "",
            "These are questions this bench raises and cannot answer. None is a limit, none is written "
            "into `spec/`, and nothing below was relaxed to make a row pass.", "",
+           *when(has_rel,
            "- **What counts as release?** `spec/io-ring.md` gives no criterion for the rail clamp after "
            "the pulse: no gate-voltage ceiling, no recovery tolerance on `DVDD`, no quiescent-current "
            "ceiling, and no time by which any of them must hold. The `esd_rail_release_*` rows are "
@@ -269,6 +287,7 @@ def main():
            "stress rows, HBM and CDM, are unpowered handling events) and no ceiling applies until the "
            "operator ratifies a powered-state stress row and sources a number. `esd_rail_release_peak` "
            "is reported without a limit and is not a pass or a failure.",
+           ),
            "- **Latch-up is not fully covered by this bench.** A quiescent rail current back at its "
            "pre-pulse value is evidence the clamp released, not proof that no parasitic structure "
            "latched: the pad-side latch-up and guard-ring rules remain a klt deck gap "
