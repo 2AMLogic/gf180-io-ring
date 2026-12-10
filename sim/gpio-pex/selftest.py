@@ -30,6 +30,7 @@ generator, then adds or breaks one deck. The production selection and rewrite
 path is what executes.
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -166,24 +167,26 @@ def case_bytes(tmp):
     spec = importlib.util.spec_from_file_location("pex_gen", PEX)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    raw = open(os.path.join(DESIGN, "gpio.spice"), "rb").read()
-    first, rest = raw.split(b"\n", 1)
-    hdr_end = rest.index(b"\n")
-    head, tail = rest[:hdr_end], rest[hdr_end:]
+    with open(os.path.join(DESIGN, "gpio.spice"), "rb") as f:
+        raw = f.read().replace(b"\r\n", b"\n")
+    match = re.search(rb"^\.subckt[ \t]+gpio[ \t]+[^\r\n]+", raw, re.I | re.M)
+    if not match:
+        return fail("bytes", "missing .subckt gpio header in design/gpio.spice")
+    head = match.group()
+    before, after = raw[:match.start()], raw[match.end():]
+    want_head = b".subckt gpio " + " ".join(mod.EXTRACTED_PINS).encode()
     problems = []
-    variants = {
-        "blank-line": raw.replace(head + b"\n", head + b"\n\n", 1),
-        "crlf": raw.replace(b"\n", b"\r\n"),
-    }
-    for name, data in variants.items():
+    variants = [
+        ("blank-line", before, b"\n" + after),
+        ("crlf", before.replace(b"\n", b"\r\n"), after.replace(b"\n", b"\r\n")),
+    ]
+    for name, prefix, suffix in variants:
         d = tempfile.mkdtemp(prefix="pex-selftest-bytes-", dir=tmp)
         o = tempfile.mkdtemp(prefix="pex-selftest-bytes-out-", dir=tmp)
-        open(os.path.join(d, "gpio.spice"), "wb").write(data)
+        open(os.path.join(d, "gpio.spice"), "wb").write(prefix + head + suffix)
         mod.write_header_copy(o, d)
         got = open(os.path.join(o, "gpio.spice"), "rb").read()
-        want_head = b".subckt gpio " + " ".join(mod.EXTRACTED_PINS).encode()
-        i = data.index(head)
-        want = data[:i] + want_head + data[i + len(head):]
+        want = prefix + want_head + suffix
         if got != want:
             problems.append(f"{name}: bytes outside the header changed")
     if problems:
@@ -191,7 +194,7 @@ def case_bytes(tmp):
     ok("bytes", "blank line after the header and CRLF endings preserved")
     d = tempfile.mkdtemp(prefix="pex-selftest-cont-", dir=tmp)
     o = tempfile.mkdtemp(prefix="pex-selftest-cont-out-", dir=tmp)
-    open(os.path.join(d, "gpio.spice"), "wb").write(raw.replace(head + b"\n", head + b"\n+ EXTRA\n", 1))
+    open(os.path.join(d, "gpio.spice"), "wb").write(before + head + b"\n+ EXTRA" + after)
     try:
         mod.write_header_copy(o, d)
     except SystemExit as e:

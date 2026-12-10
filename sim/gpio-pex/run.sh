@@ -13,7 +13,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SIM="$(dirname "$HERE")"
 REPO="$(dirname "$SIM")"
 KLT_CLIENT="${KLT_CLIENT:-uvx --from klayout-tools==0.9.0 klt}"
-PINS="A,OE,IE,PU,PD,Y,PAD,DVDD,VDD,DVSS,VSS"
 MODE=run
 case "${1:-}" in "") ;; --probe) MODE=probe ;; *) echo "usage: run.sh [--probe]" >&2; exit 2 ;; esac
 
@@ -26,6 +25,10 @@ REQ="$OUT/requests"; mkdir -p "$REQ" "$OUT/pex"
 EXTRA=""; [ "$MODE" = probe ] && EXTRA="--probe"
 python3 -I "$HERE/gen_requests.py" "$REQ" "$PDK_MODELDIR" "$REPO/design" $EXTRA > "$OUT/requests.list" \
   || { echo "gpio-pex: FAIL: request generation" >&2; exit 1; }
+# klt 0.9.2 emits the extracted subcircuit in --pins order. Use the same
+# positional interface that the generator wrote for the schematic and Xdut.
+PINS=$(sed -n 's/^\.subckt gpio //p' "$REQ/gpio.spice" | tr -d '\r' | tr ' ' ',')
+[ -n "$PINS" ] || { echo "gpio-pex: FAIL: missing generated GPIO header" >&2; exit 1; }
 [ "$MODE" = probe ] && sed -i '/^vol_5v$/!d' "$OUT/requests.list"
 
 BACKEND=batch; [ "$MODE" = probe ] && BACKEND=local
