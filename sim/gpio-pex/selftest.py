@@ -3,7 +3,7 @@
 
     python3 -I sim/gpio-pex/selftest.py
 
-Six cases against a temporary fixture model directory (a design.ngspice with
+Eight cases against a temporary fixture model directory (a design.ngspice with
 one .param card) and the real design/ cells -- no PDK, no ngspice, nothing
 written into the repository:
 
@@ -19,7 +19,10 @@ written into the repository:
      non-zero with the pin-rewrite diagnostic;
   4. a GPIO deck with one Xdut line a node short fails the same way;
   5. the generated gpio.spice declares `.subckt gpio` in the extracted order, has no wrapper
-     (one subcircuit, no Xcore), and matches design/gpio.spice line for line after the header.
+     (one subcircuit, no Xcore), and matches design/gpio.spice line for line after the header;
+  6. the header rewrite leaves every byte outside the header untouched -- a blank line after it
+     survives and CRLF line endings are kept;
+  7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten.
 
 Cases 2-4 drive the production generator unmodified out of a symlink farm
 whose gpio-corners/gen_requests.py is a test double: it runs the real corner
@@ -157,6 +160,47 @@ def case_header(out):
     return ok("header", "extracted-order declaration, no wrapper, body identical to the design")
 
 
+def case_bytes(tmp):
+    """write_header_copy preserves bytes outside the header; refuses a continued header."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pex_gen", PEX)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    raw = open(os.path.join(DESIGN, "gpio.spice"), "rb").read()
+    first, rest = raw.split(b"\n", 1)
+    hdr_end = rest.index(b"\n")
+    head, tail = rest[:hdr_end], rest[hdr_end:]
+    problems = []
+    variants = {
+        "blank-line": raw.replace(head + b"\n", head + b"\n\n", 1),
+        "crlf": raw.replace(b"\n", b"\r\n"),
+    }
+    for name, data in variants.items():
+        d = tempfile.mkdtemp(prefix="pex-selftest-bytes-", dir=tmp)
+        o = tempfile.mkdtemp(prefix="pex-selftest-bytes-out-", dir=tmp)
+        open(os.path.join(d, "gpio.spice"), "wb").write(data)
+        mod.write_header_copy(o, d)
+        got = open(os.path.join(o, "gpio.spice"), "rb").read()
+        want_head = b".subckt gpio " + " ".join(mod.EXTRACTED_PINS).encode()
+        i = data.index(head)
+        want = data[:i] + want_head + data[i + len(head):]
+        if got != want:
+            problems.append(f"{name}: bytes outside the header changed")
+    if problems:
+        return fail("bytes", *problems)
+    ok("bytes", "blank line after the header and CRLF endings preserved")
+    d = tempfile.mkdtemp(prefix="pex-selftest-cont-", dir=tmp)
+    o = tempfile.mkdtemp(prefix="pex-selftest-cont-out-", dir=tmp)
+    open(os.path.join(d, "gpio.spice"), "wb").write(raw.replace(head + b"\n", head + b"\n+ EXTRA\n", 1))
+    try:
+        mod.write_header_copy(o, d)
+    except SystemExit as e:
+        if "continuation" in str(e):
+            return ok("continuation", "continued .subckt card refused")
+        return fail("continuation", f"wrong diagnostic: {e}")
+    return fail("continuation", "continued header accepted")
+
+
 TMP = None
 
 
@@ -178,6 +222,9 @@ def main():
 
         out, proc = run_gen(PEX, model)
         if not case_header(out):
+            return 1
+
+        if not case_bytes(tmp):
             return 1
 
         double = farm(tmp)

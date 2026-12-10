@@ -9,9 +9,10 @@ unchanged: this calls its generator and rewrites each testbench. Two differences
 * `klt pex` swaps exactly one `.include` (the DUT) for the extracted netlist, so the PDK
   switch-parameter include (`design.ngspice`, only `.param` defaults) is inlined into the
   testbench body, which both legs then share.
-* The positional `Xdut` line is rewritten to the extracted pin order, and the copied
-  `gpio.spice` is replaced (in <outdir> only) by a wrapper `gpio` in that order around the
-  unchanged design cell, renamed `gpio_design`. `design/` and the corners generator are untouched.
+* The positional `Xdut` line is rewritten to the extracted pin order, and the `.subckt gpio`
+  header of the copied `gpio.spice` (in <outdir> only) is rewritten to that order: one
+  subcircuit, no wrapper, every byte outside the header the design's own. `design/` and the
+  corners generator are untouched.
 * Decks are selected by what they instantiate, not by name: a request is kept only when its
   generated deck carries the `.include gpio.spice` card (the cell the pex run extracts); a deck
   for any other DUT (the `dvdd_pad` rail clamps `esd_rail` and `esd_rail_release`) is removed
@@ -70,12 +71,18 @@ def write_header_copy(out, designdir):
 
     Only the header card changes; every device line is the design's, byte for byte. The schematic
     body refers to its pins by name, so presenting them in the extracted order needs no wrapper."""
-    text = open(os.path.join(designdir, "gpio.spice")).read()
-    m = re.search(r"^\.subckt\s+gpio\s+(.*?)\s*$", text, flags=re.M | re.I)
+    # newline="" keeps CRLF/blank lines exactly as the design has them; only the header's own
+    # characters (never the line break or what follows) are replaced.
+    with open(os.path.join(designdir, "gpio.spice"), newline="") as f:
+        text = f.read()
+    m = re.search(r"^\.subckt[ \t]+gpio[ \t]+([^\r\n]*?)[ \t]*(?=\r?$)", text, flags=re.M | re.I)
     if not m or m.group(1).split() != DESIGN_PINS:
         sys.exit("gpio-pex: gen_requests: design/gpio.spice pin list is not the expected design order")
+    if re.match(r"\r?\n[ \t]*\+", text[m.end():]):
+        sys.exit("gpio-pex: gen_requests: design/gpio.spice .subckt gpio card has a continuation line; unsupported")
     header = ".subckt gpio " + " ".join(EXTRACTED_PINS)
-    open(os.path.join(out, "gpio.spice"), "w").write(text[:m.start()] + header + text[m.end():])
+    with open(os.path.join(out, "gpio.spice"), "w", newline="") as f:
+        f.write(text[:m.start()] + header + text[m.end():])
 
 
 def main():
