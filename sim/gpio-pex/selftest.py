@@ -178,6 +178,7 @@ def case_bytes(tmp):
     problems = []
     variants = [
         ("blank-line", before, b"\n" + after),
+        ("blank-and-comment", before, b"\n\n* pin note\n" + after),
         ("crlf", before.replace(b"\n", b"\r\n"), after.replace(b"\n", b"\r\n")),
     ]
     for name, prefix, suffix in variants:
@@ -194,14 +195,17 @@ def case_bytes(tmp):
     ok("bytes", "blank line after the header and CRLF endings preserved")
     d = tempfile.mkdtemp(prefix="pex-selftest-cont-", dir=tmp)
     o = tempfile.mkdtemp(prefix="pex-selftest-cont-out-", dir=tmp)
-    open(os.path.join(d, "gpio.spice"), "wb").write(before + head + b"\n+ EXTRA" + after)
-    try:
-        mod.write_header_copy(o, d)
-    except SystemExit as e:
-        if "continuation" in str(e):
-            return ok("continuation", "continued .subckt card refused")
-        return fail("continuation", f"wrong diagnostic: {e}")
-    return fail("continuation", "continued header accepted")
+    for name, gap in [("adjacent", b""), ("blank-line", b"\n"), ("comment", b"\n* pin continuation"),
+                      ("blank-and-comment", b"\n\n* note\n  \n")]:
+        open(os.path.join(d, "gpio.spice"), "wb").write(before + head + gap + b"\n+ EXTRA" + after)
+        try:
+            mod.write_header_copy(o, d)
+        except SystemExit as e:
+            if "continuation" not in str(e):
+                return fail("continuation", f"{name}: wrong diagnostic: {e}")
+            continue
+        return fail("continuation", f"{name}: continued header accepted")
+    return ok("continuation", "continued .subckt card refused (adjacent, across blank and comment lines)")
 
 
 TMP = None

@@ -78,7 +78,8 @@ def write_header_copy(out, designdir):
     m = re.search(r"^\.subckt[ \t]+gpio[ \t]+([^\r\n]*?)[ \t]*(?=\r?$)", text, flags=re.M | re.I)
     if not m or m.group(1).split() != DESIGN_PINS:
         sys.exit("gpio-pex: gen_requests: design/gpio.spice pin list is not the expected design order")
-    if re.match(r"\r?\n[ \t]*\+", text[m.end():]):
+    # A continuation may follow blank or `*` comment lines; the generator only rewrites line one.
+    if re.match(r"(?:\r?\n[ \t]*(?:\*[^\r\n]*)?)*\r?\n[ \t]*\+", text[m.end():]):
         sys.exit("gpio-pex: gen_requests: design/gpio.spice .subckt gpio card has a continuation line; unsupported")
     header = ".subckt gpio " + " ".join(EXTRACTED_PINS)
     with open(os.path.join(out, "gpio.spice"), "w", newline="") as f:
