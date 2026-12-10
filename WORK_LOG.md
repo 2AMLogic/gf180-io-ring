@@ -5,8 +5,20 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-10
+
+- **Issue #217** (closed): Remove the generated schematic-leg wrapper from GPIO PEX
+- **PR #222**: refactor(gpio-pex): replace schematic-leg wrapper with a pin-order header edit
+
+### 2026-12-08
+
+- **PR #221**: chore(loom): resync installed Loom to v0.20.112
+
 ### 2026-12-07
 
+- **PR #220**: chore(loom): resync installed Loom to v0.20.108
+- **PR #218**: chore(loom): resync installed Loom to v0.20.103
+- **Issue #49** (closed): Re-attest T1 item 1 after the core_pad resize (needs an xschem 3.4.7 host)
 - **PR #215**: chore(loom): resync installed Loom to v0.20.101
 
 ### 2026-12-05
