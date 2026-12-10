@@ -17,7 +17,7 @@ gpio.spice` card (the cell the pex run extracts) is kept; a deck for any other D
 rail clamps `esd_rail` and `esd_rail_release`) is removed from the output directory, `.sp` and
 `.json`, so a new non-GPIO deck in the corner generator cannot silently break pex generation. The
 client default is klt 0.9.0 (`run.sh`); `--tie-declared-pins` binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004).
-The generated schematic-leg `gpio.spice` wraps the design cell in the extracted pin order (`EXTRACTED_PINS` in `gen_requests.py`), so klt's positional `Xdut` line matches on both legs; `design/` is untouched.
+The generated schematic-leg `gpio.spice` is the design cell with only its `.subckt gpio` header rewritten to the extracted pin order (`EXTRACTED_PINS` in `gen_requests.py`; no wrapper level, so schematic device paths are the design's own), so klt's positional `Xdut` line matches on both legs; `design/` is untouched.
 Records under `records/` are append-only. Do not edit the layout or netlists from here.
 
 `run.sh` passes `--pdk "$VARIANT"` (the `sim/pdk.json` variant, `gf180mcuD`) next to `--pdk-root`

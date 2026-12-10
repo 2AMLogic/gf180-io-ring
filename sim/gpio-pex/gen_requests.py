@@ -65,15 +65,17 @@ def reorder_xdut(text):
     return text
 
 
-def write_wrapper(out, designdir):
-    """Write <out>/gpio.spice: the design cell as `gpio_design`, wrapped as `gpio` in extracted order."""
+def write_header_copy(out, designdir):
+    """Write <out>/gpio.spice: the design cell with its `.subckt gpio` header in extracted pin order.
+
+    Only the header card changes; every device line is the design's, byte for byte. The schematic
+    body refers to its pins by name, so presenting them in the extracted order needs no wrapper."""
     text = open(os.path.join(designdir, "gpio.spice")).read()
-    text, n = re.subn(r"^\.subckt\s+gpio\s+(.*)$", r".subckt gpio_design \1", text, count=1, flags=re.M | re.I)
-    if not n or " ".join(DESIGN_PINS) not in text:
+    m = re.search(r"^\.subckt\s+gpio\s+(.*?)\s*$", text, flags=re.M | re.I)
+    if not m or m.group(1).split() != DESIGN_PINS:
         sys.exit("gpio-pex: gen_requests: design/gpio.spice pin list is not the expected design order")
-    wrapper = (".subckt gpio " + " ".join(EXTRACTED_PINS) + "\n"
-               "Xcore " + " ".join(DESIGN_PINS) + " gpio_design\n.ends\n")
-    open(os.path.join(out, "gpio.spice"), "w").write(text.rstrip("\n") + "\n\n* pex schematic-leg wrapper: extracted pin order\n" + wrapper)
+    header = ".subckt gpio " + " ".join(EXTRACTED_PINS)
+    open(os.path.join(out, "gpio.spice"), "w").write(text[:m.start()] + header + text[m.end():])
 
 
 def main():
@@ -84,7 +86,7 @@ def main():
     r = subprocess.run([sys.executable, "-I", SRC] + args, capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr)
-    write_wrapper(out, designdir)
+    write_header_copy(out, designdir)
     for stem in r.stdout.split():
         sp = os.path.join(out, stem + ".sp")
         text = open(sp).read()

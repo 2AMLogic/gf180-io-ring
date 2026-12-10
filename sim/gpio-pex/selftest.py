@@ -3,7 +3,7 @@
 
     python3 -I sim/gpio-pex/selftest.py
 
-Five cases against a temporary fixture model directory (a design.ngspice with
+Six cases against a temporary fixture model directory (a design.ngspice with
 one .param card) and the real design/ cells -- no PDK, no ngspice, nothing
 written into the repository:
 
@@ -17,7 +17,9 @@ written into the repository:
      reads the deck's include card, not its name;
   3. a GPIO deck with every Xdut line removed still fails generation, exiting
      non-zero with the pin-rewrite diagnostic;
-  4. a GPIO deck with one Xdut line a node short fails the same way.
+  4. a GPIO deck with one Xdut line a node short fails the same way;
+  5. the generated gpio.spice declares `.subckt gpio` in the extracted order, has no wrapper
+     (one subcircuit, no Xcore), and matches design/gpio.spice line for line after the header.
 
 Cases 2-4 drive the production generator unmodified out of a symlink farm
 whose gpio-corners/gen_requests.py is a test double: it runs the real corner
@@ -138,6 +140,23 @@ def case_refused(label, proc, needle):
     return ok(label, f"refused with rc={proc.returncode}")
 
 
+def case_header(out):
+    gen = open(os.path.join(out, "gpio.spice")).read().splitlines()
+    src = open(os.path.join(DESIGN, "gpio.spice")).read().splitlines()
+    want = ".subckt gpio A DVDD DVSS IE OE PAD PD PU VDD Y VSS"
+    hdr = [i for i, l in enumerate(gen) if l.lower().startswith(".subckt")]
+    problems = []
+    if [gen[i] for i in hdr] != [want]:
+        problems.append(f"subckt declarations {[gen[i] for i in hdr]}, expected [{want!r}]")
+    if any(l.startswith("Xcore") for l in gen):
+        problems.append("wrapper instance Xcore present")
+    if len(gen) != len(src) or any(a != b for j, (a, b) in enumerate(zip(gen, src)) if j not in hdr):
+        problems.append("body differs from design/gpio.spice")
+    if problems:
+        return fail("header", *problems)
+    return ok("header", "extracted-order declaration, no wrapper, body identical to the design")
+
+
 TMP = None
 
 
@@ -155,6 +174,10 @@ def main():
             return 1
         out, proc = run_gen(PEX, model, ["--probe"])
         if not case_generation("probe", proc, out, 15):
+            return 1
+
+        out, proc = run_gen(PEX, model)
+        if not case_header(out):
             return 1
 
         double = farm(tmp)
