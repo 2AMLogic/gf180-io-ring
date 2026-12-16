@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #224**: chore(loom): resync installed Loom to v0.20.125
+
 ### 2026-12-10
 
 - **Issue #217** (closed): Remove the generated schematic-leg wrapper from GPIO PEX
@@ -16,6 +20,8 @@ triage role. Newest first.
 
 ### 2026-12-07
 
+- **Issue #48** (closed): T1 item 5 (corner verification): close the two declared ESD gaps (core VDD-VSS rail clamp budget, VDD/DVDD coupling DR) holding item 5 at partial_coverage
+- **PR #50**: feat: simulate the core VDD-VSS clamp against a proposed budget and propose no VDD/DVDD coupling
 - **PR #220**: chore(loom): resync installed Loom to v0.20.108
 - **PR #218**: chore(loom): resync installed Loom to v0.20.103
 - **Issue #49** (closed): Re-attest T1 item 1 after the core_pad resize (needs an xschem 3.4.7 host)
