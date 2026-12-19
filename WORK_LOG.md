@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ### 2026-12-13
 
 - **PR #224**: chore(loom): resync installed Loom to v0.20.125
@@ -237,10 +241,3 @@ triage role. Newest first.
 - **Issue #4** (closed): Commit a T1 block manifest and a klt signoff CI job (T1 item 10)
 - **PR #7**: ci: add klt signoff manifest, verdict record and freshness check
 
-### 2026-10-17
-
-- **Issue #3** (closed): Pin gf180mcu and ngspice and commit a smoke simulation (T1 item 9 groundwork)
-- **PR #8**: feat(sim): pin gf180mcu toolchain and add model smoke bench
-- **Issue #2** (closed): Draft and ratify the target spec
-- **PR #6**: docs(spec): ratify gf180 I/O ring target spec and porting plan
-- **PR #1**: chore(loom): Install Loom 0.19.1180
