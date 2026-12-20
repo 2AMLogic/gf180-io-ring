@@ -3,11 +3,20 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
-## Entries
-
 ## Archives
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
+
+## Entries
+
+### 2026-12-17
+
+- **PR #229**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #227**: chore(loom): resync installed Loom to v0.20.144
+- **PR #225**: chore(loom): resync installed Loom to v0.20.136
 
 ### 2026-12-13
 
@@ -235,9 +244,4 @@ triage role. Newest first.
 ### 2026-10-21
 
 - **PR #9**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **Issue #4** (closed): Commit a T1 block manifest and a klt signoff CI job (T1 item 10)
-- **PR #7**: ci: add klt signoff manifest, verdict record and freshness check
 
