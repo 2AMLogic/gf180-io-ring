@@ -31,14 +31,17 @@ if not m: fail("ngspice_min_major", "cannot parse ngspice --version")
 if int(m.group(1)) < int(tc["ngspice_min_major"]):
     fail("ngspice_min_major", f"have ngspice-{m.group(1)}, need >= {tc['ngspice_min_major']}")
 home = os.path.expanduser("~")
-roots = list(pdk.get("search_roots", [])) + [os.path.join(home, ".volare"), os.path.join(home, ".ciel")]
+roots = list(pdk.get("search_roots", []))
+if os.environ.get("PDK_ROOT"):
+    roots.append(os.environ["PDK_ROOT"])
+roots += [os.path.join(home, ".volare"), os.path.join(home, ".ciel")]
 rev, var = tc["open_pdks"], pdk["variant"]
 found = None
 for r in roots:
     for sub in ("volare/gf180mcu/versions", "ciel/gf180mcu/versions", "gf180mcu/versions"):
         d = os.path.join(r, sub, rev, var, "libs.tech", "ngspice")
         if os.path.isfile(os.path.join(d, "sm141064.ngspice")):
-            found = d; break
+            found = os.path.realpath(d); break
     if found: break
 if not found:
     fail("open_pdks", f"no libs.tech/ngspice/sm141064.ngspice for revision {rev} variant {var} under {roots}")

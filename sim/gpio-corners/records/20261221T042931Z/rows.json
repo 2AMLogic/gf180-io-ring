@@ -1,0 +1,67 @@
+{
+  "esd_rail_release_dvdd": {
+    "binding_corner": "typical/novdd/-40C",
+    "binding_supply": "",
+    "measurement": "v_dvdd_rel",
+    "points": 15,
+    "points_failing": 0,
+    "request": "esd_rail_release",
+    "row": "esd_rail_release_dvdd",
+    "target": "report only",
+    "unit": "V",
+    "verdict": "n/a",
+    "worst": 4.99999
+  },
+  "esd_rail_release_gate": {
+    "binding_corner": "ss/novdd/125C",
+    "binding_supply": "",
+    "measurement": "v_gate_rel",
+    "points": 15,
+    "points_failing": 0,
+    "request": "esd_rail_release",
+    "row": "esd_rail_release_gate",
+    "target": "report only",
+    "unit": "V",
+    "verdict": "n/a",
+    "worst": 8.74792e-06
+  },
+  "esd_rail_release_gate_peak": {
+    "binding_corner": "sf/novdd/125C",
+    "binding_supply": "",
+    "measurement": "v_gate_pk_pwr",
+    "points": 15,
+    "points_failing": 0,
+    "request": "esd_rail_release",
+    "row": "esd_rail_release_gate_peak",
+    "target": "report only",
+    "unit": "V",
+    "verdict": "n/a",
+    "worst": 3.73475
+  },
+  "esd_rail_release_irail": {
+    "binding_corner": "ff/novdd/125C",
+    "binding_supply": "",
+    "measurement": "i_rail_rel",
+    "points": 15,
+    "points_failing": 0,
+    "request": "esd_rail_release",
+    "row": "esd_rail_release_irail",
+    "target": "report only",
+    "unit": "A",
+    "verdict": "n/a",
+    "worst": 6.45217e-07
+  },
+  "esd_rail_release_peak": {
+    "binding_corner": "fs/novdd/-40C",
+    "binding_supply": "",
+    "measurement": "v_peak_pwr",
+    "points": 15,
+    "points_failing": 0,
+    "request": "esd_rail_release",
+    "row": "esd_rail_release_peak",
+    "target": "report only",
+    "unit": "V",
+    "verdict": "n/a",
+    "worst": 9.10246
+  }
+}

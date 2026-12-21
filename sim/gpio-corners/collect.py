@@ -63,6 +63,34 @@ ROWS_BY_STEM = {
 # Report-only context measurements (no limit, listed in results.tsv and the record)
 CONTEXT = {"voh", "vf_up_1ma", "vf_dn_1ma", "v_end"}
 KEY = re.compile(r"^(?P<base>.+?)(_d(?P<i>\d)v(?P<j>\d))?$")
+# Release assessment of the esd_rail_release rows: declared bench assumptions, NOT spec rows and
+# NOT request limits (the request carries none, so klt grades nothing here and cite.py has no row
+# for it). The spec states no release criterion; these three numbers say what "released" means so
+# each corner gets an outcome instead of a bare number. They are placed by the latched state, which
+# is far away: a clamp held on presents its on-resistance (ohms) to the 5 V / 50 ohm supply, so DVDD
+# collapses toward 0 V, the supply current sits near the 100 mA the series resistor allows and the
+# gate is not back at 0 V. The released state is microvolts, microamps and a rail within microvolts of
+# the supply, so the choice between these numbers is not load-bearing.
+REL_SUPPLY = 5.0     # V: the esd_rail_release deck's supply (gen_requests.py, MODES["5v"] nominal)
+REL_GATE_MAX = 0.5   # V: 10 % of the nominal supply as a bench convention for a low gate
+REL_DVDD_TOL = 0.05  # V: the recovered rail within 1 % of the supply
+REL_IRAIL_MAX = 100e-6  # A: the rail current under 100 uA (quiescent is about 0.3 uA)
+
+
+def release_assessment(points):
+    """Per-corner (corner, gate V, DVDD V, rail current A, released) of the esd_rail_release rows."""
+    by_corner = {}
+    for p in points:
+        if p["stem"].startswith("esd_rail_release"):
+            by_corner.setdefault(p["corner"], {})[p["base"]] = p["value"]
+    out = []
+    for corner in sorted(by_corner):
+        v = by_corner[corner]
+        gate, dvdd, irail = v.get("v_gate_rel"), v.get("v_dvdd_rel"), v.get("i_rail_rel")
+        ok = (all(finite(x) for x in (gate, dvdd, irail)) and gate < REL_GATE_MAX
+              and abs(dvdd - REL_SUPPLY) <= REL_DVDD_TOL and abs(irail) < REL_IRAIL_MAX)
+        out.append((corner, gate, dvdd, irail, ok))
+    return out
 
 
 def measurement_row(stem, base):
@@ -78,6 +106,31 @@ def supply(stem, base, i, j):
     """(DVDD, VDD) of instance (i, j) for the request `stem`."""
     mode = "3v3" if "3v3" in stem else "5v"
     return DVDD[mode][i], VDD_CORE[j]
+
+
+def grid_problems(stem, axes, corners):
+    """Check klt's IDs and coordinates against this deck's process x temperature grid."""
+    # Supply is swept inside the netlist, so every klt corner has the 'novdd' label.
+    expected = {f"{p['name']}/novdd/{t:g}C": (p["name"], t)
+                for p in axes["process"] for t in axes["temperature_c"]}
+    if not expected or len(expected) != len(axes["process"]) * len(axes["temperature_c"]):
+        return [f"{stem}: empty or repeated process/temperature in the requested grid"]
+    problems = []
+    seen = set()
+    for c in corners:
+        cid = c.get("corner_id")
+        if not isinstance(cid, str) or cid not in expected:
+            problems.append(f"{stem}: unexpected corner {cid!r}")
+            continue
+        if cid in seen:
+            problems.append(f"{stem}: duplicate corner {cid}")
+        seen.add(cid)
+        coords = (c.get("process"), c.get("temperature_c"))
+        if coords != expected[cid]:
+            problems.append(f"{stem}: corner {cid} reports {coords}, expected {expected[cid]}")
+    for cid in sorted(expected.keys() - seen):
+        problems.append(f"{stem}: missing corner {cid}")
+    return problems
 
 
 def main():
@@ -96,12 +149,13 @@ def main():
         if "_unreadable" in rep:
             problems.append(f"{stem}: report unreadable: {rep['_unreadable']}")
             continue
-        ncorner = len(req["corners"]["process"]) * len(req["corners"]["temperature_c"])
         names = [m["name"] for m in req["measurements"]]
         limits_of = {m["name"]: m.get("limits") for m in req["measurements"]}
         corners = rep.get("corners") or []
-        if len(corners) != ncorner:
-            problems.append(f"{stem}: {len(corners)} corners, expected {ncorner}")
+        invalid_grid = grid_problems(stem, req["corners"], corners)
+        if invalid_grid:
+            problems.extend(invalid_grid)
+            continue
         remote = (rep.get("environment") or {}).get("remote") or {}
         envs.append((stem, rep.get("status"), remote.get("job_id"), remote.get("runner_klt_version"),
                      (rep.get("environment") or {}).get("engine_version")))
@@ -111,7 +165,12 @@ def main():
                 codes = [d.get("code") for d in c.get("diagnostics", [])]
                 problems.append(f"{stem} {c.get('corner_id')}: status {c.get('status')} {codes}")
                 continue
-            got = {m["name"]: m for m in c.get("measurements", [])}
+            got = {}
+            for m in c.get("measurements", []):
+                name = m["name"]
+                if name in got:
+                    problems.append(f"{stem} {c['corner_id']}: duplicate measurement {name}")
+                got[name] = m
             for n in names:
                 m = got.get(n)
                 if m is None or not finite(m.get("value")):
@@ -176,6 +235,15 @@ def main():
     json.dump(out_rows, open(os.path.join(rec, "rows.json"), "w"), indent=2, sort_keys=True)
     open(os.path.join(rec, "rows.json"), "a").write("\n")
 
+    when = lambda cond, *items: items if cond else ()
+    # what this record's request list actually simulated (a --resume keeps the original list)
+    has_rail = "esd_rail" in stems
+    has_core = "esd_core_rail" in stems
+    has_rel = any(x.startswith("esd_rail_release") for x in stems)
+    has_rail_deck = has_rail or has_core or has_rel
+    has_pad = "esd_pad" in stems
+    has_supply_grid = any(not x.startswith("esd_") and not x.endswith("_nominal") for x in stems)
+    has_nominal = any(x.endswith("_nominal") for x in stems)
     if probe:
         title = ("# gpio cell (design/gpio.spice): ONE-CORNER LOCAL PROBE, not the PVT result")
         lead = ("**This record is a single-corner local debug probe, not evidence.** It is one "
@@ -185,37 +253,47 @@ def main():
                 "PVT result, and `cite.py` refuses it as T1 item 5 evidence. Results are "
                 "measurements, not ratings: no cell is ESD-rated or qualified, and the ESD rows "
                 "below are simulated clamp behaviour only.")
-        grid = ("ONE corner: typical process, 25 C, with all nine (`DVDD`, `VDD`) instances still "
-                "present in the gpio decks, so a gpio row has 9 points and a single-instance ESD "
-                "deck has 1. The full bench is 5 process x -40/25/125 C = 15 corners per request "
-                "(135 points per gpio row); none of that was run here. A probe cannot show "
-                "process or temperature spread, which is where every ESD and timing row of this "
-                "bench is binding, so read every number below as one point of an unmeasured "
-                "distribution.")
+        grid = ("ONE corner: typical process, 25 C. A probe cannot show the process or "
+                "temperature spread of the full 15-corner bench. ")
     else:
-        title = "# gpio cell (design/gpio.spice) versus the ratified GPIO electrical targets"
+        title = ("# gpio cell (design/gpio.spice) versus the ratified GPIO electrical targets"
+                 if has_supply_grid or has_nominal or has_pad
+                 else "# rail clamps (the supply-pad cells) across the DR-0002 PVT set, simulated clamp behaviour")
         lead = ("Pre-silicon simulation of the drawn cell across the DR-0002 PVT set. Results are "
                 "measurements, not ratings: no cell is ESD-rated or qualified, and the ESD rows "
                 "below are simulated clamp behaviour only.")
-        grid = ("Process (typical, ff, ss, fs, sf) x -40/25/125 C = 15 corners per request; `DVDD` "
-                "nominal -10 % / nominal / +10 % (4.5/5/5.5 V in 5 V mode, 2.97/3.3/3.63 V in "
-                "3.3 V mode) crossed with core `VDD` 2.97/3.3/3.63 V, as nine independent DUT "
-                "instances per netlist: 135 points per row (the `*_nominal` requests are one "
-                "corner: typical, 25 C, nominal `DVDD`, `VDD` 3.3 V). Pins not named by a deck "
-                "are 0; core-side inputs swing 0..`VDD`. Diode, resistor and MOS-capacitor "
-                "sections follow typical/ff/ss; fs and sf use typical passives.")
-    when = lambda cond, *items: items if cond else ()
-    # what this record's request list actually simulated (a --resume keeps the original list)
-    has_rail = "esd_rail" in stems
-    has_core = "esd_core_rail" in stems
-    has_rel = any(x.startswith("esd_rail_release") for x in stems)
+        grid = ("Process (typical, ff, ss, fs, sf) x -40/25/125 C = 15 corners per request. "
+                if has_supply_grid or has_pad or has_rail_deck else "")
+    if has_supply_grid:
+        grid += ("`DVDD` nominal -10 % / nominal / +10 % (4.5/5/5.5 V in 5 V mode, "
+                 "2.97/3.3/3.63 V in 3.3 V mode) crossed with core `VDD` 2.97/3.3/3.63 V "
+                 "gives nine GPIO instances per supply-sweep netlist "
+                 f"({9 if probe else 135} points per row). ")
+    if has_nominal:
+        grid += ("The `*_nominal` requests each use one corner (typical, 25 C) and one "
+                 "GPIO instance at nominal `DVDD` and `VDD` 3.3 V. ")
+    if has_pad:
+        grid += ("The `esd_pad` deck uses four unpowered GPIO instances, one per combination "
+                 "of current direction and magnitude (1.33 A or 1 mA). Each measurement has "
+                 "one point per corner. ")
+    if has_rail_deck:
+        decks = "rail-clamp" if has_pad else "`esd_*`"
+        grid += f"The {decks} requests are single-instance decks with one point per corner. "
+    if has_supply_grid:
+        grid += "Pins not named by a deck are 0; core-side inputs swing 0..`VDD`. "
+    if not probe:
+        grid += ("Diode, resistor and MOS-capacitor sections follow typical/ff/ss; fs and sf use "
+                 "typical passives.")
     md = [title, "", lead, "", open(meta).read().strip(), "",
           "## Known limitation (quoted from spec/io-ring.md, section PVT corners; DR-0002)", "",
           "> " + limitation(spec).replace("\n", "\n> "), "",
-          "Every row below therefore moves with supply and temperature, and with process only through "
-          "the 3.3 V devices and the passives; `ff`/`ss` say nothing about 5/6 V process spread, and "
-          "`fs`/`sf` are incomplete corners (`klt pdk corners`).", "",
-          "## Grid", "", grid, "",
+          "**2026-12-21 clarification (DR-0003 Amendment 3).** In the pinned `sm141064.ngspice` "
+          "(`c6d73a35`), the process sections share the 6 V clamp model card `nfet_06v0_t` and "
+          "supply different parameter values. For example, `nfet_06v0_vth0` adds 0 V (typical), "
+          "−0.1298 V (`ff`) or +0.1193 V (`ss`) to the card’s 0.67314 V base threshold parameter. "
+          "The simulations exercise this modeled variation. Its coverage of silicon spread remains "
+          "unverified. The `fs` and `sf` corners use typical passives.", "",
+          "## Grid", "", grid.rstrip(), "",
           "## Per-row verdict", "",
           "A row passes only if every point of the grid is within its target. The binding point is the "
           "one with the least margin (or the extreme value for report-only rows).", "",
@@ -223,6 +301,35 @@ def main():
           "|---|---|---|---|---|---|---|---|---|"]
     for r in md_rows:
         md.append("| " + " | ".join(r) + " |")
+    if has_rel:
+        rel = release_assessment(points)
+        n_ok = sum(1 for r in rel if r[4])
+        md += ["", "## Release assessment (`esd_rail_release`)", "",
+               "**Declared bench assumptions, not spec rows, and not request limits**: the request "
+               "carries none, so `klt` grades nothing here, and this is a simulated release assessment, "
+               "not a ratified limit. The spec states no release criterion; these three numbers say "
+               "what \"released\" means so that each corner gets an outcome instead of a bare number. "
+               "A clamp held on after the pulse presents its on-resistance (ohms) to a 5 V / 50 ohm "
+               "supply: `DVDD` collapses toward 0 V, the supply current sits near the 100 mA the series "
+               "resistor allows, and its gate is not back at 0 V. The released state is microvolts, "
+               "microamps and a rail within microvolts of the supply, so the choice of these numbers "
+               "is not load-bearing (`collect.py`, `REL_*`).", "",
+               f"- clamp gate `v_gate_rel` < {REL_GATE_MAX} V (10 % of the nominal supply). "
+               "This bench convention checks that the gate has returned near ground. Release also "
+               "requires rail recovery and low current.",
+               f"- `DVDD` `v_dvdd_rel` within {REL_DVDD_TOL} V (1 %) of the {REL_SUPPLY:g} V supply",
+               f"- rail current `i_rail_rel` under {REL_IRAIL_MAX * 1e6:g} uA (quiescent is about 0.3 uA)", "",
+               "| Corner | Gate (V) | DVDD (V) | Rail current (A) | Released |",
+               "|---|---|---|---|---|"]
+        for corner, gate, dvdd, irail, ok in rel:
+            g = f"{gate:.4g}" if finite(gate) else "n/a"
+            d = f"{dvdd:.5f}" if finite(dvdd) else "n/a"
+            i = f"{irail:.4g}" if finite(irail) else "n/a"
+            md.append(f"| `{corner}` | {g} | {d} | {i} | {'yes' if ok else '**NO**'} |")
+        md += ["", f"**{n_ok} of {len(rel)} corners released** under these assumptions, read at "
+               "`gen_requests.py`'s `T_REL_MEAS`. Simulated clamp behaviour: a rail current back at its "
+               "quiescent value is evidence that the clamp released, not proof that no parasitic "
+               "structure latched (see the latch-up note below)."]
     md += ["", "## Reading the rows", "",
            "- **Input thresholds.** VIL/VIH use the receiver convention: Vt- >= 0.3*`DVDD` and "
            "Vt+ <= 0.7*`DVDD`, read from a slow PAD ramp up then down at the point where `Y` crosses "
@@ -262,8 +369,9 @@ def main():
            "same 1.33 A / 10 ns-rise pulse as `esd_rail`, but `DVDD` is held at its nominal 5 V through "
            "a 50 ohm series resistance and the window runs to 5 us, about ten times DR-0003 decision "
            "item 1's \"order of 0.5 us\" trigger RC design intent, with the rows read at 4.5 us. This "
-           "is the gap DR-0003 Amendment 1 item 3 records as **Not evaluated** (release after the pulse "
-           "and absence of latching). **Every row of this request is report-only and carries no "
+           "is the gap DR-0003 Amendment 1 item 3 recorded as **Not evaluated** (release after the pulse "
+           "and absence of latching) until DR-0003 Amendment 3. **Every row of this request is "
+           "report-only and carries no "
            "limit**: the spec states no release criterion, and `esd_rail`'s 6 V budget is an assumption "
            "about the *unpowered* deck, so reusing it here would be inventing a limit. The two decks "
            "start from different quiescent states and answer different questions - this one is not a "
@@ -278,9 +386,11 @@ def main():
            *when(has_rel,
            "- **What counts as release?** `spec/io-ring.md` gives no criterion for the rail clamp after "
            "the pulse: no gate-voltage ceiling, no recovery tolerance on `DVDD`, no quiescent-current "
-           "ceiling, and no time by which any of them must hold. The `esd_rail_release_*` rows are "
-           "therefore reported against no target. Turning them into pass/fail rows needs a decision "
-           "record to state the three numbers and the time - that is not this bench's call.",
+           "ceiling, and no time by which any of them must hold. The `esd_rail_release_*` rows "
+           "therefore carry no spec target; the release assessment above applies three declared bench "
+           "assumptions to give each corner an outcome, and is a simulated release assessment, not a "
+           "ratified limit. Turning the rows into pass/fail spec rows needs a decision record to state "
+           "the three numbers and the time - that is not this bench's call.",
            "- **Is a transient on a POWERED rail in the clamp's duty at all, and under what budget?** "
            "DR-0006 (`spec/decisions/0006-powered-rail-transient-duty.md`, ratified) is the record for "
            "this question: a powered-rail transient is outside the ratified clamp duty (the spec's only "
