@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Exercise CLI selection, record reservation, retries and pad reporting without a fleet."""
+"""Exercise the corner runner and collector against recorded results without a fleet."""
+from copy import deepcopy
+import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -24,12 +28,14 @@ def check(root):
     (sim / "gpio_common.py").symlink_to(HERE.parent / "gpio_common.py")
     for name in ("design", "spec"):
         (root / name).symlink_to(HERE.parents[1] / name)
-    (root / "sm141064.ngspice").touch()
-    script(sim / "check_env.sh", """echo "PDK_MODELDIR=$PWD"
-echo OPEN_PDKS=test
-echo VARIANT=test
-echo NGSPICE_VERSION=test
-""")
+    (sim / "check_env.sh").symlink_to(HERE.parent / "check_env.sh")
+    (sim / "pdk.json").write_text(json.dumps({"variant": "gf180mcuD"}))
+    (sim / "toolchain.json").write_text(json.dumps({
+        "open_pdks": "test", "ngspice_min_major": 42, "python_min": "3.9"}))
+    lib = root / "pdk/volare/gf180mcu/versions/test/gf180mcuD/libs.tech/ngspice/sm141064.ngspice"
+    lib.parent.mkdir(parents=True)
+    lib.touch()
+    script(root / "ngspice", "echo ngspice-42\n")
     script(root / "date", "echo 20000101T000000Z\n")
     script(root / "klt", """echo "$*" >> calls
 if [[ $1 == --version ]]; then echo 'klt test'; exit 0; fi
@@ -38,7 +44,7 @@ if [[ -f refusal ]]; then cat refusal >&2; exit 1; fi
 cat "$REPLAY/$(basename "${!#}")"
 """)
     env = dict(os.environ, PATH=f"{root}{os.pathsep}{os.environ['PATH']}", KLT_CLIENT="klt",
-               REPLAY=str(REPLAY), TMPDIR=str(root))
+               REPLAY=str(REPLAY), TMPDIR=str(root), PDK_ROOT="pdk")
 
     def run(*args, status=0):
         proc = subprocess.run([bench / "run.sh", *args], cwd=root, env=env,
@@ -65,6 +71,8 @@ cat "$REPLAY/$(basename "${!#}")"
     run("--only", "esd_pad", status=1)
     record = records / "20000101T000000Z"
     assert (record / "requests.list").read_text() == "esd_pad\n"
+    request = json.loads((record / "requests/esd_pad.json").read_text())
+    assert request["models"]["lib"] == str(lib.resolve())
     assert [p.name for p in (record / "requests").glob("*.json")] == ["esd_pad.json"]
     stderr = "klt-sim-esd_pad.stderr"
     before = {p: p.read_bytes() for p in record.rglob("*") if p.is_file()}
@@ -93,7 +101,46 @@ cat "$REPLAY/$(basename "${!#}")"
     assert "single-instance" not in grid and "nine" not in grid
 
 
+def check_release_grid(root):
+    record = root / "release"
+    shutil.copytree(HERE / "records/20261221T042931Z", record)
+    envelope = record / "klt/esd_rail_release.json"
+    report = json.loads(envelope.read_text())
+    corners = report["corners"]
+    cold, room = corners[:2]
+    assert (cold["corner_id"], room["corner_id"]) == ("typical/novdd/-40C", "typical/novdd/25C")
+
+    def collect():
+        envelope.write_text(json.dumps(report))
+        return subprocess.run([sys.executable, "-I", HERE / "collect.py", record,
+                               HERE.parents[1] / "spec/io-ring.md", record / "meta.txt"],
+                              text=True, capture_output=True)
+
+    passing = deepcopy(cold)
+    gate = next(m for m in cold["measurements"] if m["name"] == "v_gate_rel")
+    gate["value"] = 1.0
+    proc = collect()
+    assert proc.returncode == 0, proc.stderr
+    assert "14 of 15 corners released" in (record / "record.md").read_text()
+
+    corners[1] = passing
+    proc = collect()
+    assert proc.returncode and "duplicate corner typical/novdd/-40C" in proc.stderr, proc.stderr
+    assert "missing corner typical/novdd/25C" in proc.stderr, proc.stderr
+
+    corners[1] = room
+    room["temperature_c"] = -40
+    proc = collect()
+    assert proc.returncode and "typical/novdd/25C" in proc.stderr, proc.stderr
+    room["temperature_c"] = 25
+
+    cold["measurements"].append(next(m for m in passing["measurements"] if m["name"] == "v_gate_rel"))
+    proc = collect()
+    assert proc.returncode and "duplicate measurement v_gate_rel" in proc.stderr, proc.stderr
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         check(Path(tmp))
+        check_release_grid(Path(tmp))
     print("gpio-corners selftest passed")

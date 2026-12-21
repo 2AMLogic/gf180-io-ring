@@ -109,6 +109,31 @@ def supply(stem, base, i, j):
     return DVDD[mode][i], VDD_CORE[j]
 
 
+def grid_problems(stem, axes, corners):
+    """Check klt's IDs and coordinates against this deck's process x temperature grid."""
+    # Supply is swept inside the netlist, so every klt corner has the 'novdd' label.
+    expected = {f"{p['name']}/novdd/{t:g}C": (p["name"], t)
+                for p in axes["process"] for t in axes["temperature_c"]}
+    if not expected or len(expected) != len(axes["process"]) * len(axes["temperature_c"]):
+        return [f"{stem}: empty or repeated process/temperature in the requested grid"]
+    problems = []
+    seen = set()
+    for c in corners:
+        cid = c.get("corner_id")
+        if not isinstance(cid, str) or cid not in expected:
+            problems.append(f"{stem}: unexpected corner {cid!r}")
+            continue
+        if cid in seen:
+            problems.append(f"{stem}: duplicate corner {cid}")
+        seen.add(cid)
+        coords = (c.get("process"), c.get("temperature_c"))
+        if coords != expected[cid]:
+            problems.append(f"{stem}: corner {cid} reports {coords}, expected {expected[cid]}")
+    for cid in sorted(expected.keys() - seen):
+        problems.append(f"{stem}: missing corner {cid}")
+    return problems
+
+
 def main():
     args = sys.argv[1:]
     probe = "--probe" in args
@@ -125,12 +150,13 @@ def main():
         if "_unreadable" in rep:
             problems.append(f"{stem}: report unreadable: {rep['_unreadable']}")
             continue
-        ncorner = len(req["corners"]["process"]) * len(req["corners"]["temperature_c"])
         names = [m["name"] for m in req["measurements"]]
         limits_of = {m["name"]: m.get("limits") for m in req["measurements"]}
         corners = rep.get("corners") or []
-        if len(corners) != ncorner:
-            problems.append(f"{stem}: {len(corners)} corners, expected {ncorner}")
+        invalid_grid = grid_problems(stem, req["corners"], corners)
+        if invalid_grid:
+            problems.extend(invalid_grid)
+            continue
         remote = (rep.get("environment") or {}).get("remote") or {}
         envs.append((stem, rep.get("status"), remote.get("job_id"), remote.get("runner_klt_version"),
                      (rep.get("environment") or {}).get("engine_version")))
@@ -140,7 +166,12 @@ def main():
                 codes = [d.get("code") for d in c.get("diagnostics", [])]
                 problems.append(f"{stem} {c.get('corner_id')}: status {c.get('status')} {codes}")
                 continue
-            got = {m["name"]: m for m in c.get("measurements", [])}
+            got = {}
+            for m in c.get("measurements", []):
+                name = m["name"]
+                if name in got:
+                    problems.append(f"{stem} {c['corner_id']}: duplicate measurement {name}")
+                got[name] = m
             for n in names:
                 m = got.get(n)
                 if m is None or not finite(m.get("value")):

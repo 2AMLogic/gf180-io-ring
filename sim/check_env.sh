@@ -41,7 +41,7 @@ for r in roots:
     for sub in ("volare/gf180mcu/versions", "ciel/gf180mcu/versions", "gf180mcu/versions"):
         d = os.path.join(r, sub, rev, var, "libs.tech", "ngspice")
         if os.path.isfile(os.path.join(d, "sm141064.ngspice")):
-            found = d; break
+            found = os.path.realpath(d); break
     if found: break
 if not found:
     fail("open_pdks", f"no libs.tech/ngspice/sm141064.ngspice for revision {rev} variant {var} under {roots}")
