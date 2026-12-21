@@ -241,7 +241,3 @@ triage role. Newest first.
 - **Issue #11** (closed): sim: pad-clamp diode I-V, leakage and capacitance vs area across PVT to size the ESD pad clamps (HBM design target only)
 - **PR #12**: feat(sim): pad-clamp diode I-V, leakage and capacitance bench with area derivation
 
-### 2026-10-21
-
-- **PR #9**: Bump Repo Skills 0.24.3 -> 0.24.7
-
