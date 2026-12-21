@@ -264,10 +264,12 @@ def esd_rail_release_netlist(modeldir):
     device syntax two subckts deep.
 
     No measurement carries `limits`. The three release measurements have no criterion in
-    `spec/io-ring.md` to carry one; the two peak measurements are reported because a record that
-    showed only a clean release would be misleading evidence, and the 6 V budget that `esd_rail`
-    carries is an assumption about the UNPOWERED deck, so applying it here would be inventing a
-    limit. Both are open questions for a decision record (see collect.py's record text).
+    `spec/io-ring.md` to carry one; `collect.py` instead assesses each corner against three declared
+    bench assumptions (its `REL_*`), which are not limits and not spec rows. The two peak
+    measurements are reported because a record that showed only a clean release would be misleading
+    evidence, and the 6 V budget that `esd_rail` carries is an assumption about the UNPOWERED deck,
+    so applying it here would be inventing a limit. Both are open questions for a decision record
+    (see collect.py's record text).
     """
     dvdd = MODES["5v"]["dvdd"][1]
     lines = header("esd_rail_release", "-",

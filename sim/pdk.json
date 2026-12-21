@@ -6,7 +6,11 @@
     "libs.tech/ngspice at all.",
     "  variant       gf180mcu flavor directory.",
     "  search_roots  extra directories that CONTAIN a volare tree",
-    "                (<root>/volare/gf180mcu/versions/<rev>/<variant>), tried first."
+    "                (<root>/volare/gf180mcu/versions/<rev>/<variant>), tried first.",
+    "  PDK_ROOT      env var naming a store root (what volare, ciel and klt read),",
+    "                tried after search_roots and before ~/.volare and ~/.ciel, so a",
+    "                worker whose provisioned stores lack the pinned revision can point",
+    "                at a throwaway install of it. The revision is still required exactly."
   ],
   "variant": "gf180mcuD",
   "search_roots": []

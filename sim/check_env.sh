@@ -31,7 +31,10 @@ if not m: fail("ngspice_min_major", "cannot parse ngspice --version")
 if int(m.group(1)) < int(tc["ngspice_min_major"]):
     fail("ngspice_min_major", f"have ngspice-{m.group(1)}, need >= {tc['ngspice_min_major']}")
 home = os.path.expanduser("~")
-roots = list(pdk.get("search_roots", [])) + [os.path.join(home, ".volare"), os.path.join(home, ".ciel")]
+roots = list(pdk.get("search_roots", []))
+if os.environ.get("PDK_ROOT"):
+    roots.append(os.environ["PDK_ROOT"])
+roots += [os.path.join(home, ".volare"), os.path.join(home, ".ciel")]
 rev, var = tc["open_pdks"], pdk["variant"]
 found = None
 for r in roots:
