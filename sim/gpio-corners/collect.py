@@ -210,7 +210,10 @@ def main():
     has_rail = "esd_rail" in stems
     has_core = "esd_core_rail" in stems
     has_rel = any(x.startswith("esd_rail_release") for x in stems)
-    gpio_decks = [x for x in stems if not x.startswith("esd_")]
+    has_rail_deck = has_rail or has_core or has_rel
+    has_pad = "esd_pad" in stems
+    has_supply_grid = any(not x.startswith("esd_") and not x.endswith("_nominal") for x in stems)
+    has_nominal = any(x.endswith("_nominal") for x in stems)
     if probe:
         title = ("# gpio cell (design/gpio.spice): ONE-CORNER LOCAL PROBE, not the PVT result")
         lead = ("**This record is a single-corner local debug probe, not evidence.** It is one "
@@ -220,35 +223,44 @@ def main():
                 "PVT result, and `cite.py` refuses it as T1 item 5 evidence. Results are "
                 "measurements, not ratings: no cell is ESD-rated or qualified, and the ESD rows "
                 "below are simulated clamp behaviour only.")
-        grid = ("ONE corner: typical process, 25 C, with all nine (`DVDD`, `VDD`) instances still "
-                "present in the gpio decks, so a gpio row has 9 points and a single-instance ESD "
-                "deck has 1. The full bench is 5 process x -40/25/125 C = 15 corners per request "
-                "(135 points per gpio row); none of that was run here. A probe cannot show "
-                "process or temperature spread, which is where every ESD and timing row of this "
-                "bench is binding, so read every number below as one point of an unmeasured "
-                "distribution.")
+        grid = ("ONE corner: typical process, 25 C. A probe cannot show the process or "
+                "temperature spread of the full 15-corner bench. ")
     else:
-        title = ("# gpio cell (design/gpio.spice) versus the ratified GPIO electrical targets" if gpio_decks
+        title = ("# gpio cell (design/gpio.spice) versus the ratified GPIO electrical targets"
+                 if has_supply_grid or has_nominal or has_pad
                  else "# rail clamps (the supply-pad cells) across the DR-0002 PVT set, simulated clamp behaviour")
         lead = ("Pre-silicon simulation of the drawn cell across the DR-0002 PVT set. Results are "
                 "measurements, not ratings: no cell is ESD-rated or qualified, and the ESD rows "
                 "below are simulated clamp behaviour only.")
         grid = ("Process (typical, ff, ss, fs, sf) x -40/25/125 C = 15 corners per request. "
-                + ("`DVDD` nominal -10 % / nominal / +10 % (4.5/5/5.5 V in 5 V mode, 2.97/3.3/3.63 V in "
-                   "3.3 V mode) crossed with core `VDD` 2.97/3.3/3.63 V, as nine independent DUT "
-                   "instances per netlist: 135 points per gpio row (the `*_nominal` requests are one "
-                   "corner: typical, 25 C, nominal `DVDD`, `VDD` 3.3 V). " if gpio_decks else "")
-                + "The `esd_*` requests are single-instance decks with one point per corner. "
-                + ("Pins not named by a deck are 0; core-side inputs swing 0..`VDD`. " if gpio_decks else "")
-                + "Diode, resistor and MOS-capacitor sections follow typical/ff/ss; fs and sf use "
-                "typical passives.")
+                if has_supply_grid or has_pad or has_rail_deck else "")
+    if has_supply_grid:
+        grid += ("`DVDD` nominal -10 % / nominal / +10 % (4.5/5/5.5 V in 5 V mode, "
+                 "2.97/3.3/3.63 V in 3.3 V mode) crossed with core `VDD` 2.97/3.3/3.63 V "
+                 "gives nine GPIO instances per supply-sweep netlist "
+                 f"({9 if probe else 135} points per row). ")
+    if has_nominal:
+        grid += ("The `*_nominal` requests each use one corner (typical, 25 C) and one "
+                 "GPIO instance at nominal `DVDD` and `VDD` 3.3 V. ")
+    if has_pad:
+        grid += ("The `esd_pad` deck uses four unpowered GPIO instances, one per combination "
+                 "of current direction and magnitude (1.33 A or 1 mA). Each measurement has "
+                 "one point per corner. ")
+    if has_rail_deck:
+        decks = "rail-clamp" if has_pad else "`esd_*`"
+        grid += f"The {decks} requests are single-instance decks with one point per corner. "
+    if has_supply_grid:
+        grid += "Pins not named by a deck are 0; core-side inputs swing 0..`VDD`. "
+    if not probe:
+        grid += ("Diode, resistor and MOS-capacitor sections follow typical/ff/ss; fs and sf use "
+                 "typical passives.")
     md = [title, "", lead, "", open(meta).read().strip(), "",
           "## Known limitation (quoted from spec/io-ring.md, section PVT corners; DR-0002)", "",
           "> " + limitation(spec).replace("\n", "\n> "), "",
           "Every row below therefore moves with supply and temperature, and with process only through "
           "the 3.3 V devices and the passives; `ff`/`ss` say nothing about 5/6 V process spread, and "
           "`fs`/`sf` are incomplete corners (`klt pdk corners`).", "",
-          "## Grid", "", grid, "",
+          "## Grid", "", grid.rstrip(), "",
           "## Per-row verdict", "",
           "A row passes only if every point of the grid is within its target. The binding point is the "
           "one with the least margin (or the extreme value for report-only rows).", "",

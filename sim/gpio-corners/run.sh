@@ -24,41 +24,60 @@ KLT_CLIENT="${KLT_CLIENT:-uvx --from klayout-tools==0.10.0 klt}"
 # it on the runner, whose PDK is the image's and not the pinned tree, so it is removed from every klt
 # call that stages the pinned models; the include is then staged like any other external file.
 NO_PDK_ROOT=(env -u PDK_ROOT)
-MODE=run
-case "${1:-}" in
-  "") ;;
-  --dry-run) MODE=dry ;;
-  --only) MODE=run; ONLY="${2:-}"; [ -n "$ONLY" ] || { echo "gpio-corners: usage: --only needs a request name" >&2; exit 2; } ;;
-  --probe) MODE=probe ;;
-  --resume) MODE=resume; RESUME_DIR="${2:-}"
-            [ -d "$RESUME_DIR/requests" ] || { echo "gpio-corners: usage: --resume needs an existing record dir" >&2; exit 2; } ;;
-  *) echo "usage: run.sh [--only STEM | --dry-run | --probe | --resume RECORD_DIR]" >&2; exit 2 ;;
+usage() {
+  echo "usage: run.sh [--only STEM | --dry-run | --probe | --resume RECORD_DIR]" >&2
+  exit 2
+}
+ONLY=""
+case "$#:${1:-}" in
+  0:) MODE=run ;;
+  1:--dry-run) MODE=dry ;;
+  1:--probe) MODE=probe ;;
+  2:--only)
+    [[ "$2" =~ ^[a-z0-9_]+$ ]] || usage
+    MODE=run
+    ONLY="$2" ;;
+  2:--resume)
+    [ -n "$2" ] && [ -d "$2/requests" ] && [ -s "$2/requests.list" ] || usage
+    MODE=resume
+    RESUME_DIR="$2" ;;
+  *) usage ;;
 esac
 
 ENVOUT="$("$SIM/check_env.sh")" || { echo "$ENVOUT"; exit 2; }
 eval "$(printf '%s\n' "$ENVOUT" | sed "s/^\([A-Z_]*\)=\(.*\)$/\1='\2'/")"
 
-STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-if [ "$MODE" = run ] || [ "$MODE" = probe ]; then OUT="$HERE/records/$STAMP"; mkdir -p "$OUT"
-elif [ "$MODE" = resume ]; then OUT="$(cd "$RESUME_DIR" && pwd)"; STAMP="$(sed -n 's/^date_utc=//p' "$OUT/record.txt")"
-else OUT="$(mktemp -d)"; fi
-REQ="$OUT/requests"; KLTOUT="$OUT/klt"; mkdir -p "$REQ" "$KLTOUT"
-
-if [ "$MODE" != resume ]; then
-  EXTRA=""; [ "$MODE" = probe ] && EXTRA="--probe"
-  python3 -I "$HERE/gen_requests.py" "$REQ" "$PDK_MODELDIR" "$REPO/design" $EXTRA > "$OUT/requests.list" \
+if [ "$MODE" = resume ]; then
+  OUT="$(cd -- "$RESUME_DIR" && pwd)" || exit 1
+  STAMP="$(sed -n 's/^date_utc=//p' "$OUT/record.txt")"
+else
+  # Validate the selection before reserving a permanent record. A dry run keeps
+  # its scratch directory so the validation logs can be inspected.
+  STAGING="$(mktemp -d)" || exit 1
+  if [ "$MODE" != dry ]; then trap 'rm -rf -- "$STAGING"' EXIT; fi
+  extra=()
+  [ "$MODE" = probe ] && extra=(--probe)
+  python3 -I "$HERE/gen_requests.py" "$STAGING/requests" "$PDK_MODELDIR" "$REPO/design" "${extra[@]}" > "$STAGING/requests.list" \
     || { echo "gpio-corners: FAIL: request generation" >&2; exit 1; }
-  if [ -n "${ONLY:-}" ]; then
-    grep -qx "$ONLY" "$OUT/requests.list" || { echo "gpio-corners: no request named $ONLY" >&2; exit 2; }
-    echo "$ONLY" > "$OUT/requests.list"
-    # The record then holds only what ran: the requests the filter left out are removed (the
-    # copied design/*.spice files stay, the kept netlist includes them).
-    for f in "$REQ"/*.json; do
-      s="$(basename "$f" .json)"
-      [ "$s" = "$ONLY" ] || rm -f "$REQ/$s.json" "$REQ/$s.sp"
-    done
+  if [ -n "$ONLY" ]; then
+    grep -Fxq -- "$ONLY" "$STAGING/requests.list" || { echo "gpio-corners: no request named $ONLY" >&2; exit 2; }
+  fi
+  OUT="$STAGING"
+  if [ "$MODE" != dry ]; then
+    STAMP="$(date -u +%Y%m%dT%H%M%SZ)" || exit 1
+    OUT="$HERE/records/$STAMP"
+    mkdir -p "$HERE/records" && mkdir "$OUT" || exit 1
+    if [ -n "$ONLY" ]; then
+      # Keep the selected deck and its design includes.
+      mkdir "$OUT/requests" &&
+        mv -- "$STAGING/requests/$ONLY.json" "$STAGING/requests/$ONLY.sp" "$STAGING/requests/"*.spice "$OUT/requests/" &&
+        printf '%s\n' "$ONLY" > "$OUT/requests.list" || exit 1
+    else
+      mv -- "$STAGING/requests" "$STAGING/requests.list" "$OUT/" || exit 1
+    fi
   fi
 fi
+REQ="$OUT/requests"; KLTOUT="$OUT/klt"; mkdir -p "$KLTOUT" || exit 1
 
 if [ "$MODE" = dry ]; then
   STATUS=0
@@ -106,10 +125,19 @@ fi
 
 SUBRC=0
 while read -r stem; do
-  [ -s "$KLTOUT/$stem.json" ] && python3 -I -c "import json,sys; json.load(open(sys.argv[1]))" "$KLTOUT/$stem.json" 2>/dev/null && continue
+  report="$KLTOUT/$stem.json"
+  stderr="$OUT/klt-sim-$stem.stderr"
+  [ -s "$report" ] && python3 -I -c "import json,sys; json.load(open(sys.argv[1]))" "$report" 2>/dev/null && continue
+  if [ -e "$stderr" ] || [ -e "$report" ]; then
+    mkdir -p "$OUT/superseded" || exit 1
+    archive="$(mktemp -d "$OUT/superseded/$stem.XXXXXXXX")" || exit 1
+    for prior in "$stderr" "$report" "$OUT/record.txt"; do
+      [ ! -f "$prior" ] || cp -- "$prior" "$archive/" || exit 1
+    done
+  fi
   # rc 0 pass, 4 = the corner matrix has a failing or errored unit; the envelope is on stdout either way.
   # --wait-for-capacity 600: a launch refused at the fleet's capacity cap waits with backoff inside klt.
-  "${NO_PDK_ROOT[@]}" $KLT_CLIENT sim --backend batch --wait-for-capacity 600 --format json "$REQ/$stem.json" > "$KLTOUT/$stem.json" 2> "$OUT/klt-sim-$stem.stderr"
+  "${NO_PDK_ROOT[@]}" $KLT_CLIENT sim --backend batch --wait-for-capacity 600 --format json "$REQ/$stem.json" > "$report" 2> "$stderr"
   RC=$?
   echo "gpio-corners: $stem: klt rc=$RC"
   case "$RC" in 0|3|4) ;; *) SUBRC=1; echo "gpio-corners: submit failed for $stem (see $OUT/klt-sim-$stem.stderr); not falling back to local" >&2 ;; esac

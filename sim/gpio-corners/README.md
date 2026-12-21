@@ -23,11 +23,15 @@ fails, a batch submit fails (there is **no local fallback**), or any corner has 
 errored or non-finite measurement. A row that misses its target does not fail the run: it is
 the result, and the request's envelope reads `fail`, which keeps item 5 unmet.
 
-`--only STEM` runs one request (for example `esd_rail_release`) into a new record and
-removes the other generated requests from it, so the record holds what ran. `--resume`
-continues an existing record after a failed submit; a submit the fleet refused for capacity
-(`batch_no_capacity`) is retried by `--resume`, and each refused attempt's stderr is kept
-under the record's `superseded/`.
+`--only STEM` accepts one exact request name (for example `esd_rail_release`). It writes
+the selected request, netlist and design includes into a new record. The runner accepts
+one mode per invocation. If a new run or probe collides with an existing UTC timestamp,
+it exits before writing to that record.
+
+Use `--resume RECORD` to continue an interrupted batch run. Before retrying a request
+without a readable JSON report, the runner copies its previous stderr, partial report and
+`record.txt`, when present, into a separate directory under `superseded/`. This preserves
+the diagnostic from each capacity refusal (`batch_no_capacity`).
 
 Then regenerate `manifests/gf180-io-ring.signoff.json` (see `manifests/README.md`).
 
