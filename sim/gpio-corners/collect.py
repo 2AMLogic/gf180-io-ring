@@ -72,8 +72,7 @@ KEY = re.compile(r"^(?P<base>.+?)(_d(?P<i>\d)v(?P<j>\d))?$")
 # gate is not back at 0 V. The released state is microvolts, microamps and a rail within microvolts of
 # the supply, so the choice between these numbers is not load-bearing.
 REL_SUPPLY = 5.0     # V: the esd_rail_release deck's supply (gen_requests.py, MODES["5v"] nominal)
-REL_GATE_MAX = 0.5   # V: below the clamp threshold at every temperature of the grid (the long-channel
-                     #    vth0 of nfet_06v0 is 0.673 V at 25 C in the pinned models, and falls with T)
+REL_GATE_MAX = 0.5   # V: 10 % of the nominal supply as a bench convention for a low gate
 REL_DVDD_TOL = 0.05  # V: the recovered rail within 1 % of the supply
 REL_IRAIL_MAX = 100e-6  # A: the rail current under 100 uA (quiescent is about 0.3 uA)
 
@@ -288,9 +287,12 @@ def main():
     md = [title, "", lead, "", open(meta).read().strip(), "",
           "## Known limitation (quoted from spec/io-ring.md, section PVT corners; DR-0002)", "",
           "> " + limitation(spec).replace("\n", "\n> "), "",
-          "Every row below therefore moves with supply and temperature, and with process only through "
-          "the 3.3 V devices and the passives; `ff`/`ss` say nothing about 5/6 V process spread, and "
-          "`fs`/`sf` are incomplete corners (`klt pdk corners`).", "",
+          "**2026-12-21 clarification (DR-0003 Amendment 3).** In the pinned `sm141064.ngspice` "
+          "(`c6d73a35`), the process sections share the 6 V clamp model card `nfet_06v0_t` and "
+          "supply different parameter values. For example, `nfet_06v0_vth0` adds 0 V (typical), "
+          "−0.1298 V (`ff`) or +0.1193 V (`ss`) to the card’s 0.67314 V base threshold parameter. "
+          "The simulations exercise this modeled variation. Its coverage of silicon spread remains "
+          "unverified. The `fs` and `sf` corners use typical passives.", "",
           "## Grid", "", grid.rstrip(), "",
           "## Per-row verdict", "",
           "A row passes only if every point of the grid is within its target. The binding point is the "
@@ -312,9 +314,9 @@ def main():
                "resistor allows, and its gate is not back at 0 V. The released state is microvolts, "
                "microamps and a rail within microvolts of the supply, so the choice of these numbers "
                "is not load-bearing (`collect.py`, `REL_*`).", "",
-               f"- clamp gate `v_gate_rel` < {REL_GATE_MAX} V: below the clamp threshold at every "
-               "temperature of the grid (the long-channel `vth0` of `nfet_06v0` is 0.673 V at 25 C in "
-               "the pinned models, and falls with temperature)",
+               f"- clamp gate `v_gate_rel` < {REL_GATE_MAX} V (10 % of the nominal supply). "
+               "This bench convention checks that the gate has returned near ground. Release also "
+               "requires rail recovery and low current.",
                f"- `DVDD` `v_dvdd_rel` within {REL_DVDD_TOL} V (1 %) of the {REL_SUPPLY:g} V supply",
                f"- rail current `i_rail_rel` under {REL_IRAIL_MAX * 1e6:g} uA (quiescent is about 0.3 uA)", "",
                "| Corner | Gate (V) | DVDD (V) | Rail current (A) | Released |",

@@ -84,8 +84,10 @@ fleet" below): 135 points per row.
 
 ## Conventions and limits
 
-- **Thick-oxide process corners are not corners.** The 5/6 V devices load their typical
-  section in every process corner (DR-0002); `fs`/`sf` are incomplete. Every record quotes it.
+- **Thick-oxide process variation.** The pinned process sections share the 6 V clamp model
+  card and supply corner-specific parameters, including a threshold offset. How well those
+  corners cover silicon spread remains open (DR-0003 Amendment 3). The `fs` and `sf`
+  corners use typical passives.
 - **VIL/VIH convention**: receiver convention (Vt- >= 0.3·DVDD, Vt+ <= 0.7·DVDD); the spec
   text does not state one. `Y` is read at `VDD`/2.
 - **ESD assumptions, not spec rows**: 1.33 A is 2 kV / 1.5 kohm HBM arithmetic and the 3.0 V

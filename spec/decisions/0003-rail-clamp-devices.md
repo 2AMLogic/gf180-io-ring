@@ -159,14 +159,14 @@ latching, for the `DVDD`↔`DVSS` clamp; item 5 says what stays open.
    carries no limit: no row of this record is a spec row or a pass/fail row in the signoff
    system, and nothing here changes `spec/io-ring.md`. The record assesses each corner
    against three declared bench assumptions (`collect.py`, `REL_*`), read at 4.5 µs:
-   clamp gate under 0.5 V (below the clamp threshold at every temperature of the grid: the
-   long-channel `vth0` of `nfet_06v0` is 0.673 V at 25 °C in the pinned models and falls
-   with temperature); `DVDD` within 0.05 V (1 %) of the 5 V supply; rail current under
-   100 µA (quiescent is about 0.3 µA). The three numbers are placed by the held-on state,
-   which is far away: a clamp kept on sinks the 100 mA the series resistor allows, so
-   `DVDD` sits far below the supply and the rail current stays near 100 mA. The choice
-   between these numbers is therefore not load-bearing. It is a simulated release
-   assessment, not a ratified limit.
+   - Clamp gate below 0.5 V. The bench uses 10 % of the nominal supply to indicate that
+     the gate has returned near ground. At `ff`/125 °C the cutoff exceeds the modeled
+     device threshold (0.480368 V), while the measured gate is only 6.765 µV.
+   - `DVDD` within 0.05 V (1 %) of the 5 V supply.
+   - Rail current below 100 µA (quiescent is about 0.3 µA).
+
+   All three conditions must hold. A clamp held on would pull `DVDD` down and draw
+   current near the 100 mA available through the 50 Ω series resistor.
 3. **Result (simulated clamp behaviour, not a rating).** 15 of 15 corners released under
    those assumptions. At 4.5 µs the clamp gate is 3.73–8.75 µV (largest at `ss`/125 °C),
    `DVDD` is 4.99997–4.99999 V, and the rail current is 0.249–0.645 µA (largest at
@@ -186,9 +186,14 @@ latching, for the `DVDD`↔`DVSS` clamp; item 5 says what stays open.
    evidence that the clamp released, not proof that no parasitic structure latched; the
    pad-side latch-up and guard-ring rules stay a klt gap (#3793), so there is no rule
    check to pair with this measurement. (c) The rows are read at one time: the record
-   shows that release had happened by 4.5 µs, not when it happened. (d) The 5/6 V
-   devices load their typical section in every process corner (DR-0002), so `ff`/`ss`
-   say nothing about their spread.
+   shows that release had happened by 4.5 µs, not when it happened. (d) **Clarification
+   of DR-0002 for the pinned model (2026-12-21).** The process sections share the
+   `nfet_06v0_t` card. In `sm141064.ngspice` the card adds `nfet_06v0_vth0` to
+   0.67314 V. The offset is 0 V at typical, −0.1298 V at `ff` and +0.1193 V at `ss`.
+   Local ngspice-47 replays of the powered deck at 125 °C measured the clamp instance
+   threshold (`@m.xrail.xmn_clampio.m0[vth]`) at 4.5 µs as 0.480368 V at `ff` and
+   0.722608 V at `ss`. These corners exercise modeled process variation. How well
+   they cover the spread in silicon remains unverified.
 6. **Provenance.** The models executed are the pinned revision's (`c6d73a35`,
    `sim/toolchain.json`), staged with the job. The envelope's `staged_model_inputs` names
    `sm141064.ngspice` by source digest `6edba54d…` and `sm141064_mim.ngspice` by

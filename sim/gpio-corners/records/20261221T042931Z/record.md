@@ -22,7 +22,7 @@ Pre-silicon simulation of the drawn cell across the DR-0002 PVT set. Results are
 > Reference points: the foundry Liberty set spans `ff_n40C_5v50`, `ff_125C_5v50`,
 > `ss_125C_4v50`, `tt_025C_5v00` `[LIB]`.
 
-Every row below therefore moves with supply and temperature, and with process only through the 3.3 V devices and the passives; `ff`/`ss` say nothing about 5/6 V process spread, and `fs`/`sf` are incomplete corners (`klt pdk corners`).
+**2026-12-21 clarification (DR-0003 Amendment 3).** In the pinned `sm141064.ngspice` (`c6d73a35`), the process sections share the 6 V clamp model card `nfet_06v0_t` and supply different parameter values. For example, `nfet_06v0_vth0` adds 0 V (typical), −0.1298 V (`ff`) or +0.1193 V (`ss`) to the card’s 0.67314 V base threshold parameter. The simulations exercise this modeled variation. Its coverage of silicon spread remains unverified. The `fs` and `sf` corners use typical passives.
 
 ## Grid
 
@@ -44,7 +44,7 @@ A row passes only if every point of the grid is within its target. The binding p
 
 **Declared bench assumptions, not spec rows, and not request limits**: the request carries none, so `klt` grades nothing here, and this is a simulated release assessment, not a ratified limit. The spec states no release criterion; these three numbers say what "released" means so that each corner gets an outcome instead of a bare number. A clamp held on after the pulse presents its on-resistance (ohms) to a 5 V / 50 ohm supply: `DVDD` collapses toward 0 V, the supply current sits near the 100 mA the series resistor allows, and its gate is not back at 0 V. The released state is microvolts, microamps and a rail within microvolts of the supply, so the choice of these numbers is not load-bearing (`collect.py`, `REL_*`).
 
-- clamp gate `v_gate_rel` < 0.5 V: below the clamp threshold at every temperature of the grid (the long-channel `vth0` of `nfet_06v0` is 0.673 V at 25 C in the pinned models, and falls with temperature)
+- clamp gate `v_gate_rel` < 0.5 V (10 % of the nominal supply). This bench convention checks that the gate has returned near ground. Release also requires rail recovery and low current.
 - `DVDD` `v_dvdd_rel` within 0.05 V (1 %) of the 5 V supply
 - rail current `i_rail_rel` under 100 uA (quiescent is about 0.3 uA)
 
