@@ -149,12 +149,13 @@ DUTS=""
 grep -qvE '^esd_(core_)?rail' "$OUT/requests.list" && DUTS="\`design/gpio.spice\`"
 grep -qE '^esd_rail' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/dvdd_pad.spice\`"
 grep -qE '^esd_core_rail' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/core_pad.spice\`"
+MODELS="$(python3 -I "$HERE/staged_models.py" "$OUT")" || { echo "gpio-corners: FAIL: staged model provenance" >&2; exit 1; }
 { echo "- date (UTC): $STAMP"
   echo "- open_pdks revision (pinned, sim/toolchain.json): \`$OPEN_PDKS\`, variant \`$VARIANT\`"
   echo "- ngspice on the submitting host: \`$NGSPICE_VERSION\` (the fleet's own is per request below)"
   echo "- klt client: \`$($KLT_CLIENT --version 2>&1 | tail -1)\`; backend: batch (one \`klt sim\` request at a time)"
   echo "- repo commit: \`$(git -C "$REPO" rev-parse HEAD 2>/dev/null)\`; DUT: $DUTS"
-  echo "- models staged with each job (\`stage_model_inputs\`): the pinned revision's sm141064.ngspice, read from \`$PDK_MODELDIR\` (sha256 \`$(sha256sum "$PDK_MODELDIR/sm141064.ngspice" | cut -d' ' -f1)\`)"
+  printf '%s\n' "$MODELS"
 } > "$OUT/meta.txt"
 
 python3 -I "$HERE/collect.py" "$OUT" "$REPO/spec/io-ring.md" "$OUT/meta.txt"; CRC=$?

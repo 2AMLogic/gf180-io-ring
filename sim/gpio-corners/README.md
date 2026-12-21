@@ -33,6 +33,12 @@ without a readable JSON report, the runner copies its previous stderr, partial r
 `record.txt`, when present, into a separate directory under `superseded/`. This preserves
 the diagnostic from each capacity refusal (`batch_no_capacity`).
 
+The model source path and digest that `meta.txt` (so `record.md`) reports are read from the
+record's own saved requests (`models.lib`) and envelopes (`staged_model_inputs[].source_sha256`),
+never from the resuming host's PDK store: a resume under another `PDK_ROOT` reports what the
+fleet was given, a field the saved evidence lacks reads `unavailable`, and requests that
+disagree are each listed.
+
 Then regenerate `manifests/gf180-io-ring.signoff.json` (see `manifests/README.md`).
 
 In the [2026-10-28 batch record](records/20261028T182957Z/record.md), “DR-0004”

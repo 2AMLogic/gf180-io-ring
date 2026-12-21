@@ -19,11 +19,16 @@ def script(path, body):
     path.chmod(0o755)
 
 
+def models_block(record):
+    lines = (record / "meta.txt").read_text().splitlines()
+    return lines[next(i for i, l in enumerate(lines) if l.startswith("- models staged")):]
+
+
 def check(root):
     sim = root / "sim"
     bench = sim / HERE.name
     bench.mkdir(parents=True)
-    for name in ("run.sh", "gen_requests.py", "collect.py"):
+    for name in ("run.sh", "gen_requests.py", "collect.py", "staged_models.py"):
         (bench / name).symlink_to(HERE / name)
     (sim / "gpio_common.py").symlink_to(HERE.parent / "gpio_common.py")
     for name in ("design", "spec"):
@@ -36,7 +41,7 @@ def check(root):
     lib.parent.mkdir(parents=True)
     lib.touch()
     script(root / "ngspice", "echo ngspice-42\n")
-    script(root / "date", "echo 20000101T000000Z\n")
+    script(root / "date", 'echo "${STAMP:-20000101T000000Z}"\n')
     script(root / "klt", """echo "$*" >> calls
 if [[ $1 == --version ]]; then echo 'klt test'; exit 0; fi
 if [[ $2 == --dry-run ]]; then exit 0; fi
@@ -44,15 +49,18 @@ if [[ -f refusal ]]; then cat refusal >&2; exit 1; fi
 cat "$REPLAY/$(basename "${!#}")"
 """)
     env = dict(os.environ, PATH=f"{root}{os.pathsep}{os.environ['PATH']}", KLT_CLIENT="klt",
-               REPLAY=str(REPLAY), TMPDIR=str(root), PDK_ROOT="pdk")
-
-    def run(*args, status=0):
-        proc = subprocess.run([bench / "run.sh", *args], cwd=root, env=env,
-                              text=True, capture_output=True, check=False)
-        assert proc.returncode == status, (args, proc.returncode, proc.stdout, proc.stderr)
-
+               REPLAY=str(REPLAY), TMPDIR=str(root))
     calls = root / "calls"
     records = bench / "records"
+
+    def run(*args, status=0, pdk_root="pdk", stamp=""):
+        proc = subprocess.run([bench / "run.sh", *args], cwd=root, check=False, text=True,
+                              capture_output=True, env=dict(env, PDK_ROOT=pdk_root, STAMP=stamp))
+        assert proc.returncode == status, (args, proc.returncode, proc.stdout, proc.stderr)
+
+    def submits():
+        return [c for c in calls.read_text().splitlines() if c.startswith("sim --backend batch")]
+
     for args in (("--only", "esd_rail_release", "--dry-run"), ("--probe", "extra"),
                  ("--dry-run", "--only", "esd_pad"), ("--resume", ".", "--dry-run"),
                  ("--only", "esd.rail"), ("--only", "unknown"), ("--only", ""), ("",)):
@@ -74,6 +82,8 @@ cat "$REPLAY/$(basename "${!#}")"
     request = json.loads((record / "requests/esd_pad.json").read_text())
     assert request["models"]["lib"] == str(lib.resolve())
     assert [p.name for p in (record / "requests").glob("*.json")] == ["esd_pad.json"]
+    [line] = models_block(record)
+    assert f"read from `{lib.resolve()}` (sha256 `unavailable`)" in line, line
     stderr = "klt-sim-esd_pad.stderr"
     before = {p: p.read_bytes() for p in record.rglob("*") if p.is_file()}
     before_calls = calls.read_bytes()
@@ -93,6 +103,38 @@ cat "$REPLAY/$(basename "${!#}")"
     assert sorted((d / "esd_pad.json").read_text() for d in archives) == ["", "{"]
     assert all("result=FAIL" in (d / "record.txt").read_text() for d in archives)
     assert partial.read_bytes() == (REPLAY / partial.name).read_bytes()
+
+    staged = json.loads(partial.read_text())["environment"]["staged_model_inputs"]
+    digest = next(e["source_sha256"] for e in staged if e["kind"] == "library")
+    [line] = models_block(record)
+    assert f"read from `{lib.resolve()}` (sha256 `{digest}`)" in line, line
+    lib2 = root / "pdk2" / lib.relative_to(root / "pdk")
+    lib2.parent.mkdir(parents=True)
+    lib2.write_text("not the model the fleet was given\n")
+    meta, before_submits = (record / "meta.txt").read_bytes(), submits()
+    run("--resume", record, pdk_root="pdk2")
+    assert (record / "meta.txt").read_bytes() == meta and submits() == before_submits
+    assert "pdk2" not in (record / "record.md").read_text()
+
+    stripped = root / "stripped"
+    shutil.copytree(record, stripped)
+    partial = stripped / "klt/esd_pad.json"
+    envelope = json.loads(partial.read_text())
+    for entry in envelope["environment"]["staged_model_inputs"]:
+        entry.pop("source_sha256")
+    partial.write_text(json.dumps(envelope))
+    partial = stripped / "requests/esd_pad.json"
+    request = json.loads(partial.read_text())
+    del request["models"]["lib"]
+    partial.write_text(json.dumps(request))
+    run("--resume", stripped)
+    [line] = models_block(stripped)
+    assert line.count("`unavailable`") == 2 and digest not in line, line
+    assert submits() == before_submits and "`unavailable`" in (stripped / "record.md").read_text()
+
+    run("--only", "esd_pad", pdk_root="pdk2", stamp="20000101T000001Z")
+    [line] = models_block(records / "20000101T000001Z")
+    assert f"read from `{lib2.resolve()}` (sha256 `{digest}`)" in line, line
 
     report = (record / "record.md").read_text()
     assert "design/gpio.spice" in report.splitlines()[0]
@@ -139,8 +181,71 @@ def check_release_grid(root):
     assert proc.returncode and "duplicate measurement v_gate_rel" in proc.stderr, proc.stderr
 
 
+def check_staged_models(root):
+    rec = root / "staged"
+    lib = "/pdk/volare/gf180mcu/versions/rev/gf180mcuD/libs.tech/ngspice/sm141064.ngspice"
+
+    def lines(requests, envelopes):
+        shutil.rmtree(rec, ignore_errors=True)
+        (rec / "requests").mkdir(parents=True)
+        (rec / "klt").mkdir()
+        (rec / "requests.list").write_text("".join(f"{s}\n" for s in requests))
+        for folder, files in (("requests", requests), ("klt", envelopes)):
+            for stem, text in files.items():
+                if text is not None:
+                    (rec / folder / f"{stem}.json").write_text(text)
+        proc = subprocess.run([sys.executable, "-I", HERE / "staged_models.py", rec],
+                              text=True, capture_output=True, check=False)
+        assert proc.returncode == 0, proc.stderr
+        return proc.stdout.splitlines()
+
+    def staged(*shas):
+        return json.dumps({"environment": {"staged_model_inputs": [
+            {"name": "sm141064_mim.ngspice", "kind": "dependency", "source_sha256": "dep"},
+            * [{"name": "sm141064.ngspice", "kind": "library", "rewritten": True, "sha256": "staged",
+                "source_sha256": s} for s in shas]]}})
+
+    req = json.dumps({"models": {"lib": lib}})
+    both = f"read from `{lib}` (sha256 `src`)"
+    [line] = lines({"a": req}, {"a": staged("src")})
+    assert both in line and "the same in all 1 request" in line, line
+    [line] = lines({"a": req, "b": req}, {"a": staged("src"), "b": staged("src", "src")})
+    assert both in line and "the same in all 2 requests" in line, line
+
+    relative = json.dumps({"models": {"lib": "relative/sm141064.ngspice"}})
+    head, a, b = lines({"a": req, "b": relative}, {"a": staged("src"), "b": "{}"})
+    assert "differ" in head and "`a`" not in head, head
+    assert a.strip() == f"- `a`: {both}"
+    assert b.strip() == "- `b`: read from `relative/sm141064.ngspice` (sha256 `unavailable`)"
+    head, a, b = lines({"a": req, "b": req}, {"a": staged("src"), "b": staged("other")})
+    assert "differ" in head, head
+    assert a.strip() == f"- `a`: {both}"
+    assert b.strip() == f"- `b`: read from `{lib}` (sha256 `other`)"
+
+    no_digest = f"read from `{lib}` (sha256 `unavailable`)"
+    library = {"kind": "library"}
+    for inputs in (None, "garbage", [], [{"kind": "dependency", "source_sha256": "dep"}],
+                   [dict(library, sha256="staged")],
+                   [dict(library, source_sha256="x"), dict(library, source_sha256="y")],
+                   [dict(library, source_sha256=""), dict(library, source_sha256={"not": "a string"})]):
+        for rep in ({}, [], {"environment": {}}, {"environment": {"staged_model_inputs": inputs}},
+                    "{", None):
+            [line] = lines({"a": req}, {"a": json.dumps(rep) if isinstance(rep, (dict, list)) else rep})
+            assert no_digest in line, (rep, line)
+    [line] = lines({"a": req}, {"a": json.dumps({"environment": {"staged_model_inputs": [
+        {"kind": "other", "source_sha256": "inc"}, dict(library, source_sha256="src")]}})})
+    assert both in line, line
+    for text in ("{", "[]", None, *map(json.dumps, ({"models": {}}, {"models": {"lib": None}},
+                                                 {"models": {"lib": ""}}, {"models": {"lib": 5}}))):
+        [line] = lines({"a": text}, {"a": staged("src")})
+        assert "read from `unavailable` (sha256 `src`)" in line, (text, line)
+    [line] = lines({}, {})
+    assert "read from `unavailable` (sha256 `unavailable`)" in line, line
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         check(Path(tmp))
         check_release_grid(Path(tmp))
+        check_staged_models(Path(tmp))
     print("gpio-corners selftest passed")

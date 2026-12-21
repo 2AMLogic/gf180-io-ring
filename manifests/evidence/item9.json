@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "sim/gpio-corners/run.sh",
         "passed": true,
-        "content_hash": "sha256:34d1fc1226228bb8bc507f3a3643ac021c1208903b071af5e041a8949e7d3930"
+        "content_hash": "sha256:a26b2e4f724a207767fd274ba474e478387be679e4cb235663af37b40136fdf0"
       },
       {
         "check": "present",
