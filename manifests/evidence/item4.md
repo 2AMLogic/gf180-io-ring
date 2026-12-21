@@ -8,7 +8,7 @@ klt's open `gf180mcu` extraction deck, with the exceptions listed below.**
 ## Reports
 
 One `klt lvs --format json` report per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:7e83c8f65378af65201414d4b12395bd2df5feaf63786c36164e44893bef2332`, equal to
+(`input.content_hash` `sha256:2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904`, equal to
 `manifests/evidence/item2.json`), engine `klayout` (klt 0.8.0, KLayout 0.30.12,
 deck `gf180mcu`), reference the item-1 netlist `design/<cell>.spice` unedited,
 `reference.form: "subckt-call"`, `options.compare_mos_flavour: true`. Regenerate with
@@ -23,7 +23,7 @@ deck `gf180mcu`), reference the item-1 netlist `design/<cell>.spice` unedited,
 | `core_pad` | `manifests/evidence/item4/core_pad.json` | `match` | 4 |
 | `corner` | `manifests/evidence/item4/corner.json` | `match` | 4 |
 
-`io_ring` compares 267 nets and 1296 devices, all matched. The manifest cites
+`io_ring` compares 267 nets and 7504 devices, all matched. The manifest cites
 the `io_ring` report; the others are per-cell evidence. `filler` (and the
 unplaced `filler_5`, `filler_1`) has no devices or nets, so the layout netlist
 has no circuit for it and `klt lvs` cannot take it as a top; it is instantiated
@@ -40,8 +40,8 @@ in `io_ring`, where it is compared (as an empty circuit).
    request ... not independently verified". The netlists are not edited. The
    same compare **without** the hint is committed in `manifests/evidence/item4/raw/`:
    `corner`, `dvdd_pad`, `dvss_pad`, `core_pad` are `match` there too, but
-   `gpio` is `mismatch` (52 entries: 34 `device.unmatched`, 9 `net.merged`, 8
-   `net.split`, 1 `topology`) and `io_ring` is `mismatch` (2763 entries). That
+   `gpio` is `mismatch` (56 entries: 38 `device.unmatched`, 9 `net.merged`, 8
+   `net.split`, 1 `topology`) and `io_ring` is `mismatch` (9947 entries). That
    is the substrate short, not a wiring error: it is an honest consequence of
    the drawing, and whether the design should isolate the domains is a design
    decision for the spec, not something this item decides.

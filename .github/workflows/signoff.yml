@@ -18,6 +18,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -35,7 +36,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install pinned klt
-        run: pip install klayout-tools==0.8.0
+        run: pip install klayout-tools==0.9.2
 
       - name: Re-run klt signoff and compare against the committed record
         run: |
@@ -82,3 +83,21 @@ jobs:
           klt signoff --attest 10 \
               --inventory manifests/item10-inventory.json \
               --check manifests/item10-attestation.json
+
+      # The per-spec-row characterization report (sim/characterization/) is
+      # generated from the same manifest and the same cited evidence, so it
+      # rots for exactly the reasons the signoff record above does: a new
+      # citation, a re-pointed record, or a declared gap closed or added. Same
+      # defence, same PR-time byte-compare. Needs python3 only -- no klt, no
+      # PDK, no ngspice -- so it costs nothing to run here.
+      - name: Check the committed characterization report is fresh
+        run: sim/characterization/run.sh --check
+
+      # The report builder resolves a citation's measurements onto the spine by
+      # declared matches only (exact or ALIAS); a cited row no measurement reaches
+      # must fail the build rather than absorb whatever measurements happen to be
+      # unmatched. selftest.py refuses both mis-citation shapes in a symlink-farm
+      # sandbox and asserts the committed manifest still builds. Same cost profile
+      # as the step above: python3 only, writes nothing into the checkout.
+      - name: Check the characterization join refuses an unresolvable citation
+        run: sim/characterization/selftest.py

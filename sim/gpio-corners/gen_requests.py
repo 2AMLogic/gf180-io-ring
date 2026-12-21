@@ -23,46 +23,35 @@ Spot fleet.
 the local debug probe in run.sh --probe; a single corner is the one thing a dispatch host
 may run locally.
 """
-import json
 import os
 import shutil
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from gpio_common import (C_PAD_MAX, DVDD, EDGE_MAX, HYST_MIN, ILOAD, R_PULL, TEMPS,  # noqa: E402
+                         VDD_CORE, VOH_DROP_MAX, VOL_MAX, VT_MINUS_FRAC_MIN,
+                         VT_PLUS_FRAC_MAX, process_axis, request, write)
+
 # mode -> DVDD (low, nominal, high), load current at the spec VOL/VOH point, VOH drop limit,
-# rise/fall limit, hysteresis limit
-MODES = {
-    "5v": dict(dvdd=[4.5, 5.0, 5.5], iload=4e-3, voh_drop=0.5, edge=5e-9, hyst=0.4),
-    "3v3": dict(dvdd=[2.97, 3.3, 3.63], iload=2e-3, voh_drop=0.4, edge=8e-9, hyst=0.25),
-}
-VDDS = [2.97, 3.3, 3.63]
-TEMPS = [-40, 25, 125]
-PASSIVES = ["diode_{}", "res_{}", "moscap_{}"]
+# rise/fall limit, hysteresis limit. Every value is a ratified spec row, defined once in
+# sim/gpio_common.py; this only selects the shape this bench needs.
+MODES = {m: dict(dvdd=DVDD[m], iload=ILOAD[m], voh_drop=VOH_DROP_MAX[m], edge=EDGE_MAX[m],
+                 hyst=HYST_MIN[m]) for m in DVDD}
 PINS = ("a", "oe", "ie", "pu", "pd")
 # ESD stress assumptions (design/README.md, "Pad clamp diode sizing"): HBM 2 kV / 1.5 kohm,
 # and a forward-drop budget of half the 6.0 V device class. Not spec rows.
 I_HBM = 1.33
 VF_BUDGET = 3.0
 V_RAIL_BUDGET = 6.0
-# Release bench (esd_rail_release) assumptions, also not spec rows: the supply reaches DVDD through
-# R_SUPPLY (a stuck-on clamp then draws about 5 V / R_SUPPLY, far above leakage); the tail after
-# the pulse; the clamp gate must read below V_GATE_OFF (under the nfet_06v0 threshold); DVDD must
-# return within V_RECOVER_TOL of the 5 V supply; the supply current within I_LEAK_BUDGET.
-R_SUPPLY = 100
-T_TAIL_STOP = 30e-6
-V_GATE_OFF = 0.5
-V_RECOVER_TOL = 0.25
-I_LEAK_BUDGET = 100e-6
-
-
-def process_axis():
-    """gf180mcu has no all-device corner section: each corner is a bundle. The 5/6 V
-    devices load their typical section in every one of them (DR-0002)."""
-    axis = []
-    for name, passive in (("typical", "typical"), ("ff", "ff"), ("ss", "ss"),
-                          ("fs", "typical"), ("sf", "typical")):
-        axis.append({"name": name,
-                     "sections": [name] + [p.format(passive) for p in PASSIVES]})
-    return axis
+# Core VDD-VSS clamp budget (DR-0008): the DVDD headroom ratio (6.0 V budget over 5.0 V
+# nominal) applied to the 3.3 V nominal, rounded. An assumption, not a spec row.
+V_CORE_BUDGET = 4.0
+# esd_rail_release bench assumptions (declared, not spec rows): the powered rail's series
+# resistance, the window length, and where in it release is read. DR-0003 decision item 1 puts
+# the trigger RC at "of the order of 0.5 us, not a result", so the window is about ten of those.
+R_RAIL_SERIES = 50
+T_REL_STOP = "5u"
+T_REL_MEAS = "4.5u"
 
 
 def lim(lo=None, hi=None):
@@ -72,10 +61,6 @@ def lim(lo=None, hi=None):
     if hi is not None:
         out["max"] = hi
     return out
-
-
-def vl(v):
-    return f"{v:.2f}".replace(".", "v")
 
 
 def mexpr(name, expr, unit, limits=None):
@@ -96,7 +81,7 @@ def mspice(name, card, unit, limits=None):
 # suffix k, supplies dvdd/vdd (literals) and the mode's constants.
 def d_vol(k, dvdd, vdd, M):
     return ({"oe": vdd}, [f"Iload{k} dvdd{k} pad{k} DC {M['iload']}"],
-            [mexpr(f"vol{k}", f"v(pad{k})", "V", lim(hi=0.4))])
+            [mexpr(f"vol{k}", f"v(pad{k})", "V", lim(hi=VOL_MAX))])
 
 
 def d_voh(k, dvdd, vdd, M):
@@ -118,9 +103,9 @@ def d_xfer(k, dvdd, vdd, M):
     mid = round(0.5 * vdd, 6)
     return ({"ie": vdd}, [f"Vpad{k} pad{k} 0 PWL(0 0 100u {dvdd} 200u 0)"],
             [mspice(f"vt_plus{k}", f".meas tran vt_plus{k} FIND v(pad{k}) WHEN v(y{k})={mid} RISE=1",
-                    "V", lim(hi=round(0.7 * dvdd, 6))),
+                    "V", lim(hi=round(VT_PLUS_FRAC_MAX * dvdd, 6))),
              mspice(f"vt_minus{k}", f".meas tran vt_minus{k} FIND v(pad{k}) WHEN v(y{k})={mid} FALL=1",
-                    "V", lim(lo=round(0.3 * dvdd, 6))),
+                    "V", lim(lo=round(VT_MINUS_FRAC_MIN * dvdd, 6))),
              mspice(f"hyst{k}", f".meas tran hyst{k} PARAM='vt_plus{k}-vt_minus{k}'", "V",
                     lim(lo=M["hyst"]))])
 
@@ -137,7 +122,7 @@ def d_pulldown(k, dvdd, vdd, M):
 
 def d_cap(k, dvdd, vdd, M):
     return ({"ie": vdd}, [f"Vpad{k} pad{k} 0 DC {round(dvdd / 2, 6)} AC 1"],
-            [mexpr(f"c_pad{k}", f"-imag(i(vpad{k}))/(2*3.14159265358979*1e6)", "F", lim(hi=3e-12))])
+            [mexpr(f"c_pad{k}", f"-imag(i(vpad{k}))/(2*3.14159265358979*1e6)", "F", lim(hi=C_PAD_MAX))])
 
 
 DECKS = {
@@ -167,17 +152,10 @@ def instance(k, dvdd, vdd, pins, extra, sub="gpio"):
     return lines
 
 
-def header(deck, mode, doc, modeldir, extra_includes=("gpio.spice",)):
+def header(deck, mode, doc, modeldir, extra_includes=("gpio.spice",), grid=False):
     return [f"* GPIO cell (design/gpio.spice), deck {deck}, {mode} mode: {doc}",
-            "* Generated by gen_requests.py. Nine independent instances, one per (DVDD, VDD) pair.",
+            "* Generated by gen_requests.py." + (" Nine independent instances, one per (DVDD, VDD) pair." if grid else ""),
             f".include {modeldir}/design.ngspice"] + [f".include {i}" for i in extra_includes]
-
-
-def request(netlist, modeldir, analysis, meas, corners, timeout=600):
-    return {"netlist": netlist, "engine": "ngspice",
-            "models": {"pdk": "gf180mcuD", "lib": f"{modeldir}/sm141064.ngspice"},
-            "corners": corners, "analysis": analysis, "measurements": meas,
-            "options": {"stage_model_inputs": True, "timeout_s": timeout}}
 
 
 def grid_corners():
@@ -191,10 +169,10 @@ def nominal_corners():
 def build_deck(deck, mode, modeldir, only_nominal=False):
     fn, doc, analysis = DECKS[deck]
     M = MODES[mode]
-    lines = header(deck, mode, doc, modeldir)
+    lines = header(deck, mode, doc, modeldir, grid=not only_nominal)
     meas = []
     for i, dvdd in enumerate(M["dvdd"]):
-        for j, vdd in enumerate(VDDS):
+        for j, vdd in enumerate(VDD_CORE):
             if only_nominal and not (i == 1 and j == 1):
                 continue
             k = f"_d{i}v{j}"
@@ -236,33 +214,82 @@ def esd_rail_netlist(modeldir):
     return "\n".join(lines) + "\n", {"kind": "tran", "args": "0.1n 130n 0 0.2n"}, meas
 
 
+def esd_core_rail_netlist(modeldir):
+    """Core-supply pad cell (RC-triggered 3.3 V clamp, DR-0003) unpowered; the same 10 ns-rise
+    current pulse as esd_rail into VDD with DVDD, DVSS, VSS grounded."""
+    lines = header("esd_core_rail", "-", "VDD-VSS core rail clamp, ESD-like current pulse", modeldir,
+                   ("core_pad.spice",))
+    # Same convergence aid as esd_rail (DR-0003 Amendment 1, item 4): a 1 Meg leak at VDD. The
+    # fleet's ngspice aborted fs/125 C (gmin=1e-9), then sf/125 C (gmin=1e-8), with "timestep too
+    # small" in the trigger moscap; both attempts are kept under the record's superseded/.
+    # gmin=1e-8 with cshunt=1e-14 (10 fF per node, against pF-scale devices) converged both.
+    lines += [".options itl4=1000 gmin=1e-8 reltol=0.01 abstol=1e-9 rshunt=1e12 cshunt=1e-14", "Rleak vdd 0 1Meg",
+              f"Ipulse 0 vdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
+              "Xcore 0 vdd 0 0 core_pad"]
+    meas = [mspice("v_peak", ".meas tran v_peak MAX v(vdd)", "V", lim(hi=V_CORE_BUDGET)),
+            mspice("v_end", ".meas tran v_end FIND v(vdd) AT=110n", "V")]
+    return "\n".join(lines) + "\n", {"kind": "tran", "args": "0.1n 130n 0 0.2n"}, meas
+
+
 def esd_rail_release_netlist(modeldir):
-    """Same pad cell and pulse as esd_rail, but powered: DVDD held at 5 V through R_SUPPLY, and a
-    tail after the pulse. Latching only exists with a supply present; unpowered, DVDD would
-    discharge through the clamp whether or not it stays on."""
-    lines = header("esd_rail_release", "-", "DVDD-DVSS rail clamp release after the ESD-like pulse, powered",
+    """DVDD pad cell with the rail POWERED at its nominal 5 V through a series resistance, the
+    same 1.33 A / 10 ns-rise pulse injected, and a window running several trigger RC time
+    constants past the pulse, so the clamp's release is measurable at all. DR-0003 Amendment 1
+    item 3 records release after the pulse and absence of latching as "Not evaluated" precisely
+    because the `esd_rail` deck is unpowered and ends at 130 ns, inside the plateau.
+
+    This is NOT a second opinion on `esd_rail`'s peak. The two decks start from different
+    quiescent states and are different questions: `esd_rail` is the unpowered HBM-like case,
+    this is an ESD-like transient arriving on a rail that is already up.
+
+    Bench assumptions, declared here and repeated in the record; neither is a spec row and
+    neither is derived from the spec, which gives no release criterion:
+
+    - `R_RAIL_SERIES` ohm from the supply to `DVDD`. Measured on the host probe (typical, 25 C),
+      the choice is not load-bearing: over 20 / 50 / 100 ohm the peak moves 8.640 / 8.660 /
+      8.666 V, a 0.3 % span, because the clamp and not the supply carries the pulse at every
+      value. 50 ohm is the pick because the supply then diverts 73 mA of the 1.33 A (5.5 %,
+      against 182 mA / 13.7 % at 20 ohm), while 100 ohm raises an ngspice `nonconvergence`
+      warning ("Dynamic gmin stepping failed") at the operating point that 20 and 50 ohm do not.
+      Quiescent drop is 275 nA x 50 ohm = 14 uV, so recovered `DVDD` is the supply to 5 figures
+      and the recovery tolerance is not set by this resistance.
+    - the window, `T_REL_STOP`, about ten times the "order of 0.5 us" trigger RC design intent of
+      DR-0003 decision item 1, read at `T_REL_MEAS`. On the host probe the gate is already back
+      to 4.7 uV at 1 us, so 4.5 us is ample at typical; a slow corner that has NOT released by
+      then is the result for that corner, not a failure of the bench.
+
+    `Vsense` is a 0 V sense source so the supply branch current has an unambiguous sign:
+    `i(vsense)` is positive when the supply delivers current into `DVDD`. It is the whole rail's
+    current (clamp plus trigger), not the clamp FET's drain current, which would need `@m.`
+    device syntax two subckts deep.
+
+    No measurement carries `limits`. The three release measurements have no criterion in
+    `spec/io-ring.md` to carry one; the two peak measurements are reported because a record that
+    showed only a clean release would be misleading evidence, and the 6 V budget that `esd_rail`
+    carries is an assumption about the UNPOWERED deck, so applying it here would be inventing a
+    limit. Both are open questions for a decision record (see collect.py's record text).
+    """
+    dvdd = MODES["5v"]["dvdd"][1]
+    lines = header("esd_rail_release", "-",
+                   "DVDD-DVSS rail clamp release: powered rail, same pulse, long window",
                    modeldir, ("dvdd_pad.spice",))
+    # The same option set as esd_rail (DR-0003 Amendment 1 item 4). esd_rail's `Rleak` is not
+    # repeated: the series resistance already gives `dvdd` a DC path to a source, and the host
+    # probe needs no convergence aid at 50 ohm. If a fleet corner misbehaves, `Rleak` is the
+    # knob to reach for first.
     lines += [".options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10 rshunt=1e12",
-              "Rleak dvdd 0 1Meg",  # same convergence aid as esd_rail
-              "Vsup sup 0 5.0", f"Rsup sup dvdd {R_SUPPLY}",
+              f"Vsup vsup 0 {dvdd}",
+              f"Rsup vsup vsense {R_RAIL_SERIES}",
+              "Vsense vsense dvdd 0",
               f"Ipulse 0 dvdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
               "Xrail dvdd 0 0 0 dvdd_pad"]
-    t = f"{T_TAIL_STOP:.6g}"
-    meas = [mspice("rel_gio", f".meas tran rel_gio FIND v(xrail.gio) AT={t}", "V", lim(hi=V_GATE_OFF)),
-            mspice("rel_dvdd", f".meas tran rel_dvdd FIND v(dvdd) AT={t}", "V",
-                   lim(5.0 - V_RECOVER_TOL, 5.0 + V_RECOVER_TOL)),
-            mspice("rel_i", f".meas tran rel_i FIND i(vsup) AT={t}", "A", lim(-I_LEAK_BUDGET, I_LEAK_BUDGET)),
-            mspice("rel_gio_peak", ".meas tran rel_gio_peak MAX v(xrail.gio)", "V"),
-            mspice("t_rel", f".meas tran t_rel WHEN v(xrail.gio)={V_GATE_OFF} FALL=LAST", "s")]
-    return "\n".join(lines) + "\n", {"kind": "tran", "args": f"1n {t} 0 1n"}, meas
-
-
-def write(out, stem, text, req):
-    with open(os.path.join(out, stem + ".sp"), "w") as f:
-        f.write(text)
-    with open(os.path.join(out, stem + ".json"), "w") as f:
-        json.dump(req, f, indent=2)
-        f.write("\n")
+    meas = [mspice("v_gate_rel", f".meas tran v_gate_rel FIND v(xrail.gio) AT={T_REL_MEAS}", "V"),
+            mspice("v_dvdd_rel", f".meas tran v_dvdd_rel FIND v(dvdd) AT={T_REL_MEAS}", "V"),
+            mspice("i_rail_rel", f".meas tran i_rail_rel FIND i(vsense) AT={T_REL_MEAS}", "A"),
+            mspice("v_peak_pwr", ".meas tran v_peak_pwr MAX v(dvdd)", "V"),
+            mspice("v_gate_pk_pwr", ".meas tran v_gate_pk_pwr MAX v(xrail.gio)", "V")]
+    return ("\n".join(lines) + "\n",
+            {"kind": "tran", "args": f"1n {T_REL_STOP} 0 1n"}, meas)
 
 
 def main():
@@ -274,7 +301,7 @@ def main():
         sys.exit(__doc__)
     out, modeldir, designdir = args
     os.makedirs(out, exist_ok=True)
-    for f in ("gpio.spice", "dvdd_pad.spice"):
+    for f in ("gpio.spice", "dvdd_pad.spice", "core_pad.spice"):
         shutil.copy(os.path.join(designdir, f), os.path.join(out, f))
     cor = nominal_corners() if probe else grid_corners()
     names = []
@@ -292,15 +319,21 @@ def main():
     text, analysis, meas = esd_rail_netlist(modeldir)
     write(out, "esd_rail", text, request("esd_rail.sp", modeldir, analysis, meas, cor, 900))
     names.append("esd_rail")
+    text, analysis, meas = esd_core_rail_netlist(modeldir)
+    write(out, "esd_core_rail", text, request("esd_core_rail.sp", modeldir, analysis, meas, cor, 900))
+    names.append("esd_core_rail")
+    # Release after the pulse, the gap DR-0003 Amendment 1 item 3 records as Not evaluated.
+    # Registered here, NOT under `if not probe:`, so --probe generates it too.
     text, analysis, meas = esd_rail_release_netlist(modeldir)
-    write(out, "esd_rail_release", text, request("esd_rail_release.sp", modeldir, analysis, meas, cor, 1800))
+    write(out, "esd_rail_release", text,
+          request("esd_rail_release.sp", modeldir, analysis, meas, cor, 1800))
     names.append("esd_rail_release")
     if not probe:
         for deck in ("pullup", "pulldown"):
             for mode in MODES:
                 text, analysis, meas = build_deck(deck, mode, modeldir, only_nominal=True)
                 for m in meas:
-                    m["limits"] = lim(25e3, 100e3)
+                    m["limits"] = lim(*R_PULL)
                 stem = f"{deck}_{mode}_nominal"
                 write(out, stem, text, request(stem + ".sp", modeldir, analysis, meas, nominal_corners()))
                 names.append(stem)

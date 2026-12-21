@@ -10,7 +10,8 @@ output: the machine-readable gap-to-T1 checklist.
   pinned to the cited artifact's `content_hash`. Item 1 cites
   `evidence/item1.json`, item 2 cites `evidence/item2.json`, item 3 cites
   `evidence/item3/io_ring.json`, item 4 cites `evidence/item4/io_ring.json`, item 9 cites `evidence/item9.json`, item 10 cites
-  `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report; every other item is still `unmet` / `no_evidence`.
+  `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report. Items 5 and 6 cite the corner and Monte Carlo envelopes
+  described below. Items 7 and 8 still have no cited evidence.
 - **`evidence/item1.json`**: the item-1 attestation envelope, produced from
   `design/item1-inventory.json` (`klt signoff --attest 1`, needs `klt` >= 0.8.0,
   hence the pin). Regenerate it whenever a design source or netlist changes; see
@@ -47,7 +48,7 @@ output: the machine-readable gap-to-T1 checklist.
   from the committed envelope.
 - **`design-evidence-tiers.md`**: the T1-T4 checklist the grader parses.
   Vendored **byte-identical** from
-  [`2AMLogic/klayout-tools@31a3e3c41c08bbd58719e0b99a3b6d19beb9be63`](https://github.com/2AMLogic/klayout-tools/blob/31a3e3c41c08bbd58719e0b99a3b6d19beb9be63/docs/design-evidence-tiers.md)
+  [`2AMLogic/klayout-tools@046ba74652fc096bd97071fc3237f7159dd40183`](https://github.com/2AMLogic/klayout-tools/blob/046ba74652fc096bd97071fc3237f7159dd40183/docs/design-evidence-tiers.md)
   `docs/design-evidence-tiers.md` (upstream is MIT-licensed; this repo's
   license does not relicense the vendored copy). When upstream moves,
   re-vendor and regenerate the record in the same PR.
@@ -60,7 +61,7 @@ output: the machine-readable gap-to-T1 checklist.
 ## Regenerate
 
 ```console
-uvx --from "klayout-tools==0.8.0" klt signoff \
+uvx --from "klayout-tools==0.9.2" klt signoff \
     --manifest manifests/gf180-io-ring.json \
     --tiers-doc manifests/design-evidence-tiers.md \
     --format json > manifests/gf180-io-ring.signoff.json
@@ -70,7 +71,7 @@ Attest item 10 (needs klt >= 0.8.0; run this first, then regenerate the record
 above, because the manifest cites the envelope's `content_hash`):
 
 ```console
-uvx --from "klayout-tools==0.8.0" klt signoff --attest 10 \
+uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \
     --inventory manifests/item10-inventory.json \
     -o manifests/item10-attestation.json
 ```
@@ -88,17 +89,24 @@ re-runs this on every push and byte-compares against the committed record.
 `attest/item9.json` inventories the committed testbenches, the cold-start
 command (`sim/smoke/run.sh`, `local_only`) and the PDK and tool pins.
 `evidence/item9.json` is its envelope. Re-attest whenever a listed bench or
-pin changes (the item 5 bench `sim/gpio-corners` is listed; the item 6 benches join as they land), then
+pin changes (the item 5 bench `sim/gpio-corners` is listed; the item 6 bench `sim/mc` is listed too), then
 refresh the `content_hash` cited in the manifest and regenerate the record:
 
 ```console
-uvx --from "klayout-tools==0.8.0" klt signoff --attest 9 \
-    --inventory attest/item9.json -o evidence/item9.json
+uvx --from "klayout-tools==0.9.2" klt signoff --attest 9 \
+    --inventory attest/item9.json -o manifests/evidence/item9.json
 ```
 
 The cold start runs one local ngspice operating point, so attest from a
 host with the pinned PDK (`sim/check_env.sh`). CI runs the same command with
-`--check evidence/item9.json`; it does not run the local-only cold start.
+`--check manifests/evidence/item9.json`; it does not run the local-only cold start.
+
+## Item 6 citations (Monte Carlo)
+
+Item 6 cites the `klt yield` reports (and the paired negative-control reports) of one record under
+`sim/mc/records/`, each with the spec rows it covers, and declares the row set under
+`spec_rows."6"`. See [`sim/mc/README.md`](../sim/mc/README.md) for the campaign and its limits.
+Re-cite after a new record, then regenerate the record above.
 
 ## Item 5 citations (corner verification)
 
