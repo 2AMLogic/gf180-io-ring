@@ -3,133 +3,136 @@
 gf180-io-ring is a 5 V I/O ring with ESD cells on the gf180mcu open PDK, ported from
 [sky130-io-ring](https://github.com/2AMLogic/sky130-io-ring) and verified with
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) (`klt`), xschem and ngspice.
+The deliverable it is driving toward is T1 (sim-validated) on the klayout-tools
+design-evidence checklist: all 11 items `met` in `manifests/gf180-io-ring.signoff.json`,
+at which point the tracker (#5) closes. Two items remain, post-layout verification (7)
+and the characterization report (8). Everything here is pre-silicon evidence; no cell is
+ESD-rated.
 
-**Status as of 2026-11-14, `main` @ `cf59481`.** Tracker: #5 (gap to T1).
-`WORK_PLAN.md` is the machine-generated label view; this file is the reasoned plan.
+**Status as of 2026-12-21, `main` @ `a74c4c8`.** Tracker: #5 (gap to T1).
+`WORK_PLAN.md` is the machine-generated label view; this file is the reasoned plan. The
+evidence of record is the signoff verdict, `manifests/evidence/`, the append-only
+`sim/*/records/` and the decision records in `spec/decisions/`.
 
 ## Where it stands
 
-The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.8.0, checked by
-`.github/workflows/signoff.yml`), grades **8 of 11 T1 items `met`**. Everything here is
-pre-silicon evidence; nothing is ESD-rated.
+The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.9.2, checked by
+`.github/workflows/signoff.yml`), grades **9 of 11 T1 items `met`**; its `tier` is still
+null.
 
 | Item | Grade | Evidence or open work |
 |---|---|---|
-| 1 Design sources | met | `design/*.sch`, `*.spice`, `manifests/evidence/item1.json` (PR #27) |
-| 2 Layout | met | `layout/gen_ring.py`, `layout/gf180_io_ring.gds`, `manifests/evidence/item2.json` (PR #29, #34) |
-| 3 DRC clean | met | `manifests/evidence/item3/` (PR #33) |
-| 4 LVS clean | met | `manifests/evidence/item4/` (PR #36); declared `DVSS`/`VSS` substrate join |
-| 5 Corner verification | unmet, `partial_coverage` | GPIO rows cited from `sim/gpio-corners/records/20261027T091449Z/`; two declared ESD gaps, #48 / PR #50 |
-| 6 Monte Carlo | met | `sim/mc/records/` (PR #51) |
-| 7 Post-layout | unmet, `no_evidence` | `sim/gpio-pex/` harness and six probe records; no grid run yet, #20 |
-| 8 Characterization report | unmet, `no_evidence` | report on `main` (`sim/characterization/`), not cited in the manifest; #21 |
-| 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` (PR #26) |
-| 10 Repo hygiene | met | `manifests/item10-attestation.json` (PR #25) |
-| 11 Power delivery | met | `manifests/evidence/item11/` (PR #42) |
+| 1 Design sources | met | `design/*.sch`, `*.spice`, `manifests/evidence/item1.json`; re-attestation confirmed current (#49) |
+| 2 Layout | met | `layout/gen_ring.py`, `layout/gf180_io_ring.gds`, `manifests/evidence/item2.json` |
+| 3 DRC clean | met | `manifests/evidence/item3/` |
+| 4 LVS clean | met | `manifests/evidence/item4/`; declared `DVSS`/`VSS` substrate join (DR-0004) |
+| 5 Corner verification | met | `sim/gpio-corners/records/`; the two declared ESD gaps closed (#48, PR #50) |
+| 6 Monte Carlo | met | `sim/mc/records/` |
+| 7 Post-layout | unmet, `no_evidence` | `sim/gpio-pex/` harness and seven local probe records; no grid run, #20 behind #61 |
+| 8 Characterization report | unmet, `no_evidence` | `sim/characterization/` report on `main` with corner and Monte Carlo columns, not cited; #21 behind #20 |
+| 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` |
+| 10 Repo hygiene | met | `manifests/item10-attestation.json` |
+| 11 Power delivery | met | `manifests/evidence/item11/` |
 
-Decision records on `main`: DR-0001 (ESD structure), DR-0002 (PVT corner set), DR-0003
-(rail clamp devices, Amendment 1 sizes the `DVDD` clamp to 4800 um), DR-0004 (merged
-`DVSS`/`VSS` in pex, Accepted).
+Decision records on `main`, all Accepted: DR-0001 (ESD structure), DR-0002 (PVT corner
+set), DR-0003 (rail clamp devices, three amendments), DR-0004 (merged `DVSS`/`VSS` in
+pex), DR-0005 (`VDD`/`DVDD` coupling retired on the shared substrate), DR-0006 (powered
+rail transient duty), DR-0007 (KLayout version range for layout regeneration), DR-0008
+(4.0 V core rail clamp budget).
 
-Post-layout progress since the last README refresh: the extracted-cell binding is solved
-(#40, #53, #58 closed; PRs #54, #59, #60). The remaining failure was a tool gap, `klt`
-writing diode instances as `A=`/`P=`, fixed upstream by klayout-tools PR #5184 (issue
-klayout-tools#5178). With a klt development build carrying that fix, a one-corner local
-probe gives numeric schematic-vs-extracted deltas of about 1.5 to 1.7 % on the `vol_5v`
-rows with `body_bias` biased (`sim/gpio-pex/records/20261109T2200Z-probe-klt-diode-fix/record.md`).
-A single probe corner is not item-7 evidence.
+Delivered since the 2026-11-14 edition of this file:
 
-Delivered on 2026-11-14, closing all three items the previous "Now" section carried
-(measured against `main` @ `cf59481`): the stale README blocker references were corrected
-(#71, PR #77, merged 2026-11-14T04:11:32Z); the per-spec-row report generator landed as
-`sim/characterization/`, aggregating the cited item-5 and item-6 evidence (#72, PR #81,
-merged 2026-11-14T09:41:21Z); and the powered `esd_rail_release` request, `--dry-run`
-validation and a one-corner probe record (`sim/gpio-corners/records/20261114T185642Z/`)
-landed on `main` (#73, PR #83, merged 2026-11-14T19:25:56Z). The 15-corner grid stays
-with #45.
+- **Item 5 is `met`.** PR #50 merged after its decision records were accepted; #48 closed
+  on 2026-12-07. The README records the core clamp peak, 3.881 V across 15 simulated
+  corners against the DR-0008 budget.
+- **The grading pin moved from klt 0.8.0 to 0.9.2** and the verdict was regenerated (#135).
+- **Clamp release across corners (#45, PR #233, closed 2026-12-21).** The 15-corner
+  `esd_rail_release` record is `sim/gpio-corners/records/20261221T042931Z/`; DR-0003
+  Amendment 3 reads it as 15 of 15 corners released for the `DVDD`/`DVSS` clamp.
+- **Item 1 re-attestation (#49)** closed 2026-12-07 as already current; nothing changed.
+- A run of single-definition refactors and collector fixes in `sim/` and `layout/`
+  (#125 to #234), none of which moved a grade.
+
+Gaps the repository states and does not yet plan to close: the cross-domain path has no
+simulation (README); release of the core `VDD`/`VSS` clamp is not evaluated, since it has
+no powered deck (DR-0003 Amendment 3, item 5); and the 5/6 V latch-up and guard-ring
+rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
 ## Now
 
-Measured 2026-11-14 (`main` @ `3b8fece`): no open issue carries the ready label
-(`loom:issue`) right now — #75 and #85, ready at the previous stamp, have both moved to
-`loom:building`. Four items are in flight behind open reviews or builds (#48 via PR #50,
-on a ratification decision; #75 via PR #88, the item below; #82 via PR #89; #85, no PR
-yet), six are parked or held (see Blocked and waiting), and none await triage. The
-previous stamp also carried "#69 via PR #78, in changes-requested"; PR #78 has since
-merged (`3b8fece`). No ready label is not the same as nothing moving: the in-flight work
-above is mid-flight, not startable.
+Measured 2026-12-21: there are no open pull requests, and no open issue carries the ready
+label (`loom:issue`). Every open work item is `loom:blocked`. Nothing is startable by an
+automated role; the single thread that moves the tier is the one below.
 
-1. **Delete the never-read `ROW` map in `sim/mc/collect.py` (#75).** The map is
-   defined and never consulted — the MC collector emits raw measurement names — and
-   its docstring describes a lookup that does not happen. Done when the dead map and
-   the stale docstring are gone with no behaviour change to the committed item-6
-   record path.
+1. **Single-corner batch proof of the extracted GPIO leg (#61).** The local control
+   passed all nine `vol_5v` rows with klt 0.10.0 (#61, comment of 2026-12-15), and the
+   batch dry run validated. The live submit did not happen, so there is no fleet receipt.
+   Done when a `vol_5v` request returns a numeric extracted-leg result from the deployed
+   batch runner, recorded under `sim/gpio-pex/records/`. See Blocked and waiting.
 
 ## Next
 
-- **Item 7 grid run (#20, #61).** `sim/gpio-pex/run.sh` on the batch fleet, 19 requests,
-  every extracted leg numeric. Done when a `klt pex` report with deltas explained per row
-  is cited in `manifests/gf180-io-ring.json` and item 7 reads `met`. The klt-release half
-  of the blocker is satisfied: 0.9.2 is on PyPI (released 2026-11-14T07:48:37Z) and
-  contains klayout-tools PR #5184 (the fix commit `7a1de82` is an ancestor of the
-  `v0.9.2` tag, verified 2026-11-14). What remains is a batch runner image carrying it —
-  the fleet image still serves klt 0.9.0 (`sim/gpio-pex/run.sh`, measured 2026-11-14);
-  when it exists, bump `KLT_CLIENT` there.
-- **Item 5 to `met` (#48, PR #50).** Unblocked by ratification of the two decision records
-  on PR #50. Done when the signoff record shows item 5 `met` with no `declared_gaps`.
-- **Re-attest item 1 (#49).** `klt netlist --check` on six cells, then
-  `klt signoff --attest 1`. Unblocked when PR #50 merges, since the `core_pad` resize it
-  re-attests exists only on that branch.
-- **Clamp release across corners (#45).** The 15-corner `esd_rail_release` record, after
-  the delivered one-corner probe (#73, PR #83) and a confirmed batch submit path.
-- **Item 8 `met` (#21).** Add the item-7 column to the delivered per-row report
-  (`sim/characterization/`, #72, PR #81), wrap it in a generic evidence envelope and cite
-  it. Unblocked when #20 closes.
+In dependency order, each unblocked by the one before it:
+
+- **Item 7 grid run (#20).** `sim/gpio-pex/run.sh` on the batch fleet, 19 requests, every
+  extracted leg numeric. Done when a `klt pex` report with each delta explained per row,
+  and a clean `body_bias` block, is cited in `manifests/gf180-io-ring.json` and item 7
+  reads `met`.
+- **Item 8 `met` (#21).** Add the post-layout column to the per-row report in
+  `sim/characterization/`, wrap it in a generic evidence envelope and cite it. #21 also
+  carries a suggestion to share the binding-margin arithmetic with the corner collector.
 - **Close the tracker (#5).** When `klt signoff` grades the block T1.
 
 ## Later
 
-- **One klt pin.** Signoff CI, `sim/gpio-corners` and `sim/mc` pin klt 0.8.0; `sim/gpio-pex`
-  pins 0.9.0. Question first: does regenerating items 3, 4 and 11 under a newer klt
-  change any verdict or hash?
+- **One klt pin.** The pins differ by bench: signoff CI 0.9.2, `sim/gpio-corners` 0.10.0,
+  `sim/gpio-pex` 0.9.0 by default, `sim/mc` and the item 3, 4 and 11 evidence scripts
+  0.8.0. Question first: does regenerating items 3, 4 and 11 under a newer klt change any
+  verdict or hash?
 - **Rows inherited from the origin.** `spec/io-ring.md` marks the cell set, GPIO function
-  list, ring structure and the ESD-evidence wording `pending: sky130-io-ring#2`, which is
-  still open. Question first: what does the origin ratify, and does any row diverge here
-  by decision record?
+  list, ring structure and the ESD-evidence wording `pending: sky130-io-ring#2`. Question
+  first: what does the origin ratify, and does any row diverge here by decision record?
 - **Origin harness on gf180mcu** (spec open question b). Question first: does the origin
   ship a harness, and does it run unchanged with this PDK's model section names?
 - **Item-5 margins on the extracted netlist.** Question first: do the item-7 deltas move
   any GPIO row across its limit at the binding corner?
-- **Stretch rows** (analog pass-through pad, selectable drive, slew control). Question
-  first: is T1 closed, and does the origin define them?
+- **Stretch rows** (analog pass-through pad, selectable drive, slew control, in the
+  stretch column of `spec/io-ring.md`). Question first: is T1 closed, and does the origin
+  define them?
 
 ## Blocked and waiting
 
-- **PR #50 (item 5), on a ratification decision.** Its records are Status: Proposed; the
-  PR itself says item 5 must not be read as `met` until they are Accepted. Separately,
-  the branch predates PR #54: it adds `0004-core-rail-clamp-budget.md` and
-  `0005-vdd-dvdd-coupling.md`, while `main` now has `0004-pex-merged-dvss-vss.md`. Git
-  reports no conflict, so the two records need renumbering (0005, 0006) and
-  `spec/io-ring.md` re-pointed before merge.
-- **#61 and #20 (item 7), on a batch runner image.** In-repo scope of #61 is delivered
-  (PRs #62, #63); only the batch run remains. The klt-release blocker is gone — 0.9.2 hit
-  PyPI 2026-11-14 with klayout-tools PR #5184 in it — leaving the runner image, which
-  still serves klt 0.9.0.
-- **#49, on PR #50.** The toolchain blocker (xschem 3.4.7) is cleared.
-- **#45, parked and waiting on a human.** Its park record (human, 2026-10-29) waits on
-  the Spot batch credential being valid again — that is the condition the hold waits on,
-  not a report that it was met, and nothing in the thread confirms it (Guide's
-  2026-11-02 note read it as resolved and retracted that on 2026-11-06). The 15-corner
-  `esd_rail_release` record still does not exist on `main` and the issue still carries
-  `loom:blocked` (measured 2026-11-14). Release needs a human to confirm a fleet submit
-  works, then clear the park record.
-- **#21, on #20.**
+- **#61, on a host that can submit to the batch fleet.** Its park record (2026-12-15)
+  says the proof needs a host runtime with the batch-submit capability and names
+  2AMLogic/2am#9353. The reproduction command is on the issue. Whether the deployed
+  runner image carries the diode `area=`/`pj=` fix is what that proof would show.
+- **#20 (item 7), on #61.**
+- **#21 (item 8), on #20.**
 - **#66** is an automated hold digest, not work.
+
+Two in-repo texts lag #61 and should not be read as the current blocker: the README's
+item-7 paragraph still describes a planned 0.10.0 runner, and `sim/gpio-pex/run.sh`
+still defaults `KLT_CLIENT` to 0.9.0, which cannot produce an extracted leg
+(`sim/gpio-pex/README.md`).
 
 ## Not planned
 
-- An ESD rating or any HBM/CDM claim before measured silicon (`spec/io-ring.md`).
+- An ESD rating or any HBM/CDM claim before measured silicon (`spec/io-ring.md`, README).
 - The core, the package, or wrapping the foundry `gf180mcu_fd_io` library (README scope).
 - Tiers above T1: the signoff record marks them `tier_not_supported` for this build.
-- A shuttle seat or silicon measurements: `measurements/` stays empty; no seat exists.
 - Relaxing a ratified spec row to make an item pass; changes go through `spec/decisions/`.
+- Deciding here what the origin has not ratified; it is tracked there (README, `CLAUDE.md`).
+
+## Open direction questions
+
+1. The README's maturity ladder ends at "shuttle seat → measured silicon", and its current
+   position reads "no shuttle seat, no silicon". Once T1 closes, is a shuttle seat an
+   intended next step for this block, or does the block stop at T1?
+2. Every open item waits on the #61 batch proof. Until a host can run it, should new work
+   be proposed on the gaps the repository states but does not track (a simulation of the
+   cross-domain path, a powered deck for core `VDD`/`VSS` clamp release), or should the
+   block hold until item 7 lands?
+3. Should the klt pins be brought to one version before item-7 evidence is cited, or do
+   the item 3, 4 and 11 records stay at the 0.8.0 they were generated with?
+4. Do the rows marked `pending: sky130-io-ring#2` gate closing #5, or does the block close
+   T1 with those rows still pending on the origin?
