@@ -9,6 +9,14 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #236**: fix(sim): derive staged model provenance from saved evidence
+- **PR #233**: feat(sim): record 15-corner rail clamp release and amend DR-0003
+- **Issue #234** (closed): Preserve staged model provenance when resuming GPIO corner records
+- **Issue #45** (closed): Evaluate DVDD/DVSS rail clamp release after the pulse (no-latch) in the esd_rail bench
+- **Issue #76** (closed): Follow-on: Work identified in PR #70
+
 ### 2026-12-17
 
 - **PR #229**: Bump Repo Skills 0.26.1 -> 0.29.20
