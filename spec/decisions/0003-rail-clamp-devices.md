@@ -138,3 +138,67 @@ fleet). The budget is the 4.0 V design assumption accepted in DR-0008.
    stay under 346 µm of the 350 µm depth. Normal-operation leakage is not simulated.
 7. **Cross-domain coupling.** DR-0005 retires the dedicated `VDD`/`DVDD` coupling
    as inapplicable for the shared-substrate topology.
+
+## Amendment 3 (issue #45): `DVDD`↔`DVSS` clamp release after the pulse, rail powered
+
+Appended; decision items 1–4 and Amendments 1–2 are left as written. Evidence:
+`sim/gpio-corners/records/20261221T042931Z/` (`esd_rail_release`, 15 PVT corners, batch
+fleet: Spot job `klt-sim-a3cdaa4a90d5`, runner klt 0.10.0, ngspice-47). This retires
+Amendment 1 item 3's **Not evaluated** for release after the pulse and absence of
+latching, for the `DVDD`↔`DVSS` clamp; item 5 says what stays open.
+
+1. **The bench.** `esd_rail_release` (PR #83, unchanged here) drives the same `dvdd_pad`
+   cell and the same 1.33 A / 10 ns-rise pulse as `esd_rail`, but with `DVDD` held at its
+   nominal 5 V through a 50 Ω series resistance, over a 5 µs window, about ten times
+   decision item 1's "order of 0.5 µs" trigger RC design intent; the rows are read at
+   4.5 µs. Latching is only defined with a supply present: in the unpowered `esd_rail`
+   deck `DVDD` would discharge through the clamp whether or not it stayed on. The series
+   resistance and the window are declared bench assumptions (`gen_requests.py`), not spec
+   rows.
+2. **What counts as released.** The spec states no release criterion, so the request
+   carries no limit: no row of this record is a spec row or a pass/fail row in the signoff
+   system, and nothing here changes `spec/io-ring.md`. The record assesses each corner
+   against three declared bench assumptions (`collect.py`, `REL_*`), read at 4.5 µs:
+   clamp gate under 0.5 V (below the clamp threshold at every temperature of the grid: the
+   long-channel `vth0` of `nfet_06v0` is 0.673 V at 25 °C in the pinned models and falls
+   with temperature); `DVDD` within 0.05 V (1 %) of the 5 V supply; rail current under
+   100 µA (quiescent is about 0.3 µA). The three numbers are placed by the held-on state,
+   which is far away: a clamp kept on sinks the 100 mA the series resistor allows, so
+   `DVDD` sits far below the supply and the rail current stays near 100 mA. The choice
+   between these numbers is therefore not load-bearing. It is a simulated release
+   assessment, not a ratified limit.
+3. **Result (simulated clamp behaviour, not a rating).** 15 of 15 corners released under
+   those assumptions. At 4.5 µs the clamp gate is 3.73–8.75 µV (largest at `ss`/125 °C),
+   `DVDD` is 4.99997–4.99999 V, and the rail current is 0.249–0.645 µA (largest at
+   `ff`/125 °C). The typical, 25 °C point reproduces the PR #83 probe record
+   (`20261114T185642Z`) to every printed digit. Two `ff` corners (`-40 °C`, `25 °C`)
+   reported ngspice's "Dynamic gmin stepping failed" at the operating point and recovered
+   by gmin stepping; `fs`/25 °C recovered the same way without the warning. Every corner
+   ran to 5 µs with finite measurements and no error diagnostic.
+4. **Peak on the powered rail: context only.** With the rail up, `DVDD` peaks at 8.27 V
+   (`sf`/-40 °C) to 9.10 V (`fs`/-40 °C) and the clamp gate at 1.92–3.73 V. Both are
+   reported without a limit, per DR-0006: a powered-rail transient is outside the ratified
+   clamp duty and no ceiling applies. Nothing here is a verdict on that peak, and this
+   deck is not a second opinion on `esd_rail`'s unpowered peak (Amendment 1 item 3).
+5. **What this does not show.** (a) Release is evaluated for the `DVDD`↔`DVSS` clamp
+   only: the core `VDD`↔`VSS` clamp has no powered deck, so its release stays **Not
+   evaluated** (Amendment 2 item 4). (b) A rail current back at its quiescent value is
+   evidence that the clamp released, not proof that no parasitic structure latched; the
+   pad-side latch-up and guard-ring rules stay a klt gap (#3793), so there is no rule
+   check to pair with this measurement. (c) The rows are read at one time: the record
+   shows that release had happened by 4.5 µs, not when it happened. (d) The 5/6 V
+   devices load their typical section in every process corner (DR-0002), so `ff`/`ss`
+   say nothing about their spread.
+6. **Provenance.** The models executed are the pinned revision's (`c6d73a35`,
+   `sim/toolchain.json`), staged with the job. The envelope's `staged_model_inputs` names
+   `sm141064.ngspice` by source digest `6edba54d…` and `sm141064_mim.ngspice` by
+   `b7918b5a…`; its `pdk_stamp_comparison` is `match` on the `staged_model_inputs` basis,
+   so the worker ran exactly those bytes, and its `runner_model_inputs` digests are those
+   of the 2026-10-28 `esd_rail` record. The `client_stamp` beside it is the `SOURCES`
+   stamp of the PDK klt located on the submitting host (`f6eeac7`, the runner image's
+   revision), not of the staged files. The runner image is newer than that record's (klt
+   0.10.0, ngspice-47 against 0.8.0 and ngspice-46). Four earlier submits of the same
+   request are kept under the record's `superseded/`: three the fleet refused for
+   capacity (`batch_no_capacity`), and one whose 15 corners all died on `missing_include`
+   because the client's `PDK_ROOT` made klt resolve the `design.ngspice` include on the
+   runner (`run.sh` now removes `PDK_ROOT` from that call).

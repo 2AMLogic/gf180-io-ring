@@ -9,6 +9,7 @@ spec row is relaxed.
 ## Cold start
 
     sim/gpio-corners/run.sh                    # 22 requests -> `klt sim` batch fleet
+    sim/gpio-corners/run.sh --only esd_rail_release   # one request into a new record
     sim/gpio-corners/run.sh --dry-run          # generate and validate every request; no simulation
     sim/gpio-corners/run.sh --resume RECORD    # resubmit only the requests without a report
     sim/gpio-corners/run.sh --probe            # local, ONE corner per deck (typical, 25 C): debug only
@@ -21,6 +22,12 @@ requests, and one `klt/<request>.json` envelope each. It exits non-zero if the e
 fails, a batch submit fails (there is **no local fallback**), or any corner has a missing,
 errored or non-finite measurement. A row that misses its target does not fail the run: it is
 the result, and the request's envelope reads `fail`, which keeps item 5 unmet.
+
+`--only STEM` runs one request (for example `esd_rail_release`) into a new record and
+removes the other generated requests from it, so the record holds what ran. `--resume`
+continues an existing record after a failed submit; a submit the fleet refused for capacity
+(`batch_no_capacity`) is retried by `--resume`, and each refused attempt's stderr is kept
+under the record's `superseded/`.
 
 Then regenerate `manifests/gf180-io-ring.signoff.json` (see `manifests/README.md`).
 
@@ -69,7 +76,7 @@ fleet" below): 135 points per row.
 | `esd_pad` | op | pad clamp diodes in the cell, forward drop at 1.33 A and 1 mA |
 | `esd_rail` | tran, 130 ns | `DVDD`-`DVSS` rail clamp **unpowered**: peak `DVDD` under the pulse |
 | `esd_core_rail` | tran, 130 ns | peak `VDD` of the unpowered core rail clamp against the 4.0 V budget |
-| `esd_rail_release` | tran, 5 us | the same clamp with the rail **powered**: release after the pulse, report only |
+| `esd_rail_release` | tran, 5 us | the same clamp with the rail **powered**: release after the pulse, report only, with a per-corner release assessment |
 
 ## Conventions and limits
 
@@ -97,7 +104,7 @@ fleet" below): 135 points per row.
   The trigger `cap_nmos_06v0` makes the transient fragile ("timestep too small" at some
   corners), so the request carries `.options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10
   rshunt=1e12`; the earlier tighter sets are kept under the record's `superseded/`.
-- **Rail clamp release, rail powered** (`esd_rail_release`). DR-0003 Amendment 1 item 3 records
+- **Rail clamp release, rail powered** (`esd_rail_release`). DR-0003 Amendment 1 item 3 recorded
   release after the pulse and absence of latching as **Not evaluated**: `esd_rail` leaves the
   rail unpowered and stops at 130 ns, inside the 100 ns plateau, so it measures no recovery at
   all. `esd_rail_release` is the same pad cell and the same 1.33 A / 10 ns-rise pulse with
@@ -115,19 +122,50 @@ fleet" below): 135 points per row.
   ceiling. The series resistance and the window
   length are declared bench assumptions (`gen_requests.py` documents how each was chosen), not
   spec rows; the current row is the whole rail's current, clamp plus trigger, not the clamp
-  FET's drain current. `record.md` lists what a release criterion would have to state as an
-  open question for a decision record. Simulated clamp behaviour only: no cell is ESD-rated or
-  qualified. The 15-corner batch run of this deck is #45.
+  FET's drain current. Simulated clamp behaviour only: no cell is ESD-rated or
+  qualified.
+  **The 15-corner record is [20261221T042931Z](records/20261221T042931Z/record.md)** (batch
+  fleet, runner klt 0.10.0, ngspice-47): 15 of 15 corners released. Its `record.md` carries
+  a **release assessment**: each corner's gate, `DVDD` and rail current read against three
+  declared bench assumptions (`collect.py`, `REL_*`: gate under 0.5 V, `DVDD` within 1 % of
+  5 V, rail current under 100 uA), which are not request limits and not spec rows, so klt
+  grades nothing on that deck and `cite.py` has no row for it. At 4.5 us the gate is
+  3.73-8.75 uV, `DVDD` 4.99997-4.99999 V and the rail current 0.249-0.645 uA. The powered
+  peak over the grid is 8.27-9.10 V, context only (DR-0006). The assessment is a simulated
+  release assessment, not a ratified limit; `record.md` lists what a release criterion would
+  have to state as an open question for a decision record. DR-0003 Amendment 3 is the
+  decision-record entry.
 
 ## Client and fleet
 
-The fleet runner image is klt 0.8.0 and `run.sh` submits through a throwaway
-`uvx --from klayout-tools==0.8.0 klt` (`KLT_CLIENT` overrides it), so the client and the
-runner match. Requests are still submitted one at a time and the supply axes are still
-instances rather than a `corners.params` axis; that design is unchanged here. Its
-provenance block reports the PDK found on the submitting host (`~/.ciel`, open_pdks
-`f6eeac7`); the models actually simulated are the ones `stage_model_inputs` ships from
-the pinned revision in `sim/toolchain.json`.
+The published fleet runner is klt 0.10.0 (`klt sim --backend batch --dry-run` reports it as
+`published_runner` without a submit; it was 0.8.0 for the 2026-10-28 record) and `run.sh`
+submits through a throwaway `uvx --from klayout-tools==0.10.0 klt` (`KLT_CLIENT` overrides
+it), so the client and the runner match; the gate is major.minor. Requests are still
+submitted one at a time and the supply axes are still instances rather than a
+`corners.params` axis; that design is unchanged here. klt's own provenance block reports the
+PDK it found on the submitting host (`~/.ciel`, open_pdks `f6eeac7`, which is also what the
+runner image carries, with ngspice 47); the models actually simulated are the ones
+`stage_model_inputs` ships from the pinned revision in `sim/toolchain.json`, and each
+envelope's `staged_model_inputs[].source_sha256` names them.
+
+**The pinned revision on the worker.** A worker's provisioned stores (`~/.volare`, `~/.ciel`)
+may not hold the pinned revision: on 2026-12-21 `~/.ciel` held `f6eeac7` only and
+`check_env.sh` refused the run. Install the pinned revision into a throwaway store and point
+`PDK_ROOT` at it; `check_env.sh` searches that root after `search_roots` and before the home
+stores, and still requires the revision exactly:
+
+    uvx --from volare volare enable --pdk gf180mcu --pdk-root /tmp/issue45-pdk \
+        -l gf180mcu_fd_pr c6d73a35f524070e85faff4a6a9eef49553ebc2b
+    PDK_ROOT=/tmp/issue45-pdk sim/gpio-corners/run.sh --only esd_rail_release
+
+`PDK_ROOT` is read by `check_env.sh` only: `run.sh` removes it from the `klt` calls that
+stage models (`env -u PDK_ROOT`). With it set, klt rewrites the netlist's `.include` of the
+PDK's `design.ngspice` to `$PDK_ROOT/...` and leaves it to the runner, whose PDK is the
+image's and not the pinned tree, so every corner dies on `missing_include`; without it the
+include is staged like any other external file, as in every earlier record (the failed
+attempt is kept under
+`records/20261221T042931Z/superseded/second-submit-pdk_root-include-on-runner/`).
 
 Fleet note: a request normally returns in 1-5 minutes; one (`xfer_3v3`) produced no result
 for over an hour and was killed and resubmitted, after which it returned in minutes.
