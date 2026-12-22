@@ -9,8 +9,13 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #239**: chore(loom): resync installed Loom to v0.20.164
+
 ### 2026-12-21
 
+- **PR #238**: docs: refresh the roadmap to 2026-12-21
 - **PR #236**: fix(sim): derive staged model provenance from saved evidence
 - **PR #233**: feat(sim): record 15-corner rail clamp release and amend DR-0003
 - **Issue #234** (closed): Preserve staged model provenance when resuming GPIO corner records
