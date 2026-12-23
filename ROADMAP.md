@@ -86,7 +86,7 @@ In dependency order, each unblocked by the one before it:
 ## Later
 
 - **One klt pin.** The pins differ by bench: signoff CI 0.9.2, `sim/gpio-corners` 0.10.0,
-  `sim/gpio-pex` 0.9.0 by default, `sim/mc` and the item 3, 4 and 11 evidence scripts
+  `sim/gpio-pex` 0.10.0 by default, `sim/mc` and the item 3, 4 and 11 evidence scripts
   0.8.0. Question first: does regenerating items 3, 4 and 11 under a newer klt change any
   verdict or hash?
 - **Rows inherited from the origin.** `spec/io-ring.md` marks the cell set, GPIO function
@@ -109,11 +109,6 @@ In dependency order, each unblocked by the one before it:
 - **#20 (item 7), on #61.**
 - **#21 (item 8), on #20.**
 - **#66** is an automated hold digest, not work.
-
-Two in-repo texts lag #61 and should not be read as the current blocker: the README's
-item-7 paragraph still describes a planned 0.10.0 runner, and `sim/gpio-pex/run.sh`
-still defaults `KLT_CLIENT` to 0.9.0, which cannot produce an extracted leg
-(`sim/gpio-pex/README.md`).
 
 ## Not planned
 

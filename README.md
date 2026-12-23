@@ -22,12 +22,10 @@ Open items:
 
 - **Item 7, post-layout verification: `no_evidence`.** A local probe produced numeric GPIO
   deltas at one corner. The PEX generator produces all 19 GPIO grid requests and excludes
-  the supply-pad decks. The fleet configuration pins klt 0.9.2. The fleet plans to deploy
-  a 0.10.0 runner once that release is tagged and published to PyPI
-  ([fleet decision](https://github.com/2AMLogic/2am/issues/7873#issuecomment-7175639517)).
-  The #61 probe must override the 0.9.0 client default with a 0.10.x client to match the
-  planned runner's major and minor version and use the diode `area=`/`pj=` fix on both sides.
-  The full grid (#20) needs a numeric extracted GPIO result from that probe on the deployed runner.
+  the supply-pad decks. The deployed fleet runner is klt 0.10.0, and `sim/gpio-pex/run.sh`
+  defaults to a matching client, which carries the diode `area=`/`pj=` fix.
+  The full grid (#20) needs a numeric extracted GPIO result from the deployed runner (#61,
+  `sim/gpio-pex/run.sh --probe-batch`).
 - **Item 8, characterization report: `no_evidence`.** Tracked in #21.
 
 The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:
