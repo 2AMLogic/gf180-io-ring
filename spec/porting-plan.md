@@ -30,7 +30,7 @@ revision `klt pdk find` resolves on the build host) and from `klt`
 (`klt deck info --deck gf180mcu`, `released: False`, a development build).
 The PDK pin itself is issue #3's job; see DR-0002.
 
-## Six-pad consumer proposal (2026-12-23)
+## Six-pad consumer requirements (2026-12-23)
 
 At the later origin revision above, GF.2 defines the core input level when
 disabled, GE.6 proposes up to 100 nA pad leakage at 25 °C and 1 µA at
@@ -38,7 +38,7 @@ disabled, GE.6 proposes up to 100 nA pad leakage at 25 °C and 1 µA at
 These rows await ratification. The consumer proposes an 8-bit ADC with ±2 LSB
 total error from a 10 kΩ source and budgets 3 pF for the pad. Its six-pin
 assignment leaves four signals, one supply and one ground.
-[DR-0009](decisions/0009-six-pad-support.md) proposes a gf180-only assembly
+[DR-0009](decisions/0009-six-pad-support.md) defines a gf180-only assembly
 for those constraints. The inheritance ledger below records the earlier
 `9cf5d41` baseline.
 

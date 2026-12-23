@@ -1,17 +1,22 @@
 # DR-0009: Six-pad interface for a 3.3 V part
 
-**Status: Proposed.** The consumer can use these limits for planning. Merging the
-proposal ratifies nothing and does not authorize the cell work. Acceptance of
-this record is the decision needed by #245 (GPIO) and #246 (power pads and
-assembly). It would fix the interface, topology and limits as design targets.
-It would not ratify the spec rows: the cells do not exist yet, so each row stays
-Proposed until a PR commits its [evidence](#evidence-each-row-still-needs).
+**Status: Accepted** (#259).
+
+This decision is ratified on merge only if the EE and market reviewer keys both
+approve the latest commit of the PR that accepts it. The operator ruled on
+2026-12-03 that the two keys are enough, with a 24-hour veto after the merge
+([loom#16708](https://github.com/2AMLogic/loom/issues/16708)).
+
+Acceptance fixes the interface, topology and limits as design targets, so #245
+(GPIO) can start, followed by #246 (power pads and assembly). It ratifies none of
+the eight spec rows. The cells do not exist yet, so each row stays Proposed until a
+PR commits its [evidence](#evidence-each-row-still-needs).
 
 `gf180-tiny10-mcu` needs four pins that can each serve as a GPIO or an ADC
 input, one supply pin and one ground pin. The origin's draft cell set puts a
 separate analog pad in stretch and retains a corner even in fallback. All six
 pins are assigned, and four passive corners would take more area than the six
-pads. We propose the following gf180-specific departure.
+pads. This record makes the following gf180-specific departure.
 The inherited cell-set and ring rows still await sky130-io-ring#2. The six-pad
 rows are outside the existing ring's T1 claim. See the
 [sibling revisions](../porting-plan.md#sibling-commits-read) and the
@@ -68,7 +73,7 @@ as well as analog mode.
 
 ### Limits
 
-Proposed per-cell limits in analog mode, with both supplies tied:
+Per-cell limits in analog mode, with both supplies tied:
 
 | Quantity | Limit | Basis |
 |---|---|---|
@@ -112,12 +117,12 @@ requires verification with the consumer's mux and sampling network.
 Join `DVDD` and `VDD` in metal at the supply landing and `DVSS` and `VSS` in
 metal at the ground landing. This leaves no separate supply pair to couple, the
 question [DR-0005](0005-vdd-dvdd-coupling.md) settled for the ring. Operation is
-limited to 3.3 V ±10%. Put **two RC-triggered `nfet_03v3` rail clamps in
-parallel** across these common nets, one complete clamp with its local trigger
-in the supply cell and one in the ground cell. The four GPIOs carry the
-pad-steering diodes. These are the only two rail clamps in the assembly. Give
-both power pads the same 60 × 60 µm Metal5 landing and enclosed opening as the
-GPIO. Of the existing cells only `gpio` has both features.
+limited to 3.3 V ±10%. Put **two full-size RC-triggered `nfet_03v3` rail clamps
+in parallel** across these common nets. The supply cell and the ground cell each
+get the complete 5600 µm clamp of `core_pad` with its own trigger. The four
+GPIOs carry the pad-steering diodes. These are the only two rail clamps in the
+assembly. Give both power pads the same 60 × 60 µm Metal5 landing and enclosed
+opening as the GPIO. Of the existing cells only `gpio` has both features.
 
 The budget is **≤ 4.0 V peak on the tied rail relative to the common ground**,
 because it feeds 3.3 V devices. In #246, inject 1.33 A into the unpowered
@@ -134,21 +139,50 @@ One alternative is to retain the two 4800 µm I/O clamps from `dvdd_pad` and
 `dvss_pad`. Their sizing was verified against a 6 V budget, itself an
 assumption from the device class, with a peak of 5.39 V for a single clamp. We
 chose the core topology because its existing 5600 µm clamp peaked at 3.881 V
-alone. That clamp fills the device space of its 350 µm cell, so copying it whole
-would leave the supply landing unresolved.
-Dividing the clamp between the two cells lets #246 size the devices and
-triggers around both landings. No parallel combination has a recorded peak.
-The two triggers' turn-on and the sharing of pulse current require a
-simulation of the pair. If it cannot fit and meet 4.0 V, return the topology
-for decision before offering a tied supply. See
+alone. That clamp and the landing fit in one 350 µm cell: the landing in `gpio`
+ends at y = 62 µm, and everything drawn in `core_pad` starts at y = 70 µm.
+The other alternative is to divide one clamp between the two cells. It misses
+4.0 V in the probes below even with wide rails.
+
+No parallel combination has a recorded peak. The two triggers' turn-on and the
+sharing of pulse current require a simulation of the pair. If the routed pair
+misses 4.0 V, return the topology for decision before offering a tied supply. See
 [DR-0003, Amendments 1 and 2](0003-rail-clamp-devices.md) and
 [DR-0008](0008-core-rail-clamp-budget.md).
+
+### Rail resistance between the clamps
+
+The two power pads sit three cells apart. Their clamps share the pulse only if
+the rails between them have low resistance. Local debug probes applied the pulse
+above at one corner, `ss`, 125 °C, with a lumped resistor in each rail. These
+pad-to-pad peaks are not recorded results:
+
+| Resistance of each rail between the two power pads | Two full-size clamps | Two half-size clamps |
+|---|---|---|
+| near 0 | 3.00 V | 3.85 V |
+| 0.54 Ω (three cells with edge-to-edge Metal5, 0.18 Ω each) | 3.04 V | 4.20 V |
+| 2 Ω | 4.01 V | 5.17 V |
+| 48 Ω (rails drawn as in the existing cells) | 34.6 V | not run |
+
+“Half-size” halves the clamp device and keeps the full trigger. The 0.18 Ω and
+48 Ω figures are debug extractions from #246.
+
+The standard rail stubs are therefore not enough. **Every cell in the row,
+including the GPIO from #245, needs Metal5 rails drawn from edge to edge.** The
+resistances are guidance for the layout. The limit is still 4.0 V, and rail
+resistance gets no spec row.
+
+In a further debug probe, one full-size clamp leaked 0.24 µA at 3.63 V, `ff`,
+125 °C. The pair would add about 0.5 µA to the consumer's sleep current. No row
+limits this.
 
 ## One row of six
 
 Place six 75 × 350 µm cells on one edge, all landings facing out. From pin 1
 to pin 6 the order is **PB0, GND, PB1, PB2, supply, PB3/RESET**. Abut the
-standard stubs on Metal3/4/5 through all five interfaces. The row ends at
+standard stubs on Metal3/4/5 through all five interfaces, and join each cell's
+left and right stubs with
+[edge-to-edge Metal5](#rail-resistance-between-the-clamps). The row ends at
 pins 1 and 6. Each rail must reach every cell and its respective bond pad.
 Check DRC, LVS and ERC on this assembly with both rail ties declared.
 
