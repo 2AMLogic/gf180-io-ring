@@ -194,10 +194,10 @@ C {devices/lab_pin.sym} 1240 670 0 0 {name=l149 sig_type=std_logic lab=PAD}
 C {devices/lab_pin.sym} 1200 700 2 0 {name=l150 sig_type=std_logic lab=pd_s}
 C {devices/lab_pin.sym} 1240 730 0 0 {name=l151 sig_type=std_logic lab=DVSS}
 C {devices/lab_pin.sym} 1240 700 0 0 {name=l152 sig_type=std_logic lab=DVSS}
-C {symbols/diode_pd2nw_06v0.sym} 1420 550 0 0 {name=D_up model=diode_pd2nw_06v0 r_w=10u r_l=17.8u m=1}
+C {symbols/diode_pd2nw_06v0.sym} 1420 550 0 0 {name=D_up model=diode_pd2nw_06v0 r_w=17.8u r_l=17.8u m=1}
 C {devices/lab_pin.sym} 1420 520 3 0 {name=l153 sig_type=std_logic lab=PAD}
 C {devices/lab_pin.sym} 1420 580 1 0 {name=l154 sig_type=std_logic lab=DVDD}
-C {symbols/diode_nd2ps_06v0.sym} 1420 700 0 0 {name=D_dn model=diode_nd2ps_06v0 r_w=10u r_l=17.8u m=1}
+C {symbols/diode_nd2ps_06v0.sym} 1420 700 0 0 {name=D_dn model=diode_nd2ps_06v0 r_w=17.8u r_l=17.8u m=1}
 C {devices/lab_pin.sym} 1420 670 3 0 {name=l155 sig_type=std_logic lab=DVSS}
 C {devices/lab_pin.sym} 1420 730 1 0 {name=l156 sig_type=std_logic lab=PAD}
 C {symbols/pfet_06v0.sym} 100 850 0 0 {name=MP_st1 L=0.55u W=8u nf=1 m=1 model=pfet_06v0 spiceprefix=X}
