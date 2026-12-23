@@ -8,8 +8,11 @@ open-source xschem + ngspice flow.
 
 **Status: all ring cells drawn and clean under klt's DRC deck; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
-grades 9 of the 11 tier-1 items `met`: design sources (1), layout (2), DRC (3), LVS (4),
-corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and structural power delivery (11).
+grades all 11 tier-1 items `met` and reports `tier: T1`: design sources (1), layout (2), DRC (3),
+LVS (4), corner verification (5), Monte Carlo (6), post-layout verification (7), the characterization
+report (8), testbenches (9), repo hygiene (10) and structural power delivery (11).
+The per-row figures behind items 5 to 7 are in one place,
+[`sim/characterization/report.md`](sim/characterization/report.md).
 `layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
 corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
 The PDK's own DRC runset checks more rules than klt's deck and still reports 6 violations on the
@@ -45,7 +48,9 @@ extraction is lumped: the clamp diode's own feed is measured by
 
 Open items:
 
-- **Item 8, characterization report: `no_evidence`.** Tracked in #21.
+- **#275, the pad clamp budget with the drawn metal in series.** The 3 V budget stands and the
+  decision is open. The characterization report carries the routed-metal record as an open
+  finding on its `esd_pad_clamp` row, beside the cited figures, which are taken with ideal wiring.
 
 The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:
 the evidence is simulated clamp behaviour plus rule-clean layout.
@@ -125,7 +130,8 @@ Maturity ladder: porting plan recorded → spec ratified → GPIO cell simulated
 across PVT → cells DRC/LVS-clean → ring assembled, DRC/LVS/ERC-clean →
 shuttle seat → measured silicon. **Current position: ring assembled and DRC/LVS/ERC-clean
 (items 2 to 4 and 11 `met`); corner verification (item 5) `met`; post-layout verification
-(item 7) `met`. Characterization (item 8) evidence open; no shuttle seat, no silicon.**
+(item 7) `met`; characterization (item 8) `met`, so all 11 items are `met` in the verdict of
+record. No shuttle seat, no silicon.**
 
 ## Reproduce
 
@@ -148,6 +154,7 @@ sim/gpio-pex/run.sh --probe           # one corner of one deck, local, for debug
 sim/gpio-pex/run.sh --probe-batch     # the same corner on the batch fleet, kept as a record
 python3 -I sim/gpio-pex/collect.py RECORD spec/io-ring.md      # record.md: each row's delta from the extracted R/C
 python3 -I sim/gpio-pex/cite.py RECORD manifests/gf180-io-ring.json   # cite the record as item 7 evidence
+sim/characterization/run.sh               # item 8: the per-row report and the envelope the manifest cites
 layout/regen.sh                       # regenerate the ring GDS twice, assert equal bytes, rewrite the item-2 envelope
 layout/regen.sh --check               # regenerate and compare to the committed stream
 uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \

@@ -11,7 +11,8 @@ output: the machine-readable gap-to-T1 checklist.
   `evidence/item1.json`, item 2 cites `evidence/item2.json`, item 3 cites
   `evidence/item3/io_ring.json`, item 4 cites `evidence/item4/io_ring.json`, item 9 cites `evidence/item9.json`, item 10 cites
   `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report. Items 5, 6 and 7 cite the corner, Monte Carlo and
-  post-layout envelopes described below. Item 8 still has no cited evidence.
+  post-layout envelopes described below. Item 8 cites `evidence/item8.json`, the
+  characterization envelope.
 - **`evidence/item1.json`**: the item-1 attestation envelope, produced from
   `design/item1-inventory.json` (`klt signoff --attest 1`, needs `klt` >= 0.8.0,
   hence the pin). Regenerate it whenever a design source or netlist changes; see
@@ -49,6 +50,12 @@ output: the machine-readable gap-to-T1 checklist.
   envelope, produced from `attest/item9.json` (`klt signoff --attest 9`). CI
   re-attests it with `--check`; the cold start is `local_only`, so it is carried
   from the committed envelope.
+- **`evidence/item8.json`**: the item-8 (characterization report) evidence
+  envelope, a `"kind": "generic"` record that `sim/characterization/run.sh`
+  derives from the report it writes. It is not `klt signoff --attest` output: it
+  carries no `attestation` block, so a met citation discloses
+  `tool_produced: false`. Its `status` follows the report's rows, and the
+  manifest pins the combined digest of the two report files it binds.
 - **`design-evidence-tiers.md`**: the T1-T4 checklist the grader parses.
   Vendored **byte-identical** from
   [`2AMLogic/klayout-tools@046ba74652fc096bd97071fc3237f7159dd40183`](https://github.com/2AMLogic/klayout-tools/blob/046ba74652fc096bd97071fc3237f7159dd40183/docs/design-evidence-tiers.md)
@@ -125,6 +132,29 @@ schematic-side input that no longer re-hashes to the digest its report records (
 and testbench bodies are committed with the record for that reason: `input_verified` and
 `pex_inputs` on the citation). Re-run and re-cite whenever `layout/gf180_io_ring.gds` changes.
 See [`sim/gpio-pex/README.md`](../sim/gpio-pex/README.md).
+
+## Item 8 citation (characterization report)
+
+Item 8 cites one file, `evidence/item8.json`, pinned to the envelope's own
+`provenance.input.content_hash`: the combined digest of `sim/characterization/report.json`
+and `report.md` that the envelope binds in `provenance.input.paths` (the same set form as
+item 1). Never write either file by hand. After any change to this manifest's item-5, item-6
+or item-7 citations, or to the records they point at:
+
+```console
+sim/characterization/run.sh     # rewrites the report and evidence/item8.json, prints the entry to cite
+```
+
+then put the printed `file` and `content_hash` in `evidence["8"]` and regenerate the record
+below. `sim/characterization/run.sh --check` fails while the committed report, envelope or
+pin is not what a fresh build derives, and runs on every pull request.
+
+`klt signoff` grades item 8 `unmet` when the envelope is not `status: pass`, when the cited
+file is missing, or when the manifest pins a `content_hash` that is not the envelope's own;
+with no pin at all it grades on the envelope's `status` alone. Item 8 accepts a bare
+generic envelope, so a report edited without regenerating the envelope is not unmet by the
+grader either (it records `input_verified: false`); `run.sh --check` is what refuses it.
+See [`sim/characterization/README.md`](../sim/characterization/README.md).
 
 ## Item 5 citations (corner verification)
 
