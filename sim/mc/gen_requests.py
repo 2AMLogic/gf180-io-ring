@@ -10,14 +10,16 @@ request (`measurements[].limits`), so `klt yield <report>` needs no separate lim
 
 Reduced campaign, stated in README.md: typical process only, -40/25/125 C, nominal DVDD
 (5.0 V and 3.3 V), core VDD = 3.3 V. The ff/ss/fs/sf sections do shift the 5/6 V FETs under
-test (DR-0002 Amendment 1), so the samples support statistics at typical only; the spread at
-the other four corners is not evaluated. The pull rows are nominal-only in the spec, so they
-run at 25 C only.
+test (DR-0002 Amendment 1), so the samples support mismatch statistics at typical only; the
+spread at the other four corners is not evaluated. The pull rows are nominal-only in the
+spec, so they run at 25 C only.
 
 Variation: `vary: both` re-seeds every sample; `.param sw_stat_global=1 sw_stat_mismatch=1`
 in the netlist (after the model includes, so it wins over design.ngspice's 0 defaults)
-turns on the library's own global and per-instance statistics. No skew or sigma is invented
-here. (`monte_carlo.mismatch_scale` is not used: the fleet runner predates it, see README.)
+turns on the library's own per-instance mismatch. sw_stat_global has no effect here: the MOS
+parameters it scales are set only in the library's `statistical` section, which these requests
+do not load, so global spread is not sampled (README.md). No skew or sigma is invented here.
+(`monte_carlo.mismatch_scale` is not used: the fleet runner predates it, see README.)
 
 --negative KIND writes the seeded known-bad variant of the nominal campaign (same seed,
 same requests, deliberately mis-sized cell) for `klt yield-samples --negative-control`:

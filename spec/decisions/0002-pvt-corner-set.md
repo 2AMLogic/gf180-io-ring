@@ -55,16 +55,56 @@ NMOS and PMOS cards add `nfet_06v0_vth0` to 0.67314 V and `pfet_06v0_dvth0`
 to −0.8978 V, respectively (lines 37640 and 37973). Both offsets are zero at
 typical. At `ff` they are −0.1298 V and +0.1245 V, and at `ss` they are
 +0.1193 V and −0.1225 V. The mixed corners set their own offsets. The
-`f6eeac7` revision cited in the original decision uses the same offsets.
+`f6eeac7` revision cited in the original decision uses the same offsets. Its
+line numbers differ:
+
+| `sm141064.ngspice` line | `c6d73a35` (pinned) | `f6eeac7` |
+|---|---|---|
+| Sections `typical`, `ff`, `ss`, `fs`, `sf` | 105, 140, 175, 210, 245 | 105, 137, 169, 201, 233 |
+| `nfet_06v0_vth0` in each section | 112, 147, 182, 217, 252 | 111, 143, 175, 207, 239 |
+| `pfet_06v0_dvth0` in each section | 125, 160, 195, 230, 265 | 124, 156, 188, 220, 252 |
+| NMOS cards that add the offset (both bins) | 37549, 37640 | 37337, 37675 |
+| PMOS card that adds the offset | 37973 | 38274 |
+| Section `statistical` | 566 to 710 | 556 to 673 |
 
 - **Five-process records.** The runs exercised modeled thick-oxide skew even
   where the record quotes the original limitation. For example, the GPIO
   `vol_5v` deck gives `vol_d0v0` of 0.1423 V at `ff`, 0.1633 V at typical and
-  0.1952 V at `ss`, all at 25 °C. The highest value in that deck is 0.2793 V,
-  at `ss` and 125 °C. [Recorded measurements](../../sim/gpio-corners/records/20261028T182957Z/results.tsv).
-- **Monte Carlo.** The campaign sampled statistical variation at typical only.
-  Its stated rationale that the other corners would repeat typical was wrong.
-  Statistical spread at `ff`, `ss`, `fs` and `sf` remains unevaluated.
+  0.1952 V at `ss`, all at 25 °C. At `fs` and `sf`, where the passive sections
+  stay typical, it gives 0.1481 V and 0.1849 V. The highest value in that deck
+  is 0.2793 V, at `ss` and 125 °C. [Recorded measurements](../../sim/gpio-corners/records/20261028T182957Z/results.tsv).
+- **Monte Carlo.** The campaign sampled device mismatch at `typical` only. Its
+  stated rationale that the other corners would repeat typical was wrong.
+  - Global (die-to-die) spread is not evaluated at any corner, `typical`
+    included. The MOS parameters that `sw_stat_global` scales are set only in
+    the `statistical` section, and no request loads it. The cell has only FETs
+    and diodes, so setting the switch to 1 changed nothing.
+    [#261](https://github.com/2AMLogic/gf180-io-ring/issues/261) tracks the
+    missing campaign.
+  - Mismatch spread at `ff`, `ss`, `fs` and `sf` is not evaluated.
+  - The recorded yields and Cpk values describe mismatch at `typical` and
+    nothing wider. The `nostat` control sets both switches to 0, so it could
+    not show this.
 - **Coverage metadata.** Older klt envelopes wrongly list `06v0` in
   `unmoved_devices` because the included card names match at every corner.
   The error was in reporting. [klayout-tools#5663](https://github.com/2AMLogic/klayout-tools/issues/5663).
+
+### Sibling records read
+
+Neither sibling has ratified its corner or Monte Carlo rows, so nothing is
+inherited here. This amendment decides only how to read the gf180mcuD model and
+this repository's records. The commits are listed in the
+[porting plan](../porting-plan.md#sibling-commits-read).
+
+- **`sky130-io-ring` DR-0003 (PVT.1 to PVT.5, ratification pending).** It
+  answers the same thick-oxide question with a card survey and one operating
+  point at `tt`. The line table above is the equivalent survey. **Departure:**
+  no new probe was run, because the archived GPIO sweep already simulates
+  the ring's own cell at all five sections. In sky130 each corner selects its own
+  5 V card. Here the corners share one card and change its parameters.
+- **`sg13g2-io-ring` MC.2 and MC.7 (proposed).** MC.2 names the mismatch
+  sections. MC.7 repeats the seeds with only mismatch removed and requires zero
+  spread. **Departure:** gf180mcuD selects mismatch with `sw_stat_mismatch`, not
+  a section, so the equivalent control keeps `sw_stat_global=1` and sets
+  `sw_stat_mismatch=0`. The recorded campaign has no such control. A later
+  campaign needs one before it claims to separate the two kinds of spread.
