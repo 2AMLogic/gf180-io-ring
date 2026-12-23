@@ -32,6 +32,14 @@ other than `statistical` samples no global spread, and that passed the first cam
 mismatch alone moved every row. The collector now refuses it, as it refuses a switch left off,
 a report that names another model deck, and a nominal record without both switch controls.
 
+The deck check needs the pinned model: `collect.py` hashes `$PDK_MODELDIR/sm141064.ngspice` and
+compares it with every report's `provenance.deck.content_hash`. `run.sh` gets `PDK_MODELDIR` from
+`check_env.sh` and passes it to the collector on both of its calls (run, resume and
+`--negative`), so a campaign checks every report's deck without the caller exporting anything.
+A collector that cannot locate the model does not skip the check: it refuses the record (exit 2,
+and `run.sh --negative` then exits 2 without counting the control). A direct `collect.py` call
+needs `PDK_MODELDIR` exported.
+
 ## Campaign (reduced, by design)
 
 A full 5 × 3 × 3 corner × MC grid is not run. Each request is one process entry with
@@ -64,11 +72,14 @@ Vt− ≥ 0.3·`DVDD`; VIH row = upper trip Vt+ ≤ 0.7·`DVDD`.
 
     sim/mc/run.sh                            # KLT_SIM and KLT_YIELD default as under "Tool constraints"
     sim/mc/run.sh --dry-run                  # generate, `klt sim --dry-run`, check seed determinism
-    sim/mc/run.sh --negative rx|pull|nostat  # must exit non-zero
+    sim/mc/run.sh --negative rx|pull|nostat  # must exit 1 and say "failed as it must"
     sim/mc/run.sh --resume records/<stamp>   # finish an interrupted campaign; a complete record is left as it is
 
 Exit 0: all rows meet their target yield. Exit 3: data valid but a row misses its limit (the
-record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure.
+record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure. Exit 2:
+usage, the environment check, or a negative control that could not be judged (`collect.py`
+refused the record for another reason, crashed, or found no pinned model): that is not the
+control failing, and it is not counted.
 Records under `records/<UTC stamp>/` are append-only. `meta.txt` names the section, the
 switches and the Monte Carlo settings of every request group in the record, read from the
 requests themselves, so controls and known-bad variants are described too.
@@ -93,8 +104,13 @@ combination of submission status, repeat run and collector status, and that a re
 first campaign's time, commit and PDK pin, leaves a complete record byte-identical and refuses a
 record without a verifiable origin. It then runs `collect.py` on synthetic records, with a double
 for `klt yield`: the first campaign's request shape, a global-only control with no spread, a
-missing control and a foreign deck hash are each refused, and a valid record passes with the
-control columns. `pnpm test` and CI run it.
+missing control, a foreign deck hash and a model that cannot be located are each refused, and a
+valid record passes with the control columns. Last, the production `run.sh` and the production
+`collect.py` run together with `PDK_MODELDIR` absent from the caller's environment: a campaign
+passes with every deck hash checked, a report from another model deck is refused on a cold start
+and on `--resume`, and `--negative` counts only the control's own failure: rows that miss their
+limits (for `nostat`, its refusal), never a collector that refused the record for another reason,
+crashed, or could not check the decks. `pnpm test` and CI run it.
 
 ### Tool constraints met while building this
 
@@ -140,6 +156,14 @@ controls, and each record resubmits `pulldown_5v_25C` and requires bit-identical
 - **Out-of-bin length fails the whole job.** A negative-control deck with `L` below the 06v0 model
   bin (0.375 µm) made the fleet job fail at once with no per-unit result, so `--negative pull`
   floors the shrunk length at 0.7 µm.
+
+A control counts as having failed as it must only on the evidence it exists to give. For `rx`
+and `pull` that is the known-bad variant's rows missing their limits, which `collect.py` reports
+as exit 3, the status of a nominal row miss; `run.sh` counts only that status and exits 1. Every
+other collector outcome voids the control: `run.sh` exits 2, says so, and does not count it. A
+collector refusal for another reason (a bad request shape, a bad report, a foreign deck, a `klt
+yield` failure, a control not `detected`) and a crash both exit 1, so neither can pass for the
+seeded defect; no pinned model is exit 2. `nostat` is counted on its refusal (exit 1) as before.
 
 ## Switch controls
 

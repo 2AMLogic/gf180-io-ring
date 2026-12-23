@@ -25,14 +25,22 @@ zero spread is refused. Each control's spread is listed beside its nominal row, 
 switch that produced the larger one.
 
 Every report must name the pinned model: provenance.deck.content_hash has to equal the
-sha256 of $PDK_MODELDIR/sm141064.ngspice (not checked when that variable is unset).
+sha256 of $PDK_MODELDIR/sm141064.ngspice. run.sh passes its PDK_MODELDIR, the directory
+check_env.sh found, to this script; a direct caller exports it. When the model cannot be
+located no deck is checked and the record is refused (exit 2), never passed.
 
 Writes results.tsv and table.md, one row per (request, measurement).
 Exit 0: data valid and every row meets its target_yield. Exit 3: data valid, some row misses
-its limit (reported, not hidden). Exit 1: invalid data / harness failure.
+its limit (reported, not hidden). Exit 1: invalid data / harness failure, or an uncaught error
+(a report that cannot be read). Exit 2: the pinned model cannot be located, so no report's
+deck hash was checked.
 
---negative KIND: evaluates the known-bad campaign on its own against the same limits and exits
-non-zero because rows must fail (rx, pull) or the zero-variance guard must trip (nostat).
+--negative KIND: evaluates the known-bad campaign on its own against the same limits. rx and
+pull exit 3, the status of a row missing its limit, because their rows must fail; nostat exits
+1 because the zero-variance guard must trip. Each exits 0 when it did not. run.sh counts only
+that status as the control failing as it must and voids every other one, so for rx and pull a
+refusal (1: a bad request, report or deck, a yield failure, a control not detected) and a
+crash (1) are never a passing control.
 """
 import glob
 import hashlib
@@ -155,9 +163,7 @@ def model_hash():
 
 
 def check_deck(path, want):
-    """Whether a report was run on the pinned model; empty list = it was, or unchecked."""
-    if want is None:
-        return []
+    """Whether a report was run on the pinned model `want`; empty list = it was."""
     got = ((load(path).get("provenance") or {}).get("deck") or {}).get("content_hash")
     if got == want:
         return []
@@ -227,6 +233,10 @@ def main():
     if not reqs:
         print("collect: FAIL: no requests in the record dir", file=sys.stderr)
         return 1
+    if deck_hash is None:
+        print(f"collect: FAIL: cannot locate the pinned model: PDK_MODELDIR={os.environ.get('PDK_MODELDIR')!r} does not "
+              "name a directory holding sm141064.ngspice, so no report's deck hash was checked", file=sys.stderr)
+        return 2
     os.makedirs(os.path.join(rec, "yield"), exist_ok=True)
     problems, rows, controls = [], [], []
     # the switch controls first: their spread is reported beside the nominal row it explains.
@@ -326,8 +336,8 @@ def main():
           f"{sum(r['spread_from'] == 'mismatch' for r in with_ctl)} by the mismatch switch")
     for r in miss:
         print(f"collect: row misses target: {r['stem']} {r['name']} yield {r['yield']:.3f}")
-    if neg:  # known-bad campaign evaluated on its own: it must fail its limits
-        return 1 if miss else 0
+    # A known-bad campaign is graded like a nominal one: a row missing its limit is 3 in both.
+    # run.sh reads that, and only that, as the control failing as it must.
     return 3 if miss else 0
 
 

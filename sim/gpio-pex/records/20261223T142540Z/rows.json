@@ -1,0 +1,1401 @@
+{
+  "commit": null,
+  "extracted_netlist_sha256": "sha256:3596d268a10cbc402a3632b70e183860424799d9729822a4cf4724cf9728df76",
+  "kind": "grid",
+  "layout": "layout/gf180_io_ring.gds",
+  "layout_sha256": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+  "rc": {
+    "cap": {
+      "coupling": [
+        [
+          "DVSS",
+          1.4958858e-14
+        ],
+        [
+          "DVDD",
+          4.417917e-15
+        ],
+        [
+          "ng",
+          2.975e-17
+        ],
+        [
+          "sb",
+          2.975e-17
+        ],
+        [
+          "sn",
+          2.975e-17
+        ],
+        [
+          "A",
+          1.0861e-17
+        ],
+        [
+          "a_sb",
+          1.0861e-17
+        ],
+        [
+          "pg",
+          1.0861e-17
+        ]
+      ],
+      "gnd": 1.72814756e-13,
+      "to_internal": 1.21833e-16,
+      "to_rails": 1.9376775000000002e-14
+    },
+    "dn": {
+      "all_parallel": 0.49011013268319054,
+      "clamp": {
+        "area": "178P",
+        "model": "diode_nd2ps_06v0",
+        "name": "D$95",
+        "pad": "PAD__t0",
+        "r": 12.81490908262,
+        "rail_term": "DVSS__t35"
+      },
+      "count": 13,
+      "model": "nfet_06v0",
+      "r_each": [
+        5.45534268729,
+        5.5927431176799995,
+        5.75165727714,
+        5.92915422714,
+        6.12264879178,
+        6.32992636442,
+        6.54912294518,
+        6.77868428927,
+        7.0173189713,
+        7.2639532425199995,
+        7.51769115306,
+        7.77778094672,
+        10.59208376806
+      ],
+      "r_parallel": 0.5095999388158874,
+      "rail": "DVSS"
+    },
+    "gate_n": {
+      "coupling": 2.38351e-16,
+      "gnd": 1.3250834e-14,
+      "legs": 15,
+      "net": "ng",
+      "r_max": 94.8925363227,
+      "r_min": 11.6433228359
+    },
+    "gate_p": {
+      "coupling": 2.00749e-16,
+      "gnd": 1.8788827e-14,
+      "legs": 35,
+      "net": "pg",
+      "r_max": 86.4504725805,
+      "r_min": 5.84669008584
+    },
+    "input": {
+      "sa": [
+        0.551685489002,
+        3.59270641053,
+        3.71760810046
+      ],
+      "sb": [
+        18.7640696267,
+        20.359317737,
+        21.5922438189,
+        23.2501569902,
+        25.8720221994,
+        26.7601896278
+      ],
+      "sn": [
+        4.23977024739,
+        5.29086819096,
+        9.53056156165
+      ]
+    },
+    "nfet": {
+      "ad": [
+        "1.55P",
+        "3.1P"
+      ],
+      "as": [
+        "1.55P",
+        "3.1P"
+      ],
+      "count": 12,
+      "gate": "ng",
+      "l": [
+        "0.7U"
+      ],
+      "model": "nfet_06v0",
+      "r_each": [
+        7.77778094672,
+        7.51769115306,
+        7.2639532425199995,
+        7.0173189713,
+        6.77868428927,
+        6.54912294518,
+        6.32992636442,
+        6.12264879178,
+        5.92915422714,
+        5.75165727714,
+        5.5927431176799995,
+        5.45534268729
+      ],
+      "r_parallel": 0.5353566969758086,
+      "rail": "DVSS",
+      "w": [
+        "5U"
+      ]
+    },
+    "pfet": {
+      "ad": [
+        "1.55P",
+        "3.1P"
+      ],
+      "as": [
+        "1.55P",
+        "3.1P"
+      ],
+      "count": 32,
+      "gate": "pg",
+      "l": [
+        "0.55U"
+      ],
+      "model": "pfet_06v0",
+      "r_each": [
+        6.82466572921,
+        6.47619795622,
+        6.12897545745,
+        5.78318058448,
+        5.43903096304,
+        5.0967879285399995,
+        4.7567673919899995,
+        4.41935401824,
+        4.08502007285,
+        3.75435120175,
+        3.42808334514,
+        3.10715958954,
+        2.7928278995899998,
+        2.4868363602,
+        2.191901683081,
+        1.913092751591,
+        1.548930208971,
+        1.7346691414889999,
+        1.9573360775770001,
+        2.20249669846,
+        2.46477621656,
+        2.74120691287,
+        3.02961371373,
+        3.32818490988,
+        3.6353579133,
+        3.9497869774299996,
+        4.27032604935,
+        4.59601008503,
+        4.92603329617,
+        5.25972636996,
+        5.596534685350001,
+        5.93599874077
+      ],
+      "r_parallel": 0.10388805330293081,
+      "rail": "DVDD",
+      "w": [
+        "5U"
+      ]
+    },
+    "pulldown": {
+      "ad": [
+        "0.62P"
+      ],
+      "as": [
+        "0.62P"
+      ],
+      "count": 1,
+      "gate": "pd_s",
+      "l": [
+        "6U"
+      ],
+      "model": "nfet_06v0",
+      "r_each": [
+        10.59208376806
+      ],
+      "r_parallel": 10.59208376806,
+      "rail": "DVSS",
+      "w": [
+        "1U"
+      ]
+    },
+    "pullup": {
+      "ad": [
+        "0.62P"
+      ],
+      "as": [
+        "0.62P"
+      ],
+      "count": 1,
+      "gate": "pu_sb",
+      "l": [
+        "1.5U"
+      ],
+      "model": "pfet_06v0",
+      "r_each": [
+        13.48200236451
+      ],
+      "r_parallel": 13.482002364510002,
+      "rail": "DVDD",
+      "w": [
+        "1U"
+      ]
+    },
+    "up": {
+      "all_parallel": 0.10239493122747441,
+      "clamp": {
+        "area": "178P",
+        "model": "diode_pd2nw_06v0",
+        "name": "D$96",
+        "pad": "PAD__t1",
+        "r": 15.108115576980001,
+        "rail_term": "DVDD__t0"
+      },
+      "count": 33,
+      "model": "pfet_06v0",
+      "r_each": [
+        1.548930208971,
+        1.7346691414889999,
+        1.913092751591,
+        1.9573360775770001,
+        2.191901683081,
+        2.20249669846,
+        2.46477621656,
+        2.4868363602,
+        2.74120691287,
+        2.7928278995899998,
+        3.02961371373,
+        3.10715958954,
+        3.32818490988,
+        3.42808334514,
+        3.6353579133,
+        3.75435120175,
+        3.9497869774299996,
+        4.08502007285,
+        4.27032604935,
+        4.41935401824,
+        4.59601008503,
+        4.7567673919899995,
+        4.92603329617,
+        5.0967879285399995,
+        5.25972636996,
+        5.43903096304,
+        5.596534685350001,
+        5.78318058448,
+        5.93599874077,
+        6.12897545745,
+        6.47619795622,
+        6.82466572921,
+        13.48200236451
+      ],
+      "r_parallel": 0.10309364621681728,
+      "rail": "DVDD"
+    }
+  },
+  "rows": [
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 45.157,
+          "median": 39.459,
+          "min": 35.478
+        },
+        "representation_pct": {
+          "max": 10.406,
+          "median": 9.026,
+          "min": 8.333
+        }
+      },
+      "delta_abs_max": 1.9982270000000004e-13,
+      "delta_abs_median": 1.9634809999999998e-13,
+      "delta_abs_min": 1.8500999999999999e-13,
+      "delta_pct_max": 60.206,
+      "delta_pct_median": 52.425,
+      "delta_pct_min": 46.843,
+      "extracted_failing": 0,
+      "family": "cap",
+      "limited": true,
+      "measurement": "c_pad",
+      "mode": "3v3",
+      "parameter": "PAD capacitance, input mode, 1 MHz",
+      "points": 135,
+      "request": "cap_3v3",
+      "row": "cap_3v3",
+      "schematic_failing": 0,
+      "target": "<= 3 pF",
+      "unit": "F",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "c_pad_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 6.264054e-13
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "c_pad_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 4.265827e-13
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 66.442,
+          "median": 42.284,
+          "min": 38.193
+        },
+        "representation_pct": {
+          "max": 17.442,
+          "median": 8.74,
+          "min": 7.568
+        }
+      },
+      "delta_abs_max": 2.7079470000000004e-13,
+      "delta_abs_median": 1.9559300000000004e-13,
+      "delta_abs_min": 1.5001580000000003e-13,
+      "delta_pct_max": 89.782,
+      "delta_pct_median": 54.708,
+      "delta_pct_min": 48.799,
+      "extracted_failing": 0,
+      "family": "cap",
+      "limited": true,
+      "measurement": "c_pad",
+      "mode": "5v",
+      "parameter": "PAD capacitance, input mode, 1 MHz",
+      "points": 135,
+      "request": "cap_5v",
+      "row": "cap_5v",
+      "schematic_failing": 0,
+      "target": "<= 3 pF",
+      "unit": "F",
+      "worst_extracted": {
+        "corner": "fs/novdd/-40C",
+        "measurement": "c_pad_d2v0",
+        "supply": "DVDD 5.5 V, VDD 2.97 V",
+        "value": 6.045837e-13
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "c_pad_d2v0",
+        "supply": "DVDD 5.5 V, VDD 2.97 V",
+        "value": 4.050878e-13
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.625,
+          "median": 0.148,
+          "min": 0.034
+        },
+        "representation_pct": {
+          "max": -0.003,
+          "median": -0.517,
+          "min": -1.233
+        }
+      },
+      "delta_abs_max": 0.0002729999999999677,
+      "delta_abs_median": -0.0025504000000000637,
+      "delta_abs_min": -0.0043493,
+      "delta_pct_max": 0.04,
+      "delta_pct_median": -0.37,
+      "delta_pct_min": -0.638,
+      "extracted_failing": 0,
+      "family": "esd_pad",
+      "limited": false,
+      "measurement": "vf_dn_1ma",
+      "mode": "",
+      "parameter": "pad clamp turn-on voltage at 1 mA (report only)",
+      "points": 15,
+      "request": "esd_pad",
+      "row": "vf_dn_1ma",
+      "schematic_failing": 0,
+      "target": "report only",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/-40C",
+        "measurement": "vf_dn_1ma",
+        "supply": null,
+        "value": 0.8902962
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/125C",
+        "measurement": "vf_dn_1ma",
+        "supply": null,
+        "value": 0.6124318
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 67.216,
+          "median": 61.958,
+          "min": 59.373
+        },
+        "representation_pct": {
+          "max": -14.191,
+          "median": -16.961,
+          "min": -21.174
+        }
+      },
+      "delta_abs_max": 0.46940399999999993,
+      "delta_abs_median": 0.436215,
+      "delta_abs_min": 0.3906700000000001,
+      "delta_pct_max": 36.757,
+      "delta_pct_median": 34.488,
+      "delta_pct_min": 31.81,
+      "extracted_failing": 0,
+      "family": "esd_pad",
+      "limited": true,
+      "measurement": "vf_dn_hbm",
+      "mode": "",
+      "parameter": "pad clamp from DVSS, forward drop at the 1.33 A stress current",
+      "points": 15,
+      "request": "esd_pad",
+      "row": "esd_pad_dn",
+      "schematic_failing": 0,
+      "target": "<= 3 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/-40C",
+        "measurement": "vf_dn_hbm",
+        "supply": null,
+        "value": 1.746882
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/-40C",
+        "measurement": "vf_dn_hbm",
+        "supply": null,
+        "value": 1.282563
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.265,
+          "median": 0.155,
+          "min": 0.009
+        },
+        "representation_pct": {
+          "max": -0.027,
+          "median": -1.223,
+          "min": -3.067
+        }
+      },
+      "delta_abs_max": -0.00014420000000003874,
+      "delta_abs_median": -0.00847589999999998,
+      "delta_abs_min": -0.018822400000000017,
+      "delta_pct_max": -0.018,
+      "delta_pct_median": -1.07,
+      "delta_pct_min": -2.845,
+      "extracted_failing": 0,
+      "family": "esd_pad",
+      "limited": false,
+      "measurement": "vf_up_1ma",
+      "mode": "",
+      "parameter": "pad clamp turn-on voltage at 1 mA (report only)",
+      "points": 15,
+      "request": "esd_pad",
+      "row": "vf_up_1ma",
+      "schematic_failing": 0,
+      "target": "report only",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/-40C",
+        "measurement": "vf_up_1ma",
+        "supply": null,
+        "value": 0.8901538
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/125C",
+        "measurement": "vf_up_1ma",
+        "supply": null,
+        "value": 0.6309367
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 15.474,
+          "median": 13.863,
+          "min": 13.064
+        },
+        "representation_pct": {
+          "max": -7.83,
+          "median": -9.966,
+          "min": -13.633
+        }
+      },
+      "delta_abs_max": 0.04838100000000001,
+      "delta_abs_median": 0.028003999999999918,
+      "delta_abs_min": -0.0029160000000001407,
+      "delta_pct_max": 4.215,
+      "delta_pct_median": 2.516,
+      "delta_pct_min": -0.278,
+      "extracted_failing": 0,
+      "family": "esd_pad",
+      "limited": true,
+      "measurement": "vf_up_hbm",
+      "mode": "",
+      "parameter": "pad clamp to DVDD, forward drop at the 1.33 A stress current",
+      "points": 15,
+      "request": "esd_pad",
+      "row": "esd_pad_up",
+      "schematic_failing": 0,
+      "target": "<= 3 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ff/novdd/-40C",
+        "measurement": "vf_up_hbm",
+        "supply": null,
+        "value": 1.196278
+      },
+      "worst_schematic": {
+        "corner": "sf/novdd/-40C",
+        "measurement": "vf_up_hbm",
+        "supply": null,
+        "value": 1.148948
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 2.596,
+          "median": 2.162,
+          "min": 1.864
+        },
+        "representation_pct": {
+          "max": 0.563,
+          "median": 0.353,
+          "min": 0.234
+        }
+      },
+      "delta_abs_max": 1.5865000000000007e-10,
+      "delta_abs_median": 9.163000000000044e-11,
+      "delta_abs_min": 5.976999999999968e-11,
+      "delta_pct_max": 3.151,
+      "delta_pct_median": 2.548,
+      "delta_pct_min": 2.122,
+      "extracted_failing": 0,
+      "family": "fall",
+      "limited": true,
+      "measurement": "t_fall",
+      "mode": "3v3",
+      "parameter": "fall 90-10 % into 15 pF",
+      "points": 135,
+      "request": "edges_3v3",
+      "row": "fall_3v3",
+      "schematic_failing": 0,
+      "target": "<= 8 ns",
+      "unit": "s",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_fall_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 6.30473e-09
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_fall_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 6.14608e-09
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 2.443,
+          "median": 2.114,
+          "min": 1.864
+        },
+        "representation_pct": {
+          "max": 0.415,
+          "median": 0.284,
+          "min": 0.205
+        }
+      },
+      "delta_abs_max": 1.0638999999999967e-10,
+      "delta_abs_median": 6.777999999999995e-11,
+      "delta_abs_min": 4.7959999999999905e-11,
+      "delta_pct_max": 2.821,
+      "delta_pct_median": 2.412,
+      "delta_pct_min": 2.111,
+      "extracted_failing": 0,
+      "family": "fall",
+      "limited": true,
+      "measurement": "t_fall",
+      "mode": "5v",
+      "parameter": "fall 90-10 % into 15 pF",
+      "points": 135,
+      "request": "edges_5v",
+      "row": "fall_5v",
+      "schematic_failing": 0,
+      "target": "<= 5 ns",
+      "unit": "s",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_fall_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 4.49062e-09
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_fall_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 4.38423e-09
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.46,
+          "median": 0.04,
+          "min": -0.511
+        },
+        "representation_pct": {
+          "max": 0.545,
+          "median": 0.023,
+          "min": -0.453
+        }
+      },
+      "delta_abs_max": 0.002847000000000044,
+      "delta_abs_median": 0.000268000000000046,
+      "delta_abs_min": -0.001591000000000009,
+      "delta_pct_max": 0.534,
+      "delta_pct_median": 0.054,
+      "delta_pct_min": -0.294,
+      "extracted_failing": 0,
+      "family": "hyst",
+      "limited": true,
+      "measurement": "hyst",
+      "mode": "3v3",
+      "parameter": "hysteresis Vt+ - Vt-",
+      "points": 135,
+      "request": "xfer_3v3",
+      "row": "hyst_3v3",
+      "schematic_failing": 0,
+      "target": ">= 0.25 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ff/novdd/125C",
+        "measurement": "hyst_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 0.451079
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/125C",
+        "measurement": "hyst_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 0.451199
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.443,
+          "median": -0.074,
+          "min": -0.451
+        },
+        "representation_pct": {
+          "max": 0.4,
+          "median": 0.022,
+          "min": -0.492
+        }
+      },
+      "delta_abs_max": 0.0032879999999999576,
+      "delta_abs_median": -0.00040200000000001346,
+      "delta_abs_min": -0.004565999999999959,
+      "delta_pct_max": 0.479,
+      "delta_pct_median": -0.061,
+      "delta_pct_min": -0.617,
+      "extracted_failing": 0,
+      "family": "hyst",
+      "limited": true,
+      "measurement": "hyst",
+      "mode": "5v",
+      "parameter": "hysteresis Vt+ - Vt-",
+      "points": 135,
+      "request": "xfer_5v",
+      "row": "hyst_5v",
+      "schematic_failing": 0,
+      "target": ">= 0.4 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ff/novdd/125C",
+        "measurement": "hyst_d0v2",
+        "supply": "DVDD 4.5 V, VDD 3.63 V",
+        "value": 0.584078
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/125C",
+        "measurement": "hyst_d0v2",
+        "supply": "DVDD 4.5 V, VDD 3.63 V",
+        "value": 0.584651
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 5.569999999999709,
+      "delta_abs_median": 5.020000000000437,
+      "delta_abs_min": 4.310000000004948,
+      "delta_pct_max": 0.021,
+      "delta_pct_median": 0.011,
+      "delta_pct_min": 0.006,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": false,
+      "measurement": "r_pulldown",
+      "mode": "3v3",
+      "parameter": "pull-down equivalent R, PAD at DVDD/2 (full grid, report only)",
+      "points": 135,
+      "request": "pulldown_3v3",
+      "row": "pulldown_3v3",
+      "schematic_failing": 0,
+      "target": "report only",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "r_pulldown_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 84284.3
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/-40C",
+        "measurement": "r_pulldown_d2v0",
+        "supply": "DVDD 3.63 V, VDD 2.97 V",
+        "value": 23760.84
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 5.0,
+      "delta_abs_median": 5.0,
+      "delta_abs_min": 5.0,
+      "delta_pct_max": 0.012,
+      "delta_pct_median": 0.012,
+      "delta_pct_min": 0.012,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": true,
+      "measurement": "r_pulldown",
+      "mode": "3v3",
+      "parameter": "pull-down equivalent R, PAD at DVDD/2",
+      "points": 1,
+      "request": "pulldown_3v3_nominal",
+      "row": "pulldown_3v3",
+      "schematic_failing": 0,
+      "target": ">= 25 kohm and <= 100 kohm",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pulldown_d1v1",
+        "supply": "DVDD 3.3 V, VDD 3.3 V",
+        "value": 43001.32
+      },
+      "worst_schematic": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pulldown_d1v1",
+        "supply": "DVDD 3.3 V, VDD 3.3 V",
+        "value": 42996.32
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 7.139999999999418,
+      "delta_abs_median": 6.230000000003201,
+      "delta_abs_min": 5.870000000002619,
+      "delta_pct_max": 0.019,
+      "delta_pct_median": 0.011,
+      "delta_pct_min": 0.006,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": false,
+      "measurement": "r_pullup",
+      "mode": "3v3",
+      "parameter": "pull-up equivalent R, PAD at DVDD/2 (full grid, report only)",
+      "points": 135,
+      "request": "pullup_3v3",
+      "row": "pullup_3v3",
+      "schematic_failing": 0,
+      "target": "report only",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "r_pullup_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 103077.4
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/-40C",
+        "measurement": "r_pullup_d2v0",
+        "supply": "DVDD 3.63 V, VDD 2.97 V",
+        "value": 32259.34
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 6.230000000003201,
+      "delta_abs_median": 6.230000000003201,
+      "delta_abs_min": 6.230000000003201,
+      "delta_pct_max": 0.011,
+      "delta_pct_median": 0.011,
+      "delta_pct_min": 0.011,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": true,
+      "measurement": "r_pullup",
+      "mode": "3v3",
+      "parameter": "pull-up equivalent R, PAD at DVDD/2",
+      "points": 1,
+      "request": "pullup_3v3_nominal",
+      "row": "pullup_3v3",
+      "schematic_failing": 0,
+      "target": ">= 25 kohm and <= 100 kohm",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pullup_d1v1",
+        "supply": "DVDD 3.3 V, VDD 3.3 V",
+        "value": 55344.8
+      },
+      "worst_schematic": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pullup_d1v1",
+        "supply": "DVDD 3.3 V, VDD 3.3 V",
+        "value": 55338.57
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 5.75,
+      "delta_abs_median": 5.3399999999965075,
+      "delta_abs_min": 4.829999999998108,
+      "delta_pct_max": 0.031,
+      "delta_pct_median": 0.018,
+      "delta_pct_min": 0.01,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": false,
+      "measurement": "r_pulldown",
+      "mode": "5v",
+      "parameter": "pull-down equivalent R, PAD at DVDD/2 (full grid, report only)",
+      "points": 135,
+      "request": "pulldown_5v",
+      "row": "pulldown_5v",
+      "schematic_failing": 0,
+      "target": "report only",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "r_pulldown_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 54488.71
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/-40C",
+        "measurement": "r_pulldown_d2v0",
+        "supply": "DVDD 5.5 V, VDD 2.97 V",
+        "value": 17038.64
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 5.3400000000001455,
+      "delta_abs_median": 5.3400000000001455,
+      "delta_abs_min": 5.3400000000001455,
+      "delta_pct_max": 0.018,
+      "delta_pct_median": 0.018,
+      "delta_pct_min": 0.018,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": true,
+      "measurement": "r_pulldown",
+      "mode": "5v",
+      "parameter": "pull-down equivalent R, PAD at DVDD/2",
+      "points": 1,
+      "request": "pulldown_5v_nominal",
+      "row": "pulldown_5v",
+      "schematic_failing": 0,
+      "target": ">= 25 kohm and <= 100 kohm",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pulldown_d1v1",
+        "supply": "DVDD 5.0 V, VDD 3.3 V",
+        "value": 28926.89
+      },
+      "worst_schematic": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pulldown_d1v1",
+        "supply": "DVDD 5.0 V, VDD 3.3 V",
+        "value": 28921.55
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 7.349999999998545,
+      "delta_abs_median": 6.560000000004948,
+      "delta_abs_min": 5.860000000000582,
+      "delta_pct_max": 0.028,
+      "delta_pct_median": 0.019,
+      "delta_pct_min": 0.011,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": false,
+      "measurement": "r_pullup",
+      "mode": "5v",
+      "parameter": "pull-up equivalent R, PAD at DVDD/2 (full grid, report only)",
+      "points": 135,
+      "request": "pullup_5v",
+      "row": "pullup_5v",
+      "schematic_failing": 0,
+      "target": "report only",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "r_pullup_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 60027.27
+      },
+      "worst_schematic": {
+        "corner": "ff/novdd/-40C",
+        "measurement": "r_pullup_d2v0",
+        "supply": "DVDD 5.5 V, VDD 2.97 V",
+        "value": 22043.31
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 6.560000000004948,
+      "delta_abs_median": 6.560000000004948,
+      "delta_abs_min": 6.560000000004948,
+      "delta_pct_max": 0.019,
+      "delta_pct_median": 0.019,
+      "delta_pct_min": 0.019,
+      "extracted_failing": 0,
+      "family": "pull",
+      "limited": true,
+      "measurement": "r_pullup",
+      "mode": "5v",
+      "parameter": "pull-up equivalent R, PAD at DVDD/2",
+      "points": 1,
+      "request": "pullup_5v_nominal",
+      "row": "pullup_5v",
+      "schematic_failing": 0,
+      "target": ">= 25 kohm and <= 100 kohm",
+      "unit": "ohm",
+      "worst_extracted": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pullup_d1v1",
+        "supply": "DVDD 5.0 V, VDD 3.3 V",
+        "value": 34782.94
+      },
+      "worst_schematic": {
+        "corner": "typical/novdd/25C",
+        "measurement": "r_pullup_d1v1",
+        "supply": "DVDD 5.0 V, VDD 3.3 V",
+        "value": 34776.38
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 1.86,
+          "median": 1.639,
+          "min": 1.473
+        },
+        "representation_pct": {
+          "max": 0.357,
+          "median": 0.267,
+          "min": 0.228
+        }
+      },
+      "delta_abs_max": 1.1996999999999995e-10,
+      "delta_abs_median": 6.80399999999997e-11,
+      "delta_abs_min": 4.393000000000028e-11,
+      "delta_pct_max": 2.2,
+      "delta_pct_median": 1.924,
+      "delta_pct_min": 1.725,
+      "extracted_failing": 0,
+      "family": "rise",
+      "limited": true,
+      "measurement": "t_rise",
+      "mode": "3v3",
+      "parameter": "rise 10-90 % into 15 pF",
+      "points": 135,
+      "request": "edges_3v3",
+      "row": "rise_3v3",
+      "schematic_failing": 0,
+      "target": "<= 8 ns",
+      "unit": "s",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_rise_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 6.6051e-09
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_rise_d0v1",
+        "supply": "DVDD 2.97 V, VDD 3.3 V",
+        "value": 6.48517e-09
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 2.022,
+          "median": 1.765,
+          "min": 1.612
+        },
+        "representation_pct": {
+          "max": 0.331,
+          "median": 0.252,
+          "min": 0.204
+        }
+      },
+      "delta_abs_max": 8.168000000000007e-11,
+      "delta_abs_median": 5.183999999999969e-11,
+      "delta_abs_min": 3.493999999999988e-11,
+      "delta_pct_max": 2.343,
+      "delta_pct_median": 2.029,
+      "delta_pct_min": 1.847,
+      "extracted_failing": 0,
+      "family": "rise",
+      "limited": true,
+      "measurement": "t_rise",
+      "mode": "5v",
+      "parameter": "rise 10-90 % into 15 pF",
+      "points": 135,
+      "request": "edges_5v",
+      "row": "rise_5v",
+      "schematic_failing": 0,
+      "target": "<= 5 ns",
+      "unit": "s",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_rise_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 4.23419e-09
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "t_rise_d0v2",
+        "supply": "DVDD 4.5 V, VDD 3.63 V",
+        "value": 4.1526e-09
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.1,
+          "median": 0.002,
+          "min": -0.152
+        },
+        "representation_pct": {
+          "max": 0.156,
+          "median": 0.003,
+          "min": -0.083
+        }
+      },
+      "delta_abs_max": 0.0020899999999999253,
+      "delta_abs_median": 9.999999999998899e-05,
+      "delta_abs_min": -0.0018099999999998673,
+      "delta_pct_max": 0.103,
+      "delta_pct_median": 0.005,
+      "delta_pct_min": -0.087,
+      "extracted_failing": 0,
+      "family": "vih",
+      "limited": true,
+      "measurement": "vt_plus",
+      "mode": "3v3",
+      "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
+      "points": 135,
+      "request": "xfer_3v3",
+      "row": "vih_3v3",
+      "schematic_failing": 0,
+      "target": "<= 2.079 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "sf/novdd/-40C",
+        "measurement": "vt_plus_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 1.76404
+      },
+      "worst_schematic": {
+        "corner": "sf/novdd/-40C",
+        "measurement": "vt_plus_d0v2",
+        "supply": "DVDD 2.97 V, VDD 3.63 V",
+        "value": 1.76396
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.131,
+          "median": -0.003,
+          "min": -0.11
+        },
+        "representation_pct": {
+          "max": 0.111,
+          "median": 0.001,
+          "min": -0.131
+        }
+      },
+      "delta_abs_max": 0.003290000000000237,
+      "delta_abs_median": -2.0000000000131024e-05,
+      "delta_abs_min": -0.000780000000000225,
+      "delta_pct_max": 0.131,
+      "delta_pct_median": -0.001,
+      "delta_pct_min": -0.027,
+      "extracted_failing": 0,
+      "family": "vih",
+      "limited": true,
+      "measurement": "vt_plus",
+      "mode": "5v",
+      "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
+      "points": 135,
+      "request": "xfer_5v",
+      "row": "vih_5v",
+      "schematic_failing": 0,
+      "target": "<= 3.15 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "sf/novdd/-40C",
+        "measurement": "vt_plus_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 2.54673
+      },
+      "worst_schematic": {
+        "corner": "sf/novdd/-40C",
+        "measurement": "vt_plus_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 2.54692
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.243,
+          "median": -0.011,
+          "min": -0.193
+        },
+        "representation_pct": {
+          "max": 0.215,
+          "median": -0.006,
+          "min": -0.244
+        }
+      },
+      "delta_abs_max": 0.0027700000000001612,
+      "delta_abs_median": -0.00020000000000020002,
+      "delta_abs_min": -0.002650000000000041,
+      "delta_pct_max": 0.201,
+      "delta_pct_median": -0.017,
+      "delta_pct_min": -0.197,
+      "extracted_failing": 0,
+      "family": "vil",
+      "limited": true,
+      "measurement": "vt_minus",
+      "mode": "3v3",
+      "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
+      "points": 135,
+      "request": "xfer_3v3",
+      "row": "vil_3v3",
+      "schematic_failing": 0,
+      "target": ">= 0.891 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "fs/novdd/-40C",
+        "measurement": "vt_minus_d0v1",
+        "supply": "DVDD 2.97 V, VDD 3.3 V",
+        "value": 1.02332
+      },
+      "worst_schematic": {
+        "corner": "fs/novdd/-40C",
+        "measurement": "vt_minus_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 1.02356
+      }
+    },
+    {
+      "control": {
+        "parasitic_pct": {
+          "max": 0.068,
+          "median": 0.024,
+          "min": -0.022
+        },
+        "representation_pct": {
+          "max": 0.186,
+          "median": -0.006,
+          "min": -0.052
+        }
+      },
+      "delta_abs_max": 0.0047599999999998754,
+      "delta_abs_median": 0.00034000000000000696,
+      "delta_abs_min": -0.000580000000000247,
+      "delta_pct_max": 0.239,
+      "delta_pct_median": 0.018,
+      "delta_pct_min": -0.025,
+      "extracted_failing": 0,
+      "family": "vil",
+      "limited": true,
+      "measurement": "vt_minus",
+      "mode": "5v",
+      "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
+      "points": 135,
+      "request": "xfer_5v",
+      "row": "vil_5v",
+      "schematic_failing": 0,
+      "target": ">= 1.35 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "fs/novdd/125C",
+        "measurement": "vt_minus_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 1.61497
+      },
+      "worst_schematic": {
+        "corner": "fs/novdd/125C",
+        "measurement": "vt_minus_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 1.61468
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 0.00023079999999997547,
+      "delta_abs_median": 0.00022050000000001235,
+      "delta_abs_min": 0.00021697000000001077,
+      "delta_pct_max": 0.291,
+      "delta_pct_median": 0.17,
+      "delta_pct_min": 0.092,
+      "extracted_failing": 0,
+      "family": "voh",
+      "limited": true,
+      "measurement": "voh_drop",
+      "mode": "3v3",
+      "parameter": "VOH drop, DVDD - VOH, at the spec load",
+      "points": 135,
+      "request": "voh_3v3",
+      "row": "voh_3v3",
+      "schematic_failing": 0,
+      "target": "<= 0.4 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "voh_drop_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 0.2519091
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "voh_drop_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 0.2516783
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 0.0004521999999999582,
+      "delta_abs_median": 0.00043850000000000833,
+      "delta_abs_min": 0.00043350000000000333,
+      "delta_pct_max": 0.379,
+      "delta_pct_median": 0.234,
+      "delta_pct_min": 0.137,
+      "extracted_failing": 0,
+      "family": "voh",
+      "limited": true,
+      "measurement": "voh_drop",
+      "mode": "5v",
+      "parameter": "VOH drop, DVDD - VOH, at the spec load",
+      "points": 135,
+      "request": "voh_5v",
+      "row": "voh_5v",
+      "schematic_failing": 0,
+      "target": "<= 0.5 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "voh_drop_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 0.3298406
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "voh_drop_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 0.3293884
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 0.0010596999999999968,
+      "delta_abs_median": 0.0010237200000000057,
+      "delta_abs_min": 0.001010840000000006,
+      "delta_pct_max": 1.626,
+      "delta_pct_median": 0.964,
+      "delta_pct_min": 0.542,
+      "extracted_failing": 0,
+      "family": "vol",
+      "limited": true,
+      "measurement": "vol",
+      "mode": "3v3",
+      "parameter": "VOL at the spec load",
+      "points": 135,
+      "request": "vol_3v3",
+      "row": "vol_3v3",
+      "schematic_failing": 0,
+      "target": "<= 0.4 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "vol_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 0.1967001
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "vol_d0v0",
+        "supply": "DVDD 2.97 V, VDD 2.97 V",
+        "value": 0.1956404
+      }
+    },
+    {
+      "control": null,
+      "delta_abs_max": 0.002088699999999999,
+      "delta_abs_median": 0.0020358000000000043,
+      "delta_abs_min": 0.0020170800000000044,
+      "delta_pct_max": 2.049,
+      "delta_pct_median": 1.335,
+      "delta_pct_min": 0.748,
+      "extracted_failing": 0,
+      "family": "vol",
+      "limited": true,
+      "measurement": "vol",
+      "mode": "5v",
+      "parameter": "VOL at the spec load",
+      "points": 135,
+      "request": "vol_5v",
+      "row": "vol_5v",
+      "schematic_failing": 0,
+      "target": "<= 0.4 V",
+      "unit": "V",
+      "worst_extracted": {
+        "corner": "ss/novdd/125C",
+        "measurement": "vol_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 0.2814165
+      },
+      "worst_schematic": {
+        "corner": "ss/novdd/125C",
+        "measurement": "vol_d0v0",
+        "supply": "DVDD 4.5 V, VDD 2.97 V",
+        "value": 0.2793278
+      }
+    }
+  ],
+  "stamp": "20261223T142540Z"
+}

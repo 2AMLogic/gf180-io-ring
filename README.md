@@ -8,8 +8,11 @@ open-source xschem + ngspice flow.
 
 **Status: all ring cells drawn and clean under klt's DRC deck; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
-grades 9 of the 11 tier-1 items `met`: design sources (1), layout (2), DRC (3), LVS (4),
-corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and structural power delivery (11).
+grades all 11 tier-1 items `met` and reports `tier: T1`: design sources (1), layout (2), DRC (3),
+LVS (4), corner verification (5), Monte Carlo (6), post-layout verification (7), the characterization
+report (8), testbenches (9), repo hygiene (10) and structural power delivery (11).
+The per-row figures behind items 5 to 7 are in one place,
+[`sim/characterization/report.md`](sim/characterization/report.md).
 `layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
 corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
 The PDK's own DRC runset checks more rules than klt's deck and still reports 6 violations on the
@@ -36,15 +39,22 @@ decision. The 3 V budget stands and covers the whole way from the landing to the
 [DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
 coupling on the basis of the shared substrate. The cross-domain path has no simulation.
 
+Post-layout, the item-5 GPIO suite re-run by `klt pex` on the netlist extracted from the ring
+(19 requests, 3034 delta rows, both legs on the batch fleet) keeps every row within its limit
+on the extracted leg. The largest deltas are the PAD capacitance (+47 % to +90 %; 0.63 pF at
+the worst corner against 3 pF), the pad clamp drop from `DVSS` (+32 % to +37 %; 1.75 V against
+3 V) and the edges (+1.7 % to +3.2 %; 6.61 ns against 8 ns, 4.49 ns against 5 ns). VOL moves
+under 2.1 %, the VOH drop under 0.4 %, the trip points under 0.62 % and the pull resistances
+under 0.02 %. Each row's delta is explained from the extracted R and C, and `body_bias` is
+`biased`, in the record ([record](sim/gpio-pex/records/20261223T142540Z/record.md)). The
+extraction is lumped: the clamp diode's own feed is measured by
+[`sim/pad-clamp-routed`](sim/pad-clamp-routed/README.md), not by this run.
+
 Open items:
 
-- **Item 7, post-layout verification: `no_evidence`.** The one-corner `vol_5v` probe has come
-  back numeric from the deployed batch runner (klt 0.10.0) at the layout of commit `2504115`:
-  nine extracted voltages, no errored row, equal to a local probe at the same commit
-  ([record](sim/gpio-pex/records/20261223T092413Z/record.md)). The PEX generator produces all
-  19 GPIO grid requests and excludes the supply-pad decks. The full grid (#20) has not run on
-  the fleet.
-- **Item 8, characterization report: `no_evidence`.** Tracked in #21.
+- **#275, the pad clamp budget with the drawn metal in series.** The 3 V budget stands and the
+  decision is open. The characterization report carries the routed-metal record as an open
+  finding on its `esd_pad_clamp` row, beside the cited figures, which are taken with ideal wiring.
 
 The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:
 the evidence is simulated clamp behaviour plus rule-clean layout.
@@ -123,9 +133,9 @@ and that the layout satisfies the ESD and latch-up rules — nothing more.
 Maturity ladder: porting plan recorded → spec ratified → GPIO cell simulated
 across PVT → cells DRC/LVS-clean → ring assembled, DRC/LVS/ERC-clean →
 shuttle seat → measured silicon. **Current position: ring assembled and DRC/LVS/ERC-clean
-(items 2 to 4 and 11 `met`); corner verification (item 5) `met`. Post-layout (item 7) and
-characterization (item 8) evidence open; no shuttle
-seat, no silicon.**
+(items 2 to 4 and 11 `met`); corner verification (item 5) `met`; post-layout verification
+(item 7) `met`; characterization (item 8) `met`, so all 11 items are `met` in the verdict of
+record. No shuttle seat, no silicon.**
 
 ## Reproduce
 
@@ -143,8 +153,12 @@ sim/gpio-corners/run.sh --probe       # local, ONE corner per deck: debug only
 sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `klt sim --backend batch`
 sim/mc/run.sh --dry-run               # generate, `klt sim --dry-run`, check seed determinism
 sim/gpio-pex/run.sh                   # item 7 bench: 19 requests, each `klt pex --backend batch`
+sim/gpio-pex/run.sh --resume RECORD   # re-submit only the requests a refused launch left without a report
 sim/gpio-pex/run.sh --probe           # one corner of one deck, local, for debugging
 sim/gpio-pex/run.sh --probe-batch     # the same corner on the batch fleet, kept as a record
+python3 -I sim/gpio-pex/collect.py RECORD spec/io-ring.md      # record.md: each row's delta from the extracted R/C
+python3 -I sim/gpio-pex/cite.py RECORD manifests/gf180-io-ring.json   # cite the record as item 7 evidence
+sim/characterization/run.sh               # item 8: the per-row report and the envelope the manifest cites
 layout/regen.sh                       # regenerate the ring GDS twice, assert equal bytes, rewrite the item-2 envelope
 layout/regen.sh --check               # regenerate and compare to the committed stream
 uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \

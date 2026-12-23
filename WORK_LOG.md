@@ -11,6 +11,19 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #297**: feat(sim): add the post-layout column to the characterization report
+- **PR #296**: fix(sim): count bi_t and esd_clamp controls only on seeded failure
+- **Issue #21** (closed): T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring
+- **Issue #292** (closed): sim: gpio-bi_t and esd_clamp negative controls count a crashed klt as the control failing as it must
+- **PR #293**: feat(sim): cite the item-7 post-layout grid as pex evidence
+- **PR #291**: fix(mc): count a negative control only when its known-bad rows miss their limits
+- **Issue #20** (closed): T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell
+- **Issue #289** (closed): sim/mc: --negative counts any collector refusal as the control failing as it must
+- **PR #288**: fix(mc): pass PDK_MODELDIR to collect.py so the deck check runs
+- **Issue #285** (closed): sim/mc: the pinned-model deck check is skipped when run.sh invokes collect.py
+- **PR #281**: fix: sample global process spread in the GPIO Monte Carlo campaign
+- **Issue #282** (closed): sim/mc/run.sh hands PDK_ROOT to the klt client, so every fleet unit fails with missing_include
+- **Issue #261** (closed): Sample global process spread in the GPIO Monte Carlo campaign
 - **PR #279**: fix: clear the PDK runset's device, well and metal rules in the ring
 - **PR #280**: fix: keep a record's saved time, commit and PDK pin when resumed
 - **PR #277**: fix: carry the GPIO pad clamp current on wide metal with via arrays

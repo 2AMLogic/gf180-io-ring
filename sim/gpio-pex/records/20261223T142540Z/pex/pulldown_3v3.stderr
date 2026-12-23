@@ -1,0 +1,15 @@
+klt: batch job klt-sim-90146be63519 submitting to s3://<bucket>/jobs/klt-sim-90146be63519
+klt sim: batch job klt-sim-90146be63519: submitted
+klt sim: batch job klt-sim-90146be63519 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-90146be63519`
+klt sim: batch job klt-sim-90146be63519 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-90146be63519: done
+klt: batch job klt-sim-2b54fa5990f7 submitting to s3://<bucket>/jobs/klt-sim-2b54fa5990f7
+klt sim: batch job klt-sim-2b54fa5990f7: submitted
+klt sim: batch job klt-sim-2b54fa5990f7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2b54fa5990f7`
+klt sim: batch job klt-sim-2b54fa5990f7 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-2b54fa5990f7: done
+klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install "klayout-tools==0.10.0" --with klayout==0.30.13` -- see docs/json-contract.md's "Shared `provenance` block".
+klt: warning: 2 installs provide PDK variant 'gf180mcuD'; read /home/ubuntu/.ciel (search root: ~/.ciel), skipped /home/ubuntu/.volare (search root: ~/.volare). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
+klt sim: warning: batch job bound 9120s (options.timeout_s 600s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling
+klt: warning: 2 installs provide PDK variant 'gf180mcuD'; read /home/ubuntu/.ciel (search root: ~/.ciel), skipped /home/ubuntu/.volare (search root: ~/.volare). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
+klt sim: warning: batch job bound 9120s (options.timeout_s 600s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling

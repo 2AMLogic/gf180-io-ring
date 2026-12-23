@@ -2,36 +2,95 @@
 
 T1 item 7 (post-layout verification): the item-5 GPIO spec suite re-run on the netlist extracted
 from `layout/gf180_io_ring.gds`, reported by `klt pex` as a per-corner, per-row
-schematic-vs-extracted delta. **Status: not met.** See the latest record's `record.md`.
-The deployed runner is klt 0.10.0, which carries the diode `area=`/`pj=` fix. On 2026-12-23
-`--probe-batch` ran the one-corner `vol_5v` probe on the fleet (#61), at the layout of commit
-`2504115`: both legs numeric, nine rows, none errored, equal to a local `--probe` at the same
-commit ([record](records/20261223T092413Z/record.md)). Two earlier launches that day were
-refused with `batch_no_capacity`. The 19-request grid has not run; that is #20.
+schematic-vs-extracted delta. **Status: met.** The grid record is
+[`records/20261223T142540Z`](records/20261223T142540Z/record.md): 19 requests, 3034 delta rows,
+none errored, every limited row within its limit on both legs, `body_bias.status` `biased`
+(no anonymous body net). Each row's delta is explained there from the extracted R/C. Pre-silicon
+simulation of a lumped-RC extraction: no cell is ESD-rated or qualified.
 
 ```console
-sim/gpio-pex/run.sh           # 19 requests, each a `klt pex --backend batch` (fleet only; no local fallback)
-sim/gpio-pex/run.sh --probe   # one corner of one deck, local, for debugging
-sim/gpio-pex/run.sh --probe-batch   # the same corner on the batch fleet; writes records/<UTC stamp>/
+sim/gpio-pex/run.sh                     # 19 requests, each a `klt pex --backend batch` (fleet only; no local fallback)
+sim/gpio-pex/run.sh --resume RECORD     # re-submit only the requests without a complete report, in that record
+sim/gpio-pex/run.sh --probe             # one corner of one deck, local, for debugging
+sim/gpio-pex/run.sh --probe-batch       # the same corner on the batch fleet; writes records/<UTC stamp>/
+sim/gpio-pex/run.sh --device-only-leg --only STEM   # one request with klt's parasitic-free third leg (a control)
+python3 -I sim/gpio-pex/collect.py [--control CONTROL] RECORD spec/io-ring.md   # record.md, rows.json, results.tsv
+python3 -I sim/gpio-pex/cite.py RECORD manifests/gf180-io-ring.json             # cite it as item 7 evidence
 ```
 
-`gen_requests.py` calls `../gpio-corners/gen_requests.py` (one corner grid, not two) and inlines
-the PDK switch-parameter include, because `klt pex` swaps exactly one `.include`, the DUT. Requests
-are selected by what the deck instantiates, not by name: only a deck carrying the `.include
-gpio.spice` card (the cell the pex run extracts) is kept; a deck for any other DUT (the `dvdd_pad`
-rail clamps `esd_rail` and `esd_rail_release`) is removed from the output directory, `.sp` and
-`.json`, so a new non-GPIO deck in the corner generator cannot silently break pex generation. The
-client default is klt 0.10.0 (`run.sh`), the runner image's version; `--tie-declared-pins` binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004).
-The generator writes the design cell with its `.subckt gpio` header in `EXTRACTED_PINS` order
-and wires each `Xdut` in that order. The runner reads the generated header for `klt pex --pins`
-so the extracted cell presents the same interface. The pinned-PDK probe compares this header
-edit with the former schematic wrapper. [Measurements and reports](records/20261210T0850Z-probe-header/record.md)
-Records under `records/` are append-only. Do not edit the layout or netlists from here.
+## What the record holds
+
+A run writes `records/<UTC stamp>/`: `pex/<request>.json` (the `klt pex` report of each request),
+`pex/<request>.spice` (the extracted netlist each report names; one cell, so the same file in every
+request), `requests/` (the generated requests, testbench bodies and the DUT header copy) and
+`requests.list`. `collect.py` adds `record.md`, `rows.json` (per spec row: the delta over the grid,
+the worst point of each leg and the first-order quantity the extracted R/C predicts) and
+`results.tsv` (every delta row), `origin.txt` (the time and repository commit of the cold start; the two
+records of 2026-12-23 predate it and have none) and `pex.flags` (the extra klt flags a resume must keep).
+Records are append-only: never edit or delete one.
+
+The `requests/` files are committed because each report records their digests
+(`request_sha256`, `netlist_sha256`, `schematic_netlist_sha256`, `reference_netlist_sha256`):
+`klt signoff` re-hashes them on the item-7 citation (`pex_inputs`, `input_verified`), so a citation
+is anchored to the exact schematic-side inputs as well as to the layout hash.
+
+## Resuming a record
+
+The fleet refuses a launch at its vCPU budget (`batch_no_capacity`), and a submit can fail before
+it reaches the fleet (on 2026-12-23 eleven attempts on eight requests of the grid record lost a leg
+to `No credentials found in credential_source referenced in profile batch-runner-submit`, an
+instance-metadata credential lookup that failed on the submitting host; 2AMLogic/2am#9953,
+again as 2AMLogic/2am#10133). `run.sh` exits non-zero in both cases and never falls back to a
+local run. `run.sh --resume RECORD` re-submits only the requests
+without a complete report, in the same record: a report is complete when its legs all ran to the
+end on the fleet (a `fail` against the limits is a result and is kept; an error is not). Each
+re-run request has its earlier report, netlist and stderr moved under `superseded/`, so every
+refusal stays in the record; `record.md` lists them.
+
+## The grid
+
+The grid is the item-5 grid, unchanged: `gen_requests.py` calls `../gpio-corners/gen_requests.py`
+(one corner grid, not two) and makes each request pex-shaped. `klt pex` swaps exactly one
+`.include`, the DUT, so the PDK switch-parameter include is inlined into the testbench body, which
+both legs then share. Requests are selected by what the deck instantiates, not by name: only a
+deck carrying the `.include gpio.spice` card is kept; the `dvdd_pad` rail clamps (`esd_rail`,
+`esd_rail_release`) are removed, so spec row `esd_rail_clamp` has no post-layout row and `io_ring`
+is not extracted. The pin-order check stays strict for every selected deck.
+
+The client default is klt 0.10.0 (`run.sh`), the runner image's version. `--tie-declared-pins`
+binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The generator writes the design
+cell with its `.subckt gpio` header in extracted pin order and wires each `Xdut` in that order;
+the runner reads the generated header for `klt pex --pins`. The pinned-PDK probe compares this
+header edit with the former schematic wrapper.
+[Measurements and reports](records/20261210T0850Z-probe-header/record.md)
 
 `run.sh` passes `--pdk "$VARIANT"` (the `sim/pdk.json` variant, `gf180mcuD`) next to `--pdk-root`
 and fails if a report's `provenance.pdk.name` differs. Without `--pdk`, klt picks a variant from
-the shared `<rev>` directory (it picked `gf180mcuA` in `records/20261027T1000Z-probe/`). Pex figures
-are citable only from records whose `provenance.pdk.name` is `gf180mcuD`.
+the shared `<rev>` directory (it picked `gf180mcuA` in `records/20261027T1000Z-probe/`). Pex
+figures are citable only from records whose `provenance.pdk.name` is `gf180mcuD`.
+
+## Device-only control
+
+`run.sh --device-only-leg --only STEM` runs one request with klt's parasitic-free third leg (the
+same devices and junction areas, no R or C cards): each delta row then also carries how much of it
+is device representation (schematic to parasitic-free) and how much is parasitics. Such a record is
+a control, not item-7 evidence (`cite.py` refuses it); `collect.py --control` reads one into the
+grid record, where each controlled row's explanation quotes the measured split.
+
+A third leg whose submission fails is silent in klt 0.10.0: every row reads `device_only_status`
+`error` with no value, and the report names no cause and exits 0 (klayout-tools#10787). `run.sh`
+treats such a report as incomplete, exits 1, and `--resume` re-submits the request with its third
+leg (`pex.flags` records the flags of the cold start).
+
+## What the extraction does not represent
+
+The lumped-RC model is stated verbatim in each report (`extraction.model`) and in `record.md`:
+one R per star leg and one C per net, vertical-overlap coupling only, quasi-static. A device the
+layout feeds through many contacts but the extractor sees as one terminal (each clamp diode) sits
+behind a single leg of several ohms, so in this extraction the HBM current crosses the body diodes
+of the driver fingers, not the clamp diode. The `esd_pad_clamp` row shows that the extracted cell
+carries the HBM current within budget; how the clamp diode itself is fed, with its drawn metal, is
+the subject of [`../pad-clamp-routed`](../pad-clamp-routed/README.md).
 
 ## Extracted-leg diode parameters (#61)
 

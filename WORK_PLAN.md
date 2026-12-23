@@ -4,7 +4,7 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-23T14:19:30Z (snapshot; compare against live labels)_
+_Generated: 2026-12-23T18:35:21Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -15,14 +15,12 @@ _None._
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#20**: T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell
+_None._
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#21**: T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring *(held)*
-- **#261**: Sample global process spread in the GPIO Monte Carlo campaign
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
 
 ## Ready
@@ -41,10 +39,9 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#20**: T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell
 - **#259**: Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it
-- **#261**: Sample global process spread in the GPIO Monte Carlo campaign
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
+- **#295**: sim: gpio-bi_t negative control bad-load does not fail on the pinned toolchain (its 1 kA load converges)
 
 ## PRs Awaiting Review
 
@@ -65,8 +62,8 @@ Issues carrying `loom:curated`.
 - **#5**: Track the gap to T1 (klayout-tools design-evidence-tiers.md) *(curated)*
 - **#251**: Correct the claim that 5/6 V FETs do not skew across process corners *(curated)* *(held)*
 - **#259**: Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it *(curated)*
-- **#261**: Sample global process spread in the GPIO Monte Carlo campaign *(curated)*
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series *(curated)*
+- **#295**: sim: gpio-bi_t negative control bad-load does not fail on the pinned toolchain (its 1 kA load converges) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -82,11 +79,11 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 0 |
-| Very important | 1 |
-| Important | 3 |
+| Very important | 0 |
+| Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 4 |
-| Held, no other bucket | 6 |
+| In Progress (`loom:building`) | 3 |
+| Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 5 |

@@ -2,7 +2,7 @@
 """Check the klt sim reports of a bi_t run and write the record.
 
     python3 -I collect.py <outdir> <klt-outdir> <spec/io-ring.md> <meta.txt>   full run
-    python3 -I collect.py --probe <report.json>                                negative control
+    python3 -I collect.py --probe KIND <outdir> <klt-rc>                       negative control
 
 Full run: <klt-outdir>/<stem>/report.json for each of the 48 requests in
 <outdir>/requests. Exit 0 only if every request exists, has all 15 corners (45 per deck and mode over the 3 DVDD values), every
@@ -10,7 +10,14 @@ corner passed, and every declared measurement is present and finite in every cor
 (resistances and capacitances also > 0, times > 0). A failed measure fails the run:
 no blank or NaN row is ever written. The comparison against the spec targets is
 data; a target that is missed does not fail the run (these are reference values).
+
+Negative control: judge the one probe run in <outdir> (probe-report.json, probe.stdout,
+probe.stderr and requests/probe.json, as run.sh writes them; klt exited <klt-rc>).
+Exit 3 only when the failure is the one KIND seeds, 0 when nothing failed, 2 for
+anything else, which voids the control. The reason is on stderr. run.sh maps 3, 0, 2
+to its own 1, 3, 2.
 """
+import json
 import os
 import sys
 
@@ -145,19 +152,105 @@ def table(reps):
     return rows
 
 
-def probe(path):
-    """Negative-control verdict: 0 only if the single corner passed with finite values."""
-    rep = load(path)
-    names = [m["name"] for c in (rep.get("corners") or [])[:1] for m in c.get("measurements", [])]
-    bad = check_report(rep, names or ["<none>"], 1, "probe")
-    for b in bad:
-        print("collect: " + b, file=sys.stderr)
-    return 1 if bad else 0
+def error_envelope(text):
+    """klt's error envelope in text, if any: the first JSON object with an "error" object.
+    klt prints it after any warning line, on stderr or on stdout depending on its version."""
+    decoder = json.JSONDecoder()
+    for i, ch in enumerate(text):
+        if ch == "{":
+            try:
+                obj, _ = decoder.raw_decode(text, i)
+            except ValueError:
+                continue
+            if isinstance(obj, dict) and isinstance(obj.get("error"), dict):
+                return obj["error"]
+    return None
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+#: What each negative control seeds and the failure klt reports for it, established on the
+#: pinned toolchain (open_pdks c6d73a35, ngspice 47) with klt 0.8.0, 0.9.2 and 0.10.11, which
+#: agree (2026-12-23, issues #292 and #295). A corner failure is (diagnostic codes, text each
+#: message carries): the corner's diagnostics are exactly those codes. "refusal" is a request
+#: klt refuses before running. bad-load is an operating point without a solution, that of a
+#: 1e200 A load: 1e98 A, the largest current tried that still has one, gave 12.2 V, and the
+#: 1 kA of the first seed 6.53 V.
+SEEDED = {"bad-include": (("missing_include",), "does-not-exist.sp"),
+          "bad-model-path": "refusal",
+          "bad-measure": (("measurement",), None),
+          "bad-load": (("timestep_too_small", "nonconvergence", "measurement", "analysis_aborted"), None)}
+
+
+def probe(kind, out, klt_rc):
+    """Negative-control verdict of the probe run in out, klt having exited klt_rc: 3 the
+    failure KIND seeds, 0 nothing failed, 2 anything else. Says why on stderr."""
+    rep = load(os.path.join(out, "probe-report.json"))
+    request = load(os.path.join(out, "requests", "probe.json"))
+    text = read(os.path.join(out, "probe.stdout")) + read(os.path.join(out, "probe.stderr"))
+
+    def verdict(status, what):
+        print(f"collect: negative control {kind} {what}", file=sys.stderr)
+        return status
+
+    if klt_rc == 0:
+        if "_unreadable" in rep:
+            return verdict(2, f"is void: klt exited 0 but its report is unreadable: {rep['_unreadable']}")
+        names = [m["name"] for c in (rep.get("corners") or [])[:1] for m in c.get("measurements", [])]
+        bad = check_report(rep, names or ["<none>"], 1, "probe")
+        if bad:
+            return verdict(2, "is void: klt exited 0 but its report does not pass: " + "; ".join(bad))
+        return verdict(0, "did not fail: klt exited 0 and the corner passed")
+
+    seed = SEEDED[kind]
+    err = error_envelope(text)
+    if seed == "refusal":
+        lib = request.get("models", {}).get("lib")
+        if not lib:
+            return verdict(2, "is void: the probe request names no model library to match the refusal "
+                              "against")
+        if err is None:
+            return verdict(2, f"is void: klt exited {klt_rc} without an error envelope, so not by the "
+                              f"refusal {kind} seeds (a crash?)")
+        if err.get("command") != "sim" or lib not in str(err.get("message")):
+            return verdict(2, f"is void: klt exited {klt_rc} for another reason than the seeded model "
+                              f"library {lib}: {err.get('message')}")
+        return verdict(3, f"failed as it must: klt refused the request for its seeded model library: "
+                          f"{err.get('message')}")
+    if "_unreadable" in rep:
+        return verdict(2, f"is void: klt exited {klt_rc} and left no readable report: {rep['_unreadable']}"
+                          + (f"; klt says: {err.get('message')}" if err else ""))
+    seeded, needle = seed
+    corners = rep.get("corners") or []
+    diags = [d for c in corners for d in c.get("diagnostics", [])]
+    codes = [d.get("code") for d in diags]
+    problems = []
+    if len(corners) != 1:
+        problems.append(f"{len(corners)} corners, expected the one")
+    elif corners[0].get("status") != "error":
+        problems.append(f"corner status {corners[0].get('status')}")
+    if not codes or set(codes) != set(seeded):
+        problems.append(f"diagnostics {codes}, expected exactly {list(seeded)}")
+    if needle and any(needle not in str(d.get("message")) for d in diags):
+        problems.append(f"no diagnostic names {needle}")
+    if kind == "bad-measure" and len(diags) != len(request.get("measurements", [])):
+        problems.append(f"{len(diags)} diagnostic(s) for {len(request.get('measurements', []))} measurement(s)")
+    if problems:
+        return verdict(2, f"is void: klt exited {klt_rc}, but not the way {kind} seeds: " + "; ".join(problems))
+    return verdict(3, f"failed as it must: corner {corners[0].get('corner_id')} status error {codes}")
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--probe":
-        sys.exit(probe(sys.argv[2]))
+    if len(sys.argv) == 5 and sys.argv[1] == "--probe":
+        if sys.argv[2] not in SEEDED:
+            sys.exit(f"collect: --probe: unknown negative-control kind {sys.argv[2]!r}")
+        sys.exit(probe(sys.argv[2], sys.argv[3], int(sys.argv[4])))
     if len(sys.argv) != 5:
         sys.exit(__doc__)
     out, kltout, spec, meta = sys.argv[1:]

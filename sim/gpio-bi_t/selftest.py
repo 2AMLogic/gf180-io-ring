@@ -56,8 +56,23 @@ The spec paragraph both records quote was replaced by DR-0002 Amendment 1. Its e
 wording is kept in LIMITATION, pinned by hash. To check the fixture against the spec it was
 taken from, compare it with the paragraph in
 `git show 57b0217b90e3c606cec86c0756630dddd15ec3e5:spec/io-ring.md`.
+
+The negative-control cases (issue #292) cold-start the production run.sh, gen_requests.py
+and collect.py in the same sandbox with a `klt` double that ends the probe the way the real
+one does on the pinned toolchain, or the way a broken harness does. A control counts, exit 1,
+only when the failure is the one its KIND seeds: bad-include a corner that stopped at
+`missing_include`, bad-model-path a refusal naming the seeded model library, bad-measure a
+`measurement` diagnostic per declared measurement, bad-load (issue #295) a corner whose
+operating point has no solution: exactly the `timestep_too_small`, `nonconvergence`,
+`measurement` and `analysis_aborted` diagnostics the pinned toolchain reports for a 1e200 A
+load, where its 1 kA predecessor converged. Exit 3 is a probe that passed, and exit 2 voids
+the control: a crash (the issue's reproduction: klt exits 127), no report, an unreadable
+report, a corner that failed another way, a refusal for another reason. One
+more case keeps the probe on the typical section bundle of the nominal requests, without which
+ngspice stops at `unknown subckt cap_nmos_06v0` before any seeded defect is reached.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -69,6 +84,8 @@ from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 COLLECT = os.path.join(HERE, "collect.py")
+GEN_REQUESTS = os.path.join(HERE, "gen_requests.py")
+GPIO_COMMON = os.path.join(REPO, "sim", "gpio_common.py")
 RUN = os.path.join(HERE, "run.sh")
 RECORDS = os.path.join(HERE, "records")
 ARCHIVE = "20261023T173526Z"
@@ -151,6 +168,136 @@ for stem in "${stems[@]}"; do
   printf '{"corners": []}\n' > "$out/$stem/report.json"
 done
 '''
+
+
+#: the `klt` double of the negative controls: BI_T_SELFTEST_KLT names how the probe ends. The
+#: corner failures and the refusal are how the real klt ends a probe on the pinned toolchain
+#: (collect.py's SEEDED), plus the `unknown subckt` a probe without the passive sections used
+#: to stop at; the rest are a broken harness.
+PROBE_KLT = r'''#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+if args[:1] == ["--version"]:
+    print("klt 0.0.0 (sim/gpio-bi_t/selftest.py double)"); sys.exit(0)
+report = args[args.index("--report-out") + 1]
+request = json.load(open(args[-1]))
+names = [m["name"] for m in request["measurements"]]
+shape = os.environ["BI_T_SELFTEST_KLT"]
+
+def diag(code, message):
+    return {"severity": "error", "code": code, "message": message}
+
+def corner(status, diags=(), value=0.1):
+    return {"corner_id": "typical/novdd/25C", "status": status, "diagnostics": list(diags),
+            "measurements": [{"name": n, "value": value, "unit": ""} for n in names]}
+
+def report_out(c):
+    with open(report, "w") as f:
+        json.dump({"status": c["status"], "corners": [c]}, f)
+
+def envelope(message):
+    print(json.dumps({"schema_version": 1, "error": {"command": "sim", "message": message}}, indent=2),
+          file=sys.stderr)
+
+UNKNOWN = "Error: unknown subckt: xdut.x0 dvdd dvss cap_nmos_06v0 m=4.0 c_length=3e-6 c_width=3e-6"
+NO_INCLUDE = "Error: Could not find include file does-not-exist.sp; no analysis started"
+NO_VALUE = "measurement %r produced no value -- ngspice reported: out of interval"
+NO_OP = "Error: Transient op failed, timestep too small"
+# The diagnostics of an operating point without a solution, as the real klt reports the bad-load
+# probe on the pinned toolchain: one per code, in klt's order.
+NO_CONVERGENCE = ("timestep_too_small", "nonconvergence", "measurement", "analysis_aborted")
+NO_CONVERGENCE_TEXT = {
+    "timestep_too_small": "ngspice aborted the transient: timestep too small; no results exist past "
+                          "the abort, so measurements beyond it produce no value (engine log: " + NO_OP + ")",
+    "nonconvergence": "Warning: Dynamic gmin stepping failed",
+    "analysis_aborted": "analysis aborted by the engine: op simulation(s) aborted",
+}
+
+def no_convergence(codes):
+    diags = []
+    for c in codes:
+        diags += ([diag("measurement", NO_VALUE % n) for n in names] if c == "measurement"
+                  else [diag(c, NO_CONVERGENCE_TEXT[c])])
+    return diags
+
+if shape == "pass":
+    report_out(corner("pass")); sys.exit(0)
+if shape == "fail":
+    report_out(corner("fail")); sys.exit(3)
+if shape == "missing_include":
+    report_out(corner("error", [diag("missing_include", NO_INCLUDE)])); sys.exit(4)
+if shape == "netlist":
+    report_out(corner("error", [diag("netlist", UNKNOWN)])); sys.exit(4)
+if shape == "measurement":
+    report_out(corner("error", [diag("measurement", NO_VALUE % n) for n in names], value=None)); sys.exit(4)
+if shape == "half-measurement":
+    report_out(corner("error", [diag("measurement", NO_VALUE % names[0])], value=None)); sys.exit(4)
+if shape == "mixed":
+    report_out(corner("error", [diag("missing_include", NO_INCLUDE), diag("netlist", UNKNOWN)])); sys.exit(4)
+if shape == "no-convergence":
+    report_out(corner("error", no_convergence(NO_CONVERGENCE), value=None)); sys.exit(4)
+if shape == "no-convergence-part":
+    report_out(corner("error", no_convergence(("nonconvergence", "measurement")), value=None)); sys.exit(4)
+if shape == "no-convergence-netlist":
+    report_out(corner("error", [diag("netlist", UNKNOWN)] + no_convergence(NO_CONVERGENCE), value=None)); sys.exit(4)
+if shape == "refuse":
+    envelope("model library not found: " + request["models"]["lib"]); sys.exit(1)
+if shape == "foreign-lib":
+    envelope("model library not found: /elsewhere/sm141064.ngspice"); sys.exit(1)
+if shape == "other-refusal":
+    envelope("invalid request: corners.process[0]: unknown section"); sys.exit(1)
+if shape == "crash":
+    print("klt double: simulated harness crash", file=sys.stderr); sys.exit(127)
+if shape == "no-report":
+    print("klt double: exited without a report", file=sys.stderr); sys.exit(4)
+if shape in ("broken", "pass-broken"):
+    with open(report, "w") as f:
+        f.write("{ not a report\n")
+    sys.exit(4 if shape == "broken" else 0)
+if shape == "pass-no-report":
+    sys.exit(0)
+sys.exit("klt double: unknown BI_T_SELFTEST_KLT " + shape)
+'''
+
+#: (KIND, how the double ends the probe, exit status of run.sh, what it must say, what it must
+#: not say). Exit 1 only for the failure the KIND seeds; 3 for a probe that passed; 2 voids.
+#: bad-load counts only the whole signature of an operating point without a solution (#295).
+ONLY_LOAD = "expected exactly ['timestep_too_small', 'nonconvergence', 'measurement', 'analysis_aborted']"
+NEGATIVE = (
+    ("bad-include", "missing_include", 1, "negative control bad-include failed as it must", ("void",)),
+    ("bad-include", "pass", 3, "NEGATIVE CONTROL bad-include DID NOT FAIL", ("failed as it must", "void")),
+    ("bad-include", "crash", 2, "negative control bad-include is void", ("failed as it must",)),
+    ("bad-include", "no-report", 2, "is void: klt exited 4 and left no readable report", ("failed as it must",)),
+    ("bad-include", "broken", 2, "is void: klt exited 4 and left no readable report", ("failed as it must",)),
+    ("bad-include", "netlist", 2, "diagnostics ['netlist'], expected exactly ['missing_include']",
+     ("failed as it must",)),
+    ("bad-include", "mixed", 2, "diagnostics ['missing_include', 'netlist'], expected exactly ['missing_include']",
+     ("failed as it must",)),
+    ("bad-include", "fail", 2, "corner status fail", ("failed as it must",)),
+    ("bad-include", "pass-no-report", 2, "is void: klt exited 0 but its report is unreadable", ("failed as it must",)),
+    ("bad-include", "pass-broken", 2, "is void: klt exited 0 but its report is unreadable", ("failed as it must",)),
+    ("bad-include", "refuse", 2, "klt says: model library not found", ("failed as it must",)),
+    ("bad-model-path", "refuse", 1, "negative control bad-model-path failed as it must", ("void",)),
+    ("bad-model-path", "pass", 3, "NEGATIVE CONTROL bad-model-path DID NOT FAIL", ("failed as it must", "void")),
+    ("bad-model-path", "crash", 2, "is void: klt exited 127 without an error envelope", ("failed as it must",)),
+    ("bad-model-path", "other-refusal", 2, "for another reason than the seeded model library", ("failed as it must",)),
+    ("bad-model-path", "foreign-lib", 2, "for another reason than the seeded model library", ("failed as it must",)),
+    ("bad-model-path", "missing_include", 2, "is void: klt exited 4 without an error envelope", ("failed as it must",)),
+    ("bad-measure", "measurement", 1, "negative control bad-measure failed as it must", ("void",)),
+    ("bad-measure", "pass", 3, "NEGATIVE CONTROL bad-measure DID NOT FAIL", ("failed as it must", "void")),
+    ("bad-measure", "crash", 2, "negative control bad-measure is void", ("failed as it must",)),
+    ("bad-measure", "netlist", 2, "diagnostics ['netlist'], expected exactly ['measurement']", ("failed as it must",)),
+    ("bad-measure", "half-measurement", 2, "1 diagnostic(s) for 2 measurement(s)", ("failed as it must",)),
+    ("bad-measure", "no-report", 2, "is void: klt exited 4 and left no readable report", ("failed as it must",)),
+    ("bad-load", "no-convergence", 1, "negative control bad-load failed as it must", ("void",)),
+    ("bad-load", "pass", 3, "NEGATIVE CONTROL bad-load DID NOT FAIL", ("failed as it must", "void")),
+    ("bad-load", "crash", 2, "negative control bad-load is void", ("failed as it must",)),
+    ("bad-load", "netlist", 2, "diagnostics ['netlist'], " + ONLY_LOAD, ("failed as it must",)),
+    ("bad-load", "no-convergence-part", 2, "diagnostics ['nonconvergence', 'measurement'], " + ONLY_LOAD,
+     ("failed as it must",)),
+    ("bad-load", "no-convergence-netlist", 2, "diagnostics ['netlist', 'timestep_too_small', 'nonconvergence', "
+     "'measurement', 'analysis_aborted'], " + ONLY_LOAD, ("failed as it must",)),
+)
 
 
 def collect(tmp, meta, spec=SPEC):
@@ -466,16 +613,29 @@ def resume_sandbox(tmp):
     return root
 
 
-def start(root, args, when, refuse=False):
+def start(root, args, when, refuse=False, **extra):
     """Run the copied run.sh with args, from a checkout whose commit, time and PDK pin are `when`;
-    returns the finished process."""
+    returns the finished process. `extra` is added to its environment."""
     env = dict(os.environ, PATH=os.path.join(root, "bin") + os.pathsep + os.environ["PATH"],
                CALLS=os.path.join(root, "calls"), BI_T_SELFTEST_COMMIT=when[1],
                BI_T_SELFTEST_STAMP=when[0], BI_T_SELFTEST_PIN=when[2])
     if refuse:
         env["BI_T_SELFTEST_REFUSE"] = "1"
+    env.update(extra)
     return subprocess.run([os.path.join(root, "sim", "gpio-bi_t", "run.sh"), *args], cwd=root, env=env,
                           capture_output=True, text=True, check=False)
+
+
+def negative_sandbox(tmp):
+    """resume_sandbox with the production generator, collector and their shared module in place
+    of the stand-ins, and the probe double in place of klt; returns its root."""
+    root = resume_sandbox(tmp)
+    bench = os.path.join(root, "sim", "gpio-bi_t")
+    for name, source in (("gen_requests.py", GEN_REQUESTS), ("collect.py", COLLECT)):
+        shutil.copy2(source, os.path.join(bench, name))
+    shutil.copy2(GPIO_COMMON, os.path.join(root, "sim", "gpio_common.py"))
+    write(os.path.join(root, "bin", "klt"), PROBE_KLT, executable=True)
+    return root
 
 
 def case_resume(tmp):
@@ -569,13 +729,67 @@ def case_resume(tmp):
                         "an unfinished one without a verifiable origin is refused with nothing written")
 
 
+def case_negative(tmp):
+    problems = []
+
+    # The probe is the typical corner of a nominal request, its section bundle included.
+    out = tempfile.mkdtemp(prefix="bi_t-selftest-probe-", dir=tmp)
+    cell = os.path.join(out, "cell.sp")
+    write(cell, "* stand-in for bi_t.sp\n")
+    gen = subprocess.run([sys.executable, "-I", GEN_REQUESTS, out, "/bi-selftest-model", cell,
+                          "--probe", "bad-include"], capture_output=True, text=True, check=False)
+    spec = importlib.util.spec_from_file_location("bi_t_gpio_common", GPIO_COMMON)
+    common = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(common)
+    bundle = common.process_axis()[:1]
+    try:
+        with open(os.path.join(out, "probe.json")) as f:
+            corner = json.load(f)["corners"]["process"]
+    except (OSError, ValueError, KeyError) as e:
+        corner = f"unreadable ({e}; generator rc={gen.returncode})"
+    if corner != bundle:
+        problems.append(f"the probe's process corner is {corner}, not the nominal requests' typical "
+                        f"bundle {bundle}")
+
+    def judged(proc, status, says, silent):
+        out = proc.stdout + proc.stderr
+        found = [] if proc.returncode == status else [f"exit {proc.returncode}, expected {status}"]
+        found += [f"does not say {s!r}" for s in says if s not in out]
+        found += [f"says {s!r}" for s in silent if s in out]
+        return found
+
+    root = negative_sandbox(tmp)
+    for kind, shape, status, says, silent in NEGATIVE:
+        proc = start(root, ["--negative", kind], FIRST, BI_T_SELFTEST_KLT=shape)
+        found = judged(proc, status, [says], silent)
+        if found:
+            problems.append(f"--negative {kind}, klt ending {shape!r}: " + "; ".join(found)
+                            + f" -- printed {(proc.stdout + proc.stderr).strip()[-500:]!r}")
+    for args, says in ((["--negative", "bogus"], "unknown negative-control kind 'bogus'"),
+                       (["--negative"], "usage: unknown negative-control kind ''")):
+        proc = start(root, args, FIRST)
+        found = judged(proc, 2, [says], ("failed as it must", "DID NOT FAIL"))
+        if found:
+            problems.append(f"{args}: " + "; ".join(found))
+    if problems:
+        return fail("negative", *problems)
+    return ok("negative", f"{len(NEGATIVE)} runs of run.sh --negative: exit 1 only for the failure the KIND "
+                         "seeds (bad-include missing_include, bad-model-path a refusal naming its library, "
+                         "bad-measure a measurement diagnostic per measurement, bad-load the whole signature "
+                         "of an operating point without a solution), 3 for a probe that passed, 2 for a crash, "
+                         "no report, an unreadable report, a corner failing another way or a refusal for "
+                         "another reason; an unknown KIND is a usage error; the probe carries the typical "
+                         "section bundle")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         replay, supply, corrected = case_replay(tmp), case_supply(tmp), case_corrected(tmp)
         resumed = case_resume(tmp)
-        if not (replay and supply and corrected and resumed):
+        negative = case_negative(tmp)
+        if not (replay and supply and corrected and resumed and negative):
             return 1
-    print("selftest: all bi_t collector and resume cases pass")
+    print("selftest: all bi_t collector, resume and negative-control cases pass")
     return 0
 
 
