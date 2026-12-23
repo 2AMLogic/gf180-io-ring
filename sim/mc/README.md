@@ -40,7 +40,8 @@ A full 5 × 3 × 3 corner × MC grid is not run. Each request is one process ent
 - **Process**: the `statistical` MOS section with typical diode, resistor and MOS-cap
   sections (DR-0010). Each sample draws every global variable once, which is one die. The
   skewed sections `ff`, `ss`, `fs` and `sf` are not sampled: `statistical` cannot be loaded
-  with one, and the five-process sweep (item 5) remains the process bound.
+  with one. The five-process sweep (item 5) remains the process bound for the rows graded over
+  it; the pull rows are graded at nominal only (DR-0010, decision 3).
 - **Variation**: global and mismatch. Every netlist sets `sw_stat_global=1 sw_stat_mismatch=1`.
 - **Temperature**: −40 / 25 / 125 °C for thresholds, hysteresis, VOL, VOH. Pull rows are
   "at nominal" in the spec, so 25 °C only.
@@ -64,7 +65,7 @@ Vt− ≥ 0.3·`DVDD`; VIH row = upper trip Vt+ ≤ 0.7·`DVDD`.
     sim/mc/run.sh                            # KLT_SIM and KLT_YIELD default as under "Tool constraints"
     sim/mc/run.sh --dry-run                  # generate, `klt sim --dry-run`, check seed determinism
     sim/mc/run.sh --negative rx|pull|nostat  # must exit non-zero
-    sim/mc/run.sh --resume records/<stamp>   # resubmit only the requests without a report
+    sim/mc/run.sh --resume records/<stamp>   # finish an interrupted campaign; a complete record is left as it is
 
 Exit 0: all rows meet their target yield. Exit 3: data valid but a row misses its limit (the
 record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure.
@@ -77,14 +78,23 @@ it set, klt leaves the netlist's `design.ngspice` include to the runner, whose P
 image's, and every unit dies on `missing_include`
 ([`sim/gpio-corners/README.md`](../gpio-corners/README.md), "The pinned revision on the worker").
 
-    python3 -I sim/mc/selftest.py            # no PDK, no fleet: campaign verdicts and the collector's guards
+`origin.txt` holds the time, the repo commit and the PDK pin the requests were prepared under, and
+`origin.sha256` the digests of it and of the prepared inputs. `--resume` reports that origin, not
+the time and commit of the resuming checkout. Of a complete record (`result=PASS` or `ROWS_FAIL`)
+it changes no byte and exits with the status of that verdict; an unfinished one whose digests are
+missing or do not match it refuses: to change a request, start a new campaign. The committed
+records predate these files and have neither.
+
+    python3 -I sim/mc/selftest.py            # no PDK, no fleet: campaign verdicts, resume and the collector's guards
 
 `selftest.py` cold-starts a copy of `run.sh` with a stand-in for everything it calls and checks
 that `record.txt`, the terminal message and the exit status give the same verdict for every
-combination of submission status, repeat run and collector status. It then runs `collect.py`
-on synthetic records, with a double for `klt yield`: the first campaign's request shape, a
-global-only control with no spread, a missing control and a foreign deck hash are each
-refused, and a valid record passes with the control columns. `pnpm test` and CI run it.
+combination of submission status, repeat run and collector status, and that a resume reports the
+first campaign's time, commit and PDK pin, leaves a complete record byte-identical and refuses a
+record without a verifiable origin. It then runs `collect.py` on synthetic records, with a double
+for `klt yield`: the first campaign's request shape, a global-only control with no spread, a
+missing control and a foreign deck hash are each refused, and a valid record passes with the
+control columns. `pnpm test` and CI run it.
 
 ### Tool constraints met while building this
 

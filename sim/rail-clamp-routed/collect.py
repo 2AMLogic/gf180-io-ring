@@ -2,10 +2,14 @@
 """Check the klt sim reports of a rail-clamp-routed run and write the record.
 
     python3 -I collect.py <recorddir> <meta.txt>
+    python3 -I collect.py --probe <dir>
 
 Reads the reports named in <recorddir>/requests.list and writes results.tsv (every point) and
 record.md. Exits 1 if a request lacks a readable report, one of the 15 corners or a finite value
 for a measurement. A row over its budget is a result, not a failed run.
+
+--probe makes the same checks against the one corner of each probe request and prints its
+values. It writes nothing.
 """
 import importlib.util
 import json
@@ -57,16 +61,24 @@ def value(stem, row, got):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    probe = args[:1] == ["--probe"]
+    args = args[1:] if probe else args
+    if len(args) != (1 if probe else 2):
         sys.exit(__doc__)
-    rec, meta = sys.argv[1:]
     problems, data = [], {}
-    for stem in open(os.path.join(rec, "requests.list")).read().split():
-        data[stem] = read(rec, stem, problems)
+    for stem in open(os.path.join(args[0], "requests.list")).read().split():
+        data[stem] = read(args[0], stem, problems)
     if problems:
         for p in problems[:40]:
             print("collect: FAIL: " + p, file=sys.stderr)
         sys.exit(1)
+    if probe:
+        for stem, (got, _, _) in data.items():
+            for corner, values in sorted(got.items()):
+                print(stem, corner, values)
+        return
+    rec, meta = args
     nets = json.load(open(os.path.join(rec, "networks.json")))
 
     with open(os.path.join(rec, "results.tsv"), "w") as f:

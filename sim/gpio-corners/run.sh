@@ -3,10 +3,12 @@
 #   sim/gpio-corners/run.sh             cold start: 22 requests -> `klt sim` batch fleet; writes records/<UTC stamp>/
 #   sim/gpio-corners/run.sh --only STEM  submit just one request (e.g. esd_rail_release) into a new record
 #   sim/gpio-corners/run.sh --dry-run   generate and `klt sim --dry-run` each request; no simulation
-#   sim/gpio-corners/run.sh --resume RECORD_DIR   resubmit only the requests without a report, then collect
+#   sim/gpio-corners/run.sh --resume RECORD_DIR   finish an interrupted run; a finished record is left as it is
 #   sim/gpio-corners/run.sh --probe     local single-corner debug probe of every deck (typical, 25 C);
 #                                       writes records/<UTC stamp>/ with result=PROBE. NOT evidence:
 #                                       one corner, host ngspice and host klt, and cite.py refuses it.
+# origin.txt holds the time, commit and PDK pin the requests were prepared under, and origin.sha256 the digests
+# of it and of the prepared inputs. A resume reports those, never its own, and refuses a record without them.
 # The grid is never run by looping ngspice here: each request is a `klt sim` corner matrix that the
 # batch backend sends to the Spot fleet, submitted one at a time. If a submit fails the run fails and
 # says so; there is no local fallback (only --probe, one corner per deck, runs locally).
@@ -44,12 +46,26 @@ case "$#:${1:-}" in
   *) usage ;;
 esac
 
+if [ "$MODE" = resume ]; then
+  OUT="$(cd -- "$RESUME_DIR" && pwd)" || exit 1
+  # record.txt is written last, so its result line marks a finished run: PASS, or PROBE for a probe record.
+  RESULT="$(sed -n 's/^result=//p' "$OUT/record.txt" 2>/dev/null)"
+  case "$RESULT" in
+    PASS|PROBE)
+      echo "gpio-corners: $OUT is complete (result=$RESULT); nothing to resume, nothing changed"; exit 0 ;;
+  esac
+  (cd "$OUT" && sha256sum --check --status --strict origin.sha256) 2>/dev/null \
+    || { echo "gpio-corners: FAIL: $OUT: origin.sha256 is missing or does not match the saved inputs, so the original run cannot be identified; start a new run" >&2
+         exit 1; }
+fi
+
 ENVOUT="$("$SIM/check_env.sh")" || { echo "$ENVOUT"; exit 2; }
 eval "$(printf '%s\n' "$ENVOUT" | sed "s/^\([A-Z_]*\)=\(.*\)$/\1='\2'/")"
 
 if [ "$MODE" = resume ]; then
-  OUT="$(cd -- "$RESUME_DIR" && pwd)" || exit 1
-  STAMP="$(sed -n 's/^date_utc=//p' "$OUT/record.txt")"
+  origin() { sed -n "s/^$1=//p" "$OUT/origin.txt"; }
+  STAMP="$(origin date_utc)"; COMMIT="$(origin repo_commit)"
+  OPEN_PDKS="$(origin open_pdks)"; VARIANT="$(origin variant)"
 else
   # Validate the selection before reserving a permanent record. A dry run keeps
   # its scratch directory so the validation logs can be inspected.
@@ -64,6 +80,7 @@ else
   fi
   OUT="$STAGING"
   if [ "$MODE" != dry ]; then
+    COMMIT="$(git -C "$REPO" rev-parse --verify HEAD)" || { echo "gpio-corners: FAIL: no commit to record for $REPO" >&2; exit 1; }
     STAMP="$(date -u +%Y%m%dT%H%M%SZ)" || exit 1
     OUT="$HERE/records/$STAMP"
     mkdir -p "$HERE/records" && mkdir "$OUT" || exit 1
@@ -75,6 +92,10 @@ else
     else
       mv -- "$STAGING/requests" "$STAGING/requests.list" "$OUT/" || exit 1
     fi
+    (cd "$OUT" &&
+      printf '%s\n' "date_utc=$STAMP" "repo_commit=$COMMIT" "open_pdks=$OPEN_PDKS" "variant=$VARIANT" > origin.txt &&
+      sha256sum origin.txt requests.list requests/* > origin.sha256
+    ) || { echo "gpio-corners: FAIL: saving the origin of the requests" >&2; exit 1; }
   fi
 fi
 REQ="$OUT/requests"; KLTOUT="$OUT/klt"; mkdir -p "$KLTOUT" || exit 1
@@ -108,13 +129,13 @@ if [ "$MODE" = probe ]; then
     echo "- open_pdks revision (pinned, sim/toolchain.json): \`$OPEN_PDKS\`, variant \`$VARIANT\`"
     echo "- ngspice on this host: \`$NGSPICE_VERSION\`; a batch record is made with the published runner image's engine (per request in its Requests table), not necessarily this one"
     echo "- klt client: \`$(klt --version 2>&1 | tail -1)\` (the host klt, NOT the \`$KLT_CLIENT\` the fleet runner matches); backend: local"
-    echo "- repo commit: \`$(git -C "$REPO" rev-parse HEAD 2>/dev/null)\`; DUT: \`design/gpio.spice\`, \`design/dvdd_pad.spice\`, \`design/core_pad.spice\`"
+    echo "- repo commit: \`$COMMIT\`; DUT: \`design/gpio.spice\`, \`design/dvdd_pad.spice\`, \`design/core_pad.spice\`"
     echo "- models: read from the host PDK install, NOT staged per job (\`stage_model_inputs\` is a batch-backend step). Compare each envelope's own \`provenance.pdk\` and \`provenance.deck.content_hash\` against a batch record's before reading any number here as comparable."
   } > "$OUT/meta.txt"
   python3 -I "$HERE/collect.py" --probe "$OUT" "$REPO/spec/io-ring.md" "$OUT/meta.txt"; CRC=$?
   { echo "date_utc=$STAMP"; echo "open_pdks=$OPEN_PDKS"; echo "variant=$VARIANT"
     echo "ngspice=$NGSPICE_VERSION"; echo "probe_rc=$PRC"; echo "collect_rc=$CRC"
-    echo "result=PROBE"; } > "$OUT/record.txt"
+    echo "result=PROBE"; } > "$OUT/record.txt.part" && mv -- "$OUT/record.txt.part" "$OUT/record.txt" || exit 1
   # A probe never fails the pass: it is a debug aid, and a deck that errs locally is itself the
   # thing being debugged. record.txt carries both rcs so the record says so rather than looking
   # clean, and record.md is absent if collect refused the reports.
@@ -154,13 +175,14 @@ MODELS="$(python3 -I "$HERE/staged_models.py" "$OUT")" || { echo "gpio-corners: 
   echo "- open_pdks revision (pinned, sim/toolchain.json): \`$OPEN_PDKS\`, variant \`$VARIANT\`"
   echo "- ngspice on the submitting host: \`$NGSPICE_VERSION\` (the fleet's own is per request below)"
   echo "- klt client: \`$($KLT_CLIENT --version 2>&1 | tail -1)\`; backend: batch (one \`klt sim\` request at a time)"
-  echo "- repo commit: \`$(git -C "$REPO" rev-parse HEAD 2>/dev/null)\`; DUT: $DUTS"
+  echo "- repo commit: \`$COMMIT\`; DUT: $DUTS"
   printf '%s\n' "$MODELS"
 } > "$OUT/meta.txt"
 
 python3 -I "$HERE/collect.py" "$OUT" "$REPO/spec/io-ring.md" "$OUT/meta.txt"; CRC=$?
 { echo "date_utc=$STAMP"; echo "open_pdks=$OPEN_PDKS"; echo "variant=$VARIANT"
   echo "ngspice=$NGSPICE_VERSION"; echo "submit_rc=$SUBRC"
-  echo "result=$([ "$CRC" = 0 ] && [ "$SUBRC" = 0 ] && echo PASS || echo FAIL)"; } > "$OUT/record.txt"
+  echo "result=$([ "$CRC" = 0 ] && [ "$SUBRC" = 0 ] && echo PASS || echo FAIL)"; } > "$OUT/record.txt.part" \
+  && mv -- "$OUT/record.txt.part" "$OUT/record.txt" || exit 1
 if [ "$CRC" -ne 0 ] || [ "$SUBRC" -ne 0 ]; then echo "gpio-corners: FAIL (record kept: $OUT)" >&2; exit 1; fi
 echo "record: $OUT"; echo "gpio-corners: PASS (run complete; rows that miss their target are listed in record.md)"

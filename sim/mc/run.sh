@@ -5,12 +5,15 @@
 #                                       on the batch fleet, the seeded known-bad variants, the two
 #                                       switch controls, a repeat run, then `klt yield`;
 #                                       writes records/<UTC stamp>/
-#   sim/mc/run.sh --resume RECORD_DIR   resubmit only the requests without a report, then collect
+#   sim/mc/run.sh --resume RECORD_DIR   finish an interrupted campaign: resubmit only the requests without a
+#                                       report, then collect. A complete record is left as it is
 #   sim/mc/run.sh --dry-run             generate, `klt sim --dry-run` each request, check seed determinism
 #   sim/mc/run.sh --negative KIND       negative control, must exit non-zero. KIND: rx | pull | nostat
 # Every request loads the model's `statistical` section with both statistics switches on, so each
 # sample draws global (die-to-die) spread and device mismatch (DR-0010). The two switch controls
 # (ctl-global, ctl-mismatch) keep one switch on each, on the five decks at 5 V and 25 C.
+# origin.txt holds the time, commit and PDK pin the requests were prepared under, and origin.sha256 the digests
+# of it and of the prepared inputs. A resume reports those, never its own, and refuses a record without them.
 # Two klt installs are needed (see README.md): KLT_SIM must match the fleet runner's klt version
 # (the fleet runner is pinned to klt 0.10.9, so it defaults to a throwaway uvx env pinned to it)
 # and KLT_YIELD must carry the klt_yield_native extension (defaults to the same release with its
@@ -38,6 +41,21 @@ case "${1:-}" in
   *) echo "usage: run.sh [--dry-run | --resume DIR | --negative rx|pull|nostat]" >&2; exit 2 ;;
 esac
 
+if [ "$MODE" = resume ]; then
+  OUT="$(cd -- "$RESUME_DIR" && pwd)" || exit 1
+  # record.txt is written last, so its result line marks a complete campaign: PASS, or ROWS_FAIL,
+  # whose every row is measured.
+  DONE="$(sed -n 's/^result=//p' "$OUT/record.txt" 2>/dev/null)"
+  case "$DONE" in
+    PASS|ROWS_FAIL)
+      echo "mc: $OUT is complete (result=$DONE); nothing to resume, nothing changed"
+      [ "$DONE" = PASS ] && exit 0 || exit 3 ;;
+  esac
+  (cd "$OUT" && sha256sum --check --status --strict origin.sha256) 2>/dev/null \
+    || { echo "mc: FAIL: $OUT: origin.sha256 is missing or does not match the saved inputs, so the original campaign cannot be identified; start a new run" >&2
+         exit 1; }
+fi
+
 ENVOUT="$("$SIM/check_env.sh")" || { echo "$ENVOUT"; exit 2; }
 eval "$(printf '%s\n' "$ENVOUT" | sed "s/^\([A-Z_]*\)=\(.*\)$/\1='\2'/")"
 # PDK_ROOT is for check_env.sh only: with it set, klt leaves the netlist's design.ngspice include
@@ -53,9 +71,14 @@ if [ "$MODE" != dry ]; then
   rm -f "${TMPDIR:-/tmp}/mc-probe-$$.json"
 fi
 
-STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-if [ "$MODE" = run ]; then OUT="$HERE/records/$STAMP"; mkdir -p "$OUT"
-elif [ "$MODE" = resume ]; then OUT="$(cd "$RESUME_DIR" && pwd)"; STAMP="$(sed -n 's/^date_utc=//p' "$OUT/record.txt")"
+if [ "$MODE" = run ]; then
+  COMMIT="$(git -C "$REPO" rev-parse --verify HEAD)" || { echo "mc: FAIL: no commit to record for $REPO" >&2; exit 1; }
+  STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+  OUT="$HERE/records/$STAMP"; mkdir -p "$OUT"
+elif [ "$MODE" = resume ]; then
+  origin() { sed -n "s/^$1=//p" "$OUT/origin.txt"; }
+  STAMP="$(origin date_utc)"; COMMIT="$(origin repo_commit)"
+  OPEN_PDKS="$(origin open_pdks)"; VARIANT="$(origin variant)"
 else OUT="$(mktemp -d)"; fi
 
 gen() {  # gen DIR [generator flags]: write requests, print the stems
@@ -128,6 +151,10 @@ if [ "$MODE" = run ]; then
   cp "$GPIO" "$OUT/gpio.spice.nominal"
   gen "$OUT/neg-rx" --negative rx > /dev/null; gen "$OUT/neg-pull" --negative pull > /dev/null
   gen "$OUT/ctl-global" --control global > /dev/null; gen "$OUT/ctl-mismatch" --control mismatch > /dev/null
+  (cd "$OUT" &&
+    printf '%s\n' "date_utc=$STAMP" "repo_commit=$COMMIT" "open_pdks=$OPEN_PDKS" "variant=$VARIANT" > origin.txt &&
+    sha256sum origin.txt requests.list gpio.spice.nominal requests/* neg-rx/* neg-pull/* ctl-global/* ctl-mismatch/* > origin.sha256
+  ) || { echo "mc: FAIL: saving the origin of the campaign" >&2; exit 1; }
 fi
 SUBMITRC=0
 while read -r stem; do submit "$OUT/requests" "$stem" "$OUT/klt/$stem.json" || SUBMITRC=1; done < "$OUT/requests.list"
@@ -175,7 +202,7 @@ PY
   echo "- open_pdks revision (pinned, sim/toolchain.json): \`$OPEN_PDKS\`, variant \`$VARIANT\`"
   echo "- ngspice on the submitting host: \`$NGSPICE_VERSION\`"
   echo "- klt sim client: \`$("${SIM_CMD[@]}" --version 2>&1 | head -1)\` (batch fleet); klt yield: \`$("${YIELD_CMD[@]}" --version 2>&1 | head -1)\`"
-  echo "- repo commit: \`$(git -C "$REPO" rev-parse HEAD 2>/dev/null)\`; netlist: \`design/gpio.spice\` (copied per request as gpio.spice)"
+  echo "- repo commit: \`$COMMIT\`; netlist: \`design/gpio.spice\` (copied per request as gpio.spice)"
   printf '%s\n' "$SHAPE"
   echo "- repeat run of \`pulldown_5v_25C\` (same request, resubmitted): $REPRO"; } > "$OUT/meta.txt"
 
@@ -185,7 +212,7 @@ if [ "$SUBMITRC" = 0 ] && [ "$REPRO" = identical ]; then
   case "$CRC" in 0) RESULT=PASS; RC=0 ;; 3) RESULT=ROWS_FAIL; RC=3 ;; esac
 fi
 { echo "date_utc=$STAMP"; echo "open_pdks=$OPEN_PDKS"; echo "variant=$VARIANT"; echo "submit_rc=$SUBMITRC"; echo "repeat=$REPRO"
-  echo "result=$RESULT"; } > "$OUT/record.txt"
+  echo "result=$RESULT"; } > "$OUT/record.txt.part" && mv -- "$OUT/record.txt.part" "$OUT/record.txt" || exit 1
 case "$RESULT" in
   PASS) echo "record: $OUT"; echo "mc: PASS" ;;
   ROWS_FAIL) echo "record: $OUT"; echo "mc: data valid, some rows miss their target yield" ;;

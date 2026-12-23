@@ -188,8 +188,10 @@ limitation and retain the explicit thick-oxide margin (DR-0002 Amendment 1).
 global (die-to-die) spread as well as device mismatch, around the typical
 centre (DR-0010). `statistical` sets the same MOS parameters as a corner
 section and cannot be loaded with one, so the skewed sections are not sampled
-and the five-process sweeps above remain the process bound. Mismatch at the
-skewed corners is not evaluated.
+and the five-process sweeps above remain the process bound for the rows graded
+over them. They do not bound pull-up and pull-down, which this spec limits at
+nominal only; the corner sweeps of those rows are characterisation. Mismatch at
+the skewed corners and diffusion sheet-resistance spread are not evaluated.
 
 The foundry Liberty set spans `ff_n40C_5v50`, `ff_125C_5v50`,
 `ss_125C_4v50`, `tt_025C_5v00` `[LIB]`.

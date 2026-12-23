@@ -59,7 +59,7 @@
         "role": "testbench",
         "path": "sim/gpio-bi_t/run.sh",
         "passed": true,
-        "content_hash": "sha256:9de7d002f652824784ae63cbae19be6f07b01dabd562dc15efd438a44562c76e"
+        "content_hash": "sha256:6eb840c8728b83e62f21434fc17a02d4d57f118d31e697bb35fe6063448a0ca7"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "sim/gpio-corners/run.sh",
         "passed": true,
-        "content_hash": "sha256:a26b2e4f724a207767fd274ba474e478387be679e4cb235663af37b40136fdf0"
+        "content_hash": "sha256:4cb09fe3679e8f1b0e9c72bf82b652f8191095735291c02cbcd061830e2ebe5e"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "testbench",
         "path": "sim/mc/run.sh",
         "passed": true,
-        "content_hash": "sha256:86d08d795e81567f6ac807c3469df8326d8ef71cc7066f081d022663f11d8b25"
+        "content_hash": "sha256:3b7c2a0a5c63d5b282c536853aec13b0804db26cc8c71d96b2ef63aa0ae4ee6f"
       },
       {
         "check": "present",

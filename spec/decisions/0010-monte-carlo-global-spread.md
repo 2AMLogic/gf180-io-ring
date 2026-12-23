@@ -18,7 +18,7 @@ In `libs.tech/ngspice/sm141064.ngspice` (gf180mcuD, open_pdks `c6d73a35`):
 
 | Line(s) | What is there |
 |---|---|
-| 566 to 710 | `.LIB statistical`, the only top-level section whose MOS parameters carry `sw_stat_global`. 35 parameter lines: for the 3.3 V devices from 616, for the 5/6 V devices from 669, and for the diffusion sheet resistances. |
+| 566 to 710 | `.LIB statistical`, the only top-level section whose MOS parameters carry `sw_stat_global`. 35 parameter lines: for the 3.3 V devices from 616, for the 5/6 V devices from 669, and for the diffusion sheet resistances (699, 700). The requests do not sample the last: see Consequences, "Not evaluated". |
 | 570, 576, 583 | The global variables, each `agauss(0, 1, 3)` and drawn once per simulation: `mc_sig_vth2`, `mc_sig_vthN2`, `mc_sig_vthP2`. The variables for `tox`, `xl`, `xw`, `xj` and `rdsw` have the same form. |
 | 672, 680 | `nfet_06v0_vth0 = '(8e-3*mc_sig_vth+28e-3*mc_sig_vthN)*sw_stat_global*mc_skew'` and `pfet_06v0_vth0 = '-0.8978 + (8e-3*mc_sig_vth+30e-3*mc_sig_vthP)*sw_stat_global*mc_skew'`. |
 | 671 to 677, 681 to 685 | `vsat`, `xl`, `xw` and `tox` of the NMOS, and `tox`, `xl`, `xw`, `xj` and `rdsw` of the PMOS, in the same form. |
@@ -53,19 +53,25 @@ ngspice-47 against the pinned model. Neither is a record.
    parameters as `typical`, `ff`, `ss`, `fs` and `sf` and loads different cards
    for the PMOS and the 3.3 V devices. A request loads it instead of one of
    them, never together with one.
-3. **The corners stay the process bound, and Monte Carlo gives the yield
-   around the typical centre.** Item 5 (the five-process sweep) is unchanged
-   and remains the bound on process for every row. Item 6 samples global
-   spread and mismatch around typical, at nominal supply. Mismatch is not
-   sampled at `ff`, `ss`, `fs` or `sf`.
+3. **The corner sweeps stay as they are, and Monte Carlo gives the yield
+   around the typical centre.** Item 5 (the five-process sweep) is unchanged.
+   It remains the process bound for the rows whose limits it grades over that
+   sweep. It is not a bound for the pull-up and pull-down rows. Their spec
+   scope is "at nominal", item 5 cites only the one-corner `*_nominal` reports
+   for them, and the 15-corner `pull*_5v.json` and `pull*_3v3.json` sweeps in
+   `sim/gpio-corners/records/20261028T182957Z` carry no limits. Over their
+   corners and measured points those sweeps run from 17.0 to 103.1 kΩ, outside
+   the 25 to 100 kΩ range at both ends, so they characterise the pulls and do
+   not bound them. Item 6 samples global spread and mismatch around typical, at
+   nominal supply. Mismatch is not sampled at `ff`, `ss`, `fs` or `sf`.
    - The model offers no way to draw global spread at a skewed corner (item
      2), so the two readings put to #261 differ only in where mismatch is
      sampled.
    - Mismatch is small against every margin measured. The mismatch-only
      control gives 4 to 5 mV on the trip points, 37 to 128 Ω on the pulls and
      0.11 to 0.15 mV on VOL and VOH (table under Consequences). Sampling it at
-     four more sections would multiply the fleet load for a shift the corners
-     already bound.
+     four more sections would multiply the fleet load, and no row graded over
+     the corners is near enough to its limit for it to matter.
    - For threshold voltage the corners also lie well outside the global
      distribution. For the other global parameters they lie closer, and PMOS
      `xj` and `rdsw` are not skewed at any corner (table below). The corners
@@ -91,6 +97,12 @@ ngspice-47 against the pinned model. Neither is a record.
    devices of the core-side logic have their own global parameters, with 1σ of
    threshold up to 30 mV for the NMOS and 38 mV for the PMOS (618 and 644).
    Their corner cards select other bins and were not reduced to offsets here.
+   **Sample count.** Each request draws 300 samples. A row is graded on a
+   target yield of 0.98, for which `klt yield` reports `required_n = 183`, and
+   300 samples with no failure put the Clopper-Pearson lower bound at 0.988.
+   That supports the 0.98 claim and no 3σ claim. `sg13g2-io-ring` MC.4 takes
+   1200 draws because 300 fell short of a 3σ bound; its pass criterion (MC.6)
+   is not the one used here.
 4. **Two controls show which switch produced the spread.** Five decks at 5 V
    and 25 °C run once with `sw_stat_global=1 sw_stat_mismatch=0` and once with
    `sw_stat_global=0 sw_stat_mismatch=1`, on `statistical` and with the
@@ -149,7 +161,7 @@ are in the [porting plan](../porting-plan.md#sibling-commits-read).
 - **`sky130-io-ring` DR-0003 at `45aa09dc` (its `main`).** It covers PVT.1 to
   PVT.5, ratification is still pending, and it says of Monte Carlo only that
   the `_mm` sections are stretch. Its `spec/decisions/` holds 0001 to 0005.
-- **`sg13g2-io-ring` MC.2 and MC.7 at `b4915ebf` (its `main`, proposed).**
+- **`sg13g2-io-ring` MC.2, MC.4, MC.6 and MC.7 at `b4915ebf` (its `main`, proposed).**
   MC.2 draws mismatch only, because its corner files are skewed means and not
   samples of a process distribution. MC.7 repeats the seeds with `_mismatch`
   removed and requires zero spread. **Departure:** gf180mcuD selects mismatch
@@ -203,6 +215,13 @@ earlier records stay as they are and are not cited.
 **Not evaluated, and not claimed.**
 
 - Mismatch at `ff`, `ss`, `fs` and `sf`.
+- Diffusion sheet-resistance spread. `statistical` defines `mc_rsh_nplus_u` and
+  `mc_rsh_pplus_u`, but every request loads `res_typical` after it, and
+  `res_typical` includes `res_statistical_par`, which sets both to 0. A local
+  one-deck check on ngspice with the global switch on gave non-zero values with
+  `statistical` alone and 0 with `res_typical` added. In the pulls this
+  resistance is a small series term (the EE-key review of PR #281 put it near
+  22 Ω of 28.9 kΩ).
 - Global spread anywhere but around typical. The model has no section that
   draws it at a corner, and PMOS `xj` and `rdsw` are skewed at no corner, so a
   die near a corner with an unlucky global draw is outside both the sweeps and
