@@ -56,6 +56,7 @@ LAYERS = {"M1": (34, 0), "V1": (35, 0), "M2": (36, 0), "V2": (38, 0), "M3": (42,
           "V3": (40, 0), "M4": (46, 0), "V4": (41, 0), "M5": (81, 0)}
 LABELS = {"M2": (36, 10), "M3": (42, 10), "M4": (46, 10), "M5": (81, 10)}
 M1_LABEL = (34, 10)
+COMP, DIODE_MK = (22, 0), (115, 5)
 METALS = ("M1", "M2", "M3", "M4", "M5")
 CUTS = (("M1", "V1", "M2"), ("M2", "V2", "M3"), ("M3", "V3", "M4"), ("M4", "V4", "M5"))
 # Metal1-4 and Metal5 in ohm per square, one via cut in ohm. Sheet values: rsh_rm1..4 and
@@ -73,7 +74,8 @@ CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco",
         "clamp": "XMN_clampco", "pfet": "XMP_ico", "nfet": "XMN_ico"}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
 # The pad clamps of gpio, as gen_ring.py CLAMPS draws them: rail of the diode's tap ring, the
-# diode's 10 x 17.8 um, the outer extent of the tap ring 1.5 um around it.
+# diode's 10 x 17.8 um, the outer extent of the tap ring 1.5 um around it. drawn_clamps() checks
+# them against the stream.
 PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 16.0, 85.8), (3.5, 65.5, 18.5, 88.3)),
                        ("DVDD", (46.0, 68.0, 56.0, 85.8), (43.5, 65.5, 58.5, 88.3))]}
 LANDING = (32.5, 27.0, 42.5, 37.0)    # the middle 10 x 10 um of the landing, where the current enters
@@ -269,9 +271,9 @@ def gate_contacts(lay, cell, fet):
 
 def points(region, dbu, step):
     """Points `step` apart that lie in `region`, on a grid about its centre and off its lines."""
-    b = region.bbox()
-    cx, cy = (b.left + b.right) / 2.0 * dbu, (b.bottom + b.top) / 2.0 * dbu
-    nx, ny = int(b.width() * dbu / step / 2) + 1, int(b.height() * dbu / step / 2) + 1
+    box = region.bbox()
+    cx, cy = (box.left + box.right) / 2.0 * dbu, (box.bottom + box.top) / 2.0 * dbu
+    nx, ny = int(box.width() * dbu / step / 2) + 1, int(box.height() * dbu / step / 2) + 1
     out = []
     parts = [p.bbox() for p in region.decompose_trapezoids_to_region().each()]   # rectilinear, as in mesh_of
     for k in range(-nx, nx):
@@ -282,8 +284,23 @@ def points(region, dbu, step):
     return out
 
 
+def drawn_clamps(lay, cell, clamps):
+    """Fail unless each diode and each tap ring of `clamps` is drawn in `cell` where it says."""
+    def boxes(layer):
+        return [tuple(round(v * lay.dbu, 3) for v in (b.left, b.bottom, b.right, b.top))
+                for b in (s.bbox() for s in cell.shapes(lay.layer(*layer)).each())]
+    marks, comp = boxes(DIODE_MK), boxes(COMP)
+    for rail, diode, (x0, y0, x1, y1) in clamps:
+        assert diode in marks, "%s: no clamp diode at %s" % (rail, diode)
+        # the ring's bottom and top bars run its full width
+        assert any((b[0], b[1], b[2]) == (x0, y0, x1) for b in comp) \
+            and any((b[0], b[2], b[3]) == (x0, x1, y1) for b in comp), "%s: no tap ring at %s" % (rail, (x0, y0, x1, y1))
+
+
 def pad_clamp(lay, shapes, clamps, step, sets):
-    """rail -> {landing_to_diode_ohm, tap_to_rail_ohm}, each by value set (see the module docstring)."""
+    """rail -> {landing_to_diode_ohm, tap_to_rail_ohm}, each by value set (see the module docstring).
+    The tap port is all of the rail's Metal1 inside the ring's outer box, so it also holds the part
+    of the frame's top bar that lies there."""
     dbu = lay.dbu
 
     def part(net, layer, r):
@@ -340,6 +357,7 @@ def solve_cell(job):
         rec["nets"][pad["gate"]] = {v: resistors(*mesh.network(ports, v)) for v in sets}
         rec["rows"] = len(taps)
     if cname in PAD_CLAMPS:
+        drawn_clamps(lay, cell, PAD_CLAMPS[cname])
         rec["pad_clamp"] = pad_clamp(lay, shapes, PAD_CLAMPS[cname], step, sets)
     return rec
 

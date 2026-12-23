@@ -8,15 +8,15 @@
     },
     "2": {
       "file": "manifests/evidence/item2.json",
-      "content_hash": "sha256:28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2"
+      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
     },
     "3": {
       "file": "manifests/evidence/item3/io_ring.json",
-      "content_hash": "sha256:28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2"
+      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
     },
     "4": {
       "file": "manifests/evidence/item4/io_ring.json",
-      "content_hash": "sha256:28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2"
+      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
@@ -29,11 +29,11 @@
     "11": [
       {
         "file": "manifests/evidence/item11/io_ring.json",
-        "content_hash": "sha256:28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2"
+        "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
       },
       {
         "file": "manifests/evidence/item4/io_ring.json",
-        "content_hash": "sha256:28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2"
+        "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
       }
     ],
     "5": [

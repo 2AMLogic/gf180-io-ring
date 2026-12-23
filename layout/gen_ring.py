@@ -167,13 +167,13 @@ class Cuts:
         box(self.cell, cut, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
 
     def put(self, cut, pts):
-        """A cut at each lattice point that is clear; returns how many were drawn."""
+        """A cut at each lattice point that is clear; an array that would be empty is an error."""
         n = 0
         for x, y in pts:
             if not self.near(cut, x, y):
                 self.add(cut, x, y)
                 n += 1
-        return n
+        assert n, "%s: empty %s array" % (self.cell.name, cut)
 
 
 def lattice(x0, y0, x1, y1, keep, dx=0.0, dy=0.0):
@@ -286,15 +286,6 @@ class Wiring:
                 self.blk[(l, i, j)] = net if cur in (None, net) else "#"
         return nodes
 
-    def release(self, l, net, x0, y0, x1, y1):
-        """Give up, around (x0,y0)-(x1,y1) on routing layer l, the reservations a rail made of
-        whole Metal3 rows (trunks): metal of `net` is about to cover them, and a router wire
-        of the rail there would land on that metal."""
-        keep = VPAD / 2 + SPACE
-        for i, j in self.nodes_near(x0 - keep, y0 - keep, x1 + keep, y1 + keep):
-            if self.occ.get((l, i, j)) in TRUNK_I and self.occ[(l, i, j)] != net:
-                del self.occ[(l, i, j)]
-
     def plate(self, net, x0, y0, x1, y1):
         """Draw a wide Metal2 shape; returns the grid nodes inside it."""
         self.m2rect(net, x0, y0, x1, y1)
@@ -363,7 +354,6 @@ class Wiring:
     def via23(self, l, x, y):
         """Via between routing layer l and l+1 with pads on both."""
         self.cuts.add(VIA_AT[l], x, y)
-        box(self.cell, VIA_AT[l], x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
         for lyr in (ROUTE_LAYERS[l], ROUTE_LAYERS[l + 1]):
             box(self.cell, lyr, x - VPAD / 2, y - VPAD / 2, x + VPAD / 2, y + VPAD / 2)
 
@@ -864,8 +854,6 @@ def diode(cell, wr, x, y, kind, area_w, area_h, net):
     box(cell, "M1", *m1)
     plate = (x, y - 0.1, x + area_w, y + area_h + 1.0)
     run = (x, LAND[3], x + area_w, plate[3])
-    for l in (1, 2):
-        wr.release(l, net, *run)
     nodes = wr.plate(net, *plate)
     for l in (1, 2):
         nodes += wr.wide(l, net, *run)
@@ -893,7 +881,6 @@ def tap_frame(cell, wr, x0, y0, x1, y1, kind, net, a, b, m5):
     for r in bars:
         nodes += wr.plate(net, *r)
     for l in (1, 2):
-        wr.release(l, net, fx0, oy0, fx1, FTOP)
         for r in bars:
             nodes += wr.wide(l, net, *r)
     wr.on_rail(net, nodes)
@@ -1161,6 +1148,12 @@ for name, (w, h) in {"gpio": (PITCH, DEPTH), "dvdd_pad": (PITCH, DEPTH),
                      "filler_1": (1.0, DEPTH), "corner": (CORNER, CORNER)}.items():
     bb = layout.cell(name).bbox()
     assert (bb.left, bb.bottom, bb.right, bb.top) == (0, 0, um(w), um(h)), (name, bb)
+
+# every cut is drawn once: a coincident copy changes no check, only the stream
+for c in layout.each_cell():
+    for cut in ("V1", "V2", "V3", "V4"):
+        at = [str(s.bbox()) for s in c.shapes(LI[cut]).each()]
+        assert len(at) == len(set(at)), "%s: %d coincident %s cuts" % (c.name, len(at) - len(set(at)), cut)
 
 opts = pya.SaveLayoutOptions()
 opts.format = "GDS2"
