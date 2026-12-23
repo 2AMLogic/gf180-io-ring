@@ -64,6 +64,8 @@ tie covers rests on the spec, not on a marker layer alone:
   `erc.missing_tie` findings and checked against the `M1` net labels in each.
   The boxes follow the layout: when the `gpio` wells moved (the clamp resize, issue #38) they
   were re-taken from the re-run's findings and re-checked against the `XMP_ds*` / `VDD` labels.
+  They moved by 0.9 um again when these wells were set further from the `DVDD` ones (issue #276),
+  and each box is the extent of the well that holds those labels.
 - `p_substrate_taps`: P-substrate (complement of `NWELL`), P+ taps, to `DVSS`.
   Because `DVSS` and `VSS` are one substrate, this tie cannot distinguish a
   `DVSS` tap from a `VSS` tap, and does not claim to.
@@ -83,9 +85,9 @@ tie covers rests on the spec, not on a marker layer alone:
    to the two ground rails: the largest went from 331 to 2343 on `DVSS` and from 263 to
    1405 on `VSS`. With the core clamp's channel at 0.6 um it is 2343 on `DVSS` and 1378 on
    `VSS`, because the shorter clamp rows carry less `VSS` metal. The wide metal of the pad clamps
-   (issue #256) raises them again: the largest is now 2490 on `DVSS`, 1378 on `VSS` and
+   (issue #256) raises them again: the largest is now 2489 on `DVSS`, 1377 on `VSS` and
    882 on each `PAD` net, whose landing now carries Metal3 and Metal4 under all of it (287
-   before). On any other net it is 71.
+   before). On any other net it is 70.
 4. **Not a current or voltage claim:** no IR-drop, EM or rail-width verdict.
 5. **Item 4 prerequisite:** the LVS half uses `power_connectivity.status`
    `unchecked` (SPICE reference), which is sufficient for the analog column.
