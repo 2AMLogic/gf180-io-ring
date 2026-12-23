@@ -25,21 +25,10 @@ real directory holding a copy of the manifest that may be mutated):
      sys.path.insert then prepended sim/ twice -- so this assertion fails on the
      unfixed builder.
 
-After the citation cases it runs sim/gpio-pex/selftest.py with the current
-interpreter and propagates its exit, so `pnpm test` and the CI step that runs
-this file also guard the pex request generator (issue #134). It then runs
-sim/gpio-bi_t/selftest.py the same way (issue #151): the foundry comparison's
-trip-point rows are replayed from the archived klt sim reports, so a collector
-change that moves a published ratio fails here. It then runs
-sim/mc/selftest.py the same way (issue #165): the Monte Carlo harness is
-cold-started from a byte copy of its run.sh with a double for everything it
-calls, so the recorded result, the terminal message and the exit status
-cannot decide a campaign's verdict three ways again. It then runs
-layout/selftest.py the same way (issue #146): layout/regen.sh is exercised
-with a stub klayout on PATH so out-of-range or unreadable version probes
-cannot invoke the generator or overwrite manifests/evidence/item2.json, and
-supported writes preserve hash-matched reproduction records. The gpio-corners selftest replays
-a pad request with a recording client to check selection, record collisions and retries.
+After the citation cases it runs every test listed in `SUITES` with the current
+interpreter and propagates the first failure, so `pnpm test` and the CI step
+that runs this file also guard the other benches (each suite's own docstring
+says what it pins).
 
 Before the single-orphan-row pairing rung was removed, both mis-citations built
 at exit 0 and rendered one clamp's number against the other clamp's limit, so
@@ -63,6 +52,17 @@ MANIFEST = "manifests/gf180-io-ring.json"
 #: (item, citation-file suffix) for the two ESD envelopes the mis-citations re-point
 ESD_PAD = ("5", "klt/esd_pad.json")
 ESD_RAIL = ("5", "klt/esd_rail.json")
+
+#: Every other bench's test, run in its own interpreter after the cases below.
+#: CI runs this file only.
+SUITES = (
+    "sim/gpio-corners/selftest.py",
+    "sim/gpio-pex/selftest.py",
+    "sim/gpio-bi_t/selftest.py",
+    "sim/mc/selftest.py",
+    "sim/esd_clamp/test_derive.py",
+    "layout/selftest.py",
+)
 
 
 def sandbox(tmp):
@@ -184,49 +184,16 @@ def main():
         return 1
     print("ok [single-load]: one load_collect call per invocation, rc=0")
 
-    corners = subprocess.run(
-        [sys.executable, "-I", os.path.join(REPO, "sim", "gpio-corners", "selftest.py")])
-    if corners.returncode != 0:
-        return 1
+    for suite in SUITES:
+        print(f"== {suite}", flush=True)
+        rc = subprocess.run([sys.executable, "-I", os.path.join(REPO, suite)],
+                            check=False).returncode
+        if rc != 0:
+            print(f"FAIL [{suite}]: rc={rc}")
+            return 1
 
-    pex = subprocess.run(
-        [sys.executable, "-I", os.path.join(REPO, "sim", "gpio-pex", "selftest.py")],
-        capture_output=True, text=True, check=False)
-    sys.stdout.write(pex.stdout)
-    if pex.returncode != 0:
-        print(f"FAIL [gpio-pex]: rc={pex.returncode}\n{pex.stderr}")
-        return 1
-    print("ok [gpio-pex]: request-generator selftest passes")
-
-    bi_t = subprocess.run(
-        [sys.executable, "-I", os.path.join(REPO, "sim", "gpio-bi_t", "selftest.py")],
-        capture_output=True, text=True, check=False)
-    sys.stdout.write(bi_t.stdout)
-    if bi_t.returncode != 0:
-        print(f"FAIL [gpio-bi_t]: rc={bi_t.returncode}\n{bi_t.stderr}")
-        return 1
-    print("ok [gpio-bi_t]: collector replay selftest passes")
-
-    mc = subprocess.run(
-        [sys.executable, "-I", os.path.join(REPO, "sim", "mc", "selftest.py")],
-        capture_output=True, text=True, check=False)
-    sys.stdout.write(mc.stdout)
-    if mc.returncode != 0:
-        print(f"FAIL [mc]: rc={mc.returncode}\n{mc.stderr}")
-        return 1
-    print("ok [mc]: campaign-verdict selftest passes")
-
-    layout = subprocess.run(
-        [sys.executable, "-I", os.path.join(REPO, "layout", "selftest.py")],
-        capture_output=True, text=True, check=False)
-    sys.stdout.write(layout.stdout)
-    if layout.returncode != 0:
-        print(f"FAIL [layout]: rc={layout.returncode}\n{layout.stderr}")
-        return 1
-    print("ok [layout]: regen guard and provenance selftest passes")
-
-    print("selftest: all citation-join, single-load, gpio-corners, pex-generator, bi_t-replay, "
-          "mc-verdict and layout-regen cases pass")
+    print(f"selftest: all citation-join and single-load cases pass, plus the "
+          f"{len(SUITES)} chained suites")
     return 0
 
 
