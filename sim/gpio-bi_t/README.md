@@ -49,9 +49,13 @@ temporary directory and checks the tables of both records below; `pnpm test` and
 - **Thick-oxide process corners.** The five process sections vary the parameters of the
   shared 5/6 V FET cards. Both archived records quote the earlier interpretation of this
   sweep. DR-0002 Amendment 1 corrects it and retains the explicit thick-oxide margin.
-  To replay `records/20261126T170416Z` byte for byte, pass `collect.py`
-  `fixtures/pvt-limitation-57b0217.md` (the spec paragraph of that date, hash-pinned by
-  `selftest.py`) in place of `spec/io-ring.md`.
+- **Replay of `records/20261126T170416Z`.** Run `selftest.py`. It re-collects the archived
+  reports with `fixtures/pvt-limitation-57b0217.md`, the hash-pinned spec paragraph of that
+  date. Two comparisons are byte for byte: the six archived columns of `results.tsv`, and
+  `record.md` after removal of the one sentence that describes the `dvdd` column. The current
+  `collect.py` adds that sentence and column, so its direct output matches neither file. The
+  command in that record's `meta.txt` reads the live spec, so its output also quotes the
+  corrected paragraph.
 - Pins: `PDRV0=PDRV1=0`, `SL=0`; `CS` is 0 or 1 only in the transfer decks.
 - **`DVDD` is split across requests**, not a `corners.params` axis: the fleet worker image
   predates that axis (`params_unsupported_worker`).

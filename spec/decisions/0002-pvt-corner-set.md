@@ -60,7 +60,8 @@ typical. At `ff` they are −0.1298 V and +0.1245 V, and at `ss` they are
 - **Five-process records.** The runs exercised modeled thick-oxide skew even
   where the record quotes the original limitation. For example, the GPIO
   `vol_5v` deck gives `vol_d0v0` of 0.1423 V at `ff`, 0.1633 V at typical and
-  0.1952 V at `ss`, all at 25 °C. [Recorded measurements](../../sim/gpio-corners/records/20261028T182957Z/results.tsv).
+  0.1952 V at `ss`, all at 25 °C. The highest value in that deck is 0.2793 V,
+  at `ss` and 125 °C. [Recorded measurements](../../sim/gpio-corners/records/20261028T182957Z/results.tsv).
 - **Monte Carlo.** The campaign sampled statistical variation at typical only.
   Its stated rationale that the other corners would repeat typical was wrong.
   Statistical spread at `ff`, `ss`, `fs` and `sf` remains unevaluated.
