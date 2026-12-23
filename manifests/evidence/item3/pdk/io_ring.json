@@ -8,9 +8,8 @@
   "engine": "klayout",
   "dbu_um": 0.001,
   "status": "violations",
-  "violation_count": 10,
+  "violation_count": 6,
   "rule_counts": {
-    "CUP.2": 4,
     "DCF.1b": 1,
     "M1.4": 1,
     "M2.4": 1,
@@ -19,70 +18,6 @@
     "PL.8": 1
   },
   "violations": [
-    {
-      "rule": "CUP.2",
-      "description": "CUP.2 : Minimum width of Metal5 line used for bond pads: 1",
-      "check": "external",
-      "layer": "CUP.2",
-      "cell": "gpio:r0",
-      "source_cell": null,
-      "source_path": null,
-      "bbox": {
-        "left": 37300,
-        "bottom": 59900,
-        "right": 37700,
-        "top": 77030
-      },
-      "polygon": null
-    },
-    {
-      "rule": "CUP.2",
-      "description": "CUP.2 : Minimum width of Metal5 line used for bond pads: 1",
-      "check": "external",
-      "layer": "CUP.2",
-      "cell": "gpio:r180",
-      "source_cell": null,
-      "source_path": null,
-      "bbox": {
-        "left": 37300,
-        "bottom": 59900,
-        "right": 37700,
-        "top": 77030
-      },
-      "polygon": null
-    },
-    {
-      "rule": "CUP.2",
-      "description": "CUP.2 : Minimum width of Metal5 line used for bond pads: 1",
-      "check": "external",
-      "layer": "CUP.2",
-      "cell": "gpio:r270",
-      "source_cell": null,
-      "source_path": null,
-      "bbox": {
-        "left": 37300,
-        "bottom": 59900,
-        "right": 37700,
-        "top": 77030
-      },
-      "polygon": null
-    },
-    {
-      "rule": "CUP.2",
-      "description": "CUP.2 : Minimum width of Metal5 line used for bond pads: 1",
-      "check": "external",
-      "layer": "CUP.2",
-      "cell": "gpio:r90",
-      "source_cell": null,
-      "source_path": null,
-      "bbox": {
-        "left": 37300,
-        "bottom": 59900,
-        "right": 37700,
-        "top": 77030
-      },
-      "polygon": null
-    },
     {
       "rule": "DCF.1b",
       "description": "DCF.1b : Global density for active layers (COMP+ Dummy COMP) shall be >= 25%",
@@ -1057,7 +992,6 @@
       "zener_OFFGRID"
     ],
     "rules_checked": [
-      "CUP.2",
       "DCF.1b",
       "M1.4",
       "M2.4",
@@ -1075,7 +1009,6 @@
     "schema_version": 1,
     "known": false,
     "checked": [
-      "CUP.2",
       "DCF.1b",
       "M1.4",
       "M2.4",
@@ -1119,7 +1052,7 @@
       }
     },
     "input": {
-      "content_hash": "sha256:4a259def9b300148eff803be20bc8c4b9cef6e981029df513c5b705a455d53ce",
+      "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
       "role": "layout"
     },
     "klayout_version_mismatch": false

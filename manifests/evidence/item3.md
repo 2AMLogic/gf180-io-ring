@@ -4,12 +4,12 @@ Evidence for item 3 of the T1 checklist (`manifests/design-evidence-tiers.md`).
 Nothing here says any cell is ESD-rated or qualified: **clean means clean
 against klt's open `gf180mcu` deck only**, which does not model every rule (see
 the coverage quoted below). The PDK's own runset checks more and is **not clean**
-on `io_ring`: 10 violations of 7 rules, listed under "The PDK's own runset".
+on `io_ring`: 6 violations of 6 rules, all density minimums, listed under "The PDK's own runset".
 
 ## Reports
 
 One `klt drc --format json` envelope per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:4a259def9b300148eff803be20bc8c4b9cef6e981029df513c5b705a455d53ce`, equal to
+(`input.content_hash` `sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c`, equal to
 `manifests/evidence/item2.json`). Each was produced with
 `uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt drc layout/gf180_io_ring.gds --deck gf180mcu --top <cell> --format json`
 (no `--waivers`, `--rules` subset or `--allow-deck-errors`) and passes
@@ -62,11 +62,11 @@ the item-3 claim does not rest on it, and CI does not run it. What it ran:
 | `MT.2b` | 0.6 um to MetalTop wider than 10 um | 8 | 0 | fixed: the extra core Metal5 of `core_pad` drawn 0.1 um shorter |
 | `NW.2b_LV` | Nwells at different potential, 1.4 um | 8 | 0 | fixed: the `DVDD` and `VDD` wells of `gpio` were 0.8 um apart. Both hold 5/6 V devices, so they are now 1.7 um apart, the `NW.2b_MV` value |
 | `ESD.3b`, `ESD.7` | no ESD implant on PCOMP | 8 each | 0 | fixed: one implant box per clamp device instead of one over the group and its P+ taps |
-| `CUP.2` | bond-pad metal at least 1 um wide | 4 | **4** | open, issue #256: the 0.4 um wire that leaves each GPIO landing |
+| `CUP.2` | bond-pad metal at least 1 um wide | 4 | 0 | fixed by the wide pad-clamp metal of issue #256, which replaced the 0.4 um wire that left each GPIO landing |
 | `DCF.1b` | COMP density, 25 % | 1 | **1** | accepted, see below: 11.0 % |
 | `PL.8` | Poly2 density, 14 % | 1 | **1** | accepted: 6.0 % |
-| `M1.4`, `M2.4`, `M3.4`, `M4.4` | metal density, 30 % | 1 each | **1 each** | accepted: 5.0 %, 9.8 %, 11.9 %, 13.3 % |
-| Total | | 158,834 | **10** | |
+| `M1.4`, `M2.4`, `M3.4`, `M4.4` | metal density, 30 % | 1 each | **1 each** | accepted: 6.0 %, 11.1 %, 15.5 %, 17.0 % |
+| Total | | 158,834 | **6** | |
 
 The runset reports a cell once per orientation, so the ring's four sides make each count four times
 the count in one cell drawing.
@@ -131,12 +131,18 @@ of these, see above):
 | Pad size and spacing | not public; only `pad.enclosing.metal5.1` is checked |
 | SAB, MetalTop | `sab.*`, `metaltop.*` are in `rules_skipped`. `via1.*`, `via2.*` and their Metal enclosures are checked now that the stream draws Via1/Via2 |
 
-The Metal2/3/4 wiring and the wide rail metal are drawn and are inside this clean
-result (Via1/Via2/Via3 and Metal1-4 spacing, width and enclosure rules are
-checked). Gaps under 0.28 um that the router leaves between shapes of one net were
-closed in the generator (`Wiring.close_gaps`; Metal2 in `gpio`, Metal2-4 in the
-supply pads), not waived. MetalTop and SAB are not checked; connectivity is evidenced by
-`layout/check_connectivity.py` and `klt components`, not by the deck.
+The Metal2/3/4 wiring, the wide rail metal and the wide metal of the pad clamps
+(issue #256) are drawn and are inside this clean result (Via1 to Via4 and Metal1-5
+spacing, width and enclosure rules are checked). The clamp's cut arrays sit on a
+0.62 um lattice: 0.36 um between cuts, the array spacing of the DRM's `Vn.2b`, which
+the deck does not model (its via rule is the plain 0.26 um of `Vn.2a`). Metal3 and
+Metal4 run under the pad opening; the deck has no circuit-under-pad rule (the PDK's
+`cup.rb` asks 1 um of width and of slot space there, and the plates are solid).
+Gaps under 0.28 um that the router leaves between shapes of one net were
+closed in the generator (`Wiring.close_gaps`; Metal2 in every wired cell, Metal3-4
+in `gpio` and the supply pads), not waived. MetalTop and SAB are not checked;
+connectivity is evidenced by `layout/check_connectivity.py` and `klt components`,
+not by the deck.
 
 ## Negative control
 

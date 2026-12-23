@@ -17,7 +17,7 @@ layout/regen.sh                              # checks KLayout is in 0.28.16..0.3
 layout/regen.sh --check                      # regenerate and byte-compare to the committed stream without writing item2.json
 python3 -I layout/selftest.py                # version-guard and provenance selftest (stub klayout; chained in CI)
 klayout -b -r layout/check_connectivity.py   # shorts / opens / unreached nets per cell
-layout/rail_resistance.sh                    # rail resistance per cell, from the committed stream (--selftest, --out FILE)
+layout/rail_resistance.sh                    # rail and pad-clamp resistance per cell, from the committed stream (--selftest, --out FILE)
 ```
 
 Write mode (`layout/regen.sh`) probes `klayout -v` before the first generator
@@ -45,7 +45,7 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:4a259def9b300148eff803be20bc8c4b9cef6e981029df513c5b705a455d53ce`) was
+  (`sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c`) was
   produced and reproduced under KLayout `0.30.12`. No other release in the
   tolerated range has a recorded reproduction of this stream; the `0.28.16` record
   belonged to an earlier one.
@@ -88,7 +88,25 @@ columns at the top of the fingers, drain columns at the bottom), one poly
 contact per gate bar, the diode plates, the MOS-capacitor gate and diffusion
 strips, one Metal2 tie per tap ring, and the `A OE IE PU PD Y` pins. A
 grid router (Metal2/3/4, 0.78 µm grid, 0.4 µm wires) joins the terminals of
-each net; the `PAD` net leaves the Metal5 landing through a Via4 at x = 37.5 µm.
+each net.
+
+Pad clamps (issue #256): the way from the bond landing to each clamp diode and from each
+diode's tap ring to its rail is drawn wide, with arrays of cuts between the layers, because
+a 1.33 A pulse through the router's wires would have dropped tens of volts before it reached
+a diode. The landing carries Metal3 and Metal4 under all of it, with Via4 and Via3 arrays in
+the 2 µm between the pad opening and its edge and no cut under the opening. Each diode has a
+plate of Metal2, Metal3 and Metal4 that runs down to the landing. Each tap ring sits in a
+frame of Metal1 to Metal4 that reaches 1 µm towards the diode's plate, out into the free metal
+beside it and up to y = 97.5 µm; it is open towards the landing, where the plate passes, and
+the ring's bottom bar has Metal1 and Metal2 only. The `DVSS` frame lies under the `DVSS`
+stripe (y = 70 to 85 µm) and meets it through Via4. A tab of `DVDD` Metal5 (y = 86.5 to
+97.5 µm, x = 1.5 to 73.5 µm) lies over the `DVDD` frame for the same purpose and reaches the
+`DVDD` stripe on three stems, each under 30 µm wide: Metal5 may not run wider than that
+without slots (`MSLOT5.1`), and the landing is the only Metal5 of the cell that is exempt,
+being under a pad. Cuts sit on a 0.62 µm lattice, the array spacing of the DRM's `Vn.2b`. The
+router knows all of this metal (`Wiring.wide`, `plate`, `on_rail`), keeps its own wires 0.3 µm
+from it and drops no cut of its own within a lattice pitch of an array cut. No device, well
+or implant layer changed.
 
 Rails: every stub runs across the cell as a Metal5 stripe of its full height, so a rail's way
 through a cell is a set of parallel wide stripes. The stripes of one net are tied to each other
@@ -115,7 +133,7 @@ Net labels sit on a Metal2 pad of every terminal, so `klt components` and
 | Cell | Drawn | Placeholder / not drawn |
 |---|---|---|
 | all pad cells | 75 × 350 µm boundary; `DVDD`/`DVSS`/`VDD`/`VSS` stubs 1 µm wide on Metal3/4/5 (joined by Via3/Via4) at x = 0–1 and 74–75, y ranges per spec; a Metal5 stripe of full stub height joining each pair; Metal4 trunks and Metal3 bars, or the clamp straps, tying all stubs of a net | per-stub heights (7 or 15 µm; top `DVSS` stub 6 µm) are my choice within the spec's extents, so rails do not overlap |
-| `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure); both pad clamps at 10 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
+| `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure), on Metal3 and Metal4; both pad clamps at 10 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
 | `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, 48 copies of `XMN_clampio` with 10 fingers each in rows of 2 + 2, each under its own ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); wide metal from the `DVDD`/`DVSS` stripes to the clamp; the two cells are identical per the netlists | – |
 | `core_pad` | 3.3 V devices of the netlist with tap rings; all nets wired; wide metal from the `VDD`/`VSS` stripes to the clamp | – |
 | `corner` | 355 × 355 µm boundary; rail stubs on its right and top edges; each stripe turned as a Metal5 L of full width | – |
@@ -130,8 +148,8 @@ The Metal2/3/4 wiring is inside the `klt drc` run below (spacing, width and
 enclosure of Metal1-4 and Via1-3 are in the deck); that deck does not check density, and
 the PDK's runset finds it too low (below). The
 router leaves sub-minimum gaps between shapes of one net, so each wired cell closes
-gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and the supply pads
-on Metal3 and Metal4 as well.
+gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and `gpio` and the
+supply pads on Metal3 and Metal4 as well.
 
 Tap spacing for 5/6 V devices: the DRM value is not in the open PDK; the spec's
 20 µm stand-in applies and is not checked here.
@@ -146,7 +164,7 @@ the middle of every clamp finger.
 
 | Cell | `DVSS` | `DVDD` | `VSS` | `VDD` |
 |---|---|---|---|---|
-| `gpio`, edge to edge | 0.037 | 0.040 | 0.214 | 0.214 |
+| `gpio`, edge to edge | 0.036 | 0.035 | 0.214 | 0.214 |
 | `dvdd_pad`, `dvss_pad`, edge to edge | 0.034 | 0.036 | 0.214 | 0.214 |
 | `dvdd_pad`, `dvss_pad`, rail to clamp | 0.023 | 0.020 | – | – |
 | `core_pad`, edge to edge | 0.037 | 0.040 | 0.121 | 0.091 |
@@ -165,10 +183,32 @@ needs for a Via2 array, and has no Via2 onto the plates (1078 cuts before). The 
 inner and unchanged.
 
 What these resistances do to the clamp pulse is simulated in `sim/rail-clamp-routed`. Its latest
-record is of the previous stream (`f0d018ea…`). On this one only the `core_pad` network differs: no
+record is of an earlier stream (`f0d018ea…`). On this one only the `core_pad` network differs: no
 entry by more than 2 %, and no value above at the digits shown. Not
 included here: contacts, diffusion and the substrate. Current density and electromigration are
 not evaluated.
+
+## Pad-clamp resistance
+
+Also from `layout/rail_resistance.sh` on the committed stream, in `gpio`, in ohm at the typical
+and at the high values (25 °C). *Landing to diode* runs from the middle 10 × 10 µm of the
+landing (Metal5, where the current is taken to enter) to the Metal1 of the clamp diode, on the
+`PAD` net. *Tap ring to rail* runs from the Metal1 of the diode's tap ring to both cell edges of
+its rail. The diode's Metal1 and the tap ring are each one node in the solve, so both are lower
+bounds of what the drawn metal gives.
+
+| Clamp diode | Landing to diode, typical / high | Tap ring to rail, typical / high |
+|---|---|---|
+| `D_dn`, to `DVSS` | 0.137 / 0.234 | 0.051 / 0.102 |
+| `D_up`, to `DVDD` | 0.122 / 0.215 | 0.063 / 0.109 |
+
+The previous stream, which left the landing through one Via4 and a 0.4 µm wire and tied each
+tap ring through one Via1, gave 27.3 and 24.6 Ω from the landing to the two diodes and 10.3 and
+32.2 Ω from the tap rings to the rails at typical values (70.5, 67.5, 32.2 and 66.0 Ω at the high
+ones): more than 30 V at 1.33 A before the current reached a diode. What the new resistances do
+to the forward drop is simulated in `sim/pad-clamp-routed`. Its latest record is of the stream
+`0d3fb21c…`, before the device-rule fixes of issue #276; the resistances above are the same on
+both at the digits shown.
 
 ## Checks run
 
@@ -178,9 +218,9 @@ not evaluated.
   region, diode tap rings 1.5 µm clear of the diode, one Dualgate marker over
   stacked rows, Metal2 gap closing), not by waivers or rule subsets. This
   covers the Metal2/3/4 wiring and its vias.
-- The PDK's own DRC runset over `io_ring` (`manifests/evidence/item3/pdk/run.sh`): 10 violations,
-  down from 158,834 on the previous stream. `manifests/evidence/item3.md` lists both and says why
-  the rest remain. The constants that answer to it are at the head of the device primitives in
+- The PDK's own DRC runset over `io_ring` (`manifests/evidence/item3/pdk/run.sh`): 6 violations,
+  all density minimums, down from 158,834 on the stream `f0d018ea…`. `manifests/evidence/item3.md`
+  lists them and says why they remain. The constants that answer to it are at the head of the device primitives in
   `gen_ring.py`.
 
 - `klayout -b -r layout/check_connectivity.py`: for `gpio`, `dvdd_pad`,

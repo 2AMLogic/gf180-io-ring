@@ -18,6 +18,12 @@ claim beyond it.
 - **Capacitance.** Both diodes at those areas sum to at most 0.42 pF (0 V, `ss`, 125 °C)
   against the 3 pF added-capacitance target. Reverse leakage at 5.5 V sits at the
   simulator's gmin floor (about 5.5 pA; up to ~29 pA hot), so it is a bound, not a value.
+- **With the drawn metal in series (issue #256).** All of the 1.33 A in one diode and the
+  resistance of the way from the landing to the diode and from its tap ring to its rail
+  included, the drop at the landing is at most 3.44 V on the way to `DVDD` and 3.21 V on the
+  way from `DVSS` over the 15 DR-0002 corners, over the 3.0 V budget at 5 and at 3 of them
+  (`sim/pad-clamp-routed/records/20261223T121439Z/record.md`). The budget is unchanged; the
+  decision is #275.
 - **Caveats.** 1.33 A is far above the currents the model was characterized at
   (extrapolation, no self-heating); the diode sections do not say anything about
   thick-oxide MOS spread (DR-0002). Areas are on a 10^(1/8) grid, not interpolated.
