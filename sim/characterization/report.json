@@ -161,8 +161,8 @@
       },
       "parameter": "VOL at the spec load",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "vol_5v",
       "spec": {
@@ -315,8 +315,8 @@
       },
       "parameter": "VOH drop, DVDD - VOH, at the spec load",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "voh_5v",
       "spec": {
@@ -435,8 +435,8 @@
       "monte_carlo": null,
       "parameter": "rise 10-90 % into 15 pF",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "rise_5v",
       "spec": {
@@ -555,8 +555,8 @@
       "monte_carlo": null,
       "parameter": "fall 90-10 % into 15 pF",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "fall_5v",
       "spec": {
@@ -709,8 +709,8 @@
       },
       "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "vil_5v",
       "spec": {
@@ -863,8 +863,8 @@
       },
       "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "vih_5v",
       "spec": {
@@ -1017,8 +1017,8 @@
       },
       "parameter": "hysteresis Vt+ - Vt-",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "hyst_5v",
       "spec": {
@@ -1137,8 +1137,8 @@
       "monte_carlo": null,
       "parameter": "PAD capacitance, input mode, 1 MHz",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "cap_5v",
       "spec": {
@@ -1221,8 +1221,8 @@
       },
       "parameter": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "pull_5v",
       "spec": {
@@ -1375,8 +1375,8 @@
       },
       "parameter": "VOL at the spec load",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "vol_3v3",
       "spec": {
@@ -1529,8 +1529,8 @@
       },
       "parameter": "VOH drop, DVDD - VOH, at the spec load",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "voh_3v3",
       "spec": {
@@ -1649,8 +1649,8 @@
       "monte_carlo": null,
       "parameter": "rise 10-90 % into 15 pF",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "rise_3v3",
       "spec": {
@@ -1769,8 +1769,8 @@
       "monte_carlo": null,
       "parameter": "fall 90-10 % into 15 pF",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "fall_3v3",
       "spec": {
@@ -1923,8 +1923,8 @@
       },
       "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "vil_3v3",
       "spec": {
@@ -2077,8 +2077,8 @@
       },
       "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "vih_3v3",
       "spec": {
@@ -2231,8 +2231,8 @@
       },
       "parameter": "hysteresis Vt+ - Vt-",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "hyst_3v3",
       "spec": {
@@ -2351,8 +2351,8 @@
       "monte_carlo": null,
       "parameter": "PAD capacitance, input mode, 1 MHz",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "cap_3v3",
       "spec": {
@@ -2435,8 +2435,8 @@
       },
       "parameter": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "pull_3v3",
       "spec": {
@@ -2485,8 +2485,8 @@
       "monte_carlo": null,
       "parameter": "pad clamp from DVSS, forward drop at the 1.33 A stress current; pad clamp to DVDD, forward drop at the 1.33 A stress current",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "esd_pad_clamp",
       "spec": {
@@ -2525,8 +2525,8 @@
       "monte_carlo": null,
       "parameter": "DVDD-DVSS rail clamp, peak DVDD under a 1.33 A / 10 ns-rise pulse",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "esd_rail_clamp",
       "spec": {
@@ -2565,8 +2565,8 @@
       "monte_carlo": null,
       "parameter": "core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse",
       "post_layout": {
-        "note": "T1 item 7 (post-layout extraction) cites no evidence in the manifest; tracked in issue #21",
-        "status": "no_evidence"
+        "note": "T1 item 7 (post-layout extraction): the manifest cites 19 `klt pex` report(s) under evidence['7']; this report does not aggregate them, and the per-row post-layout column is issue #21",
+        "status": "cited_not_aggregated"
       },
       "row": "esd_core_rail_clamp",
       "spec": {

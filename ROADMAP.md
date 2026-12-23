@@ -5,11 +5,10 @@ gf180-io-ring is a 5 V I/O ring with ESD cells on the gf180mcu open PDK, ported 
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) (`klt`), xschem and ngspice.
 The deliverable it is driving toward is T1 (sim-validated) on the klayout-tools
 design-evidence checklist: all 11 items `met` in `manifests/gf180-io-ring.signoff.json`,
-at which point the tracker (#5) closes. Two items remain, post-layout verification (7)
-and the characterization report (8). Everything here is pre-silicon evidence; no cell is
-ESD-rated.
+at which point the tracker (#5) closes. One item remains, the characterization report (8).
+Everything here is pre-silicon evidence; no cell is ESD-rated.
 
-**Status as of 2026-12-21, `main` @ `a74c4c8`.** Tracker: #5 (gap to T1).
+**Status as of 2026-12-23, `main` @ `089d4d3`.** Tracker: #5 (gap to T1).
 `WORK_PLAN.md` is the machine-generated label view; this file is the reasoned plan. The
 evidence of record is the signoff verdict, `manifests/evidence/`, the append-only
 `sim/*/records/` and the decision records in `spec/decisions/`.
@@ -28,7 +27,7 @@ null.
 | 4 LVS clean | met | `manifests/evidence/item4/`; declared `DVSS`/`VSS` substrate join (DR-0004) |
 | 5 Corner verification | met | `sim/gpio-corners/records/`; the two declared ESD gaps closed (#48, PR #50) |
 | 6 Monte Carlo | met | `sim/mc/records/` |
-| 7 Post-layout | unmet, `no_evidence` | `sim/gpio-pex/` harness, seven local probe records and one single-corner fleet record (#61); no grid run, #20 next |
+| 7 Post-layout | met | `sim/gpio-pex/records/20261223T142540Z/`: the 19-request grid on the batch fleet, every row within its limit on the extracted leg, each delta explained from the extracted R/C, `body_bias` `biased` (#20) |
 | 8 Characterization report | unmet, `no_evidence` | `sim/characterization/` report on `main` with corner and Monte Carlo columns, not cited; #21 behind #20 |
 | 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` |
 | 10 Repo hygiene | met | `manifests/item10-attestation.json` |
@@ -60,25 +59,29 @@ rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
 ## Now
 
-Measured 2026-12-23: the single-corner batch proof of the extracted GPIO leg (#61) has its
-fleet receipt. `sim/gpio-pex/run.sh --probe-batch` ran on the deployed klt 0.10.0 runner and
-returned nine numeric extracted `vol_5v` voltages with no errored row, equal to a local probe
-at the same commit, `2504115`, the layout before PR #266
-(`sim/gpio-pex/records/20261223T092413Z/record.md`). That proof was the gate on everything
-below, so the thread that moves the tier is now the first item under Next, the item 7 grid
-run (#20).
+Measured 2026-12-23: the item-7 grid has run on the batch fleet at `089d4d3`
+(`sim/gpio-pex/records/20261223T142540Z/record.md`). The item-5 GPIO suite re-run by `klt pex`
+on the extracted `gpio` cell gives 3034 delta rows, none errored, every limited row within its
+limit on the extracted leg, `body_bias` `biased`. The largest deltas are the PAD capacitance
+(+47 % to +90 %), the pad clamp drop from `DVSS` (+32 % to +37 %) and the edges (+1.7 % to
++3.2 %); each row's delta is explained from the extracted R and C in the record, and item 7
+reads `met` in the verdict of record. The run needed `run.sh --resume`: of the twelve archived
+attempts, one launch was refused at the fleet's vCPU budget and eleven (on eight requests)
+lost a leg to the instance-metadata credential flake of 2AMLogic/2am#9953; two resumes
+completed the record.
+
+The thread that moves the tier is now item 8 (#21).
 
 ## Next
 
 In dependency order, each unblocked by the one before it:
 
-- **Item 7 grid run (#20).** `sim/gpio-pex/run.sh` on the batch fleet, 19 requests, every
-  extracted leg numeric. Done when a `klt pex` report with each delta explained per row,
-  and a clean `body_bias` block, is cited in `manifests/gf180-io-ring.json` and item 7
-  reads `met`.
 - **Item 8 `met` (#21).** Add the post-layout column to the per-row report in
-  `sim/characterization/`, wrap it in a generic evidence envelope and cite it. #21 also
-  carries a suggestion to share the binding-margin arithmetic with the corner collector.
+  `sim/characterization/`, wrap it in a generic evidence envelope and cite it. The manifest's
+  item-7 citations name the spec rows each `klt pex` report covers, and the grid record's
+  `rows.json` holds each row's delta; the report builder already acknowledges the citation
+  and leaves the column to this item. #21 also carries a suggestion to share the
+  binding-margin arithmetic with the corner collector.
 - **Close the tracker (#5).** When `klt signoff` grades the block T1.
 
 ## Later
@@ -92,8 +95,9 @@ In dependency order, each unblocked by the one before it:
   first: what does the origin ratify, and does any row diverge here by decision record?
 - **Origin harness on gf180mcu** (spec open question b). Question first: does the origin
   ship a harness, and does it run unchanged with this PDK's model section names?
-- **Item-5 margins on the extracted netlist.** Question first: do the item-7 deltas move
-  any GPIO row across its limit at the binding corner?
+- **Item-5 margins on the extracted netlist.** The item-7 record answers the question for
+  the drawn cell: no row crosses its limit on the extracted leg, and the nearest is
+  `rise_3v3` at 6.61 ns against 8 ns. What remains is the thick-oxide margin itself.
 - **Stretch rows** (analog pass-through pad, selectable drive, slew control, in the
   stretch column of `spec/io-ring.md`). Question first: is T1 closed, and does the origin
   define them?
@@ -104,8 +108,7 @@ In dependency order, each unblocked by the one before it:
   `batch_no_capacity`, because stale admission holds took 192 of the fleet's 224 vCPU
   (2AMLogic/2am#10100, closed 08:23 UTC). A later run that day launched both legs and
   returned the numeric extracted result (`sim/gpio-pex/records/20261223T092413Z/record.md`).
-- **#20 (item 7): its #61 gate is met.** The remaining work is the run itself.
-- **#21 (item 8), on #20.**
+- **#21 (item 8)**, unblocked by #20.
 - **#66** is an automated hold digest, not work.
 
 ## Not planned

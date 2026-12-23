@@ -1,0 +1,14 @@
+klt: batch job klt-sim-5f8565338b78 submitting to s3://<bucket>/jobs/klt-sim-5f8565338b78
+klt sim: batch job klt-sim-5f8565338b78: submitted
+klt sim: batch job klt-sim-5f8565338b78 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-5f8565338b78`
+klt sim: batch job klt-sim-5f8565338b78 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-5f8565338b78: running
+klt sim: batch job klt-sim-5f8565338b78 state=running elapsed=32s
+klt sim: batch job klt-sim-5f8565338b78: done
+{
+  "schema_version": 1,
+  "error": {
+    "command": "pex",
+    "message": "testbench '/home/ubuntu/GitHub/gf180-io-ring/.loom/worktrees/issue-20/sim/gpio-pex/records/20261223T155317Z/requests/xfer_3v3.json': schematic-side simulation failed: batch backend failed: aws s3 cp (outputs) failed (exit 255): aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit"
+  }
+}

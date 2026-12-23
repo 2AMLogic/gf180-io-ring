@@ -1,0 +1,13 @@
+klt: batch job klt-sim-355c7eb345f5 submitting to s3://<bucket>/jobs/klt-sim-355c7eb345f5
+klt sim: batch job klt-sim-355c7eb345f5: submitted
+klt sim: batch job klt-sim-355c7eb345f5 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-355c7eb345f5`
+klt sim: batch job klt-sim-355c7eb345f5 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-355c7eb345f5: done
+klt: batch job klt-sim-e08cffcabff6 submitting to s3://<bucket>/jobs/klt-sim-e08cffcabff6
+klt sim: batch job klt-sim-e08cffcabff6: submitted
+klt sim: batch job klt-sim-e08cffcabff6 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e08cffcabff6`
+klt sim: batch job klt-sim-e08cffcabff6 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e08cffcabff6: done
+klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install "klayout-tools==0.10.0" --with klayout==0.30.13` -- see docs/json-contract.md's "Shared `provenance` block".
+klt: warning: 2 installs provide PDK variant 'gf180mcuD'; read /home/ubuntu/.ciel (search root: ~/.ciel), skipped /home/ubuntu/.volare (search root: ~/.volare). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
+klt: warning: 2 installs provide PDK variant 'gf180mcuD'; read /home/ubuntu/.ciel (search root: ~/.ciel), skipped /home/ubuntu/.volare (search root: ~/.volare). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.

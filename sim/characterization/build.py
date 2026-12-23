@@ -34,8 +34,11 @@ MANIFEST = "manifests/gf180-io-ring.json"
 REPORT_DIR = "sim/characterization"
 #: T1 item ids this report aggregates: the corner matrix and the Monte Carlo campaign
 ITEM_CORNER, ITEM_MC = "5", "6"
-#: the item-7 (post-layout) column belongs to #21 and has no cited evidence yet
+#: the item-7 (post-layout) column belongs to #21. The manifest may already cite `klt pex`
+#: reports for it (sim/gpio-pex); this report then says so per row but does not aggregate them
 ITEM_POST_LAYOUT = "7"
+#: Per-row post_layout status when the manifest cites item-7 evidence this report does not read
+POST_LAYOUT_CITED = "cited_not_aggregated"
 #: Parameter text for a spine row the manifest neither cites evidence for nor declares a
 #: gap on. Such a row still renders as `no evidence` across the board -- never blank and
 #: never a pass -- and says why the cell is empty, so the omission is visible in the diff
@@ -348,10 +351,18 @@ def build(repo, collect=None):
     mc_rows = manifest["spec_rows"].get(ITEM_MC) or []
     if not spine_rows:
         fail(f"{MANIFEST} cites no spec_rows for item {ITEM_CORNER}")
-    if manifest["evidence"].get(ITEM_POST_LAYOUT):
-        fail(f"{MANIFEST} now cites evidence for item {ITEM_POST_LAYOUT} (post-layout). "
-             f"This report renders that column as 'no evidence' unconditionally; teach it "
-             f"to read the citation before the manifest lands (see issue #21)")
+    post_layout = manifest["evidence"].get(ITEM_POST_LAYOUT) or []
+    # The per-row post-layout column is #21's. Until then the report must neither render a
+    # cited item 7 as `no evidence` nor invent a per-row value: it names the citation only.
+    post_layout_status = POST_LAYOUT_CITED if post_layout else "no_evidence"
+    if post_layout:
+        post_layout_note = (f"T1 item {ITEM_POST_LAYOUT} (post-layout extraction): the manifest "
+                            f"cites {len(post_layout)} `klt pex` report(s) under "
+                            f"evidence[{ITEM_POST_LAYOUT!r}]; this report does not aggregate "
+                            "them, and the per-row post-layout column is issue #21")
+    else:
+        post_layout_note = (f"T1 item {ITEM_POST_LAYOUT} (post-layout extraction) cites no "
+                            "evidence in the manifest; tracked in issue #21")
 
     corners = corner_cell(repo, manifest["evidence"].get(ITEM_CORNER) or [], collect)
     mcs = mc_cell(repo, manifest["evidence"].get(ITEM_MC) or [], collect)
@@ -388,9 +399,8 @@ def build(repo, collect=None):
             "mc_limits_differ": bool(
                 corner and mc and corner["limits"] != mc["limits"]),
             "post_layout": {
-                "status": "no_evidence",
-                "note": f"T1 item {ITEM_POST_LAYOUT} (post-layout extraction) cites no "
-                        f"evidence in the manifest; tracked in issue #21",
+                "status": post_layout_status,
+                "note": post_layout_note,
             },
         })
 
@@ -455,6 +465,7 @@ def render_md(report, fmt):
     """Render report.md from report.json and nothing else."""
     n5 = report["evidence_file_count"][ITEM_CORNER]
     n6 = report["evidence_file_count"][ITEM_MC]
+    cited = any(r["post_layout"]["status"] == POST_LAYOUT_CITED for r in report["rows"])
     out = [
         f"# {report['block']} - per-spec-row characterization report",
         "",
@@ -517,8 +528,10 @@ def render_md(report, fmt):
             mccell = "no evidence (row is not statistical / not cited for item "
             mccell += f"{ITEM_MC})"
 
+        postcell = ("cited, not aggregated here (#21)"
+                    if r["post_layout"]["status"] == POST_LAYOUT_CITED else "no evidence")
         out.append(f"| `{r['row']}` | {r['parameter']} | {speccell} | {limit} | {worst} "
-                   f"| {corner} | {meets} | {mccell} | no evidence |")
+                   f"| {corner} | {meets} | {mccell} | {postcell} |")
 
     # ------------------------------------------------------------------ methodology
     gaps = [r for r in report["rows"] if r["declared_gap"]]
@@ -527,10 +540,15 @@ def render_md(report, fmt):
         "",
         "## What has no evidence, and why",
         "",
-        f"- **Post-layout (item {ITEM_POST_LAYOUT}).** Every row's post-layout cell reads "
-        "`no evidence`: the manifest cites no post-layout extraction, so there is nothing "
-        "to aggregate. That column is tracked in issue #21 and is deliberately out of "
-        "scope here. A `no evidence` cell is never a pass.",
+        (f"- **Post-layout (item {ITEM_POST_LAYOUT}).** The manifest cites `klt pex` "
+         "reports for it (schematic-vs-extracted deltas per spec row and corner). This "
+         "report does not read them: every post-layout cell reads `cited, not aggregated "
+         "here` and carries no value. Aggregating that column is issue #21. A `cited, not "
+         "aggregated here` cell is never a pass." if cited else
+         f"- **Post-layout (item {ITEM_POST_LAYOUT}).** Every row's post-layout cell reads "
+         "`no evidence`: the manifest cites no post-layout extraction, so there is nothing "
+         "to aggregate. That column is tracked in issue #21 and is deliberately out of "
+         "scope here. A `no evidence` cell is never a pass."),
         f"- **Declared gaps.** {len(gaps)} of the {len(report['rows'])} spec rows carry a "
         f"`gap` string in the manifest and are reported as `no evidence`, quoting that "
         "string as their parameter. The gap set is read from "

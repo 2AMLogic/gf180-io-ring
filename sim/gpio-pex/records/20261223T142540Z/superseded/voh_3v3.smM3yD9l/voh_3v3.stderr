@@ -1,0 +1,9 @@
+klt: batch job klt-sim-076ed7257c93 submitting to s3://<bucket>/jobs/klt-sim-076ed7257c93
+klt sim: batch job klt-sim-076ed7257c93: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "pex",
+    "message": "testbench '/home/ubuntu/GitHub/gf180-io-ring/.loom/worktrees/issue-20/sim/gpio-pex/records/20261223T142540Z/requests/voh_3v3.json': schematic-side simulation failed: batch backend failed: batch-fleet-provision.sh launch failed (exit 1): error: cannot read $Latest of launch template eda-batch-runner to verify its instance profile:  aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit"
+  }
+}

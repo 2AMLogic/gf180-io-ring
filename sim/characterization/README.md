@@ -3,7 +3,7 @@
 One aggregated, current artifact giving per-spec-row performance across conditions,
 with the evidence record behind each number. The first slice of T1 item 8 (issue #21):
 the corner-matrix and Monte Carlo columns, which are already cited on `main`. The
-post-layout column stays with #21.
+post-layout column stays with #21; the builder only reports that its citations exist.
 
     sim/characterization/run.sh           # rewrite report.md and report.json
     sim/characterization/run.sh --check   # fail if the committed report is stale
@@ -80,9 +80,12 @@ item-6 citations carry none. Re-hashing cited files would fail on all 46. Artifa
 freshness belongs to `klt signoff`, which `.github/workflows/signoff.yml` already
 enforces on every pull request.
 
-**"No evidence" is never a pass.** The post-layout cell of every row reads
-`no evidence` because the manifest cites no post-layout extraction. Each spec row
-carrying a `gap` string reads `no evidence` too, quoting that string. The gap set is
+**"No evidence" is never a pass, and neither is "cited".** The post-layout cell of
+every row reads `no evidence` while the manifest cites no post-layout extraction, and
+`cited, not aggregated here (#21)` once it does (it cites the item-7 `klt pex` reports
+since #20): the builder then knows the citations exist and carries no value for them,
+because reading them is #21's work. Each spec row carrying a `gap` string reads
+`no evidence`, quoting that string. The gap set is
 read from `spec_rows["5"][*].gap` on every build and is never hard-coded, so the report
 follows the manifest when a gap is closed or added.
 
