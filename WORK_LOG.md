@@ -11,6 +11,9 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #281**: fix: sample global process spread in the GPIO Monte Carlo campaign
+- **Issue #282** (closed): sim/mc/run.sh hands PDK_ROOT to the klt client, so every fleet unit fails with missing_include
+- **Issue #261** (closed): Sample global process spread in the GPIO Monte Carlo campaign
 - **PR #279**: fix: clear the PDK runset's device, well and metal rules in the ring
 - **PR #280**: fix: keep a record's saved time, commit and PDK pin when resumed
 - **PR #277**: fix: carry the GPIO pad clamp current on wide metal with via arrays
