@@ -262,8 +262,11 @@ corners, including the diode, resistor and MOS-capacitor skews, with
 `VDD = DVDD` at 2.97, 3.30 and 3.63 V. The pulse check uses the unpowered
 assembly at all 15 process/temperature corners. Apply and return the pulse at the
 bond landings, and include the extracted resistance of the landing connections,
-the routed rails and the metal to each clamp. Report each clamp's share of the
-current and the pair's leakage at 3.63 V, `ff`, 125 °C. Neither has a limit.
+the routed rails and the metal to each clamp, at the PDK's
+[high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use).
+Report each clamp's share of the current and the pair's leakage at 3.63 V, `ff`,
+125 °C. Neither has a limit. Self-heating is
+[not evaluated](decisions/0009-six-pad-support.md#not-evaluated).
 The 2 kV HBM value is a design target only.
 
 ## Open questions
