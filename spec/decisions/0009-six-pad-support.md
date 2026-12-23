@@ -278,10 +278,24 @@ pinned `sm141064.ngspice` and the cuts from `gf180mcuD.tech`. That Magic file gi
 0.104 Ω for Metal1 to Metal4 at `hrhc`. At the pinned revision it also gives 0.07 Ω for
 Metal5, which `f6eeac7` corrects to 0.049 Ω.
 
-Metal gains a further third at 125 °C, and `sim/rail-clamp-routed` applies the same
-factor to the cuts. **At the high value and 125 °C, 0.1 Ω takes 200 Via4 cuts.** There
-is room for them: a 60 µm wide array at the 0.62 µm pitch of `core_pad` holds 96 cuts
-per row.
+**#246 scales each layer to the simulated temperature with its own coefficient.** The
+factors are relative to 25 °C:
+
+| Conductor | Coefficient per °C | At −40 °C | At 125 °C |
+|---|---|---|---|
+| Metal1 to Metal4 (`rm1` to `rm4`) | 3.33e-3 | 0.784 | 1.333 |
+| Metal5 (`tm11k`) | 3.7e-3 | 0.760 | 1.370 |
+| Via cuts | none in the PDK, 3.33e-3 assumed | 0.784 | 1.333 |
+
+The scaling has to come before the network is reduced to its ports, because a reduced
+resistor mixes layers. That means one extraction for each of the three temperatures.
+`sim/rail-clamp-routed` instead applies 3.33e-3 to every reduced resistor. **#246 cannot
+copy that step**, because the rails of the six-pad row are mostly Metal5. For the single
+clamp of `core_pad` the difference is small: in a local debug probe at `ss`, 125 °C,
+scaling each layer first gave 3.759 V, and that bench's method gave the recorded 3.757 V.
+
+**At the high value and 125 °C, 0.1 Ω takes 200 Via4 cuts.** There is room for them: a
+60 µm wide array at the 0.62 µm pitch of `core_pad` holds 96 cuts per row.
 
 The margin has to cover the whole path. The probe at 0.54 Ω per rail leaves 1.10 V below
 the limit, and the two landing connections and the metal to each clamp still have to come
@@ -481,5 +495,6 @@ in klt 0.10.0:
 
 The report lists the nets that fell back to the lumped model. If a rail or a landing net
 is among them, the report is not evidence for this row. `klt pex` also does not scale
-metal with temperature. The bench for items 5 and 9 therefore applies that factor
-itself, as `sim/rail-clamp-routed` does. Both results have to stay within 4.0 V.
+metal with temperature. The bench for items 5 and 9 therefore does it, with
+[each layer's own coefficient](#which-resistance-values-to-use). Both results have to stay
+within 4.0 V.

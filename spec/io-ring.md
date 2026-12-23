@@ -263,7 +263,8 @@ corners, including the diode, resistor and MOS-capacitor skews, with
 assembly at all 15 process/temperature corners. Apply and return the pulse at the
 bond landings, and include the extracted resistance of the landing connections,
 the routed rails and the metal to each clamp, at the PDK's
-[high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use).
+[high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use),
+with each layer scaled to the simulated temperature by its own coefficient.
 In each of these 15 runs, also report each clamp's share of the current at the moment
 of the pad-to-pad peak. The clamp pair's leakage is a separate DC measurement, with the
 tied supply powered at 3.63 V, at `ff`, 125 °C. Neither the share nor the leakage has a
