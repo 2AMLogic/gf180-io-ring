@@ -2546,19 +2546,19 @@
               "max": 4.0
             },
             "measurement": "v_peak",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_core_rail.json",
+            "source": "sim/gpio-corners/records/20261223T101227Z/klt/esd_core_rail.json",
             "status": "pass",
-            "value": 3.88147
+            "value": 3.49173
           }
         ],
         "label": "core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse",
         "limits": {
           "max": 4.0
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_core_rail.json",
+        "source": "sim/gpio-corners/records/20261223T101227Z/klt/esd_core_rail.json",
         "status": "pass",
         "unit": "V",
-        "worst_value": 3.88147
+        "worst_value": 3.49173
       },
       "declared_gap": null,
       "mc_limits_differ": false,

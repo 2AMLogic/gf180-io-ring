@@ -103,8 +103,13 @@ fleet" below): 135 points per row.
   (an assumption, not a spec row) and the `esd_core_rail` request checks it; DR-0005 retires the
   `VDD`/`DVDD` coupling as not applicable (argued from the merged substrate, not simulated).
 - **Core rail clamp.** `esd_core_rail`: the same 1.33 A / 10 ns-rise pulse into `VDD` of
-  `core_pad.spice`, peak `VDD` against 4.0 V, at the 15 corners. The clamp is 56 x 100 um via `m=56` and
-  the trigger inverter `pfet` 8 x 50 um, `nfet` 4 x 70 um (DR-0003 Amendment 2).
+  `core_pad.spice`, peak `VDD` against 4.0 V, at the 15 corners. The clamp is 56 x 100 um via `m=56` with
+  a 0.6 um channel, and the trigger inverter `pfet` 8 x 50 um, `nfet` 4 x 70 um (DR-0003 Amendments 2
+  and 5). **The 15-corner record is [20261223T101227Z](records/20261223T101227Z/record.md)** (batch
+  fleet, runner klt 0.10.0, ngspice-47): worst 3.492 V at `ss`/125 °C, 15 of 15 within 4.0 V. With the
+  channel at 0.8 um it was 3.881 V (`20261028T182957Z`, which still supplies this bench's other decks).
+  With the drawn metal included the same pad peaks at 3.757 V
+  ([`sim/rail-clamp-routed`](../rail-clamp-routed/records/20261223T101014Z/record.md)).
 - **Rail clamp on the fleet.** `gen_requests.py` always writes the `esd_rail` request: a 1.33 A /
   10 ns-rise pulse into `dvdd_pad.spice`, peak `DVDD` against the 6 V budget (the `*_06v0`
   device class of `design/README.md`; an assumption, not a spec row). Simulated clamp behaviour
