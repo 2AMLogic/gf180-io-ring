@@ -9,7 +9,8 @@
 #                                       report, then collect. A complete record is left as it is
 #   sim/mc/run.sh --dry-run             generate, `klt sim --dry-run` each request, check seed determinism
 #   sim/mc/run.sh --negative KIND       negative control, KIND: rx | pull | nostat. Exit 1: it failed as it must.
-#                                       Exit 0: it did not fail. Exit 2: it could not be judged (no pinned model), not counted
+#                                       Exit 0: it did not fail. Exit 2: it could not be judged (collect.py refused it for
+#                                       another reason, crashed, or found no pinned model), not counted
 # Every request loads the model's `statistical` section with both statistics switches on, so each
 # sample draws global (die-to-die) spread and device mismatch (DR-0010). The two switch controls
 # (ctl-global, ctl-mismatch) keep one switch on each, on the five decks at 5 V and 25 C.
@@ -144,12 +145,17 @@ if [ "$MODE" = neg ]; then
   mkdir -p "$OUT/klt"
   case "$KIND" in nostat) gen "$OUT/requests" --no-stat > "$OUT/requests.list" ;; *) gen "$OUT/requests" --negative "$KIND" > "$OUT/requests.list" ;; esac
   while read -r stem; do submit "$OUT/requests" "$stem" "$OUT/klt/$stem.json" || exit 1; done < "$OUT/requests.list"
-  # collect.py's 1 is the control failing as it must. 2 is no pinned model to check the decks
-  # against, which is not that failure: the control is void and is not counted.
+  # The control failed as it must only on the one collector status that means its own failure:
+  # 3 for rx and pull (a known-bad row misses its limit, the status of a nominal ROWS_FAIL), 1 for
+  # nostat (refused). Every other status voids it: for rx and pull 1 is a refusal for another reason
+  # (a bad request, report or deck, a yield failure, a control not detected) or a crash, and 2 is no
+  # pinned model to check the decks against.
   PDK_MODELDIR="$PDK_MODELDIR" python3 -I "$HERE/collect.py" "$OUT" --yield-cmd "$KLT_YIELD" --negative "$KIND"; RC=$?
+  WANT=3; [ "$KIND" = nostat ] && WANT=1
   case "$RC" in
-    1) echo "mc: negative control $KIND failed as it must (collect rc=1)" >&2; exit 1 ;;
+    "$WANT") echo "mc: negative control $KIND failed as it must (collect rc=$RC)" >&2; exit 1 ;;
     0) echo "mc: NEGATIVE CONTROL $KIND DID NOT FAIL" >&2; exit 0 ;;
+    1) echo "mc: FAIL: negative control $KIND is void: collect.py exited 1, a refusal for another reason or a crash (see above); not counted" >&2; exit 2 ;;
     *) echo "mc: FAIL: negative control $KIND is void: collect.py exited $RC, which is neither the failure it must show nor a pass; not counted" >&2; exit 2 ;;
   esac
 fi

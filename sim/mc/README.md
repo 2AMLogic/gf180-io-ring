@@ -77,8 +77,9 @@ Vt− ≥ 0.3·`DVDD`; VIH row = upper trip Vt+ ≤ 0.7·`DVDD`.
 
 Exit 0: all rows meet their target yield. Exit 3: data valid but a row misses its limit (the
 record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure. Exit 2:
-usage, the environment check, or a negative control that could not be judged (`collect.py` found
-no pinned model): that is not the control failing, and it is not counted.
+usage, the environment check, or a negative control that could not be judged (`collect.py`
+refused the record for another reason, crashed, or found no pinned model): that is not the
+control failing, and it is not counted.
 Records under `records/<UTC stamp>/` are append-only. `meta.txt` names the section, the
 switches and the Monte Carlo settings of every request group in the record, read from the
 requests themselves, so controls and known-bad variants are described too.
@@ -107,8 +108,9 @@ missing control, a foreign deck hash and a model that cannot be located are each
 valid record passes with the control columns. Last, the production `run.sh` and the production
 `collect.py` run together with `PDK_MODELDIR` absent from the caller's environment: a campaign
 passes with every deck hash checked, a report from another model deck is refused on a cold start
-and on `--resume`, and `--negative` counts only the collector's own failure, not a collector that
-could not check the decks. `pnpm test` and CI run it.
+and on `--resume`, and `--negative` counts only the control's own failure: rows that miss their
+limits (for `nostat`, its refusal), never a collector that refused the record for another reason,
+crashed, or could not check the decks. `pnpm test` and CI run it.
 
 ### Tool constraints met while building this
 
@@ -154,6 +156,14 @@ controls, and each record resubmits `pulldown_5v_25C` and requires bit-identical
 - **Out-of-bin length fails the whole job.** A negative-control deck with `L` below the 06v0 model
   bin (0.375 µm) made the fleet job fail at once with no per-unit result, so `--negative pull`
   floors the shrunk length at 0.7 µm.
+
+A control counts as having failed as it must only on the evidence it exists to give. For `rx`
+and `pull` that is the known-bad variant's rows missing their limits, which `collect.py` reports
+as exit 3, the status of a nominal row miss; `run.sh` counts only that status and exits 1. Every
+other collector outcome voids the control: `run.sh` exits 2, says so, and does not count it. A
+collector refusal for another reason (a bad request shape, a bad report, a foreign deck, a `klt
+yield` failure, a control not `detected`) and a crash both exit 1, so neither can pass for the
+seeded defect; no pinned model is exit 2. `nostat` is counted on its refusal (exit 1) as before.
 
 ## Switch controls
 

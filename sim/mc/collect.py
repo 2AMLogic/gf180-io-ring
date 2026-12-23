@@ -31,12 +31,16 @@ located no deck is checked and the record is refused (exit 2), never passed.
 
 Writes results.tsv and table.md, one row per (request, measurement).
 Exit 0: data valid and every row meets its target_yield. Exit 3: data valid, some row misses
-its limit (reported, not hidden). Exit 1: invalid data / harness failure. Exit 2: the pinned
-model cannot be located, so no report's deck hash was checked.
+its limit (reported, not hidden). Exit 1: invalid data / harness failure, or an uncaught error
+(a report that cannot be read). Exit 2: the pinned model cannot be located, so no report's
+deck hash was checked.
 
---negative KIND: evaluates the known-bad campaign on its own against the same limits and exits
-1 because rows must fail (rx, pull) or the zero-variance guard must trip (nostat), and 0 when
-it did not. run.sh counts only 1 as the control failing as it must: 2 voids it.
+--negative KIND: evaluates the known-bad campaign on its own against the same limits. rx and
+pull exit 3, the status of a row missing its limit, because their rows must fail; nostat exits
+1 because the zero-variance guard must trip. Each exits 0 when it did not. run.sh counts only
+that status as the control failing as it must and voids every other one, so for rx and pull a
+refusal (1: a bad request, report or deck, a yield failure, a control not detected) and a
+crash (1) are never a passing control.
 """
 import glob
 import hashlib
@@ -332,8 +336,8 @@ def main():
           f"{sum(r['spread_from'] == 'mismatch' for r in with_ctl)} by the mismatch switch")
     for r in miss:
         print(f"collect: row misses target: {r['stem']} {r['name']} yield {r['yield']:.3f}")
-    if neg:  # known-bad campaign evaluated on its own: it must fail its limits
-        return 1 if miss else 0
+    # A known-bad campaign is graded like a nominal one: a row missing its limit is 3 in both.
+    # run.sh reads that, and only that, as the control failing as it must.
     return 3 if miss else 0
 
 
