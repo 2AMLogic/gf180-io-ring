@@ -824,11 +824,14 @@ FTOP = 97.5                      # where a frame ends above the ring: 1.0 um bel
 # does not already draw its stripe there. The DVDD block is a wide tab over the frame on three
 # stems to the stripe, each under 30 um wide: Metal5 may not run wider than that without slots
 # (MSLOT5.1), and the landing is the only Metal5 of the cell that is exempt, being under a pad.
+# Each diode is 17.8 x 17.8 um (DR-0010), 7.8 um wider than a 10 um one, so each ring is that much
+# wider and the two frames share what is left between them and the trunk columns (x = 1.3 to 70).
 CLAMPS = [
-    (6.0, (4.5, 66.5, 17.5, 87.3), "p", "DVSS", 2.2, 14.5, ()),
-    (46.0, (44.5, 66.5, 57.5, 87.3), "n", "DVDD", 5.4, 11.5,
+    (6.0, (4.5, 66.5, 25.3, 87.3), "p", "DVSS", 2.2, 8.0, ()),
+    (46.0, (44.5, 66.5, 65.3, 87.3), "n", "DVDD", 7.7, 3.7,
      ((1.5, 86.5, 73.5, 97.5), (1.5, 97.5, 29.5, 118.0), (31.5, 97.5, 59.5, 118.0), (61.5, 97.5, 73.5, 118.0))),
 ]
+DIODE_W, DIODE_H = 17.8, 17.8     # each clamp diode, DR-0010: 316 um^2 meets the 3.0 V budget
 
 
 def both(a, b):
@@ -837,7 +840,7 @@ def both(a, b):
 
 
 def diode(cell, wr, x, y, kind, area_w, area_h, net):
-    """diode_nd2ps_06v0 (N+/Psub) or diode_pd2nw_06v0 (P+/Nwell), 10 x 17.8, on its plate: Metal2
+    """diode_nd2ps_06v0 (N+/Psub) or diode_pd2nw_06v0 (P+/Nwell), DIODE_W x DIODE_H, on its plate: Metal2
     over it and on to 0.5 um below the frame over its ring (tap_frame), Metal3 and Metal4 the
     same and on down to the landing. A Via1 array over the diode, Via2 and Via3 over the plate.
     The plate is on the grid as `net` (Wiring.on_rail)."""
@@ -966,12 +969,13 @@ def build_gpio():
     pad_landing(c, wr)
     devs = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
     by = {d["name"]: d for d in devs}
-    # pad-side clamps (178 um^2 each, spec ESD network): D_dn then D_up, each in
+    # pad-side clamps (316 um^2 each, spec ESD network, DR-0010): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
     # and the P+ side of D_up. Both meet the landing and their ring meets its rail
-    # through wide metal (CLAMPS).
+    # through wide metal (CLAMPS). The ring is checked against the diode's size.
     for x, (rx0, ry0, rx1, ry1), tap, rail, a, b, m5 in CLAMPS:
-        diode(c, wr, x, ry0 + 1.5, "n" if tap == "p" else "p", 10.0, 17.8, "PAD")
+        assert (rx0, ry0, rx1, ry1) == (x - 1.5, 66.5, x + DIODE_W + 1.5, 66.5 + 1.5 + DIODE_H + 1.5), (rail, rx0, ry0, rx1, ry1)
+        diode(c, wr, x, ry0 + 1.5, "n" if tap == "p" else "p", DIODE_W, DIODE_H, "PAD")
         for r in m5:
             box(c, "M5", *r)
         tap_frame(c, wr, rx0, ry0, rx1, ry1, tap, rail, a, b, m5 or ((0.0, STUBS[0][1], PITCH, STUBS[0][2]),))

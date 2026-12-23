@@ -549,7 +549,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd",
+      "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995",
       "role": "layout"
     },
     "klayout_version_mismatch": false

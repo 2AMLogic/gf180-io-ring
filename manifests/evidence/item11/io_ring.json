@@ -29,9 +29,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -39,9 +39,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -49,9 +49,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -59,9 +59,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -70,8 +70,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -97,9 +97,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -107,9 +107,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -117,9 +117,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -127,9 +127,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -138,8 +138,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -165,9 +165,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 26711.84,
-          "cumulative_area_um2": 27071.84,
-          "antenna_ratio": 169.199,
+          "step_area_um2": 25828.88,
+          "cumulative_area_um2": 26188.88,
+          "antenna_ratio": 163.6805,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -175,9 +175,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 40821.3448,
-          "cumulative_area_um2": 67893.1848,
-          "antenna_ratio": 424.332405,
+          "step_area_um2": 39938.3848,
+          "cumulative_area_um2": 66127.2648,
+          "antenna_ratio": 413.295405,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -185,9 +185,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 48437.4528,
-          "cumulative_area_um2": 116330.6376,
-          "antenna_ratio": 727.066485,
+          "step_area_um2": 47409.9328,
+          "cumulative_area_um2": 113537.1976,
+          "antenna_ratio": 709.607485,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -195,9 +195,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 54615.296,
-          "cumulative_area_um2": 170945.9336,
-          "antenna_ratio": 1068.412085,
+          "step_area_um2": 53587.776,
+          "cumulative_area_um2": 167124.9736,
+          "antenna_ratio": 1044.531085,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -206,8 +206,8 @@
         {
           "layer": "met5",
           "step_area_um2": 227380.8,
-          "cumulative_area_um2": 398326.7336,
-          "antenna_ratio": 2489.542085,
+          "cumulative_area_um2": 394505.7736,
+          "antenna_ratio": 2465.661085,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -4245,9 +4245,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -4255,9 +4255,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -4265,9 +4265,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -4275,9 +4275,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -4286,8 +4286,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -6421,9 +6421,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -6431,9 +6431,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -6441,9 +6441,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -6451,9 +6451,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -6462,8 +6462,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -7101,9 +7101,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -7111,9 +7111,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -7121,9 +7121,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -7131,9 +7131,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -7142,8 +7142,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -8309,74 +8309,6 @@
     },
     {
       "gate_id": "gate122",
-      "net": "yb",
-      "gate_area_um2": 1.68,
-      "antenna_verdict": "unchecked",
-      "levels": [
-        {
-          "layer": "poly",
-          "step_area_um2": 2.968,
-          "cumulative_area_um2": 2.968,
-          "antenna_ratio": 1.766667,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met1",
-          "step_area_um2": 2.0,
-          "cumulative_area_um2": 4.968,
-          "antenna_ratio": 2.957143,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met2",
-          "step_area_um2": 9.6294,
-          "cumulative_area_um2": 14.5974,
-          "antenna_ratio": 8.688929,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met3",
-          "step_area_um2": 0.0,
-          "cumulative_area_um2": 14.5974,
-          "antenna_ratio": 8.688929,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met4",
-          "step_area_um2": 0.0,
-          "cumulative_area_um2": 14.5974,
-          "antenna_ratio": 8.688929,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met5",
-          "step_area_um2": 0.0,
-          "cumulative_area_um2": 14.5974,
-          "antenna_ratio": 8.688929,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        }
-      ]
-    },
-    {
-      "gate_id": "gate123",
       "net": "pu_s",
       "gate_area_um2": 0.55,
       "antenna_verdict": "unchecked",
@@ -8436,6 +8368,74 @@
           "step_area_um2": 0.0,
           "cumulative_area_um2": 18.7707,
           "antenna_ratio": 34.128545,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        }
+      ]
+    },
+    {
+      "gate_id": "gate123",
+      "net": "yb",
+      "gate_area_um2": 1.68,
+      "antenna_verdict": "unchecked",
+      "levels": [
+        {
+          "layer": "poly",
+          "step_area_um2": 2.968,
+          "cumulative_area_um2": 2.968,
+          "antenna_ratio": 1.766667,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met1",
+          "step_area_um2": 2.0,
+          "cumulative_area_um2": 4.968,
+          "antenna_ratio": 2.957143,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met2",
+          "step_area_um2": 9.6294,
+          "cumulative_area_um2": 14.5974,
+          "antenna_ratio": 8.688929,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met3",
+          "step_area_um2": 0.0,
+          "cumulative_area_um2": 14.5974,
+          "antenna_ratio": 8.688929,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met4",
+          "step_area_um2": 0.0,
+          "cumulative_area_um2": 14.5974,
+          "antenna_ratio": 8.688929,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met5",
+          "step_area_um2": 0.0,
+          "cumulative_area_um2": 14.5974,
+          "antenna_ratio": 8.688929,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -9617,9 +9617,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -9627,9 +9627,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -9637,9 +9637,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -9647,9 +9647,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -9658,8 +9658,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -10281,6 +10281,74 @@
     },
     {
       "gate_id": "gate151",
+      "net": "IE,IE6",
+      "gate_area_um2": 0.84,
+      "antenna_verdict": "unchecked",
+      "levels": [
+        {
+          "layer": "poly",
+          "step_area_um2": 2.128,
+          "cumulative_area_um2": 2.128,
+          "antenna_ratio": 2.533333,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met1",
+          "step_area_um2": 0.5,
+          "cumulative_area_um2": 2.628,
+          "antenna_ratio": 3.128571,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met2",
+          "step_area_um2": 37.3882,
+          "cumulative_area_um2": 40.0162,
+          "antenna_ratio": 47.638333,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met3",
+          "step_area_um2": 8.2508,
+          "cumulative_area_um2": 48.267,
+          "antenna_ratio": 57.460714,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met4",
+          "step_area_um2": 1.7992,
+          "cumulative_area_um2": 50.0662,
+          "antenna_ratio": 59.602619,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        },
+        {
+          "layer": "met5",
+          "step_area_um2": 0.0,
+          "cumulative_area_um2": 50.0662,
+          "antenna_ratio": 59.602619,
+          "antenna_ratio_max": null,
+          "antenna_ratio_source": null,
+          "verdict": "unchecked",
+          "remedy": null
+        }
+      ]
+    },
+    {
+      "gate_id": "gate152",
       "net": "PD,PD6",
       "gate_area_um2": 3.64,
       "antenna_verdict": "unchecked",
@@ -10348,7 +10416,7 @@
       ]
     },
     {
-      "gate_id": "gate152",
+      "gate_id": "gate153",
       "net": "yb",
       "gate_area_um2": 1.68,
       "antenna_verdict": "unchecked",
@@ -10416,7 +10484,7 @@
       ]
     },
     {
-      "gate_id": "gate153",
+      "gate_id": "gate154",
       "net": "pu_s",
       "gate_area_um2": 0.55,
       "antenna_verdict": "unchecked",
@@ -10484,7 +10552,7 @@
       ]
     },
     {
-      "gate_id": "gate154",
+      "gate_id": "gate155",
       "net": "PUb",
       "gate_area_um2": 2.8,
       "antenna_verdict": "unchecked",
@@ -10552,7 +10620,7 @@
       ]
     },
     {
-      "gate_id": "gate155",
+      "gate_id": "gate156",
       "net": "ynor",
       "gate_area_um2": 0.84,
       "antenna_verdict": "unchecked",
@@ -10620,7 +10688,7 @@
       ]
     },
     {
-      "gate_id": "gate156",
+      "gate_id": "gate157",
       "net": "PU,PU6",
       "gate_area_um2": 3.64,
       "antenna_verdict": "unchecked",
@@ -10688,7 +10756,7 @@
       ]
     },
     {
-      "gate_id": "gate157",
+      "gate_id": "gate158",
       "net": "OEb",
       "gate_area_um2": 2.8,
       "antenna_verdict": "unchecked",
@@ -10756,7 +10824,7 @@
       ]
     },
     {
-      "gate_id": "gate158",
+      "gate_id": "gate159",
       "net": "IEb",
       "gate_area_um2": 3.6,
       "antenna_verdict": "unchecked",
@@ -10824,7 +10892,7 @@
       ]
     },
     {
-      "gate_id": "gate159",
+      "gate_id": "gate160",
       "net": "OE,OE6",
       "gate_area_um2": 3.64,
       "antenna_verdict": "unchecked",
@@ -10884,74 +10952,6 @@
           "step_area_um2": 0.0,
           "cumulative_area_um2": 104.2222,
           "antenna_ratio": 28.632473,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        }
-      ]
-    },
-    {
-      "gate_id": "gate160",
-      "net": "IE,IE6",
-      "gate_area_um2": 0.84,
-      "antenna_verdict": "unchecked",
-      "levels": [
-        {
-          "layer": "poly",
-          "step_area_um2": 2.128,
-          "cumulative_area_um2": 2.128,
-          "antenna_ratio": 2.533333,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met1",
-          "step_area_um2": 0.5,
-          "cumulative_area_um2": 2.628,
-          "antenna_ratio": 3.128571,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met2",
-          "step_area_um2": 37.3882,
-          "cumulative_area_um2": 40.0162,
-          "antenna_ratio": 47.638333,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met3",
-          "step_area_um2": 8.2508,
-          "cumulative_area_um2": 48.267,
-          "antenna_ratio": 57.460714,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met4",
-          "step_area_um2": 1.7992,
-          "cumulative_area_um2": 50.0662,
-          "antenna_ratio": 59.602619,
-          "antenna_ratio_max": null,
-          "antenna_ratio_source": null,
-          "verdict": "unchecked",
-          "remedy": null
-        },
-        {
-          "layer": "met5",
-          "step_area_um2": 0.0,
-          "cumulative_area_um2": 50.0662,
-          "antenna_ratio": 59.602619,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14717,9 +14717,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14727,9 +14727,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14737,9 +14737,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14747,9 +14747,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14758,8 +14758,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14785,9 +14785,9 @@
         },
         {
           "layer": "met1",
-          "step_area_um2": 391.08,
-          "cumulative_area_um2": 408.815,
-          "antenna_ratio": 28.389931,
+          "step_area_um2": 662.52,
+          "cumulative_area_um2": 680.255,
+          "antenna_ratio": 47.239931,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14795,9 +14795,9 @@
         },
         {
           "layer": "met2",
-          "step_area_um2": 420.4943,
-          "cumulative_area_um2": 829.3093,
-          "antenna_ratio": 57.590924,
+          "step_area_um2": 735.0329,
+          "cumulative_area_um2": 1415.2879,
+          "antenna_ratio": 98.283882,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14805,9 +14805,9 @@
         },
         {
           "layer": "met3",
-          "step_area_um2": 4133.2464,
-          "cumulative_area_um2": 4962.5557,
-          "antenna_ratio": 344.621924,
+          "step_area_um2": 4519.7104,
+          "cumulative_area_um2": 5934.9983,
+          "antenna_ratio": 412.15266,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14815,9 +14815,9 @@
         },
         {
           "layer": "met4",
-          "step_area_um2": 4133.01,
-          "cumulative_area_um2": 9095.5657,
-          "antenna_ratio": 631.636507,
+          "step_area_um2": 4499.9948,
+          "cumulative_area_um2": 10434.9931,
+          "antenna_ratio": 724.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -14826,8 +14826,8 @@
         {
           "layer": "met5",
           "step_area_um2": 3600.0,
-          "cumulative_area_um2": 12695.5657,
-          "antenna_ratio": 881.636507,
+          "cumulative_area_um2": 14034.9931,
+          "antenna_ratio": 974.652299,
           "antenna_ratio_max": null,
           "antenna_ratio_source": null,
           "verdict": "unchecked",
@@ -20403,7 +20403,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd",
+      "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995",
       "role": "layout"
     },
     "spec": {
