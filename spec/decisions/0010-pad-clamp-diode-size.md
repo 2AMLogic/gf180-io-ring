@@ -58,8 +58,8 @@ those two records, not a simulation; the new record is.
 
 ## Result (simulated clamp behaviour, not a rating)
 
-`sim/pad-clamp-routed/records/20261223T133402Z/record.md`: the whole 1.33 A in one diode,
-the metal of the stream (`sha256:ba202974…`, its `networks.json`) in series, 15 DR-0002
+`sim/pad-clamp-routed/records/20261223T144313Z/record.md`: the whole 1.33 A in one diode,
+the metal of the stream (`sha256:b470e186…`, its `networks.json`) in series, 15 DR-0002
 corners on the batch fleet (runner klt 0.10.0, ngspice 47).
 
 | Path at 1.33 A | Budget | Worst of 15 | Corner | Corners over budget | Before, 178 µm² |

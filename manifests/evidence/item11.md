@@ -85,9 +85,12 @@ tie covers rests on the spec, not on a marker layer alone:
    to the two ground rails: the largest went from 331 to 2343 on `DVSS` and from 263 to
    1405 on `VSS`. With the core clamp's channel at 0.6 um it is 2343 on `DVSS` and 1378 on
    `VSS`, because the shorter clamp rows carry less `VSS` metal. The wide metal of the pad clamps
-   (issue #256) raises them again: the largest is now 2489 on `DVSS`, 1377 on `VSS` and
+   (issue #256) raises them again: the largest is 2489 on `DVSS`, 1377 on `VSS` and
    882 on each `PAD` net, whose landing now carries Metal3 and Metal4 under all of it (287
-   before). On any other net it is 70.
+   before). With the pad clamp diodes at 17.8 × 17.8 µm
+   ([DR-0010](../../spec/decisions/0010-pad-clamp-diode-size.md)) the `PAD` nets are 975, their diode
+   plates being wider, and `DVSS` 2466, its frame beside the ring being narrower; `VSS` is unchanged.
+   On any other net it is 70.
 4. **Not a current or voltage claim:** no IR-drop, EM or rail-width verdict.
 5. **Item 4 prerequisite:** the LVS half uses `power_connectivity.status`
    `unchecked` (SPICE reference), which is sufficient for the analog column.

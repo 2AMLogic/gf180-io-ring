@@ -45,7 +45,7 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c`) was
+  (`sha256:b470e186c6904c9d80bab4cb7be62e11eb14bcbf5f852a8db2ff663c694cea53`) was
   produced and reproduced under KLayout `0.30.12`. No other release in the
   tolerated range has a recorded reproduction of this stream; the `0.28.16` record
   belonged to an earlier one.
@@ -216,9 +216,9 @@ The stream before issue #256, which left the landing through one Via4 and a 0.4 
 tap ring through one Via1, gave 27.3 and 24.6 Ω from the landing to the two diodes and 10.3 and
 32.2 Ω from the tap rings to the rails at typical values (70.5, 67.5, 32.2 and 66.0 Ω at the high
 ones): more than 30 V at 1.33 A before the current reached a diode. What the new resistances do
-to the forward drop is simulated in `sim/pad-clamp-routed`. Its latest record is of the stream
-`0d3fb21c…`, before the device-rule fixes of issue #276; the resistances above are the same on
-both at the digits shown.
+to the forward drop is simulated in `sim/pad-clamp-routed`; its record `20261223T144313Z` is of this
+stream. With the 17.8 × 17.8 µm diodes on the stream before the device-rule fixes of issue #276
+(`20261223T133402Z`) the four ways read the same at the digits shown.
 
 ## Checks run
 

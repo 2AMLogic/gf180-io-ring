@@ -29,7 +29,7 @@ and 0.06 Ω from its tap ring to the rail. Both clamp diodes are 17.8 × 17.8 µ
 1.33 A in one diode, the drop at the landing is at most 2.47 V on the way to `DVDD` and 2.38 V on
 the way from `DVSS` over the 15 corners, inside the 3 V budget at every one of them; the diodes
 alone drop at most 2.02 V and 2.01 V
-([record](sim/pad-clamp-routed/records/20261223T133402Z/record.md)). With 178 µm² diodes the same
+([record](sim/pad-clamp-routed/records/20261223T144313Z/record.md)). With 178 µm² diodes the same
 check reached 3.44 V and 3.21 V, over the budget at 5 and at 3 corners
 ([record](sim/pad-clamp-routed/records/20261223T121439Z/record.md)), which sent the size back for
 decision. The 3 V budget stands and covers the whole way from the landing to the rail.

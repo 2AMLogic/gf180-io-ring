@@ -9,7 +9,7 @@ on `io_ring`: 6 violations of 6 rules, all density minimums, listed under "The P
 ## Reports
 
 One `klt drc --format json` envelope per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c`, equal to
+(`input.content_hash` `sha256:b470e186c6904c9d80bab4cb7be62e11eb14bcbf5f852a8db2ff663c694cea53`, equal to
 `manifests/evidence/item2.json`). Each was produced with
 `uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt drc layout/gf180_io_ring.gds --deck gf180mcu --top <cell> --format json`
 (no `--waivers`, `--rules` subset or `--allow-deck-errors`) and passes
@@ -63,9 +63,9 @@ the item-3 claim does not rest on it, and CI does not run it. What it ran:
 | `NW.2b_LV` | Nwells at different potential, 1.4 um | 8 | 0 | fixed: the `DVDD` and `VDD` wells of `gpio` were 0.8 um apart. Both hold 5/6 V devices, so they are now 1.7 um apart, the `NW.2b_MV` value |
 | `ESD.3b`, `ESD.7` | no ESD implant on PCOMP | 8 each | 0 | fixed: one implant box per clamp device instead of one over the group and its P+ taps |
 | `CUP.2` | bond-pad metal at least 1 um wide | 4 | 0 | fixed by the wide pad-clamp metal of issue #256, which replaced the 0.4 um wire that left each GPIO landing |
-| `DCF.1b` | COMP density, 25 % | 1 | **1** | accepted, see below: 11.0 % |
+| `DCF.1b` | COMP density, 25 % | 1 | **1** | accepted, see below: 11.3 % |
 | `PL.8` | Poly2 density, 14 % | 1 | **1** | accepted: 6.0 % |
-| `M1.4`, `M2.4`, `M3.4`, `M4.4` | metal density, 30 % | 1 each | **1 each** | accepted: 6.0 %, 11.1 %, 15.5 %, 17.0 % |
+| `M1.4`, `M2.4`, `M3.4`, `M4.4` | metal density, 30 % | 1 each | **1 each** | accepted: 6.1 %, 11.2 %, 15.7 %, 17.1 % |
 | Total | | 158,834 | **6** | |
 
 The runset reports a cell once per orientation, so the ring's four sides make each count four times

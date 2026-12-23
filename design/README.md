@@ -25,7 +25,7 @@ claim beyond it.
   [DR-0010](../spec/decisions/0010-pad-clamp-diode-size.md) keeps the 3.0 V budget and makes it
   cover the whole way from the landing to the rail. At 316.8 µm² the drop at the landing is
   at most 2.467 V and 2.381 V, at no corner over the budget
-  (`sim/pad-clamp-routed/records/20261223T133402Z/record.md`).
+  (`sim/pad-clamp-routed/records/20261223T144313Z/record.md`).
 - **Capacitance.** Both diodes at 178 µm² sum to at most 0.42 pF (0 V, `ss`, 125 °C); at
   316.8 µm² the sizing record's tables give about 0.73 pF, against the 3 pF
   added-capacitance target. The cell's own value is the `cap_*` row of `sim/gpio-corners`.
