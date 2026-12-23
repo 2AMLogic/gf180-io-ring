@@ -62,10 +62,12 @@ and collect.py in the same sandbox with a `klt` double that ends the probe the w
 one does on the pinned toolchain, or the way a broken harness does. A control counts, exit 1,
 only when the failure is the one its KIND seeds: bad-include a corner that stopped at
 `missing_include`, bad-model-path a refusal naming the seeded model library, bad-measure a
-`measurement` diagnostic per declared measurement. Exit 3 is a probe that passed, and exit 2
-voids the control: a crash (the issue's reproduction: klt exits 127), no report, an unreadable
-report, a corner that failed another way, a refusal for another reason. bad-load is checked
-against what the pinned toolchain does, which is to converge its 1 kA load: exit 3 (#295). One
+`measurement` diagnostic per declared measurement, bad-load (issue #295) a corner whose
+operating point has no solution: exactly the `timestep_too_small`, `nonconvergence`,
+`measurement` and `analysis_aborted` diagnostics the pinned toolchain reports for a 1e200 A
+load, where its 1 kA predecessor converged. Exit 3 is a probe that passed, and exit 2 voids
+the control: a crash (the issue's reproduction: klt exits 127), no report, an unreadable
+report, a corner that failed another way, a refusal for another reason. One
 more case keeps the probe on the typical section bundle of the nominal requests, without which
 ngspice stops at `unknown subckt cap_nmos_06v0` before any seeded defect is reached.
 """
@@ -200,6 +202,24 @@ def envelope(message):
 UNKNOWN = "Error: unknown subckt: xdut.x0 dvdd dvss cap_nmos_06v0 m=4.0 c_length=3e-6 c_width=3e-6"
 NO_INCLUDE = "Error: Could not find include file does-not-exist.sp; no analysis started"
 NO_VALUE = "measurement %r produced no value -- ngspice reported: out of interval"
+NO_OP = "Error: Transient op failed, timestep too small"
+# The diagnostics of an operating point without a solution, as the real klt reports the bad-load
+# probe on the pinned toolchain: one per code, in klt's order.
+NO_CONVERGENCE = ("timestep_too_small", "nonconvergence", "measurement", "analysis_aborted")
+NO_CONVERGENCE_TEXT = {
+    "timestep_too_small": "ngspice aborted the transient: timestep too small; no results exist past "
+                          "the abort, so measurements beyond it produce no value (engine log: " + NO_OP + ")",
+    "nonconvergence": "Warning: Dynamic gmin stepping failed",
+    "analysis_aborted": "analysis aborted by the engine: op simulation(s) aborted",
+}
+
+def no_convergence(codes):
+    diags = []
+    for c in codes:
+        diags += ([diag("measurement", NO_VALUE % n) for n in names] if c == "measurement"
+                  else [diag(c, NO_CONVERGENCE_TEXT[c])])
+    return diags
+
 if shape == "pass":
     report_out(corner("pass")); sys.exit(0)
 if shape == "fail":
@@ -214,6 +234,12 @@ if shape == "half-measurement":
     report_out(corner("error", [diag("measurement", NO_VALUE % names[0])], value=None)); sys.exit(4)
 if shape == "mixed":
     report_out(corner("error", [diag("missing_include", NO_INCLUDE), diag("netlist", UNKNOWN)])); sys.exit(4)
+if shape == "no-convergence":
+    report_out(corner("error", no_convergence(NO_CONVERGENCE), value=None)); sys.exit(4)
+if shape == "no-convergence-part":
+    report_out(corner("error", no_convergence(("nonconvergence", "measurement")), value=None)); sys.exit(4)
+if shape == "no-convergence-netlist":
+    report_out(corner("error", [diag("netlist", UNKNOWN)] + no_convergence(NO_CONVERGENCE), value=None)); sys.exit(4)
 if shape == "refuse":
     envelope("model library not found: " + request["models"]["lib"]); sys.exit(1)
 if shape == "foreign-lib":
@@ -235,15 +261,17 @@ sys.exit("klt double: unknown BI_T_SELFTEST_KLT " + shape)
 
 #: (KIND, how the double ends the probe, exit status of run.sh, what it must say, what it must
 #: not say). Exit 1 only for the failure the KIND seeds; 3 for a probe that passed; 2 voids.
-#: bad-load is what the pinned toolchain does with its 1 kA load: it converges, so exit 3.
+#: bad-load counts only the whole signature of an operating point without a solution (#295).
+ONLY_LOAD = "expected exactly ['timestep_too_small', 'nonconvergence', 'measurement', 'analysis_aborted']"
 NEGATIVE = (
     ("bad-include", "missing_include", 1, "negative control bad-include failed as it must", ("void",)),
     ("bad-include", "pass", 3, "NEGATIVE CONTROL bad-include DID NOT FAIL", ("failed as it must", "void")),
     ("bad-include", "crash", 2, "negative control bad-include is void", ("failed as it must",)),
     ("bad-include", "no-report", 2, "is void: klt exited 4 and left no readable report", ("failed as it must",)),
     ("bad-include", "broken", 2, "is void: klt exited 4 and left no readable report", ("failed as it must",)),
-    ("bad-include", "netlist", 2, "diagnostics ['netlist'], expected only 'missing_include'", ("failed as it must",)),
-    ("bad-include", "mixed", 2, "diagnostics ['missing_include', 'netlist'], expected only 'missing_include'",
+    ("bad-include", "netlist", 2, "diagnostics ['netlist'], expected exactly ['missing_include']",
+     ("failed as it must",)),
+    ("bad-include", "mixed", 2, "diagnostics ['missing_include', 'netlist'], expected exactly ['missing_include']",
      ("failed as it must",)),
     ("bad-include", "fail", 2, "corner status fail", ("failed as it must",)),
     ("bad-include", "pass-no-report", 2, "is void: klt exited 0 but its report is unreadable", ("failed as it must",)),
@@ -258,12 +286,17 @@ NEGATIVE = (
     ("bad-measure", "measurement", 1, "negative control bad-measure failed as it must", ("void",)),
     ("bad-measure", "pass", 3, "NEGATIVE CONTROL bad-measure DID NOT FAIL", ("failed as it must", "void")),
     ("bad-measure", "crash", 2, "negative control bad-measure is void", ("failed as it must",)),
-    ("bad-measure", "netlist", 2, "diagnostics ['netlist'], expected only 'measurement'", ("failed as it must",)),
+    ("bad-measure", "netlist", 2, "diagnostics ['netlist'], expected exactly ['measurement']", ("failed as it must",)),
     ("bad-measure", "half-measurement", 2, "1 diagnostic(s) for 2 measurement(s)", ("failed as it must",)),
     ("bad-measure", "no-report", 2, "is void: klt exited 4 and left no readable report", ("failed as it must",)),
+    ("bad-load", "no-convergence", 1, "negative control bad-load failed as it must", ("void",)),
     ("bad-load", "pass", 3, "NEGATIVE CONTROL bad-load DID NOT FAIL", ("failed as it must", "void")),
-    ("bad-load", "netlist", 2, "no failure is known to be the one bad-load seeds", ("failed as it must",)),
-    ("bad-load", "crash", 2, "no failure is known to be the one bad-load seeds", ("failed as it must",)),
+    ("bad-load", "crash", 2, "negative control bad-load is void", ("failed as it must",)),
+    ("bad-load", "netlist", 2, "diagnostics ['netlist'], " + ONLY_LOAD, ("failed as it must",)),
+    ("bad-load", "no-convergence-part", 2, "diagnostics ['nonconvergence', 'measurement'], " + ONLY_LOAD,
+     ("failed as it must",)),
+    ("bad-load", "no-convergence-netlist", 2, "diagnostics ['netlist', 'timestep_too_small', 'nonconvergence', "
+     "'measurement', 'analysis_aborted'], " + ONLY_LOAD, ("failed as it must",)),
 )
 
 
@@ -742,10 +775,11 @@ def case_negative(tmp):
         return fail("negative", *problems)
     return ok("negative", f"{len(NEGATIVE)} runs of run.sh --negative: exit 1 only for the failure the KIND "
                          "seeds (bad-include missing_include, bad-model-path a refusal naming its library, "
-                         "bad-measure a measurement diagnostic per measurement), 3 for a probe that passed "
-                         "(bad-load, whose 1 kA load converges on the pinned toolchain), 2 for a crash, no "
-                         "report, an unreadable report, a corner failing another way or a refusal for another "
-                         "reason; an unknown KIND is a usage error; the probe carries the typical section bundle")
+                         "bad-measure a measurement diagnostic per measurement, bad-load the whole signature "
+                         "of an operating point without a solution), 3 for a probe that passed, 2 for a crash, "
+                         "no report, an unreadable report, a corner failing another way or a refusal for "
+                         "another reason; an unknown KIND is a usage error; the probe carries the typical "
+                         "section bundle")
 
 
 def main():

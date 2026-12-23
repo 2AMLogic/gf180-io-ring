@@ -45,14 +45,14 @@
         "role": "testbench",
         "path": "sim/gpio-bi_t/collect.py",
         "passed": true,
-        "content_hash": "sha256:79a939c67e88a270a28928cdc5db577a8f721f78a2d6f4e2928714112bdb40c4"
+        "content_hash": "sha256:7b31a6303dd68570aeac423c171bd79995e7857500167b69428a9dedcab39ffb"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/gpio-bi_t/gen_requests.py",
         "passed": true,
-        "content_hash": "sha256:abe526a9f2ff19b3e4ccd076a037d0bd4df1e260f351b031fb49696204880c9e"
+        "content_hash": "sha256:c6adba3fc5bf5503922aff5c1e5596fd741e3014bebc3c43757f2bafd3b0e0dc"
       },
       {
         "check": "present",

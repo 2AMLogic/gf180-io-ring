@@ -17,11 +17,12 @@ requests instead. The .meas thresholds are expressions of `dvdd`.
 carries a deliberate defect, for the negative controls in run.sh. A single corner
 is the one thing a dispatch host may run locally. KINDs: bad-include (the netlist
 includes a missing file), bad-model-path (models.lib does not exist), bad-load (a
-load current of 1 kA), bad-measure (the transient is stopped before the 10-90 %
-crossings happen, so the .meas cannot be evaluated). The corner is the typical
-section bundle of the nominal requests, passives included: bi_t instantiates
-cap_nmos_06v0, which only the moscap section defines, so with the bare `typical`
-section ngspice stops at `unknown subckt` before any seeded defect is reached.
+load current of 1e200 A, which has no operating point), bad-measure (the transient
+is stopped before the 10-90 % crossings happen, so the .meas cannot be evaluated).
+The corner is the typical section bundle of the nominal requests, passives included:
+bi_t instantiates cap_nmos_06v0, which only the moscap section defines, so with the
+bare `typical` section ngspice stops at `unknown subckt` before any seeded defect
+is reached.
 What each KIND does on the pinned toolchain is in README.md, "Negative controls".
 """
 import os
@@ -116,7 +117,7 @@ PROBES = ("bad-include", "bad-model-path", "bad-load", "bad-measure")
 def write_probe(out, modeldir, kind):
     deck = "edges" if kind == "bad-measure" else "vol"
     dvdd, iload = dvdd_nominal("5v"), ILOAD["5v"]
-    iload = 1e3 if kind == "bad-load" else iload
+    iload = 1e200 if kind == "bad-load" else iload
     text = netlist(deck, "5v", DECKS[deck], dvdd, iload, modeldir)
     if kind == "bad-include":
         text = text.replace(".include bi_t.sp", ".include does-not-exist.sp")

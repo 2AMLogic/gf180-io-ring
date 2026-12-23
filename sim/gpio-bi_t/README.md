@@ -46,20 +46,25 @@ own defect causes:
 | 2 | Void, not counted: a usage or environment error, or the probe broke another way. klt crashed, left no readable report, the corner failed with other diagnostics, or klt refused the request for another reason. The message names the cause. |
 
 What each `KIND` seeds, and what klt 0.8.0, 0.9.2 and 0.10.11 report for it on the pinned PDK,
-where they agree (established 2026-12-23, issue #292):
+where they agree (established 2026-12-23, issues #292 and #295):
 
 | `KIND` | Seeds | Failed as it must (exit 1) when |
 |---|---|---|
 | `bad-include` | the netlist includes `does-not-exist.sp` | the corner stopped with a `missing_include` diagnostic naming that file |
 | `bad-model-path` | `models.lib` under a `missing/` directory | klt refused the request (exit 1, no report) with an error envelope naming that library: `model library not found` |
 | `bad-measure` | the transient stops at 1 ns, before the 10–90 % crossings | one `measurement` diagnostic per declared measurement (`produced no value`) |
-| `bad-load` | a 1 kA load current | never: on the pinned toolchain that operating point converges (VOL = 6.53 V), so this control exits 3 until its defect is re-seeded (#295) |
+| `bad-load` | a 1e200 A load current | the corner is in error with exactly the `timestep_too_small`, `nonconvergence`, `measurement` and `analysis_aborted` diagnostics: ngspice finds no operating point |
 
 A probe that passes is exit 3 for every `KIND`. Before this contract any non-zero `klt` or
 collector status counted as "failed as it must", so a crashed `klt` (exit 127, no report) passed
 all four controls. The probe carries the typical corner of a nominal request, its section bundle
 included: with the bare `typical` section ngspice stops at `unknown subckt cap_nmos_06v0` before
 any seeded defect is reached, which is what `bad-load` and `bad-measure` used to fail on.
+
+`bad-load` was re-seeded (#295). Its first load, 1 kA, converges on the pinned toolchain
+(VOL = 6.53 V), and so does 1e98 A (VOL = 12.2 V), the largest current tried that has an
+operating point: from 1e100 A on, none of the currents tried has one. 1e200 A sits about a
+hundred decades from that boundary and from the limit of a double.
 
 ## What runs
 

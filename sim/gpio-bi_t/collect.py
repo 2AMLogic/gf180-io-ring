@@ -177,13 +177,15 @@ def read(path):
 
 #: What each negative control seeds and the failure klt reports for it, established on the
 #: pinned toolchain (open_pdks c6d73a35, ngspice 47) with klt 0.8.0, 0.9.2 and 0.10.11, which
-#: agree (2026-12-23, issue #292). A corner failure is (diagnostic code, text its message
-#: carries); "refusal" is a request klt refuses before running. bad-load has no entry: its
-#: 1 kA operating point converges (VOL = 6.53 V), so no failure is its own (#295).
-SEEDED = {"bad-include": ("missing_include", "does-not-exist.sp"),
+#: agree (2026-12-23, issues #292 and #295). A corner failure is (diagnostic codes, text each
+#: message carries): the corner's diagnostics are exactly those codes. "refusal" is a request
+#: klt refuses before running. bad-load is an operating point without a solution, that of a
+#: 1e200 A load: 1e98 A, the largest current tried that still has one, gave 12.2 V, and the
+#: 1 kA of the first seed 6.53 V.
+SEEDED = {"bad-include": (("missing_include",), "does-not-exist.sp"),
           "bad-model-path": "refusal",
-          "bad-measure": ("measurement", None),
-          "bad-load": None}
+          "bad-measure": (("measurement",), None),
+          "bad-load": (("timestep_too_small", "nonconvergence", "measurement", "analysis_aborted"), None)}
 
 
 def probe(kind, out, klt_rc):
@@ -207,9 +209,6 @@ def probe(kind, out, klt_rc):
         return verdict(0, "did not fail: klt exited 0 and the corner passed")
 
     seed = SEEDED[kind]
-    if seed is None:
-        return verdict(2, f"is void: klt exited {klt_rc}, but no failure is known to be the one {kind} "
-                          "seeds (its 1 kA load converges on the pinned toolchain)")
     err = error_envelope(text)
     if seed == "refusal":
         lib = request.get("models", {}).get("lib")
@@ -227,7 +226,7 @@ def probe(kind, out, klt_rc):
     if "_unreadable" in rep:
         return verdict(2, f"is void: klt exited {klt_rc} and left no readable report: {rep['_unreadable']}"
                           + (f"; klt says: {err.get('message')}" if err else ""))
-    code, needle = seed
+    seeded, needle = seed
     corners = rep.get("corners") or []
     diags = [d for c in corners for d in c.get("diagnostics", [])]
     codes = [d.get("code") for d in diags]
@@ -236,8 +235,8 @@ def probe(kind, out, klt_rc):
         problems.append(f"{len(corners)} corners, expected the one")
     elif corners[0].get("status") != "error":
         problems.append(f"corner status {corners[0].get('status')}")
-    if not codes or any(c != code for c in codes):
-        problems.append(f"diagnostics {codes}, expected only {code!r}")
+    if not codes or set(codes) != set(seeded):
+        problems.append(f"diagnostics {codes}, expected exactly {list(seeded)}")
     if needle and any(needle not in str(d.get("message")) for d in diags):
         problems.append(f"no diagnostic names {needle}")
     if kind == "bad-measure" and len(diags) != len(request.get("measurements", [])):
