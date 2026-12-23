@@ -3,9 +3,9 @@
 
     python3 -I sim/characterization/selftest.py
 
-Four assertions, the first three pointing build.py at a sandboxed copy of the
-repository (every top-level entry symlinked through except manifests/, which is a
-real directory holding a copy of the manifest that may be mutated):
+Four citation-join assertions, the first three pointing build.py at a sandboxed copy
+of the repository (every top-level entry symlinked through except manifests/, which is
+a real directory holding a copy of the manifest that may be mutated):
 
   1. the committed manifest still builds (rc=0) -- guards against the refusal
      becoming over-eager on the benign unmatched population (the six
@@ -25,14 +25,32 @@ real directory holding a copy of the manifest that may be mutated):
      sys.path.insert then prepended sim/ twice -- so this assertion fails on the
      unfixed builder.
 
-After the citation cases it runs every test listed in `SUITES` with the current
-interpreter and propagates the first failure, so `pnpm test` and the CI step
-that runs this file also guard the other benches (each suite's own docstring
-says what it pins).
+Then the post-layout column and the item-8 envelope, run in-process against the real
+repository with build.py's read_json passing each file through a mutation first, so
+nothing on disk is touched (issue #21):
+
+  5. the committed manifest gives every row the manifest cites item-7 evidence for a
+     post-layout value, leaves the two clamps outside the extracted cell without one,
+     and yields a `pass` envelope; the same routed-metal record, put within its budget,
+     is named as a related record and no longer as an open finding;
+  6. a delta row failing on the extracted leg fails that row and the envelope, which
+     names the row; an errored delta row does the same;
+  7. a row with neither corner nor post-layout evidence makes the envelope `fail`
+     instead of skipping the row;
+  8. a request that no longer re-hashes to the digest its `klt pex` report records is
+     refused, so a limit can never be read from a file the report does not vouch for;
+  9. an item-7 citation whose rows none of its delta rows reach is refused, naming
+     the orphan row;
+  10. --check exits 1 when the manifest does not pin the regenerated envelope.
 
 Before the single-orphan-row pairing rung was removed, both mis-citations built
 at exit 0 and rendered one clamp's number against the other clamp's limit, so
 assertions 2 and 3 fail on the unfixed builder -- that is the point of the test.
+
+After the citation cases it runs every test listed in `SUITES` with the current
+interpreter and propagates the first failure, so `pnpm test` and the CI step
+that runs this file also guard the other benches (each suite's own docstring
+says what it pins).
 
 Writes nothing into the repository: outputs go to a temp directory, and the
 sandbox it reads from is a symlink farm under one.
@@ -52,6 +70,10 @@ MANIFEST = "manifests/gf180-io-ring.json"
 #: (item, citation-file suffix) for the two ESD envelopes the mis-citations re-point
 ESD_PAD = ("5", "klt/esd_pad.json")
 ESD_RAIL = ("5", "klt/esd_rail.json")
+
+#: The pad-clamp `klt pex` report and the request it pins, for the post-layout cases
+PEX_PAD = "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json"
+REQ_PAD = "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.json"
 
 #: Every other bench's test, run in its own interpreter after the cases below.
 #: CI runs this file only.
@@ -84,7 +106,8 @@ def sandbox(tmp):
 def run_build(root, tmp):
     out = tempfile.mkdtemp(prefix="char-selftest-out-", dir=tmp)
     return subprocess.run(
-        [sys.executable, "-I", BUILD, root, "--out", out],
+        [sys.executable, "-I", BUILD, root, "--out", out,
+         "--envelope", os.path.join(out, "item8.json")],
         capture_output=True, text=True, check=False)
 
 
@@ -110,15 +133,20 @@ def write_manifest(root, man):
         f.write("\n")
 
 
+def load_build():
+    spec = importlib.util.spec_from_file_location("characterization_build", BUILD)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def count_load_collect():
     """Run build.py's main() in-process under --check with load_collect counted.
 
     --check builds into a temporary directory only, so nothing is written into
     the repository. Returns (number of load_collect calls, exit status).
     """
-    spec = importlib.util.spec_from_file_location("characterization_build", BUILD)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod = load_build()
     calls = []
     real = mod.load_collect
 
@@ -127,15 +155,22 @@ def count_load_collect():
         return real(repo)
 
     mod.load_collect = counting
+    rc = run_check(mod)
+    return len(calls), rc
+
+
+def run_check(mod):
+    """build.py's main() in-process under --check, against the real repository."""
     argv, sys.argv = sys.argv, ["build.py", REPO, "--check"]
+    err, sys.stderr = sys.stderr, open(os.devnull, "w")
     try:
         try:
             rc = mod.main()
         except SystemExit as e:
             rc = e.code
     finally:
-        sys.argv = argv
-    return len(calls), rc
+        sys.argv, sys.stderr = argv, err
+    return rc
 
 
 def expect_refuse(label, proc, orphan_row, unplaced):
@@ -150,6 +185,181 @@ def expect_refuse(label, proc, orphan_row, unplaced):
         print(f"---- output ----\n{proc.stdout}{proc.stderr}")
         return False
     print(f"ok [{label}]: refused with rc={proc.returncode}")
+    return True
+
+
+# --------------------------------------------------------------------------- item 8
+
+
+def build_with(mod, edits):
+    """(report, envelope) as build.py derives them when `edits` gets at each file first.
+
+    `edits` maps a repo-relative path to a function given the parsed file and
+    returning what the builder should see. The file on disk is never touched.
+    """
+    real = mod.read_json
+
+    def patched(repo, relpath):
+        obj = real(repo, relpath)
+        return edits[relpath](obj) if relpath in edits else obj
+
+    mod.read_json = patched
+    try:
+        report = mod.build(REPO, mod.load_collect(REPO))
+        derive = getattr(mod, "derive_envelope", None)
+        return report, derive(report) if derive else None
+    finally:
+        mod.read_json = real
+
+
+def expect_build_refusal(label, action, *needles):
+    try:
+        action()
+    except SystemExit as e:
+        text = str(e.code)
+        missing = [n for n in needles if n not in text]
+        if missing:
+            print(f"FAIL [{label}]: refusal does not name {missing}: {text}")
+            return False
+        print(f"ok [{label}]: refused, naming {', '.join(repr(n) for n in needles)}")
+        return True
+    print(f"FAIL [{label}]: built at exit 0 -- the defect was absorbed, not refused")
+    return False
+
+
+def row_of(report, rid):
+    for r in report["rows"]:
+        if r["row"] == rid:
+            return r
+    raise AssertionError(f"{rid} is not a row of the report")
+
+
+def leg_status(status):
+    """Mark one delta row of the pad-clamp report `status` on the extracted leg."""
+    return lambda env: dict(env, delta=[dict(env["delta"][0], status=status,
+                                             extracted_status=status)] + env["delta"][1:])
+
+
+def drop_citations(*suffixes):
+    def edit(man):
+        for item, suffix in zip(("7", "5"), suffixes):
+            drop(man, item, suffix)
+        return man
+    return edit
+
+
+def envelope_cases(mod):
+    report, env = build_with(mod, {})
+    cited = [r for r in report["rows"] if r["post_layout"] is not None]
+    without = [r["row"] for r in report["rows"] if r["post_layout"] is None]
+    problems = []
+    if len(cited) != 19 or without != ["esd_rail_clamp", "esd_core_rail_clamp"]:
+        problems.append(f"{len(cited)} rows carry a post-layout cell and {without} do not; "
+                        "expected 19 and the two clamps outside the extracted cell")
+    for r in cited:
+        cell = r["post_layout"]
+        if not isinstance(cell, dict) or not isinstance(cell.get("worst_value"), float) \
+                or cell["status"] != "pass":
+            problems.append(f"{r['row']}: post-layout cell carries no passing value "
+                            f"({cell if not isinstance(cell, dict) else cell.get('status')})")
+            break
+    if env is None:
+        problems.append("the builder derives no item-8 envelope")
+    if not problems:
+        pad = row_of(report, "esd_pad_clamp")
+        if pad["post_layout"]["sources"] != [PEX_PAD] or pad["post_layout"]["requests"] != [REQ_PAD]:
+            problems.append("the pad-clamp post-layout cell does not name the cited report and "
+                            f"the request it pins: {pad['post_layout']['sources']} "
+                            f"{pad['post_layout']['requests']}")
+        if env["kind"] != "generic" or env["t1_item"] != 8 or env["status"] != "pass":
+            problems.append(f"the envelope is not a passing item-8 generic envelope: "
+                            f"{env['kind']} {env['t1_item']} {env['status']}")
+        findings = env["derivation"]["related_records"]
+        if [f["row"] for f in findings] != ["esd_pad_clamp"] or findings[0]["issue"] != 275 \
+                or findings[0]["points_over"] != 8:
+            problems.append(f"the envelope's related records are {findings}, expected the "
+                            "pad-clamp routed-metal record tracked in #275, 8 points over")
+    if problems:
+        print("FAIL [post-layout column]: " + "; ".join(problems))
+        return False
+    print(f"ok [post-layout column]: 19 rows carry a value, {without} do not; envelope pass "
+          f"({env['summary']})")
+
+    routed = report["related_records"][0]["source"]
+
+    def within_budget(env):
+        """The same record with every drop inside the budget, as a re-run on a larger
+        diode would write it."""
+        return dict(env, status="pass", measurements=[
+            dict(m, status="pass", worst_case=dict(m["worst_case"], value=2.9))
+            for m in env["measurements"]], corners=[
+            dict(c, measurements=[dict(m, value=2.5) for m in c["measurements"]])
+            for c in env["corners"]])
+    report, env = build_with(mod, {routed: within_budget})
+    md = mod.render_md(report, mod.load_collect(REPO).fmt)
+    rec = env["derivation"]["related_records"][0]
+    if rec["points_over"] != 0 or env["status"] != "pass" \
+            or "## Related records the cited evidence does not show" not in md \
+            or "#275" in md or "open finding" in md:
+        print(f"FAIL [related record within budget]: {rec['points_over']} points over, "
+              f"envelope {env['status']}; the report must still name the record but no "
+              "longer call it an open finding")
+        return False
+    print("ok [related record within budget]: named as a related record, not an open finding")
+
+    for label, status in (("post-layout fail", "fail"), ("post-layout error", "error")):
+        report, env = build_with(mod, {PEX_PAD: leg_status(status)})
+        cell = row_of(report, "esd_pad_clamp")
+        if (cell["post_layout"]["status"], cell["status"]) != (status, status) \
+                or env["status"] != "fail" \
+                or env["derivation"]["failing_rows"] != ["esd_pad_clamp"]:
+            print(f"FAIL [{label}]: a delta row `{status}` on the extracted leg gives row status "
+                  f"{cell['status']}, envelope {env['status']}, failing rows "
+                  f"{env['derivation']['failing_rows']}")
+            return False
+        print(f"ok [{label}]: the row and the envelope fail, and the envelope names the row")
+
+    report, env = build_with(mod, {MANIFEST: drop_citations("pex/esd_pad.json", "klt/esd_pad.json")})
+    cell = row_of(report, "esd_pad_clamp")
+    if cell["status"] != "no_evidence" or env["status"] != "fail" \
+            or env["derivation"]["unevidenced_rows"] != ["esd_pad_clamp"]:
+        print(f"FAIL [row without evidence]: row status {cell['status']}, envelope "
+              f"{env['status']}, unevidenced {env['derivation']['unevidenced_rows']}")
+        return False
+    print("ok [row without evidence]: the envelope fails and names the unevidenced row")
+
+    real_hash = mod.sha256_file
+    mod.sha256_file = lambda path: "0" * 64 if path.endswith(REQ_PAD) else real_hash(path)
+    ok = expect_build_refusal("request digest", lambda: build_with(mod, {}),
+                              REQ_PAD, "sha256:" + "0" * 64)
+    mod.sha256_file = real_hash
+    if not ok:
+        return False
+
+    def repoint_pad(man):
+        repoint(man, "7", "pex/esd_pad.json", rows=["esd_rail_clamp"])
+        return man
+    return expect_build_refusal("post-layout orphan citation",
+                                lambda: build_with(mod, {MANIFEST: repoint_pad}),
+                                "esd_rail_clamp", "esd_pad_up", "esd_pad_dn", "ALIAS", MANIFEST)
+
+
+def pin_case(mod):
+    """--check fails when the manifest does not pin the regenerated envelope."""
+    real = mod.read_json
+
+    def stale(man):
+        man["evidence"]["8"] = {"file": mod.ENVELOPE, "content_hash": "sha256:" + "f" * 64}
+        return man
+    mod.read_json = lambda repo, relpath: stale(real(repo, relpath)) if relpath == MANIFEST \
+        else real(repo, relpath)
+    rc = run_check(mod)
+    mod.read_json = real
+    if rc != 1:
+        print(f"FAIL [envelope pin]: --check exited {rc!r} against a manifest whose item-8 pin "
+              "is not the regenerated envelope's content hash; expected 1")
+        return False
+    print("ok [envelope pin]: --check exits 1 on a stale item-8 pin")
     return True
 
 
@@ -186,6 +396,12 @@ def main():
         return 1
     print("ok [single-load]: one load_collect call per invocation, rc=0")
 
+    mod = load_build()
+    if not envelope_cases(mod):
+        return 1
+    if not pin_case(mod):
+        return 1
+
     for suite in SUITES:
         print(f"== {suite}", flush=True)
         rc = subprocess.run([sys.executable, "-I", os.path.join(REPO, suite)],
@@ -194,8 +410,8 @@ def main():
             print(f"FAIL [{suite}]: rc={rc}")
             return 1
 
-    print(f"selftest: all citation-join and single-load cases pass, plus the "
-          f"{len(SUITES)} chained suites")
+    print(f"selftest: all citation-join, single-load, post-layout and envelope cases pass, "
+          f"plus the {len(SUITES)} chained suites")
     return 0
 
 
