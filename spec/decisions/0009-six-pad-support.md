@@ -126,14 +126,27 @@ opening as the GPIO. Of the existing cells only `gpio` has both features.
 
 The budget is **≤ 4.0 V peak on the tied rail relative to the common ground**,
 because it feeds 3.3 V devices. In #246, inject 1.33 A into the unpowered
-supply pad relative to the ground pad (10 ns rise, 100 ns plateau). Use the
-actual pair of sized clamps and triggers over all five DR-0002 processes and
-three temperatures, with the resistance of the routed rails between the cells
-included. That resistance and the local trigger timing decide how the clamps
-share the current, so the voltage differs along the row. Report the peak from
-pad to pad and the largest peak between the rails inside any of the six cells.
-Both must stay within 4.0 V. The 2 kV HBM figure motivating the pulse is
-a design target only. Simulation checks clamp behavior and confers no ESD rating.
+assembly at the supply bond landing and return it at the ground bond landing
+(10 ns rise, 100 ns plateau). Use the actual pair of sized clamps and triggers
+over all five DR-0002 processes and three temperatures. Include the extracted
+resistance of the whole pulse path:
+
+- both connections from landing to rail, with their vias
+- the routed rails between the cells
+- the metal and vias from the rails to each clamp
+
+The rail resistance and the local trigger timing decide how the clamps share the
+current, so the voltage differs along the row. Report the peak from pad to pad,
+measured at the two landings, and the largest peak between the rails inside any
+of the six cells. Both must stay within 4.0 V. The 2 kV HBM figure motivating
+the pulse is a design target only. Simulation checks clamp behavior and confers
+no ESD rating.
+
+Size both landing connections for the pulse. Each carries the full 1.33 A, so
+every 0.1 Ω in either one adds 133 mV from pad to pad, however the clamps share
+the current. Do not copy the exit from the `gpio` landing, which is one Via4 cut
+into a 0.4 µm Metal4 wire. At the PDK's nominal 4.5 Ω per cut, that cut alone
+would drop 6.0 V.
 
 One alternative is to retain the two 4800 µm I/O clamps from `dvdd_pad` and
 `dvss_pad`. Their sizing was verified against a 6 V budget, itself an
@@ -141,8 +154,12 @@ assumption from the device class, with a peak of 5.39 V for a single clamp. We
 chose the core topology because its existing 5600 µm clamp peaked at 3.881 V
 alone. That clamp and the landing fit in one 350 µm cell: the landing in `gpio`
 ends at y = 62 µm, and everything drawn in `core_pad` starts at y = 70 µm.
-The other alternative is to divide one clamp between the two cells. It misses
-4.0 V in the probes below even with wide rails.
+
+The other alternative is to divide one clamp between the two cells. Together the
+halves have only the width of the one recorded clamp, which leaves 0.12 V of
+margin before any landing or rail resistance is counted. We chose two full-size
+clamps as the conservative option. The half-size alternative is unverified, and
+this record does not claim that it fails.
 
 No parallel combination has a recorded peak. The two triggers' turn-on and the
 sharing of pulse current require a simulation of the pair. If the routed pair
@@ -153,23 +170,37 @@ misses 4.0 V, return the topology for decision before offering a tied supply. Se
 ### Rail resistance between the clamps
 
 The two power pads sit three cells apart. Their clamps share the pulse only if
-the rails between them have low resistance. Local debug probes applied the pulse
-above at one corner, `ss`, 125 °C, with a lumped resistor in each rail. These
-pad-to-pad peaks are not recorded results:
+the rails between them have low resistance, and the standard rail stubs are not
+enough. **Every cell in the row, including the GPIO from #245, needs Metal5 rails
+drawn from edge to edge.** The widths in `layout/gen_ring.py` and the nominal
+sheet resistances in the PDK's `gf180mcuD.tech` show the difference for one 75 µm
+cell:
 
-| Resistance of each rail between the two power pads | Two full-size clamps | Two half-size clamps |
+| Conductor across the cell | Squares | Resistance |
 |---|---|---|
-| near 0 | 3.00 V | 3.85 V |
-| 0.54 Ω (three cells with edge-to-edge Metal5, 0.18 Ω each) | 3.04 V | 4.20 V |
-| 2 Ω | 4.01 V | 5.17 V |
-| 48 Ω (rails drawn as in the existing cells) | 34.6 V | not run |
+| One 0.4 µm wire on Metal1 to Metal4 (0.09 Ω per square), as routed in `gpio` | 188 | 17 Ω |
+| One 15 µm Metal5 stripe (0.04 Ω per square), as drawn by `build_filler` | 5 | 0.20 Ω |
 
-“Half-size” halves the clamp device and keeps the full trigger. The 0.18 Ω and
-48 Ω figures are debug extractions from #246.
+Local debug probes show the effect on the clamps. They used one corner, `ss`,
+125 °C, with a lumped resistor in each rail:
 
-The standard rail stubs are therefore not enough. **Every cell in the row,
-including the GPIO from #245, needs Metal5 rails drawn from edge to edge.** The
-resistances are guidance for the layout. The limit is still 4.0 V, and rail
+| Resistance of each rail between the two power pads | Peak, two full-size clamps |
+|---|---|
+| near 0 | 3.00 V |
+| 0.54 Ω (three cells with edge-to-edge Metal5, 0.18 Ω each) | 3.04 V |
+| 2 Ω | 4.01 V |
+| 48 Ω (rails drawn as in the existing cells) | 34.6 V |
+
+These peaks are not recorded results, and no deck or extraction is committed for
+them. They used the PDK revision on the host, `f6eeac7`, not the pinned `c6d73a3`.
+They also leave out the landing connections, so the peak at the bond pads will be
+higher. The 0.18 Ω and 48 Ω figures are debug extractions from #246.
+
+The same probes gave 3.85, 4.20 and 5.17 V for two half-size clamps at the first
+three resistances, with the clamp device halved and the full trigger kept. The
+choice of full-size clamps does not rest on them.
+
+The resistances are guidance for the layout. The limit is still 4.0 V, and rail
 resistance gets no spec row.
 
 In a further debug probe, one full-size clamp leaked 0.24 µA at 3.63 V, `ff`,
@@ -209,5 +240,5 @@ of the T1 checklist in klayout-tools' `docs/design-evidence-tiers.md`.
 | Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 9 | #245 |
 | Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | #245 |
 | Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | #246 |
-| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, pad to pad and inside each cell. | 5, 9 | #246 |
+| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. Peaks from pad to pad and inside each cell. | 5, 9 | #246 |
 | Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | #246 |
