@@ -18,6 +18,7 @@ decision record when the origin ratifies. Nothing below invents origin content.
 |---|---|---|
 | `2AMLogic/sky130-io-ring` | `9cf5d41503b5566935da2bc0b74ccb50a00fcfab` | `README.md` (draft table, scope), `spec/README.md`, tree listing |
 | `2AMLogic/sky130-io-ring` | [`049992d578ab5be6412e0937aabdf2b3f66d6bce`](https://github.com/2AMLogic/sky130-io-ring/blob/049992d578ab5be6412e0937aabdf2b3f66d6bce/spec/io-ring.md) | Draft `spec/io-ring.md`, especially GF.2 (input enable), GE.6 (pad leakage) and CELL.1 (analog stretch and corner fallback) |
+| `2AMLogic/sky130-io-ring` | [`446c2bea7eb216dca451398f08c95f665d3b2eb2`](https://github.com/2AMLogic/sky130-io-ring/blob/446c2bea7eb216dca451398f08c95f665d3b2eb2/spec/decisions/0004-esd-network-topology.md) | Proposed `spec/decisions/0004-esd-network-topology.md` (ESD network topology, evidence limits, gates G1 and G6), and in `spec/io-ring.md` the rows ESD.1 to ESD.10 and section 5.1. `spec/review-2026-10.md` for gates G5 and G6 |
 | `2AMLogic/gf180-tiny10-mcu` | [`26457bccda0c7505ae195cbdbd1eb15b84a6c9fc`](https://github.com/2AMLogic/gf180-tiny10-mcu/tree/26457bccda0c7505ae195cbdbd1eb15b84a6c9fc/spec) | PR #11: `spec/target-spec.md` (C1, A1–A5, A13), `spec/calc.py` (ADC source, pad capacitance, area), `spec/decision-records/DR-0002-analog-blocks.md` |
 | `2AMLogic/gf180-tmds-tx` | `9a55961ab5e4608d42ffefb70308adcb4b42213e` | `spec/pad-ring-esd-survey.md`, `spec/decisions/0010-pdk-variant.md`, `0011-pad-esd-strategy.md`, `0013-operating-conditions.md` |
 | `2AMLogic/2am` | `b477b950a2b39fd2cd199242ddc4cb1c6949e8da` | `REUSE.md` (stamped-copy and adopt-or-record rules) |
@@ -39,8 +40,10 @@ These rows await ratification. The consumer proposes an 8-bit ADC with ±2 LSB
 total error from a 10 kΩ source and budgets 3 pF for the pad. Its six-pin
 assignment leaves four signals, one supply and one ground.
 [DR-0009](decisions/0009-six-pad-support.md) defines a gf180-only assembly
-for those constraints. The inheritance ledger below records the earlier
-`9cf5d41` baseline.
+for those constraints. It also
+[compares its clamps](decisions/0009-six-pad-support.md#relation-to-the-origins-esd-record)
+with the origin's proposed ESD record, read at `446c2be`. The inheritance ledger
+below records the earlier `9cf5d41` baseline.
 
 ## Inherited items
 

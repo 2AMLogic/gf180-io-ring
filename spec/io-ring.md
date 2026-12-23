@@ -244,7 +244,7 @@ An empty stretch (—) means the consumer has requested no further capability.
 | Disabled-input supply current | ≤ 1 µA total from the tied supply per GPIO | Same | — | Bounds the contribution of all four disabled receivers and their pad circuitry to 4 µA. |
 | Tied supply and ground | One bond pad for `DVDD` and `VDD` at 2.97–3.63 V, one for `DVSS` and `VSS`. Both use the 60 × 60 µm Metal5 landing and pad opening in §Geometry. | Same | — | Only two package pins are available for power and return. |
 | Tied-rail clamp peak | ≤ 4.0 V from pad to pad, measured at the bond landings, and between the rails inside every cell, with two full-size RC-triggered `nfet_03v3` clamps in parallel, one in each power pad, under the unpowered DR-0008 pulse | Same | — | The tied rail supplies 3.3 V devices. The peak must be established with both clamps present. |
-| Pad order and rail continuity | One straight row: PB0, GND, PB1, PB2, supply, PB3/RESET. Match Metal3/4/5 rail stubs at each abutment, with Metal5 rails from edge to edge in every cell and no corners. | Same | — | A 450 µm row connects all six cells without inter-row straps. |
+| Pad order and rail continuity | One straight row: PB0, GND, PB1, PB2, supply, PB3/RESET. Match Metal3/4/5 rail stubs at each abutment, with Metal5 rails from edge to edge in every cell and no corners. One `DVSS` stripe in the supply cell may [cross on Metal3 and Metal4](decisions/0009-six-pad-support.md#crossing-in-the-supply-cell) instead. | Same | — | A 450 µm row connects all six cells without inter-row straps. |
 
 For the analog limits set `OE = IE = PU = PD = 0`. Sweep `PAD` both ways
 over the full 0 to `DVDD` range at the DR-0002 process and temperature
@@ -252,7 +252,8 @@ corners, including the diode, resistor and MOS-capacitor skews, with
 `VDD = DVDD` at 2.97, 3.30 and 3.63 V. The pulse check uses the unpowered
 assembly at all 15 process/temperature corners. Apply and return the pulse at the
 bond landings, and include the extracted resistance of the landing connections,
-the routed rails and the metal to each clamp.
+the routed rails and the metal to each clamp. Report each clamp's share of the
+current and the pair's leakage at 3.63 V, `ff`, 125 °C. Neither has a limit.
 The 2 kV HBM value is a design target only.
 
 ## Open questions
