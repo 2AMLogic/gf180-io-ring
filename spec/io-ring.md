@@ -264,8 +264,10 @@ assembly at all 15 process/temperature corners. Apply and return the pulse at th
 bond landings, and include the extracted resistance of the landing connections,
 the routed rails and the metal to each clamp, at the PDK's
 [high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use).
-Report each clamp's share of the current and the pair's leakage at 3.63 V, `ff`,
-125 °C. Neither has a limit. Self-heating and each clamp's current-carrying margin are
+In each of these 15 runs, also report each clamp's share of the current at the moment
+of the pad-to-pad peak. The clamp pair's leakage is a separate DC measurement, with the
+tied supply powered at 3.63 V, at `ff`, 125 °C. Neither the share nor the leakage has a
+limit. Self-heating and each clamp's current-carrying margin are
 [not evaluated](decisions/0009-six-pad-support.md#not-evaluated).
 The 2 kV HBM value is a design target only.
 

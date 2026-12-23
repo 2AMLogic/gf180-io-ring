@@ -143,9 +143,9 @@ at every one of the 15 points.
 The rail resistance and the local trigger timing decide how the clamps share the
 current, so the voltage differs along the row. Report the peak from pad to pad,
 measured at the two landings, and the largest peak between the rails inside any
-of the six cells. Both must stay within 4.0 V. Also report each clamp's share of
-the current at the moment of the pad-to-pad peak. The share has no limit, but #246
-has to explain one outside 30% to 70% of the pulse
+of the six cells. Both must stay within 4.0 V. In each of the 15 pulse runs, also
+report each clamp's share of the current at the moment of the pad-to-pad peak. The
+share has no limit, but #246 has to explain one outside 30% to 70% of the pulse
 ([why](#relation-to-the-origins-esd-record)). The 2 kV HBM figure motivating the
 pulse is a design target only. Simulation checks clamp behavior and confers no ESD
 rating.
@@ -248,9 +248,15 @@ resistance gets no spec row.
 **#246 extracts the pulse path at the PDK's high-resistance corner, `hrhc`, and uses it
 at all 15 process and temperature points.** Metal and transistors vary independently, so
 high resistance can meet any transistor corner. This is stricter than
-`sim/rail-clamp-routed`, which uses the high values at `ss` only. `hrlc` has the same
-resistances. We name `hrhc` because extra capacitance on the clamp gate can only slow
-its turn-on.
+`sim/rail-clamp-routed`, which uses the high values at `ss` only.
+
+**`hrhc` is the chosen test condition. It is not shown to bound `hrlc`**, the PDK's other
+high-resistance corner. The two have the same resistances and differ only in metal
+capacitance, which can move the peak either way. On the clamp gate, extra capacitance
+slows turn-on. On the trigger's sense node (`tco` in `design/core_pad.spice`), it keeps
+the inverter driving that gate for longer. The choice matters only for the
+[`klt pex` run](#post-layout-check-of-the-clamp-peak), because networks extracted as in
+`sim/rail-clamp-routed` contain no capacitance.
 
 | Value at 25 °C | Typical | High |
 |---|---|---|
@@ -336,9 +342,10 @@ kind of probe.
 
 No row limits this. The disabled-input row allocates current to each GPIO, and the
 clamps are in the power cells. The consumer's sleep-current budget is still open, so
-there is no figure to derive a clamp limit from. #246 reports the pair's leakage at
-this corner without a limit. The consumer has to add it to the 4 µA allocated to the
-four GPIOs.
+there is no figure to derive a clamp limit from. #246 reports the pair's leakage without
+a limit, from one DC measurement with the tied supply powered at 3.63 V, at `ff`, 125 °C.
+That measurement is separate from the 15 pulse runs, in which the assembly is unpowered.
+The consumer has to add the result to the 4 µA allocated to the four GPIOs.
 
 ### Not evaluated
 
@@ -355,6 +362,8 @@ not either:
 - **Snapback and failure current.** The simulation shows neither. How much current each
   clamp can carry therefore stays open, even when the rail stays within 4.0 V.
 - **Current density** and electromigration in the metal and the via cuts.
+- **The peak at `hrlc`.** The check uses [`hrhc` only](#which-resistance-values-to-use), so
+  the effect of lower metal capacitance on the peak stays unknown.
 - **Substrate resistance.** Metal networks extracted as in `sim/rail-clamp-routed` also
   leave out contacts and diffusion.
 
@@ -436,7 +445,7 @@ says whether every device body had a proper bias.
 | Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 9 | #245 |
 | Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | #245 |
 | Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | #246 |
-| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. Peaks from pad to pad and inside each cell, and each clamp's share of the current. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak). | 5, 7, 9 | #246 |
+| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak). | 5, 7, 9 | #246 |
 | Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | #246 |
 
 ### Post-layout check of the analog path
