@@ -2,10 +2,10 @@
 
 Simulated forward drop of the two pad clamp diodes of `gpio` under the 1.33 A current of `sim/gpio-corners` `esd_pad` (2 kV / 1.5 kohm, `design/README.md` "Pad clamp diode sizing"), with the whole current in one diode and the resistance of the metal in `layout/gf180_io_ring.gds` between the landing and the diode and between the diode's tap ring and its rail. No cell is ESD-rated or qualified. The 3 V budget is a design assumption, unchanged here.
 
-- date (UTC): 20261223T114045Z
+- date (UTC): 20261223T121439Z
 - open_pdks revision (pinned, sim/toolchain.json): `c6d73a35f524070e85faff4a6a9eef49553ebc2b`, variant `gf180mcuD`
 - klt client: `klt 0.10.0`; backend: batch
-- repo commit: `1ab83524cc253dd0e003b5dcd9a9edf0da8716e7`; DUT: `design/gpio.spice` (its two clamp diodes) with the metal of `layout/gf180_io_ring.gds`
+- repo commit: `5fed600e88bda6dc46614c61b3a5a2270a3ab31b`; DUT: `design/gpio.spice` (its two clamp diodes) with the metal of `layout/gf180_io_ring.gds`
 - models staged with each job (`stage_model_inputs`): read from `/tmp/loom-issue-256/pdk/volare/gf180mcu/versions/c6d73a35f524070e85faff4a6a9eef49553ebc2b/gf180mcuD/libs.tech/ngspice/sm141064.ngspice` (sha256 `6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa`), the same in all 1 request of this record; source path from each saved request's `models.lib`, digest from its envelope's `staged_model_inputs` library entry (`source_sha256`)
 
 ## Result
@@ -45,7 +45,7 @@ Volts; bold is over budget. Every measurement is in `results.tsv`.
 
 ## Resistance included
 
-Extracted by `layout/rail_resistance.py` from GDS sha256 `28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2` (`networks.json`), in ohm at 25 C. `ss` corners use the PDK's high values, `ff` the low ones, the others the typical ones; every resistor follows the metal temperature coefficient (+33 % at 125 C). The diode's Metal1 and its tap ring are each one node, so these are lower bounds of what the drawn metal gives.
+Extracted by `layout/rail_resistance.py` from GDS sha256 `0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd` (`networks.json`), in ohm at 25 C. `ss` corners use the PDK's high values, `ff` the low ones, the others the typical ones; every resistor follows the metal temperature coefficient (+33 % at 125 C). The diode's Metal1 and its tap ring are each one node, so these are lower bounds of what the drawn metal gives.
 
 | Diode path | Landing to diode, typical / high / low | Tap ring to rail, typical / high / low |
 |---|---|---|
@@ -65,4 +65,4 @@ Extracted by `layout/rail_resistance.py` from GDS sha256 `28484a31ea81d7cc9d1e64
 
 | Request | klt status | Job | Runner klt | ngspice |
 |---|---|---|---|---|
-| pad_clamp | fail | `klt-sim-7c758cf4aab3` | 0.10.0 | 47 |
+| pad_clamp | fail | `klt-sim-3fe32289c538` | 0.10.0 | 47 |

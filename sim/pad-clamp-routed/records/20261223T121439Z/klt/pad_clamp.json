@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "netlist": {
-    "path": "sim/pad-clamp-routed/records/20261223T114045Z/requests/pad_clamp.sp",
+    "path": "sim/pad-clamp-routed/records/20261223T121439Z/requests/pad_clamp.sp",
     "scope": "repo"
   },
   "status": "fail",
@@ -43,13 +43,13 @@
     },
     "models_lib_sha256": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
     "models_lib_sha256_scope": "client",
-    "netlist_sha256": "34e55594ab9207ba0e1df5675471e4fe5abf9ff670d17bb271f48748bbf0ea30",
+    "netlist_sha256": "05ce9572d071a6e88e5ff52196cad8a6ae9668e326fa3d8a06beee60a4022b2a",
     "netlist_sha256_scope": "staged",
     "netlist_closure": [
       {
-        "path": "sim/pad-clamp-routed/records/20261223T114045Z/requests/pad_clamp.sp",
+        "path": "sim/pad-clamp-routed/records/20261223T121439Z/requests/pad_clamp.sp",
         "scope": "repo",
-        "sha256": "34e55594ab9207ba0e1df5675471e4fe5abf9ff670d17bb271f48748bbf0ea30"
+        "sha256": "05ce9572d071a6e88e5ff52196cad8a6ae9668e326fa3d8a06beee60a4022b2a"
       },
       {
         "path": null,
@@ -80,12 +80,12 @@
     ],
     "remote": {
       "provider": "aws-batch-fleet",
-      "job_id": "klt-sim-7c758cf4aab3",
+      "job_id": "klt-sim-3fe32289c538",
       "image_profile": "sim",
       "region": "us-east-1",
-      "instance_id": "i-0f1e04d051f8b21b9",
-      "instance_type": "m6i.4xlarge",
-      "availability_zone": "us-east-1a",
+      "instance_id": "i-06e234748317595e5",
+      "instance_type": "c7i.4xlarge",
+      "availability_zone": "us-east-1d",
       "ami_id": "ami-001472b34c8e75632",
       "lifecycle": "spot",
       "spot": true,
@@ -94,13 +94,13 @@
       "concurrency": "1",
       "physical_cores": "8",
       "elapsed_seconds": 12,
-      "client_submitted_at": "2026-12-23T11:40:47.001537Z",
-      "client_launched_at": "2026-12-23T11:41:18.328560Z",
-      "client_status_terminal_at": "2026-12-23T11:41:49.713786Z",
-      "client_collected_at": "2026-12-23T11:41:50.435286Z",
+      "client_submitted_at": "2026-12-23T12:14:57.250050Z",
+      "client_launched_at": "2026-12-23T12:15:32.216185Z",
+      "client_status_terminal_at": "2026-12-23T12:16:03.752801Z",
+      "client_collected_at": "2026-12-23T12:16:04.534702Z",
       "runner_netlist_closure": [
         {
-          "sha256": "13f8bce18f797e6401980b45c3aad2a974fab5a698359aef44df050aef5fc3ba"
+          "sha256": "b1045c772aac5c131eb6d01b8c900698b9303c25294a2c25a311ed1fb34f39c0"
         },
         {
           "sha256": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692"
@@ -139,7 +139,7 @@
           "install": null,
           "store_layout": "flat"
         },
-        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
         "omp_num_threads": null,
         "image_manifest": null,
         "model_inputs": [
@@ -635,7 +635,7 @@
         "sha256": "307fa030469edc6d1f7b3b8fa42d10dc41d19525bad49cb26a8572bf45fa4918",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T06:51:12Z"
+        "synced": "2026-11-23T07:17:56Z"
       },
       "store_layout": "manager_family"
     },
@@ -645,7 +645,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:34e55594ab9207ba0e1df5675471e4fe5abf9ff670d17bb271f48748bbf0ea30",
+      "content_hash": "sha256:05ce9572d071a6e88e5ff52196cad8a6ae9668e326fa3d8a06beee60a4022b2a",
       "role": "netlist"
     }
   },
@@ -776,7 +776,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "pass",
-      "runtime_s": 0.118,
+      "runtime_s": 0.12,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -838,7 +838,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "pass",
-      "runtime_s": 0.118,
+      "runtime_s": 0.167,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -900,7 +900,7 @@
       "supply_v": {},
       "temperature_c": 125,
       "status": "fail",
-      "runtime_s": 0.169,
+      "runtime_s": 0.115,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -962,7 +962,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "pass",
-      "runtime_s": 0.117,
+      "runtime_s": 0.116,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1086,7 +1086,7 @@
       "supply_v": {},
       "temperature_c": 125,
       "status": "pass",
-      "runtime_s": 0.117,
+      "runtime_s": 0.118,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1210,7 +1210,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "fail",
-      "runtime_s": 0.167,
+      "runtime_s": 0.166,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1396,7 +1396,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "pass",
-      "runtime_s": 0.035,
+      "runtime_s": 0.033,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1520,7 +1520,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "pass",
-      "runtime_s": 0.034,
+      "runtime_s": 0.033,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1582,7 +1582,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "pass",
-      "runtime_s": 0.034,
+      "runtime_s": 0.033,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
