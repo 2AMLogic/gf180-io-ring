@@ -84,11 +84,18 @@ hash. Four campaigns:
   4. a resume of a record holding such a report is INVALID the same way: `--resume` keeps the
      reports already in the record, and checks their decks.
 
-The negative controls then. `run.sh --negative` counted any non-zero collector status as the
-control failing as it must, so a collector that could not check the decks made a passing control
-of it. Only status 1 is that failure now, 0 is a control that did not fail, and 2 (no pinned
-model) voids the control: run.sh exits 2 and does not count it. Checked with the production
-collect.py and no model, and with the double at 1, 0 and 2.
+The negative controls then (issues #285, #289). `run.sh --negative` counted any non-zero collector
+status as the control failing as it must, so a collector that could not check the decks made a
+passing control of it; once that was split off, it still counted status 1, which the collector
+also returns for every refusal (a bad request, report or deck, a yield failure, a control not
+detected) and for a crash. A known-bad campaign whose rows miss their limits now exits 3, the
+status of a nominal row miss, and run.sh counts only that status (1 for nostat, whose own
+failure is its refusal): 0 is a control that did not fail, and every other status voids it,
+exit 2, not counted. Checked with the double at every status for rx, pull and nostat, and with
+the production run.sh and collect.py together: rows that miss their limits are counted, rows
+that do not are not, a report from another model deck and a report the collector cannot read
+void it, and nostat's zero-variance refusal is still counted. Last, collect.main() runs on a
+known-bad record spoiled each way, to pin which status each cause has.
 """
 import contextlib
 import hashlib
@@ -176,16 +183,22 @@ printf '{"corners":[{"corner_id":"c0","measurements":[{"name":"v","value":%s}]}]
 
 
 #: stands in for `klt yield <report> --format json`: one envelope, its statistics recomputed
-#: from the report's own samples, every measurement passing. `klt yield-samples` writes a samples
-#: document of the one named measurement, which a second `yield` reads as the known-bad variant's
-#: draw and reports as `detected`. A document without corners (run.sh's start-up probe) yields
-#: an empty envelope. Executable, so a sandbox can name it in KLT_YIELD.
+#: from the report's own samples and each row graded against limits of [0, 1e9] -- the yield is
+#: the share of samples inside, and the row passes while it reaches target_yield 0.98 -- so a
+#: report with a sample outside makes a row that misses its limit. `klt yield-samples` writes a
+#: samples document of the one named measurement, which a second `yield` reads as the known-bad
+#: variant's draw and reports as `detected`. A document without corners (run.sh's start-up probe)
+#: yields an empty envelope. MC_SELFTEST_VERDICT names another verdict for the control;
+#: MC_SELFTEST_SAMPLES_FAIL makes `yield-samples` refuse. Executable, so a sandbox can name it in
+#: KLT_YIELD.
 YIELD = '''#!/usr/bin/env python3
-import json, statistics, sys
+import json, os, statistics, sys
 if sys.argv[1] == "--version":
     print("klt 0.0.0 (sim/mc/selftest.py double)"); sys.exit(0)
 doc = json.load(open(sys.argv[2]))
 if sys.argv[1] == "yield-samples":
+    if os.environ.get("MC_SELFTEST_SAMPLES_FAIL"):
+        sys.exit("klt double: yield-samples refusing")
     target = sys.argv[sys.argv.index("--measurement") + 1]
     doc = {"control": True, "corners": [{"status": "pass", "measurements": [m for m in c["measurements"] if m["name"] == target]}
                                          for c in doc["corners"]]}
@@ -194,14 +207,15 @@ names = {}
 for c in doc.get("corners", []):
     for m in c.get("measurements", []):
         names.setdefault(m["name"], []).append(m["value"])
-control = {"negative_control": {"verdict": "detected"}} if doc.get("control") else {}
-print(json.dumps({"measurements": [
-    {"name": n, "unit": "V", "n": len(vs), "limits": {"min": 0.0, "max": 1e9, "target_yield": 0.98},
-     "distribution": {"mean": statistics.mean(vs), "stddev": statistics.pstdev(vs)},
-     "yield": {"empirical": {"estimate": 1.0,
-                             "confidence_interval": {"low": 0.98, "high": 1.0}}},
-     "capability": {"cpk": 1.0}, "sample_size": {"verdict": "sufficient"},
-     "source_corners": ["statistical/novdd/25C"], "status": "pass", **control} for n, vs in names.items()]}))
+control = {"negative_control": {"verdict": os.environ.get("MC_SELFTEST_VERDICT", "detected")}} if doc.get("control") else {}
+def envelope(n, vs):
+    est = sum(0.0 <= v <= 1e9 for v in vs) / len(vs)
+    return {"name": n, "unit": "V", "n": len(vs), "limits": {"min": 0.0, "max": 1e9, "target_yield": 0.98},
+            "distribution": {"mean": statistics.mean(vs), "stddev": statistics.pstdev(vs)},
+            "yield": {"empirical": {"estimate": est, "confidence_interval": {"low": min(0.98, est), "high": 1.0}}},
+            "capability": {"cpk": 1.0 if est == 1 else -1.0}, "sample_size": {"verdict": "sufficient"},
+            "source_corners": ["statistical/novdd/25C"], "status": "pass" if est >= 0.98 else "fail", **control}
+print(json.dumps({"measurements": [envelope(n, vs) for n, vs in names.items()]}))
 '''
 
 
@@ -507,13 +521,14 @@ def put_request(rec, group, stem, sections, switches):
          "monte_carlo": {"n": N, "seed": 20261027, "vary": "both"}}))
 
 
-def put_report(path, values, deck=PINNED):
-    """A `klt sim` report of one measurement `m` with the given sample values."""
+def put_report(path, values, deck=PINNED, name="m", status="pass"):
+    """A `klt sim` report of one measurement `name` with the given sample values, every corner
+    `status`."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     write(path, json.dumps({
         "provenance": {"deck": {"name": "sm141064.ngspice", "content_hash": deck}},
-        "corners": [{"corner_id": f"statistical/novdd/25C/mc{i}", "status": "pass",
-                     "measurements": [{"name": "m", "value": v}]} for i, v in enumerate(values)]}))
+        "corners": [{"corner_id": f"statistical/novdd/25C/mc{i}", "status": status,
+                     "measurements": [{"name": name, "value": v}]} for i, v in enumerate(values)]}))
 
 
 def guard_cases(tmp):
@@ -556,11 +571,13 @@ def record(tmp, control_section, control_samples):
     return rec, model
 
 
-def run_collect(rec, model, yield_double):
-    """collect.main() on a record, in process; returns (exit status, output)."""
+def run_collect(rec, model, yield_double, negative=None):
+    """collect.main() on a record, as a nominal campaign or, with `negative` a KIND, as run.sh
+    --negative calls it; in process. Returns (exit status, output)."""
     out = io.StringIO()
     argv, env = sys.argv, dict(os.environ)
     sys.argv = ["collect.py", rec, "--yield-cmd", f"{sys.executable} {yield_double}"]
+    sys.argv += ["--negative", negative] if negative else []
     os.environ.clear()
     os.environ.update(env)
     os.environ["PDK_MODELDIR"] = model
@@ -647,7 +664,10 @@ print("\\n".join(stems))
 
 #: the `klt` double for a live sandbox: a report of MC_SELFTEST_N spreading samples of the
 #: measurement the deck's known-bad variant targets, naming the stand-in model deck or, for
-#: MC_SELFTEST_FOREIGN's stem, another deck; klt 0.10's copy of the report in -o included
+#: MC_SELFTEST_FOREIGN's stem, another deck; klt 0.10's copy of the report in -o included.
+#: MC_SELFTEST_REPORT shapes every report: "miss" holds every sample outside its limits (a
+#: known-bad campaign whose rows must fail), "flat" holds it constant (the switches never
+#: reached the devices), "broken" is not JSON (a report the collector cannot read)
 LIVE_KLT = f'''#!{sys.executable}
 import json, os, sys
 args = sys.argv[1:]
@@ -662,20 +682,55 @@ art = args[args.index("-o") + 1] if "-o" in args else "."
 os.makedirs(art, exist_ok=True)
 deck = "{OTHER_DECK}" if stem == os.environ.get("MC_SELFTEST_FOREIGN") else "{PINNED}"
 name = "hyst" if stem.startswith("xfer") else "r_pulldown"
+shape = os.environ.get("MC_SELFTEST_REPORT")
+def value(i):
+    if shape == "miss":
+        return -(3.0 + 0.01 * i)
+    return 3.0 if shape == "flat" else 3.0 + 0.01 * i
 report = {{"provenance": {{"deck": {{"name": "sm141064.ngspice", "content_hash": deck}}}},
           "corners": [{{"corner_id": f"statistical/novdd/25C/mc{{i}}", "status": "pass",
-                       "measurements": [{{"name": name, "value": 3.0 + 0.01 * i}}]}}
+                       "measurements": [{{"name": name, "value": value(i)}}]}}
                       for i in range(int(os.environ["MC_SELFTEST_N"]))]}}
-print(json.dumps(report))
+text = "{{ not a report" if shape == "broken" else json.dumps(report)
+print(text)
 with open(os.path.join(art, "report.json"), "w") as f:
-    f.write(json.dumps(report) + "\\n")
+    f.write(text + "\\n")
 '''
 
-#: (collector status run.sh's --negative sees, exit status, what it must say, what it must not)
-#: only 1 is the control failing as it must; 2 is no pinned model, which voids it
-NEGATIVE = ((1, 1, "negative control rx failed as it must", "void"),
-            (0, 0, "NEGATIVE CONTROL rx DID NOT FAIL", "failed as it must"),
-            (2, 2, "negative control rx is void", "failed as it must"))
+#: (KIND, collector status run.sh's --negative sees, exit status, what it must say, what it must
+#: not). Only the status that means the control's own failure is it failing as it must: 3 for rx
+#: and pull, a known-bad row missing its limit; 1 for nostat, its refusal. 0 is a control that
+#: did not fail. Every other status voids it: for rx and pull 1 is a refusal for another reason
+#: or a crash, and 2 is no pinned model
+NEGATIVE = (
+    ("rx", 3, 1, "negative control rx failed as it must", "void"),
+    ("rx", 0, 0, "NEGATIVE CONTROL rx DID NOT FAIL", "failed as it must"),
+    ("rx", 1, 2, "negative control rx is void", "failed as it must"),
+    ("rx", 2, 2, "negative control rx is void", "failed as it must"),
+    ("rx", 4, 2, "negative control rx is void", "failed as it must"),
+    ("pull", 3, 1, "negative control pull failed as it must", "void"),
+    ("pull", 1, 2, "negative control pull is void", "failed as it must"),
+    ("nostat", 1, 1, "negative control nostat failed as it must", "void"),
+    ("nostat", 0, 0, "NEGATIVE CONTROL nostat DID NOT FAIL", "failed as it must"),
+    ("nostat", 3, 2, "negative control nostat is void", "failed as it must"),
+    ("nostat", 2, 2, "negative control nostat is void", "failed as it must"),
+)
+#: the same with the production collect.py deciding the status itself:
+#: (KIND, label, the doubles' shape, exit status, what it must say, what it must not)
+LIVE_NEGATIVE = (
+    ("rx", "rows miss their limits", {"MC_SELFTEST_REPORT": "miss"}, 1,
+     ["negative control rx failed as it must", "collect: row misses target"], ["void", "DID NOT FAIL"]),
+    ("pull", "rows miss their limits", {"MC_SELFTEST_REPORT": "miss"}, 1,
+     ["negative control pull failed as it must", "collect: row misses target"], ["void", "DID NOT FAIL"]),
+    ("rx", "no row misses its limit", {}, 0, ["NEGATIVE CONTROL rx DID NOT FAIL"], ["failed as it must", "void"]),
+    ("nostat", "zero variance", {"MC_SELFTEST_REPORT": "flat"}, 1,
+     ["negative control nostat failed as it must", ZERO], ["void", "DID NOT FAIL"]),
+    ("nostat", "a spread", {}, 0, ["NEGATIVE CONTROL nostat DID NOT FAIL"], ["failed as it must", "void"]),
+    ("rx", "a report from another model deck", {"MC_SELFTEST_FOREIGN": FAILED_REQUEST}, 2,
+     ["negative control rx is void", "not the pinned model", "a refusal for another reason"], ["failed as it must"]),
+    ("rx", "a report the collector cannot read", {"MC_SELFTEST_REPORT": "broken"}, 2,
+     ["negative control rx is void", "Traceback", "a refusal for another reason"], ["failed as it must"]),
+)
 
 
 def live_sandbox(tmp, model):
@@ -734,20 +789,104 @@ def live_cases(tmp):
 
 
 def negative_cases(tmp):
-    """run.sh --negative rx against the collector statuses; returns the failures
-    [(label, found, expected)]."""
+    """run.sh --negative, rx, pull and nostat, against the collector statuses and then with the
+    production collect.py; returns the failures [(label, found, expected)]."""
     bad = []
-    for rc, status, says, silent in NEGATIVE:
-        proc = start(sandbox(tmp), ["--negative", "rx"], FIRST, MC_SELFTEST_COLLECT_RC=str(rc))
+    for kind, rc, status, says, silent in NEGATIVE:
+        proc = start(sandbox(tmp), ["--negative", kind], FIRST, MC_SELFTEST_COLLECT_RC=str(rc))
         found = judged(proc, status, [says], [silent])
         if found:
-            bad.append((f"negative control, collector status {rc}", found, f"exit {status}, say {says!r}"))
-    # the production collector with no model to hash: exit 2, which is not the control failing
+            bad.append((f"negative control {kind}, collector status {rc}", found, f"exit {status}, say {says!r}"))
+    # the production collector, which decides the status itself
+    model = tempfile.mkdtemp(prefix="mc-selftest-model:", dir=tmp)
+    write(os.path.join(model, "sm141064.ngspice"), MODEL_TEXT)
+    for kind, label, shape, status, says, silent in LIVE_NEGATIVE:
+        root, cmd = live_sandbox(tmp, model)
+        proc = start(root, ["--negative", kind], FIRST, **shape, **cmd)
+        found = judged(proc, status, says, silent)
+        if found:
+            bad.append((f"negative control {kind}: {label}", found, f"exit {status}, say {says}"))
+    # with no model to hash the production collector exits 2, which is not the control failing
     root, cmd = live_sandbox(tmp, "/mc-selftest-no-model")
     found = judged(start(root, ["--negative", "rx"], FIRST, **cmd), 2,
                    ["negative control rx is void", "cannot locate the pinned model"], ["failed as it must"])
     if found:
         bad.append(("negative control, pinned model not locatable", found, "exit 2, void, not counted"))
+    return bad
+
+
+#: a `klt yield` that refuses outright, for the refusal that names it
+YIELD_FAILS = "import sys\nsys.exit('klt yield double: refusing')\n"
+#: the known-bad variant's draw: every sample outside the yield double's limits
+MISS = [-3.0 - 0.01 * i for i in range(N)]
+
+
+def known_bad(tmp):
+    """A synthetic record of run.sh --negative rx's one request, xfer_5v_25C: the known-bad
+    variant alone, its netlist and request in requests/ and its draw of `hyst` in klt/, with the
+    pinned model stand-in; returns (record dir, model dir)."""
+    rec = tempfile.mkdtemp(prefix="mc negative:", dir=tmp)
+    model = os.path.join(rec, "model")
+    os.makedirs(model)
+    write(os.path.join(model, "sm141064.ngspice"), MODEL_TEXT)
+    put_request(rec, "requests", FAILED_REQUEST, STATISTICAL, BOTH)
+    put_report(os.path.join(rec, "klt", FAILED_REQUEST + ".json"), MISS, name="hyst")
+    return rec, model
+
+
+def negative_record_cases(tmp):
+    """Known-bad records through collect.main() with --negative, each spoiled its own way; returns
+    the failures [(label, found, expected)]. For rx only a row missing its limit is 3, and for
+    nostat only a problem is 1: every other refusal is 1, which run.sh voids for rx."""
+    yield_double = os.path.join(tmp, "negative-yield-double.py")
+    compile(YIELD, yield_double, "exec")  # a broken double must not pass for a collector fault
+    write(yield_double, YIELD)
+    yield_fails = os.path.join(tmp, "negative-yield-fails.py")
+    compile(YIELD_FAILS, yield_fails, "exec")
+    write(yield_fails, YIELD_FAILS)
+    bad = []
+
+    def draw(rec):
+        return os.path.join(rec, "klt", FAILED_REQUEST + ".json")
+
+    def case(label, kind, status, must, spoil=lambda rec: None, double=yield_double,
+             model_of=lambda rec, model: model, **env):
+        rec, model = known_bad(tmp)
+        spoil(rec)
+        for k, v in env.items():
+            os.environ[k] = v
+        try:
+            rc, text = run_collect(rec, model_of(rec, model), double, kind)
+        finally:
+            for k in env:
+                del os.environ[k]
+        found = [] if rc == status else [f"exit {rc}, expected {status}"]
+        found += [f"message lacks {m!r}" for m in must if m not in text]
+        if found:
+            bad.append((label, found, f"exit {status}, say {must}"))
+
+    def redraw(values, **what):
+        return lambda rec: put_report(draw(rec), values, name="hyst", **what)
+
+    def variant(rec):
+        put_report(os.path.join(rec, "negative", FAILED_REQUEST + ".json"), MISS, name="hyst")
+
+    case("rows miss their limits", "rx", 3, ["row misses target"])
+    case("no row misses its limit", "rx", 0, [], spoil=redraw(SPREAD))
+    case("request loads typical", "rx", 1, [NO_GLOBAL],
+         spoil=lambda rec: put_request(rec, "requests", FAILED_REQUEST, TYPICAL, BOTH))
+    case("report of too few samples", "rx", 1, ["samples, expected"], spoil=redraw(SPREAD[:-1]))
+    case("report with an errored corner", "rx", 1, ["errored"], spoil=redraw(MISS, status="error"))
+    case("report with a non-finite sample", "rx", 1, ["non-finite"], spoil=redraw(MISS[:-1] + [None]))
+    case("report with zero variance", "rx", 1, [ZERO], spoil=redraw(FLAT))
+    case("report from another model deck", "rx", 1, ["not the pinned model"], spoil=redraw(MISS, deck=OTHER_DECK))
+    case("klt yield fails", "rx", 1, ["klt yield failed"], double=yield_fails)
+    case("known-bad control not detected", "rx", 1, ["must be detected"], spoil=variant, MC_SELFTEST_VERDICT="not_detected")
+    case("yield-samples fails", "rx", 1, ["yield-samples failed"], spoil=variant, MC_SELFTEST_SAMPLES_FAIL="1")
+    case("pinned model not locatable", "rx", 2, ["cannot locate the pinned model"],
+         model_of=lambda rec, model: os.path.join(rec, "nowhere"))
+    case("nostat: zero variance", "nostat", 1, [ZERO, "collect: refused"], spoil=redraw(FLAT))
+    case("nostat: a spread", "nostat", 0, [], spoil=redraw(SPREAD))
     return bad
 
 
@@ -793,9 +932,20 @@ def main():
         for label, found, must in negative:
             print(f"FAIL [negative: {label}]: expected {must}: " + "; ".join(found))
         if not negative:
-            print("ok [negative]: 4 runs of run.sh --negative rx: collector status 1 fails as it must, 0 did not "
-                  "fail, and 2 (no pinned model, with the double and with collect.py) voids the control, exit 2")
+            print(f"ok [negative]: {len(NEGATIVE) + len(LIVE_NEGATIVE) + 1} runs of run.sh --negative: for rx and pull only "
+                  "collector status 3 (a row misses its limit) fails as it must and for nostat only 1 (refused), 0 did "
+                  "not fail, and every other status voids the control, exit 2 -- with the double, and with collect.py: "
+                  "rows that miss their limits are counted, rows that do not are not, a foreign deck, an unreadable "
+                  "report and no model void it, and nostat's zero variance is counted")
         failures += len(negative)
+        negative_records = negative_record_cases(tmp)
+        for label, found, must in negative_records:
+            print(f"FAIL [negative record: {label}]: expected {must}: " + "; ".join(found))
+        if not negative_records:
+            print("ok [negative record]: 14 known-bad records through collect.main(): for rx a row missing its limit "
+                  "is exit 3, no row missing is 0, and a bad request, a bad report, a foreign deck, a yield failure, "
+                  "an undetected control and no model are refused; for nostat zero variance is the refusal")
+        failures += len(negative_records)
     for case, proc, found in bad:
         print(f"FAIL [{describe(case)}]: " + "; ".join(found))
         print(f"---- output ----\n{proc.stdout}{proc.stderr}", end="")
@@ -815,9 +965,9 @@ def main():
         if resumed:
             print(f"selftest: {len(resumed)} mc resume case(s) fail")
         if failures:
-            print(f"selftest: {failures} mc guard, record, live or negative cases fail")
+            print(f"selftest: {failures} mc guard, record, live, negative or negative-record cases fail")
         return 1
-    print("selftest: all mc campaign-verdict, resume, guard, record, live and negative cases pass")
+    print("selftest: all mc campaign-verdict, resume, guard, record, live, negative and negative-record cases pass")
     return 0
 
 
