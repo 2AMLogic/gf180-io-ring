@@ -24,16 +24,25 @@ written into the repository:
      survives and CRLF line endings are kept;
   7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten.
 
+Then run.sh --resume against a fake klt client in a scratch tree (a fake PDK store and fake
+ngspice, date and klt on PATH; still no simulation): a cold start whose every launch is refused
+exits 1 and keeps each refusal; a resume re-submits only the requests without a complete report
+and archives each one's earlier attempt under superseded/; a report that ran to the end on both
+legs is complete whether it reads pass or fail, while an errored row, a leg without a fleet job,
+another PDK variant or no row is re-run; a complete record is left byte-identical with no call.
+
 Cases 2-4 drive the production generator unmodified out of a symlink farm
 whose gpio-corners/gen_requests.py is a test double: it runs the real corner
 generator, then adds or breaks one deck. The production selection and rewrite
 path is what executes.
 """
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
@@ -211,6 +220,243 @@ def case_bytes(tmp):
 TMP = None
 
 
+#: a fake `klt`: `pex ... <request>` answers with a canned report keyed by the request's stem and logs
+#: the call. A `refuse` file beside it fails every launch with a `batch_no_capacity` envelope; a
+#: `wrong-pdk` file writes the reports under another PDK variant. Every `*3v3` report reads `fail`.
+#: With `--device-only-leg` every row also carries its third-leg values, unless a `third-refuse` file
+#: makes that leg fail the way klt reports it: `device_only_status` `error`, no value, exit 0.
+FAKE_KLT = r'''echo "pex $*" >> calls
+if [ -f refuse ]; then
+  echo '{"schema_version":1,"error":{"command":"pex","message":"batch_no_capacity"},"code":"batch_no_capacity"}'
+  echo "the capacity refusal of $(basename "${!#}")" >&2
+  exit 1
+fi
+STEM="$(basename "${!#}" .json)"
+STATUS=pass; case "$STEM" in *3v3) STATUS=fail ;; esac
+PDK=gf180mcuD; [ ! -f wrong-pdk ] || PDK=gf180mcuA
+THIRD=""
+case "$*" in *--device-only-leg*)
+  if [ -f third-refuse ]; then
+    THIRD=', "device_only_value": null, "device_only_status": "error"'
+    echo "the third leg of $STEM never ran" >&2
+  else
+    THIRD=', "device_only_value": 1.05, "representation_delta_pct": 5.0, "parasitic_delta_pct": 4.7619,
+            "device_only_status": "pass"'
+  fi ;;
+esac
+cat <<REPORT
+{"schema_version": 2, "status": "$STATUS",
+ "delta": [{"spec_row": "x", "testbench": "$STEM", "measurement": "x", "corner_id": "typical/novdd/25C",
+            "schematic_value": 1.0, "extracted_value": 1.1, "delta_pct": 10.0, "status": "$STATUS",
+            "schematic_status": "pass", "extracted_status": "$STATUS"$THIRD}],
+ "passed": 1, "failed": 0, "errored": 0, "unfinished": [], "backend_failure": null,
+ "pin_count_mismatch": null, "pin_order_mismatch": null, "flat_dut_mismatch": null,
+ "body_bias": {"status": "biased", "unbiased_device_count": 0, "unbiased_nets": []},
+ "provenance": {"pdk": {"name": "$PDK"}},
+ "testbenches": [{"sides": {"schematic": {"environment": {"remote": {"job_id": "job-s"}}},
+                            "extracted": {"environment": {"remote": {"job_id": "job-e"}}}}}]}
+REPORT
+'''
+
+
+def tree(record):
+    """Every file of a record with its bytes, keyed by path relative to the record."""
+    out = {}
+    for d, _, files in os.walk(record):
+        for f in files:
+            out[os.path.relpath(os.path.join(d, f), record)] = open(os.path.join(d, f), "rb").read()
+    return out
+
+
+def check_resume(tmp):
+    """run.sh --resume against the fake client: no fleet, no simulation.
+
+    A cold start whose every launch is refused exits 1 and keeps its record, each refusal in its
+    own stderr. A resume re-submits only the requests without a complete report and moves each
+    one's earlier report and stderr under superseded/. A report that ran to the end on both legs
+    is complete whether it reads pass or fail (a fail against the limits is a result); a report
+    with an errored row, without a fleet job on either leg, under another PDK variant, or with no
+    row at all is not. A record whose reports are all complete is left byte-identical, with no
+    call to the client.
+    """
+    root = tempfile.mkdtemp(prefix="pex-selftest-resume-", dir=tmp)
+    sim, bench = os.path.join(root, "sim"), os.path.join(root, "sim", "gpio-pex")
+    os.makedirs(bench)
+    for name in ("run.sh", "gen_requests.py"):
+        os.symlink(os.path.join(HERE, name), os.path.join(bench, name))
+    os.makedirs(os.path.join(sim, "gpio-corners"))
+    os.symlink(os.path.join(SIM, "gpio-corners", "gen_requests.py"),
+               os.path.join(sim, "gpio-corners", "gen_requests.py"))
+    for name in ("check_env.sh", "pdk.json", "gpio_common.py"):
+        os.symlink(os.path.join(SIM, name), os.path.join(sim, name))
+    with open(os.path.join(sim, "toolchain.json"), "w") as f:
+        json.dump({"open_pdks": "test", "ngspice_min_major": 42, "python_min": "3.9"}, f)
+    for name in ("design", "spec"):
+        os.symlink(os.path.join(REPO, name), os.path.join(root, name))
+    os.makedirs(os.path.join(root, "layout"))
+    with open(os.path.join(root, "layout", "gf180_io_ring.gds"), "w") as f:
+        f.write("not a stream; the fake client never opens it\n")
+    lib = os.path.join(root, "pdk", "volare", "gf180mcu", "versions", "test", "gf180mcuD", "libs.tech", "ngspice")
+    os.makedirs(lib)
+    for name in ("sm141064.ngspice", "design.ngspice"):
+        with open(os.path.join(lib, name), "w") as f:
+            f.write(".param fixture=0\n")
+    scripts = (("ngspice", "echo ngspice-42\n"), ("date", 'echo "${STAMP:-20000101T000000Z}"\n'),
+               ("klt", FAKE_KLT))
+    for name, body in scripts:
+        path = os.path.join(root, name)
+        with open(path, "w") as f:
+            f.write("#!/usr/bin/env bash\n" + body)
+        os.chmod(path, 0o755)
+    # check_env.sh reads the fake store through PDK_ROOT, relative to the scratch root it runs in
+    env = dict(os.environ, PATH=f"{root}{os.pathsep}{os.environ['PATH']}", KLT_CLIENT="klt",
+               TMPDIR=str(root), PDK_ROOT="pdk")
+    records, calls = os.path.join(bench, "records"), os.path.join(root, "calls")
+
+    def run(*args, status=0, stamp="20000101T000000Z"):
+        proc = subprocess.run([os.path.join(bench, "run.sh"), *args], cwd=root, check=False, text=True,
+                              capture_output=True, env=dict(env, STAMP=stamp))
+        if proc.returncode != status:
+            fail("resume", f"run.sh {' '.join(args)}: rc={proc.returncode}, expected {status}\n"
+                 f"{proc.stdout}{proc.stderr}")
+            return None
+        return proc.stdout + proc.stderr
+
+    def called():
+        """The request file of every client call since the log was last cleared."""
+        return [os.path.basename(line.split()[-1]) for line in open(calls).read().splitlines()] \
+            if os.path.exists(calls) else []
+
+    def clear_calls():
+        if os.path.exists(calls):
+            os.remove(calls)
+
+    def refuse(name, text):
+        with open(os.path.join(root, name), "w") as f:
+            f.write(text)
+
+    def unrefuse(name):
+        os.remove(os.path.join(root, name))
+
+    for args in (("--resume", "no-such-record"), ("--resume", "."), ("--bogus",), ("--probe", "extra")):
+        if run(*args, status=2) is None:
+            return False
+    if os.path.exists(records) or called():
+        return fail("resume", "a usage error wrote a record or called the client")
+
+    refuse("refuse", "on\n")
+    if run(status=1) is None:
+        return False
+    record = os.path.join(records, "20000101T000000Z")
+    stems = open(os.path.join(record, "requests.list")).read().split()
+    if len(stems) != 19 or sorted(called()) != sorted(s + ".json" for s in stems):
+        return fail("resume", f"a refused cold start called the client for {len(called())} of {len(stems)} requests")
+    for s in stems:
+        if b"batch_no_capacity" not in open(os.path.join(record, "pex", s + ".json"), "rb").read():
+            return fail("resume", f"{s}: a refused launch left no error envelope")
+    print("ok [resume-refused]: 19 refused launches exit 1; the record keeps every refusal")
+
+    unrefuse("refuse")
+    n = len(called())
+    if run("--resume", record) is None:
+        return False
+    archived = sorted(d.split(".")[0] for d in os.listdir(os.path.join(record, "superseded")))
+    if len(called()) - n != 19 or archived != sorted(stems):
+        return fail("resume", f"the resume made {len(called()) - n} call(s) and archived {len(archived)} request(s)")
+    for d in os.listdir(os.path.join(record, "superseded")):
+        stderr = open(os.path.join(record, "superseded", d, d.split(".")[0] + ".stderr")).read()
+        if "capacity refusal" not in stderr or "batch_no_capacity" not in open(
+                os.path.join(record, "superseded", d, d.split(".")[0] + ".json")).read():
+            return fail("resume", f"superseded/{d} does not hold the earlier refusal")
+    snapshot = tree(record)
+    clear_calls()
+    out = run("--resume", record, stamp="20000202T000000Z")
+    if out is None or called():
+        return fail("resume", "a complete record was re-submitted")
+    if out.count("report complete; kept") != 19 or tree(record) != snapshot:
+        return fail("resume", "a complete record was not left as it is")
+    print("ok [resume-complete]: 19 re-submitted with their refusals archived, then all 19 kept, no call")
+
+    first = stems[0]
+    path = os.path.join(record, "pex", first + ".json")
+    good = open(path).read()
+    broken = {"errored row": ("errored-row", {"errored": 1}),
+              "leg without a fleet job": ("no-job", {"testbenches": [{"sides": {
+                  "schematic": {"environment": {"remote": {}}}, "extracted": {"environment": {"remote": {"job_id": "j"}}}}}]}),
+              "another PDK variant": ("pdk", {"provenance": {"pdk": {"name": "gf180mcuA"}}}),
+              "no delta row": ("no-rows", {"delta": []})}
+    for label, (tag, patch) in broken.items():
+        rep = json.loads(good)
+        rep.update(patch)
+        if tag == "errored-row":
+            rep["delta"][0]["status"] = "error"
+        with open(path, "w") as f:
+            json.dump(rep, f)
+        clear_calls()
+        out = run("--resume", record)
+        if out is None or called() != [first + ".json"]:
+            return fail("resume", f"{label}: the client was called for {called()}, expected only {first}")
+        if json.load(open(path)) != json.loads(good):
+            return fail("resume", f"{label}: the re-run did not replace the report")
+    print("ok [resume-incomplete]: an errored row, a leg without a fleet job, another PDK variant or no row is re-run")
+
+    unrefuse("wrong-pdk") if os.path.exists(os.path.join(root, "wrong-pdk")) else None
+    refuse("wrong-pdk", "on\n")
+    if run(status=1, stamp="20000303T000000Z") is None:
+        return False
+    unrefuse("wrong-pdk")
+    other = os.path.join(records, "20000303T000000Z")
+    clear_calls()
+    if run("--resume", other) is None or sorted(called()) != sorted(s + ".json" for s in stems):
+        return fail("resume", "a record written under another PDK variant was kept by a resume")
+    print("ok [resume-pdk]: a cold start under another PDK variant exits 1 and is re-submitted by a resume")
+
+    # the device-only control: the selected requests, with klt's third leg; the modes do not mix
+    for args in (("--resume", record, "--only", stems[0]), ("--probe", "--device-only-leg"),
+                 ("--device-only-leg", "--only", "not.a.stem"), ("--only", "no_such_request"),
+                 ("--only", stems[0], "--only", stems[0]), ("--resume", record, "extra")):
+        if run(*args, status=2) is None:
+            return False
+    clear_calls()
+    control = os.path.join(records, "20000404T000000Z")
+    picks = [stems[0], stems[5]]
+    if run("--device-only-leg", "--only", picks[0], "--only", picks[1], stamp="20000404T000000Z") is None:
+        return False
+    lines = open(calls).read().splitlines()
+    if sorted(called()) != sorted(p + ".json" for p in picks) or not all("--device-only-leg" in l for l in lines):
+        return fail("resume", f"the control called the client for {called()} without the third leg")
+    kept = sorted(f for f in os.listdir(os.path.join(control, "requests")) if f.endswith(".json"))
+    listed = sorted(open(os.path.join(control, "requests.list")).read().split())
+    if kept != sorted(p + ".json" for p in picks) or listed != sorted(picks) \
+            or not os.path.exists(os.path.join(control, "requests", "gpio.spice")):
+        return fail("resume", f"--only kept {kept}, listed {listed}, expected {picks} and the design includes")
+    # a resume finishes the record as it was started: the third leg is read back from pex.flags
+    if open(os.path.join(control, "pex.flags")).read().split() != ["--device-only-leg"] \
+            or open(os.path.join(record, "pex.flags")).read().split() != []:
+        return fail("resume", "pex.flags does not record the flags of the cold start")
+    # klt reports a third leg that never ran as `device_only_status` error with no value, and nothing
+    # else: the run exits 1, that report is not complete, and a resume re-submits it with the third leg
+    refuse("third-refuse", "on\n")
+    out = run("--device-only-leg", "--only", picks[1], stamp="20000505T000000Z", status=1)
+    unrefuse("third-refuse")
+    if out is None or "device-only leg produced no value" not in out:
+        return fail("resume", f"a cold start whose third leg did not run did not say so: {out}")
+    broken = os.path.join(records, "20000505T000000Z")
+    clear_calls()
+    if run("--resume", broken) is None or called() != [picks[1] + ".json"] \
+            or not all("--device-only-leg" in l for l in open(calls).read().splitlines()):
+        return fail("resume", f"a control whose third leg did not run was not re-submitted with it: {called()}")
+    if json.load(open(os.path.join(broken, "pex", picks[1] + ".json")))["delta"][0]["device_only_value"] != 1.05:
+        return fail("resume", "the re-submitted control report still lacks its third-leg value")
+    clear_calls()
+    out = run("--resume", record)
+    if out is None or called() or any("--device-only-leg" in l for l in out.splitlines()):
+        return fail("resume", "a resumed grid record grew a third leg")
+    print("ok [control]: --device-only-leg --only STEM --only STEM runs the selected requests with the third leg; "
+          "a resume keeps it; modes do not mix")
+    return True
+
+
 def main():
     global TMP
     with tempfile.TemporaryDirectory() as tmp:
@@ -259,7 +505,10 @@ def main():
         if not case_refused("short-xdut", proc, "nodes, expected 11"):
             return 1
 
-    print("selftest: all pex generator cases pass")
+        if not check_resume(Path(tmp)):
+            return 1
+
+    print("selftest: all pex generator and resume cases pass")
     return 0
 
 
