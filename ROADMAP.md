@@ -66,7 +66,8 @@ automated role; the single thread that moves the tier is the one below.
 
 1. **Single-corner batch proof of the extracted GPIO leg (#61).** The local control
    passed all nine `vol_5v` rows with klt 0.10.0 (#61, comment of 2026-12-15), and the
-   batch dry run validated. The live submit did not happen, so there is no fleet receipt.
+   batch dry run validated. Two live launches on 2026-12-23 were refused for capacity, so
+   there is no fleet receipt.
    Done when a `vol_5v` request returns a numeric extracted-leg result from the deployed
    batch runner, recorded under `sim/gpio-pex/records/`. See Blocked and waiting.
 
@@ -86,7 +87,7 @@ In dependency order, each unblocked by the one before it:
 ## Later
 
 - **One klt pin.** The pins differ by bench: signoff CI 0.9.2, `sim/gpio-corners` 0.10.0,
-  `sim/gpio-pex` 0.9.0 by default, `sim/mc` and the item 3, 4 and 11 evidence scripts
+  `sim/gpio-pex` 0.10.0 by default, `sim/mc` and the item 3, 4 and 11 evidence scripts
   0.8.0. Question first: does regenerating items 3, 4 and 11 under a newer klt change any
   verdict or hash?
 - **Rows inherited from the origin.** `spec/io-ring.md` marks the cell set, GPIO function
@@ -102,18 +103,13 @@ In dependency order, each unblocked by the one before it:
 
 ## Blocked and waiting
 
-- **#61, on a host that can submit to the batch fleet.** Its park record (2026-12-15)
-  says the proof needs a host runtime with the batch-submit capability and names
-  2AMLogic/2am#9353. The reproduction command is on the issue. Whether the deployed
-  runner image carries the diode `area=`/`pj=` fix is what that proof would show.
+- **#61, on batch fleet capacity.** Crew hosts can submit. On 2026-12-23 two launches of
+  `sim/gpio-pex/run.sh --probe-batch` were refused with `batch_no_capacity`, because stale
+  admission holds take 192 of the fleet's 224 vCPU (2AMLogic/2am#10100). Releasing them is
+  an operator step (2AMLogic/2am#10101).
 - **#20 (item 7), on #61.**
 - **#21 (item 8), on #20.**
 - **#66** is an automated hold digest, not work.
-
-Two in-repo texts lag #61 and should not be read as the current blocker: the README's
-item-7 paragraph still describes a planned 0.10.0 runner, and `sim/gpio-pex/run.sh`
-still defaults `KLT_CLIENT` to 0.9.0, which cannot produce an extracted leg
-(`sim/gpio-pex/README.md`).
 
 ## Not planned
 
@@ -128,7 +124,7 @@ still defaults `KLT_CLIENT` to 0.9.0, which cannot produce an extracted leg
 1. The README's maturity ladder ends at "shuttle seat → measured silicon", and its current
    position reads "no shuttle seat, no silicon". Once T1 closes, is a shuttle seat an
    intended next step for this block, or does the block stop at T1?
-2. Every open item waits on the #61 batch proof. Until a host can run it, should new work
+2. Every open item waits on the #61 batch proof. Until the fleet can run it, should new work
    be proposed on the gaps the repository states but does not track (a simulation of the
    cross-domain path, a powered deck for core `VDD`/`VSS` clamp release), or should the
    block hold until item 7 lands?

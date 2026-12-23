@@ -67,8 +67,9 @@ def vdd_core_nominal():
 
 
 def process_axis():
-    """gf180mcu has no all-device corner section: each corner is a bundle. The 5/6 V
-    devices load their typical section in every one of them (spec 'PVT corners', DR-0002)."""
+    """gf180mcu has no all-device corner section: each corner is a bundle. The MOS section of
+    each sets its own 3.3 V and 5/6 V FET parameters (spec 'PVT corners', DR-0002 Amendment 1);
+    fs and sf take typical passives."""
     axis = []
     for name, passive in (("typical", "typical"), ("ff", "ff"), ("ss", "ss"),
                           ("fs", "typical"), ("sf", "typical")):

@@ -53,8 +53,9 @@ binding `DVDD` extreme and the Monte Carlo campaign at nominal `DVDD`. The repor
 renders the Monte Carlo limit inline for those rows. Neither is relaxed and neither is
 reconciled — reconciling them would be a spec change and belongs in a decision record.
 
-**Monte Carlo is never corner coverage.** Every cited yield campaign samples the
-`typical` process section only, and the temperatures cited differ per row (three for
+**Monte Carlo is never corner coverage.** Every cited yield campaign samples device
+mismatch in the `typical` process section only, with no global (die-to-die) spread
+([`sim/mc/README.md`](../mc/README.md)), and the temperatures cited differ per row (three for
 the output-level and transfer rows, 25 C alone for the pull devices). A Monte Carlo
 figure therefore cannot stand in for a missing corner verdict, and the report says so
 in each cell and in its methodology section.

@@ -24,12 +24,10 @@ Open items:
 
 - **Item 7, post-layout verification: `no_evidence`.** A local probe produced numeric GPIO
   deltas at one corner. The PEX generator produces all 19 GPIO grid requests and excludes
-  the supply-pad decks. The fleet configuration pins klt 0.9.2. The fleet plans to deploy
-  a 0.10.0 runner once that release is tagged and published to PyPI
-  ([fleet decision](https://github.com/2AMLogic/2am/issues/7873#issuecomment-7175639517)).
-  The #61 probe must override the 0.9.0 client default with a 0.10.x client to match the
-  planned runner's major and minor version and use the diode `area=`/`pj=` fix on both sides.
-  The full grid (#20) needs a numeric extracted GPIO result from that probe on the deployed runner.
+  the supply-pad decks. The deployed fleet runner is klt 0.10.0, and `sim/gpio-pex/run.sh`
+  defaults to a matching client, which carries the diode `area=`/`pj=` fix.
+  The full grid (#20) needs a numeric extracted GPIO result from the deployed runner (#61,
+  `sim/gpio-pex/run.sh --probe-batch`).
 - **Item 8, characterization report: `no_evidence`.** Tracked in #21.
 
 The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:
@@ -100,7 +98,7 @@ column (the spec is authoritative):
 | Pad capacitance | ≤ 3 pF added by the pad, input mode |
 | Geometry | 75 µm pitch, 350 µm depth, 355 × 355 µm corner |
 | ESD network | pad diodes to `DVDD`/`DVSS` plus a rail clamp; HBM 2 kV is a design target only |
-| PVT | 5 process × −40/25/125 °C × `DVDD` ±10 %; 5/6 V devices have no process skew in the open models |
+| PVT | 5 process × −40/25/125 °C × `DVDD` ±10 %, including modeled 5/6 V FET process skew |
 
 ESD robustness is a silicon property. Pre-silicon, this repo can show that
 the clamp network turns on and carries the intended current in simulation
@@ -130,6 +128,7 @@ sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `kl
 sim/mc/run.sh --dry-run               # generate, `klt sim --dry-run`, check seed determinism
 sim/gpio-pex/run.sh                   # item 7 bench: 19 requests, each `klt pex --backend batch`
 sim/gpio-pex/run.sh --probe           # one corner of one deck, local, for debugging
+sim/gpio-pex/run.sh --probe-batch     # the same corner on the batch fleet, kept as a record
 layout/regen.sh                       # regenerate the ring GDS twice, assert equal bytes, rewrite the item-2 envelope
 layout/regen.sh --check               # regenerate and compare to the committed stream
 uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \
