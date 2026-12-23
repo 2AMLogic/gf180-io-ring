@@ -81,9 +81,11 @@ tie covers rests on the spec, not on a marker layer alone:
    block this item. No antenna claim is made. The ungraded ratios (metal area to gate
    area, summed up to Metal5) rose with the wide rail metal of issue #253, on the gates tied
    to the two ground rails: the largest went from 331 to 2343 on `DVSS` and from 263 to
-   1405 on `VSS`. The wide metal of the pad clamps (issue #256) raises them again: the
-   largest is now 2490 on `DVSS`, 1405 on `VSS` and 882 on each `PAD` net, whose landing
-   now carries Metal3 and Metal4 under all of it (287 before). On any other net it is 71.
+   1405 on `VSS`. With the core clamp's channel at 0.6 um it is 2343 on `DVSS` and 1378 on
+   `VSS`, because the shorter clamp rows carry less `VSS` metal. The wide metal of the pad clamps
+   (issue #256) raises them again: the largest is now 2490 on `DVSS`, 1378 on `VSS` and
+   882 on each `PAD` net, whose landing now carries Metal3 and Metal4 under all of it (287
+   before). On any other net it is 71.
 4. **Not a current or voltage claim:** no IR-drop, EM or rail-width verdict.
 5. **Item 4 prerequisite:** the LVS half uses `power_connectivity.status`
    `unchecked` (SPICE reference), which is sufficient for the analog column.

@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/core_pad.sch",
         "passed": true,
-        "content_hash": "sha256:d126cb4f95d400727ab1b16cc12af299f2084e7c41c914adfdb246144d86cd75"
+        "content_hash": "sha256:748073670195f9980cd439cf5a1844a36b45150f74c39a2f46e0d31f1c52c56d"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "derived",
         "path": "design/core_pad.spice",
         "passed": true,
-        "content_hash": "sha256:a611e7abab90ed19ec477a172e6a0f6d74ff2a4386f8e185a786666f30560ed9"
+        "content_hash": "sha256:29db895e67bd53273ac30718bdaea322839bf4c4e47ee5cd30bf76ad072d6cd2"
       },
       {
         "check": "present",
@@ -157,7 +157,7 @@
         "role": "derived",
         "path": "design/io_ring.spice",
         "passed": true,
-        "content_hash": "sha256:72c6b94c1cf4219587e726c218095f7b370b0e256b0ff8a1b9f8033c8db76120"
+        "content_hash": "sha256:9b7c75dadb0a2d5fe9fb09bf90978b5972b124121ef5a2fb08700453776d9fe4"
       },
       {
         "check": "command",
@@ -327,14 +327,14 @@
             "path": "design/core_pad.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:d126cb4f95d400727ab1b16cc12af299f2084e7c41c914adfdb246144d86cd75"
+          "content_hash": "sha256:748073670195f9980cd439cf5a1844a36b45150f74c39a2f46e0d31f1c52c56d"
         },
         {
           "path": {
             "path": "design/core_pad.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:a611e7abab90ed19ec477a172e6a0f6d74ff2a4386f8e185a786666f30560ed9"
+          "content_hash": "sha256:29db895e67bd53273ac30718bdaea322839bf4c4e47ee5cd30bf76ad072d6cd2"
         },
         {
           "path": {
@@ -460,7 +460,7 @@
             "path": "design/io_ring.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:72c6b94c1cf4219587e726c218095f7b370b0e256b0ff8a1b9f8033c8db76120"
+          "content_hash": "sha256:9b7c75dadb0a2d5fe9fb09bf90978b5972b124121ef5a2fb08700453776d9fe4"
         },
         {
           "path": {
@@ -477,7 +477,7 @@
           "content_hash": "sha256:85b4bc171162225388d3690d09d48218b37a94d0f7a24d21be48e957f63c664a"
         }
       ],
-      "content_hash": "sha256:1c7d526bdb381e4dcaa5b9d04f14734702ad8c0e297106ae9ecf8785f763b52c"
+      "content_hash": "sha256:ad69bac66618d83e55a17d4398d87b1bc6d2c1c09d340e5f50a64eb7b105f726"
     }
   }
 }

@@ -8,7 +8,7 @@ the coverage quoted below).
 ## Reports
 
 One `klt drc --format json` envelope per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:7715a2c32fafc800bdde41106e4f2ab579d3961379be3e78b8aebf82d747744a`, equal to
+(`input.content_hash` `sha256:28484a31ea81d7cc9d1e64dc6bb8411dcd2f191feda883b82b87a9a7a816ede2`, equal to
 `manifests/evidence/item2.json`). Each was produced with
 `uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt drc layout/gf180_io_ring.gds --deck gf180mcu --top <cell> --format json`
 (no `--waivers`, `--rules` subset or `--allow-deck-errors`) and passes

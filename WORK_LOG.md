@@ -9,6 +9,27 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-23
+
+- **Issue #265** (closed): Core rail clamp misses its 4.0 V budget at one corner with the drawn metal included
+- **PR #272**: fix: shorten the core rail clamp to 0.6 um and re-record its peaks
+- **Issue #268** (closed): rail_resistance.py hardcodes the clamp geometry it probes: an nf change drifts silently
+- **PR #269**: fix(layout): read the probed clamp sizes from the netlists
+- **Issue #61** (closed): gpio-pex: record a numeric vol_5v extracted leg from the batch runner (follow-on from PR #60)
+- **PR #270**: test: record the vol_5v extracted leg from the batch fleet
+- **Issue #253** (closed): Pad cells carry each supply rail through 0.4 µm metal, 16 to 44 Ω per cell
+- **PR #266**: fix: carry pad-cell rails and clamp current on wide metal
+- **Issue #258** (closed): Remove the unused --probe mode from the Monte Carlo request generator
+- **PR #263**: refactor(mc): drop the unused --probe mode from the request generator
+- **PR #254**: fix: correct thick-oxide process corner coverage
+- **PR #260**: fix: run the pex probe on the batch fleet with a klt 0.10.0 client
+- **Issue #255** (closed): layout/README.md still describes the DVDD/DVSS clamp as 60 fingers in two rows
+- **PR #257**: docs: correct the DVDD/DVSS clamp finger count
+- **Issue #244** (closed): Decide six-pad support: analog GPIO, one supply pad, no corners (spec only)
+- **PR #248**: docs(spec): propose a six-pad 3.3 V interface
+- **Issue #249** (closed): Draw the three supply pads with one function in the layout generator
+- **PR #252**: refactor: draw the three supply pads with one clamp-pad function
+
 ### 2026-12-22
 
 - **PR #241**: chore(loom): resync installed Loom to v0.20.165
@@ -247,11 +268,4 @@ triage role. Newest first.
 - **PR #26**: feat(signoff): attest T1 item 9 testbench inventory and gate it in CI
 - **Issue #14** (closed): T1 item 1 (design sources): xschem schematics and derived netlists for the GPIO, supply and corner cells and the demonstration ring
 - **PR #27**: feat(design): xschem sources and derived netlists for the I/O cells and ring
-
-### 2026-10-23
-
-- **Issue #10** (closed): sim: characterize the foundry gf180mcu_fd_io__bi_t against the ratified GPIO electrical targets across the PVT set (comparison anchor)
-- **PR #13**: feat(sim): foundry bi_t PVT characterization bench against the GPIO targets
-- **Issue #11** (closed): sim: pad-clamp diode I-V, leakage and capacitance vs area across PVT to size the ESD pad clamps (HBM design target only)
-- **PR #12**: feat(sim): pad-clamp diode I-V, leakage and capacitance bench with area derivation
 
