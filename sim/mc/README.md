@@ -3,9 +3,9 @@
 `klt yield` evidence for the statistical rows of `spec/io-ring.md` §"GPIO electrical targets":
 input thresholds (VIL/VIH), hysteresis, pull-up / pull-down, and VOL / VOH, at 5 V and 3.3 V
 `DVDD`. The cell is the block's own `design/gpio.spice`, **not** the foundry `bi_t` (that is
-`sim/gpio-bi_t/`, comparison only). Pre-silicon simulation: **no ESD claim**, and the 5/6 V
-corner sections carry no process skew (DR-0002 §3), so the spread below comes only from the
-library's own statistical hooks, never from invented numbers.
+`sim/gpio-bi_t/`, comparison only). Pre-silicon simulation: **no ESD claim**. The spread
+below is **device mismatch at the typical process corner only**. Global (die-to-die) spread is
+not evaluated at any corner (DR-0002 Amendment 1).
 
 ## Model finding (pinned open_pdks `c6d73a3`, variant `gf180mcuD`)
 
@@ -14,24 +14,28 @@ Recorded with the commands that produced it; `$F` is `sm141064.ngspice` from `si
 | Question | Answer | Command |
 |---|---|---|
 | Defaults off? | `design.ngspice` sets `sw_stat_global = 0`, `sw_stat_mismatch = 0`, `mc_skew = 3`. Every sample is identical unless the netlist turns them on. | `grep -n "sw_stat_global\|sw_stat_mismatch\|mc_skew" $PDK_MODELDIR/design.ngspice` |
-| Global hooks reach the 06v0 FETs? | Yes: 17 `nfet_06v0`/`pfet_06v0` parameter lines carry `*sw_stat_global*mc_skew` (e.g. `nfet_06v0_vth0='(8e-3*mc_sig_vth+28e-3*mc_sig_vthN)*sw_stat_global*mc_skew'`). | `grep -E "(nfet\|pfet)_06v0" $F \| grep -c sw_stat_global` |
+| Global hooks reach the 06v0 FETs? | **Not in this campaign.** 17 `nfet_06v0`/`pfet_06v0` parameter lines carry `*sw_stat_global*mc_skew` (e.g. `nfet_06v0_vth0='(8e-3*mc_sig_vth+28e-3*mc_sig_vthN)*sw_stat_global*mc_skew'`), and all 17 are inside `.LIB statistical` (lines 566 to 710). So are all 16 for the 3.3 V FETs. The requests load `typical`, which uses fixed values instead, so `sw_stat_global=1` has no effect. | `sed -n '/^\.LIB statistical/,/^\.ENDL/p' $F \| grep -E "(nfet\|pfet)_06v0" \| grep -c sw_stat_global` |
 | Mismatch reaches the 06v0 FETs? | Yes: the `nfet_06v0` and `pfet_06v0` subcircuits instantiate `m0 ... delvto='mis_vth*sw_stat_mismatch' mulu0='1-mis_k*sw_stat_mismatch'`, with `mis_vth = agauss(0, var_vth, 1)` (Pelgrom `par_vth/sqrt(area)`). `nfet_06v0` has `par_k = 0` (V<sub>th</sub> mismatch only); `pfet_06v0` has both. | `grep -n "^.subckt \(n\|p\)fet_06v0 " -A32 $F` |
 | Pull devices? | The pull-up/pull-down are `pfet_06v0`/`nfet_06v0` channels (`XMP_pu`, `XMN_pd`), **not** poly resistors, so they see the MOS hooks above. The cell has no resistor, so the known gf180mcu resistor-mismatch gap (`mis_r` ships disabled) does not touch these rows. | `grep -n "XMP_pu\|XMN_pd" design/gpio.spice` |
 
 `klt sim` reports `family_mismatch` for the cell as `other`/`active: null` (it classifies the
 hierarchy, not the underlying devices); that is the tool's "not independently verified", not
-a finding about the devices. The campaign proves the hooks are live empirically instead:
+a finding about the devices. The campaign shows empirically that the mismatch hooks are live:
 `collect.py` refuses any sample set with zero spread, and `run.sh --negative nostat` shows the
-guard firing when the switches are left at their default 0.
+guard firing when the switches are left at their default 0. That control sets both switches to 0,
+so it cannot show which one produced the spread.
 
 ## Campaign (reduced, by design)
 
 A full 5 × 3 × 3 corner × MC grid is not run. Each request is one corner with `monte_carlo`
 `n = 300`, `seed = 20261027`, `vary = both`:
 
-- **Process**: typical only. The 5/6 V devices load their typical section in every corner
-  (spec §PVT corners, DR-0002 §3), so ff/ss/fs/sf would repeat typical for the devices under
-  test; the diode/resistor/MOS-cap sections are typical too.
+- **Process**: typical only for MOS, diode, resistor and MOS-cap sections. The 5/6 V
+  FET parameters vary across `ff`, `ss`, `fs` and `sf` (DR-0002 Amendment 1).
+  The campaign did not sample those corners.
+- **Variation**: device mismatch only. The requests ask for `vary = both` and set both `sw_stat_*`
+  switches to 1, but no request loads `.LIB statistical`, so nothing varies die to die.
+  [#261](https://github.com/2AMLogic/gf180-io-ring/issues/261) tracks the missing campaign.
 - **Temperature**: −40 / 25 / 125 °C for thresholds, hysteresis, VOL, VOH. Pull rows are
   "at nominal" in the spec, so 25 °C only.
 - **Supply**: nominal `DVDD` (5.0 V and 3.3 V), core `VDD` = 3.3 V. The supply-corner spread is
@@ -110,7 +114,7 @@ netlist. `klt sim` client 0.8.0 on the batch fleet, `klt yield` over every repor
   `L = 8 µm`, driver `W = 40 µm`), where the pull-up (183 kΩ at 5 V, 307 kΩ at 3.3 V) and the
   5 V/125 °C VOH row missed their limits. The cell was resized on `main` afterwards; that record
   is kept as history and is not cited.
-- Spread is small (σ of a few mV on thresholds, below the ~5 mV time-grid floor on some rows): the
-  library's 06v0 statistical hooks are narrow. That is the PDK's number, not an invented skew, and
-  no 5/6 V process-corner skew is applied (DR-0002 §3).
+- Spread is small (σ of a few mV on thresholds, below the ~5 mV time-grid floor on some rows):
+  these values are device mismatch at typical. Global spread is missing from every row, so the
+  recorded yield and Cpk values do not include it.
 - Pre-silicon simulation only: no ESD claim, and nothing here rates or qualifies a cell.
