@@ -160,6 +160,10 @@ switch that produced the larger one.
 
 ## Results
 
+**Rerun outstanding (#275).** The record below predates the 17.8 × 17.8 µm clamp diodes of
+[DR-0011](../../spec/decisions/0011-pad-clamp-diode-size.md). It does not describe the current
+`design/gpio.spice` and must be rerun on it before PR #284 merges.
+
 Record `records/20261223T105502Z/` (committed, append-only; `meta.txt` has the pins). Design under
 test: `design/gpio.spice` at repo commit `6be166e`, the same netlist as the first campaign;
 `gpio.spice.nominal` in the record is the exact netlist. `klt sim` client 0.10.9 on the batch
