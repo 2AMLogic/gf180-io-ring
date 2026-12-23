@@ -237,3 +237,5 @@ the clamp devices. Amendments 1 and 2 simulated the netlists, whose rails have n
    them limits. Each needs a decision and a new record.
 6. **Not shown.** The limits of the bench are in `sim/rail-clamp-routed/README.md`: no bond
    landing, no contacts or diffusion in the networks, no self-heating, no current-density check.
+   Antenna rules are not checked either, and the wide metal raises the antenna ratio of the gates
+   tied to `DVSS` and `VSS` up to sevenfold (`manifests/evidence/item11.md` §Limits).

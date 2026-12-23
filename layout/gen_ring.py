@@ -234,6 +234,7 @@ class Wiring:
         half = VPAD / 2
         nodes = [(0, i, j) for i, j in self.nodes_near(x0 + half, y0 + half, x1 - half, y1 - half)]
         for nd in nodes:
+            assert self.occ.get(nd) in (None, net), (net, nd)
             self.occ[nd] = net
         return nodes
 

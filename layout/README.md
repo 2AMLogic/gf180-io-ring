@@ -49,7 +49,9 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
   produced and reproduced under KLayout `0.30.12`. No other release in the
   tolerated range has a recorded reproduction of this stream; the `0.28.16` record
   belonged to the previous one.
-- **klt:** `0.8.0` (`klt --version` via `uvx --from "klayout-tools==0.8.0" klt`).
+- **klt:** `0.8.0` on KLayout `0.30.12`, for every DRC, LVS and ERC report
+  (`uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt`). Without the second pin
+  uv installs whatever `klayout` wheel is newest.
 
 The stream is written with `gds2_write_timestamps = False`, so it is byte-stable
 (the byte hash of two runs matched). CI does not run `regen.sh --check` (CI has
