@@ -128,6 +128,7 @@ sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `kl
 sim/mc/run.sh --dry-run               # generate, `klt sim --dry-run`, check seed determinism
 sim/gpio-pex/run.sh                   # item 7 bench: 19 requests, each `klt pex --backend batch`
 sim/gpio-pex/run.sh --probe           # one corner of one deck, local, for debugging
+sim/gpio-pex/run.sh --probe-batch     # the same corner on the batch fleet, kept as a record
 layout/regen.sh                       # regenerate the ring GDS twice, assert equal bytes, rewrite the item-2 envelope
 layout/regen.sh --check               # regenerate and compare to the committed stream
 uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \
