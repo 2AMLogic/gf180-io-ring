@@ -8,14 +8,14 @@ the coverage quoted below).
 ## Reports
 
 One `klt drc --format json` envelope per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904`, equal to
+(`input.content_hash` `sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d`, equal to
 `manifests/evidence/item2.json`). Each was produced with
 `uvx --from "klayout-tools==0.8.0" klt drc layout/gf180_io_ring.gds --deck gf180mcu --top <cell> --format json`
 (no `--waivers`, `--rules` subset or `--allow-deck-errors`) and passes
 `klt drc --check <report>`. Deck `gf180mcu`
 `sha256:0eb6df1bafc5106ec50bd58479dbd7cda36bb685f1ef18cd3a2244a6e7e48666`; `provenance.klt_version` `0.8.0`;
-KLayout `0.30.12` (the deck run; the stream itself is generated
-under KLayout 0.28.16, see `layout/README.md`).
+KLayout `0.30.12` (the deck run; the stream itself is also generated
+under KLayout 0.30.12, see `layout/README.md`).
 
 | Cell | Envelope | status | violations |
 |---|---|---|---|
@@ -80,10 +80,11 @@ decision record is the route if it should change. Still unchecked
 | Pad size and spacing | not public; only `pad.enclosing.metal5.1` is checked |
 | SAB, MetalTop | `sab.*`, `metaltop.*` are in `rules_skipped`. `via1.*`, `via2.*` and their Metal enclosures are checked now that the stream draws Via1/Via2 |
 
-The Metal2/3/4 wiring is drawn and is inside this clean result (Via1/Via2/Via3
-and Metal1-4 spacing, width and enclosure rules are checked). Metal2 gaps under
-0.28 um left by the router were closed in the generator (`Wiring.close_gaps`),
-not waived. MetalTop and SAB are not checked; connectivity is evidenced by
+The Metal2/3/4 wiring and the wide rail metal are drawn and are inside this clean
+result (Via1/Via2/Via3 and Metal1-4 spacing, width and enclosure rules are
+checked). Gaps under 0.28 um that the router leaves between shapes of one net were
+closed in the generator (`Wiring.close_gaps`; Metal2 in `gpio`, Metal2-4 in the
+supply pads), not waived. MetalTop and SAB are not checked; connectivity is evidenced by
 `layout/check_connectivity.py` and `klt components`, not by the deck.
 
 ## Negative control

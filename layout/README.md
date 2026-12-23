@@ -13,10 +13,11 @@ that run does and does not cover).
 
 ```console
 klayout -b -r layout/gen_ring.py             # writes layout/gf180_io_ring.gds
-layout/regen.sh                              # checks KLayout is in 0.28.16..0.30.12, runs gen_ring.py twice (about 20 s each), asserts equal bytes, updates manifests/evidence/item2.json
+layout/regen.sh                              # checks KLayout is in 0.28.16..0.30.12, runs gen_ring.py twice (about 25 s each), asserts equal bytes, updates manifests/evidence/item2.json
 layout/regen.sh --check                      # regenerate and byte-compare to the committed stream without writing item2.json
 python3 -I layout/selftest.py                # version-guard and provenance selftest (stub klayout; chained in CI)
 klayout -b -r layout/check_connectivity.py   # shorts / opens / unreached nets per cell
+layout/rail_resistance.sh                    # rail resistance per cell, from the committed stream (--selftest, --out FILE)
 ```
 
 Write mode (`layout/regen.sh`) probes `klayout -v` before the first generator
@@ -44,10 +45,10 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904`) has
-  recorded byte-identical reproductions under KLayout `0.28.16` (original
-  producer) and `0.30.12`. Intermediate releases in the tolerated range have no
-  recorded reproduction unless run and recorded against the stream hash.
+  (`sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d`) was
+  produced and reproduced under KLayout `0.30.12`. No other release in the
+  tolerated range has a recorded reproduction of this stream; the `0.28.16` record
+  belonged to the previous one.
 - **klt:** `0.8.0` (`klt --version` via `uvx --from "klayout-tools==0.8.0" klt`).
 
 The stream is written with `gds2_write_timestamps = False`, so it is byte-stable
@@ -73,7 +74,9 @@ filler; same mix as `design/io_ring.sch`). Cell and pin names follow
 devices). The `DVDD`/`DVSS` pad clamp is 48 such copies in rows of 2 + 2 with a shared
 P+ tap bar between the pairs, so every NCOMP stays within the 5/6 V tap distance. The
 core-supply pad clamp is 56 copies drawn the same way (3.3 V devices, no ESD marker); its
-rows fit under the generator's 346 µm limit (an assertion in `build_clamp_pad`).
+rows fit under the generator's 346 µm limit (an assertion in `build_clamp_pad`). The clamp
+FETs and the inverter that drives their gate have a column of Via1 over half of every finger;
+all other devices have one Via1 per source or drain column.
 
 ## Wiring
 
@@ -85,12 +88,22 @@ strips, one Metal2 tie per tap ring, and the `A OE IE PU PD Y` pins. A
 grid router (Metal2/3/4, 0.78 µm grid, 0.4 µm wires) joins the terminals of
 each net; the `PAD` net leaves the Metal5 landing through a Via4 at x = 37.5 µm.
 
-Rails: in each pad cell a Metal4 trunk per rail net and side (columns 0, 2, 4, 6
-for `DVSS`, `DVDD`, `VSS`, `VDD`; mirrored on the right edge) is tied by Metal3
-bars and Via3 to every stub of that net, so a net's left and right stubs are one
-conductor across the cell. In the corner, each net is an L of Metal4 (vertical
-trunk on the right-edge side joined to a horizontal trunk on the top-edge side)
-with Metal3 bars from its stubs; the four L's nest, so none crosses another.
+Rails: every stub runs across the cell as a Metal5 stripe of its full height, so a rail's way
+through a cell is a set of parallel wide stripes. The stripes of one net are tied to each other
+by a Metal4 trunk on each side of the cell (columns 0, 2, 4, 6 for `DVSS`, `DVDD`, `VSS`, `VDD`;
+mirrored on the right edge) with Metal3 bars and Via3 to every stub. In the corner each stripe
+turns as an L of Metal5 of its full width, the L's nested so that none crosses another; a thin L
+of Metal4 with Metal3 bars ties the stripes of one net.
+
+Rail to clamp, in the three supply pads (`clamp_metal`): a source plate and a drain plate of
+Metal2 cover the fingers of each clamp row, eight vertical straps on Metal3 and Metal4 alternate
+between supply and ground over the whole clamp, and Via2, Via3 and Via4 arrays join plates,
+straps and stripes. A 2 µm spine in the middle carries the clamp gate net to every row. The
+trigger inverter hangs on its own length of strap, joined to the rail and not to the clamp rows
+below, so the clamp's own voltage drop is not taken off its gate drive. In `core_pad` the straps
+replace the `VDD` and `VSS` trunks, each `VDD` and `VSS` stripe is doubled in Metal4, and the free
+Metal5 beside the stripes is used too, because these rails have two short stripes each and the
+tighter budget.
 
 Net labels sit on a Metal2 pad of every terminal, so `klt components` and
 `layout/check_connectivity.py` can name each component.
@@ -99,11 +112,11 @@ Net labels sit on a Metal2 pad of every terminal, so `klt components` and
 
 | Cell | Drawn | Placeholder / not drawn |
 |---|---|---|
-| all pad cells | 75 × 350 µm boundary; `DVDD`/`DVSS`/`VDD`/`VSS` stubs 1 µm wide on Metal3/4/5 (joined by Via3/Via4) at x = 0–1 and 74–75, y ranges per spec; Metal4 trunks and Metal3 bars tying all stubs of a net | per-stub heights (7 or 15 µm; top `DVSS` stub 6 µm) are my choice within the spec's extents, so rails do not overlap |
+| all pad cells | 75 × 350 µm boundary; `DVDD`/`DVSS`/`VDD`/`VSS` stubs 1 µm wide on Metal3/4/5 (joined by Via3/Via4) at x = 0–1 and 74–75, y ranges per spec; a Metal5 stripe of full stub height joining each pair; Metal4 trunks and Metal3 bars, or the clamp straps, tying all stubs of a net | per-stub heights (7 or 15 µm; top `DVSS` stub 6 µm) are my choice within the spec's extents, so rails do not overlap |
 | `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure); both pad clamps at 10 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
-| `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, `XMN_clampio` 60 fingers in two rows under the ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); the two cells are identical per the netlists | – |
-| `core_pad` | 3.3 V devices of the netlist with tap rings; all nets wired | – |
-| `corner` | 355 × 355 µm boundary; rail stubs on its right and top edges; the turn joining the two edges of each net | – |
+| `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, `XMN_clampio` as 12 rows of 4 devices under the ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); wide metal from the `DVDD`/`DVSS` stripes to the clamp; the two cells are identical per the netlists | – |
+| `core_pad` | 3.3 V devices of the netlist with tap rings; all nets wired; wide metal from the `VDD`/`VSS` stripes to the clamp | – |
+| `corner` | 355 × 355 µm boundary; rail stubs on its right and top edges; each stripe turned as a Metal5 L of full width | – |
 | `filler*` | 1/5/10 µm × 350 µm boundary with rail stripes edge to edge | – |
 
 What the drawing does not settle: `DVSS`-bulk and `VSS`-bulk NMOS groups sit on
@@ -113,11 +126,38 @@ item-4 compare declares `hints.short_nets` `DVSS`/`VSS` (see
 `manifests/evidence/item4.md`).
 The Metal2/3/4 wiring is inside the `klt drc` run below (spacing, width and
 enclosure of Metal1-4 and Via1-3 are in the deck); density is not checked. The
-router leaves sub-minimum Metal2 gaps between shapes of one net, so each wired
-cell closes gaps under 0.3 µm on Metal2 (`Wiring.close_gaps`) after routing.
+router leaves sub-minimum gaps between shapes of one net, so each wired cell closes
+gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and the supply pads
+on Metal3 and Metal4 as well.
 
 Tap spacing for 5/6 V devices: the DRM value is not in the open PDK; the spec's
 20 µm stand-in applies and is not checked here.
+
+## Rail resistance
+
+From `layout/rail_resistance.sh` on the committed stream, in ohm, at the PDK's typical values
+(Metal1–4 0.09 Ω/sq, Metal5 0.04 Ω/sq, 4.5 Ω per via cut, 25 °C). `rail_resistance.py` states
+the method. *Edge to edge* is the way through the cell to its neighbours, all stripes of the rail
+together; for the corner it is right edge to top edge. *Rail to clamp* is from both cell edges to
+the middle of every clamp finger.
+
+| Cell | `DVSS` | `DVDD` | `VSS` | `VDD` |
+|---|---|---|---|---|
+| `gpio`, edge to edge | 0.037 | 0.040 | 0.214 | 0.214 |
+| `dvdd_pad`, `dvss_pad`, edge to edge | 0.034 | 0.036 | 0.214 | 0.214 |
+| `dvdd_pad`, `dvss_pad`, rail to clamp | 0.023 | 0.020 | – | – |
+| `core_pad`, edge to edge | 0.037 | 0.040 | 0.112 | 0.091 |
+| `core_pad`, rail to clamp | – | – | 0.032 | 0.029 |
+| `corner`, edge to edge | 0.063 | 0.061 | 0.277 | 0.319 |
+
+At the PDK's high values (0.102 and 0.049 Ω/sq, 15 Ω per cut) the ways to the clamp rise to
+0.053 Ω on `DVSS`, 0.047 Ω on `DVDD`, 0.058 Ω on `VSS` and 0.056 Ω on `VDD`, and the metal gains a
+further third at 125 °C. The previous stream had 33 to 43 Ω edge to edge in `gpio`, 12 to 26 Ω in
+the corner, and 1.3 to 4.2 Ω from a rail to its clamp.
+
+What these resistances do to the clamp pulse is simulated in `sim/rail-clamp-routed`. Not
+included here: contacts, diffusion and the substrate. Current density and electromigration are
+not evaluated; no tool in this flow checks them.
 
 ## Checks run
 
