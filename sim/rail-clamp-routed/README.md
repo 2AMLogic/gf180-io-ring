@@ -8,13 +8,24 @@ ESD-rated or qualified.** A row over its budget is reported as a miss; no limit 
 ## Run
 
     sim/rail-clamp-routed/run.sh                   # three requests -> `klt sim` batch fleet
-    sim/rail-clamp-routed/run.sh --resume RECORD   # resubmit only the requests without a report
+    sim/rail-clamp-routed/run.sh --resume RECORD   # finish an interrupted run: submit if it has no report, then collect
     sim/rail-clamp-routed/run.sh --probe           # local, one corner (ss, 125 C), printed only: debug
+    sim/rail-clamp-routed/selftest.py              # resume and probe against the committed record; no PDK, no fleet
 
 A run extracts the networks from the committed stream (`layout/rail_resistance.sh`), writes
 `records/<UTC stamp>/` (append-only: never edit or delete one) and exits non-zero if a submit fails
 or a corner lacks a finite value. There is no local fallback for the grid. `record.md` holds the
 results; `networks.json` the resistances and the digest of the stream they came from.
+
+`origin.txt` holds the time, the repo commit and the PDK pin the requests were prepared under, and
+`origin.sha256` the digests of it and of the prepared inputs. `--resume` reports that origin, not the
+time and commit of the resuming checkout, and reads the klt client from each report. It leaves a
+finished record unchanged, and it refuses an unfinished one whose digests are missing or do not
+match: to change a request, start a new record. Both committed records were finished before these
+files existed and have neither.
+
+`--probe` exits non-zero if klt fails for a deck or if a report has other than the `ss`/125 °C corner
+or lacks a finite value for a measurement. A row over its budget does not fail it.
 
 ## What runs
 
