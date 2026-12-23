@@ -102,10 +102,9 @@ In dependency order, each unblocked by the one before it:
 
 ## Blocked and waiting
 
-- **#61, on a host that can submit to the batch fleet.** Its park record (2026-12-15)
-  says the proof needs a host runtime with the batch-submit capability and names
-  2AMLogic/2am#9353. The reproduction command is on the issue. Whether the deployed
-  runner image carries the diode `area=`/`pj=` fix is what that proof would show.
+- **#61, on batch fleet capacity.** Crew hosts can submit. On 2026-12-23 two launches of
+  `sim/gpio-pex/run.sh --probe-batch` were refused with `batch_no_capacity`, because stale
+  admission holds take 192 of the fleet's 224 vCPU (2AMLogic/2am#10101).
 - **#20 (item 7), on #61.**
 - **#21 (item 8), on #20.**
 - **#66** is an automated hold digest, not work.
