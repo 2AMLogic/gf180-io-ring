@@ -2,10 +2,14 @@
 """Check the klt sim report of a pad-clamp-routed run and write the record.
 
     python3 -I collect.py <recorddir> <meta.txt>
+    python3 -I collect.py --probe <dir>
 
 Reads the report named in <recorddir>/requests.list and writes results.tsv (every point) and
 record.md. Exits 1 if the request lacks a readable report, one of the 15 corners or a finite value
 for a measurement. A row over its budget is a result, not a failed run.
+
+--probe makes the same checks against the one corner of a probe request and prints its values.
+It writes nothing.
 """
 import importlib.util
 import json
@@ -59,13 +63,18 @@ def table(head, rows):
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    rec, meta = sys.argv[1:]
+    probe = sys.argv[1] == "--probe"
+    rec, meta = (sys.argv[2], None) if probe else sys.argv[1:]
     problems = []
     got, req, rep = read(rec, problems)
     if problems:
         for p in problems[:40]:
             print("collect: FAIL: " + p, file=sys.stderr)
         sys.exit(1)
+    if probe:
+        for corner, values in got.items():
+            print(STEM, corner, values)
+        return
     nets = json.load(open(os.path.join(rec, "networks.json")))
     clamp = nets["cells"]["gpio"]["pad_clamp"]
     limits = {m["name"]: m["limits"]["max"] for m in req["measurements"] if m.get("limits")}
