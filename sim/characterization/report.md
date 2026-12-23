@@ -67,7 +67,7 @@ A row key that this map sends to a row the manifest does not cite it for is a ha
 
 ### Monte Carlo is not corner coverage
 
-Every cited yield campaign samples the **`typical` process section only** (`measurements[].source_corners`), so an item-6 figure can never stand in for an item-5 corner verdict, and a row with a Monte Carlo cell but no corner cell is not covered across process. The temperatures actually cited differ per row and are printed in each cell: the output-level and transfer rows are cited at three temperatures, the pull-device rows at 25 C alone. Where a row's cited campaigns disagree, the cell reports the weakest of them (lowest confidence-interval low bound).
+Every cited yield campaign samples the **`typical` process section only** (`measurements[].source_corners`), so an item-6 figure can never stand in for an item-5 corner verdict, and a row with a Monte Carlo cell but no corner cell is not covered across process. The campaigns vary device mismatch only. Global (die-to-die) spread is not evaluated, so the yields do not include it ([`sim/mc/README.md`](../mc/README.md)). The temperatures actually cited differ per row and are printed in each cell: the output-level and transfer rows are cited at three temperatures, the pull-device rows at 25 C alone. Where a row's cited campaigns disagree, the cell reports the weakest of them (lowest confidence-interval low bound).
 
 ### The two columns do not always share a limit
 
