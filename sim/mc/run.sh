@@ -64,7 +64,8 @@ gen() {  # gen DIR [generator flags]: write requests, print the stems
 }
 
 submit() {  # submit REQDIR STEM REPORT: one request to the fleet, report to REPORT
-  local rc art="$OUT/art/$(basename "$1")/$2"
+  local rc art
+  art="$OUT/art/$(basename "$1")/$2"
   [ -s "$3" ] && python3 -I -c "import json,sys; json.load(open(sys.argv[1]))" "$3" 2>/dev/null && return 0
   mkdir -p "$(dirname "$3")" "$art"
   # --wait-for-capacity 600: a launch refused at the fleet's capacity cap

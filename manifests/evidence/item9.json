@@ -115,7 +115,7 @@
         "role": "testbench",
         "path": "sim/mc/run.sh",
         "passed": true,
-        "content_hash": "sha256:10da3e00778cc0ed4d534f6416bb58d466e3859be4fcd5af05a03997fc26ae59"
+        "content_hash": "sha256:86d08d795e81567f6ac807c3469df8326d8ef71cc7066f081d022663f11d8b25"
       },
       {
         "check": "present",
