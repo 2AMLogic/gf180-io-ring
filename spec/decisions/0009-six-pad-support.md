@@ -96,12 +96,12 @@ current. For capacitance, apply a small AC signal to `PAD` with both rails at AC
 ground. State which metal parasitics are included when reporting against the
 full pad budget.
 
-The receiver is built from 5/6 V devices. DR-0002 item 3 says these stay typical
-at every process corner, but in the pinned model they move: `ff` and `ss` shift
-the `nfet_06v0` threshold by −0.13 V and +0.12 V ([DR-0003, Amendment
-3](0003-rail-clamp-devices.md), item 5(d); the correction is #251). How well
-that covers silicon is unverified, so the disabled-current result must state its
-worst-corner margin to 1 µA, the explicit thick-oxide margin DR-0002 asks for.
+The receiver is built from 5/6 V devices. In the pinned model these move with the
+process corner: `ff` and `ss` shift the `nfet_06v0` threshold by −0.13 V and
++0.12 V ([DR-0002, Amendment 1](0002-pvt-corner-set.md), which corrects item 3 of
+that record). How well that covers silicon is unverified, so the disabled-current
+result must state its worst-corner margin to 1 µA, the explicit thick-oxide margin
+DR-0002 asks for.
 
 The consumer allows 7.5 µs for acquisition and estimates 18.254 pF at the
 ADC. Even charging that plus the full 3 pF through 11 kΩ takes about 1.46 µs
