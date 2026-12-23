@@ -851,7 +851,7 @@ FTOP = 97.5                      # where a frame ends above the ring: 1.0 um bel
 # does not already draw its stripe there. The DVDD block is a wide tab over the frame on three
 # stems to the stripe, each under 30 um wide: Metal5 may not run wider than that without slots
 # (MSLOT5.1), and the landing is the only Metal5 of the cell that is exempt, being under a pad.
-# Each diode is 17.8 x 17.8 um (DR-0010), 7.8 um wider than a 10 um one, so each ring is that much
+# Each diode is 17.8 x 17.8 um (DR-0011), 7.8 um wider than a 10 um one, so each ring is that much
 # wider and the two frames share what is left between them and the trunk columns (x = 1.3 to 70).
 # The size is read from the netlist (diode_sizes): klt lvs does not compare a diode's area.
 CLAMPS = [
@@ -996,7 +996,7 @@ def build_gpio():
     pad_landing(c, wr)
     devs = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
     by = {d["name"]: d for d in devs}
-    # pad-side clamps (spec ESD network, 17.8 x 17.8 um by DR-0010): D_dn then D_up, each in
+    # pad-side clamps (spec ESD network, 17.8 x 17.8 um by DR-0011): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
     # and the P+ side of D_up. Both meet the landing and their ring meets its rail
     # through wide metal (CLAMPS). Both are the size the netlist gives and one size, and

@@ -1,4 +1,4 @@
-# DR-0010: GPIO pad clamp diodes at 17.8 × 17.8 µm
+# DR-0011: GPIO pad clamp diodes at 17.8 × 17.8 µm
 
 **Status: Accepted on merge of the pull request that carries it.** Issue #275 left
 the choice among its three options to this record. The 3.0 V budget stands, so no

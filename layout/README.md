@@ -104,7 +104,7 @@ stripe (y = 70 to 85 µm) and meets it through Via4. A tab of `DVDD` Metal5 (y =
 `DVDD` stripe on three stems, each under 30 µm wide: Metal5 may not run wider than that
 without slots (`MSLOT5.1`), and the landing is the only Metal5 of the cell that is exempt,
 being under a pad. Each diode is 17.8 × 17.8 µm
-([DR-0010](../spec/decisions/0010-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
+([DR-0011](../spec/decisions/0011-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
 were first fitted to, so each ring is that much wider and the two frames share what is left between
 the trunk columns: the `DVSS` frame reaches from x = 1.3 to 34.3 µm and the `DVDD` frame from 35.8 to
 70.0 µm. `gen_ring.py` reads the size from `design/gpio.spice` and `layout/rail_resistance.sh`

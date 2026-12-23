@@ -74,7 +74,7 @@ CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco",
         "clamp": "XMN_clampco", "pfet": "XMP_ico", "nfet": "XMN_ico"}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
 # The pad clamps of gpio, as gen_ring.py CLAMPS draws them: rail of the diode's tap ring, the
-# diode's 17.8 x 17.8 um (DR-0010), the outer extent of the tap ring 1.5 um around it.
+# diode's 17.8 x 17.8 um (DR-0011), the outer extent of the tap ring 1.5 um around it.
 # drawn_clamps() checks them against the stream.
 PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 23.8, 85.8), (3.5, 65.5, 26.3, 88.3)),
                        ("DVDD", (46.0, 68.0, 63.8, 85.8), (43.5, 65.5, 66.3, 88.3))]}

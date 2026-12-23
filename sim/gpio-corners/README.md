@@ -113,7 +113,7 @@ fleet" below): 135 points per row.
   a 0.6 um channel, and the trigger inverter `pfet` 8 x 50 um, `nfet` 4 x 70 um (DR-0003 Amendments 2
   and 5). **The 15-corner record is [20261223T132711Z](records/20261223T132711Z/record.md)** (batch
   fleet, runner klt 0.10.0, ngspice-47), the whole bench on the 17.8 × 17.8 µm clamp diodes of
-  [DR-0010](../../spec/decisions/0010-pad-clamp-diode-size.md): worst 3.492 V at `ss`/125 °C, 15 of 15
+  [DR-0011](../../spec/decisions/0011-pad-clamp-diode-size.md): worst 3.492 V at `ss`/125 °C, 15 of 15
   within 4.0 V. With the channel at 0.8 um it was 3.881 V (`20261028T182957Z`, the last record on the
   178 µm² diodes, which item 5 cited before).
   With the drawn metal included the same pad peaks at 3.757 V

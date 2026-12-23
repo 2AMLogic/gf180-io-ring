@@ -15,14 +15,14 @@ claim beyond it.
   and −40/25/125 °C: 178 µm² for both `diode_nd2ps_06v0` (binding: `ss`, −40 °C) and
   `diode_pd2nw_06v0` (binding: `ss`, 125 °C). At 2.5 V / 3.5 V budgets the area is
   237 / 133 µm² (nd2ps) and 237 / 178 µm² (pd2nw).
-- **Size drawn (DR-0010).** Both diodes are 17.8 × 17.8 µm, 316.8 µm² each, in the
+- **Size drawn (DR-0011).** Both diodes are 17.8 × 17.8 µm, 316.8 µm² each, in the
   schematic, the netlists and the layout. The 178 µm² above was the diode alone with ideal
   wiring. With all of the 1.33 A in one diode and the resistance of the way from the landing
   to the diode and from its tap ring to its rail included, that diode gave at most 3.44 V on
   the way to `DVDD` and 3.21 V on the way from `DVSS` over the 15 DR-0002 corners, over the
   3.0 V budget at 5 and at 3 of them
   (`sim/pad-clamp-routed/records/20261223T121439Z/record.md`).
-  [DR-0010](../spec/decisions/0010-pad-clamp-diode-size.md) keeps the 3.0 V budget and makes it
+  [DR-0011](../spec/decisions/0011-pad-clamp-diode-size.md) keeps the 3.0 V budget and makes it
   cover the whole way from the landing to the rail. At 316.8 µm² the drop at the landing is
   at most 2.467 V and 2.381 V, at no corner over the budget
   (`sim/pad-clamp-routed/records/20261223T144313Z/record.md`).
@@ -47,7 +47,7 @@ and #20.
 
 | Cell | Schematic | Ports (netlist order) | Content |
 |---|---|---|---|
-| GPIO pad | `gpio.sch` | `A OE IE PU PD Y PAD DVDD VDD DVSS VSS` | `nfet_06v0`/`pfet_06v0` driver (60 um nfet, 12 fingers / 160 um pfet as 2 x 80 um, `m=2`), Schmitt receiver, pad clamps `diode_pd2nw_06v0` to `DVDD` and `diode_nd2ps_06v0` to `DVSS` at 316.8 um^2 each (17.8 x 17.8 um, DR-0010), four 3.3 V to `DVDD` level shifters (`OE`, `A`, `PU`, `PD`), pull-up (`pfet_06v0` L = 1.5 um, W = 1 um) / pull-down (`nfet_06v0` L = 6 um, W = 1 um); `*_03v3` input inverters and `Y` buffer |
+| GPIO pad | `gpio.sch` | `A OE IE PU PD Y PAD DVDD VDD DVSS VSS` | `nfet_06v0`/`pfet_06v0` driver (60 um nfet, 12 fingers / 160 um pfet as 2 x 80 um, `m=2`), Schmitt receiver, pad clamps `diode_pd2nw_06v0` to `DVDD` and `diode_nd2ps_06v0` to `DVSS` at 316.8 um^2 each (17.8 x 17.8 um, DR-0011), four 3.3 V to `DVDD` level shifters (`OE`, `A`, `PU`, `PD`), pull-up (`pfet_06v0` L = 1.5 um, W = 1 um) / pull-down (`nfet_06v0` L = 6 um, W = 1 um); `*_03v3` input inverters and `Y` buffer |
 | `DVDD` pad | `dvdd_pad.sch` | `DVDD VDD DVSS VSS` | `DVDD`-`DVSS` RC-triggered `nfet_06v0` clamp, 4800 um total as 48 x (100 um, 10 fingers) via `m=48`, trigger-inverter `pfet_06v0` 10 x (10 um) via `m=10` (DR-0003, amended) |
 | `DVSS` pad | `dvss_pad.sch` | `DVDD VDD DVSS VSS` | same clamp as the `DVDD` pad |
 | core-supply pad | `core_pad.sch` | `DVDD VDD DVSS VSS` | `VDD`-`VSS` RC-triggered `nfet_03v3` clamp, 5600 um total as 56 x (100 um, 10 fingers, L = 0.6 um) via `m=56`, trigger-inverter `pfet_03v3` 8 x (50 um, 10 fingers), `nfet_03v3` 4 x (70 um, 14 fingers) (DR-0003, Amendments 2 and 5) |

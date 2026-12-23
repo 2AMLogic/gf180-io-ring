@@ -47,16 +47,44 @@ campaign of each complete verdict and one that a failed submission left INVALID,
 
 On run.sh before the fix the resumed records name the resuming checkout's commit and PDK pin, a
 complete record is collected again, and a record without an origin is resumed without complaint.
+
+collect.py (issue #261) is then tested on synthetic records in a temporary directory, with a
+stand-in model file and a double for `klt yield`. The first Monte Carlo campaign set
+`sw_stat_global=1` over the `typical` section, where that switch scales nothing, and passed the
+collector: its only guard was zero variance, and device mismatch moved every row. The collector
+now reads each request's netlist and request file. The guard cases:
+
+  1. a request that loads `typical` with both switches on is refused although its samples
+     spread (mismatch only) -- the shape of the first campaign;
+  2. a global-only control that loads `typical` is refused whether or not its samples move,
+     and so is one on `statistical` whose samples do not move;
+  3. a nominal request with one switch off, a control with the wrong switch on, and a report
+     from another model deck are refused;
+  4. the campaign's own shape passes: `statistical` with both switches on, and each control
+     with its one switch on and a spread.
+
+Whole records then go through collect.main(): a valid one passes and its table carries each
+control's spread beside the nominal row with the switch that produced the larger one; one whose
+global-only control loads `typical` is refused naming the section and the zero spread; one with
+no controls is refused naming the missing control; one with a report from another model deck is
+refused naming the hash.
 """
+import contextlib
+import hashlib
+import importlib.util
+import io
 import itertools
+import json
 import os
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUN = os.path.join(HERE, "run.sh")
+COLLECT = os.path.join(HERE, "collect.py")
 FAILED_REQUEST = "xfer_5v_25C"
 REPEATED_REQUEST = "pulldown_5v_25C"
 SUBMISSION = (0, 1)
@@ -77,20 +105,26 @@ echo "VARIANT=gf180mcuD"
 echo "NGSPICE_VERSION=ngspice-42"
 ''' % FIRST[2]
 
-GEN = f'''import os, sys
+GEN = f'''import json, os, sys
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 if "--negative" in sys.argv:
-    stems = ["neg_" + sys.argv[sys.argv.index("--negative") + 1]]
+    stems, switches = ["neg_" + sys.argv[sys.argv.index("--negative") + 1]], (1, 1)
+elif "--control" in sys.argv:
+    kind = sys.argv[sys.argv.index("--control") + 1]
+    stems, switches = ["ctl_" + kind], {{"global": (1, 0), "mismatch": (0, 1)}}[kind]
 else:
-    stems = ["{FAILED_REQUEST}", "{REPEATED_REQUEST}"]
+    stems, switches = ["{FAILED_REQUEST}", "{REPEATED_REQUEST}"], (1, 1)
 for stem in stems:
+    with open(os.path.join(out, stem + ".sp"), "w") as f:
+        f.write(".param sw_stat_global=%d sw_stat_mismatch=%d\\n" % switches)
     with open(os.path.join(out, stem + ".json"), "w") as f:
-        f.write("{{}}\\n")
+        json.dump({{"corners": {{"process": [{{"name": "statistical", "sections": ["statistical"]}}]}},
+                   "monte_carlo": {{"n": 300, "seed": 20261027, "vary": "both"}}}}, f)
 print("\\n".join(stems))
 '''
 
-COLLECT = '''import os, sys
+COLLECT_DOUBLE = '''import os, sys
 sys.exit(int(os.environ["MC_SELFTEST_COLLECT_RC"]))
 '''
 
@@ -120,6 +154,24 @@ printf '{"corners":[{"corner_id":"c0","measurements":[{"name":"v","value":%s}]}]
 '''
 
 
+#: stands in for `klt yield <report> --format json`: one envelope, its statistics recomputed
+#: from the report's own samples, every measurement passing
+YIELD = '''import json, statistics, sys
+rep = json.load(open(sys.argv[2]))
+names = {}
+for c in rep["corners"]:
+    for m in c["measurements"]:
+        names.setdefault(m["name"], []).append(m["value"])
+print(json.dumps({"measurements": [
+    {"name": n, "unit": "V", "n": len(vs), "limits": {"min": 0.0, "max": 1e9, "target_yield": 0.98},
+     "distribution": {"mean": statistics.mean(vs), "stddev": statistics.pstdev(vs)},
+     "yield": {"empirical": {"estimate": 1.0,
+                             "confidence_interval": {"low": 0.98, "high": 1.0}}},
+     "capability": {"cpk": 1.0}, "sample_size": {"verdict": "sufficient"},
+     "source_corners": ["statistical/novdd/25C"], "status": "pass"} for n, vs in names.items()]}))
+'''
+
+
 def write(path, text, executable=False):
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
@@ -137,7 +189,7 @@ def sandbox(tmp):
     write(os.path.join(root, "design", "gpio.spice"), "* stand-in for design/gpio.spice\n")
     write(os.path.join(root, "sim", "check_env.sh"), CHECK_ENV, executable=True)
     write(os.path.join(root, "sim", "mc", "gen_requests.py"), GEN)
-    write(os.path.join(root, "sim", "mc", "collect.py"), COLLECT)
+    write(os.path.join(root, "sim", "mc", "collect.py"), COLLECT_DOUBLE)
     write(os.path.join(root, "bin", "klt"), KLT, executable=True)
     shutil.copy2(RUN, os.path.join(root, "sim", "mc", "run.sh"))
     return root
@@ -358,8 +410,173 @@ def check_resume(tmp, collector, verdict, status):
     return found
 
 
+# ---------------------------------------------------------------- collect.py guards
+
+#: a stand-in for the pinned model file; every synthetic report claims its hash
+MODEL_TEXT = "* stand-in for sm141064.ngspice (sim/mc/selftest.py)\n"
+PINNED = "sha256:" + hashlib.sha256(MODEL_TEXT.encode()).hexdigest()
+OTHER_DECK = "sha256:" + "f" * 64
+N = 12                                   # samples per synthetic report
+TYPICAL = ["typical", "diode_typical", "res_typical", "moscap_typical"]
+STATISTICAL = ["statistical", "diode_typical", "res_typical", "moscap_typical"]
+BOTH, GLOBAL_ONLY, MISMATCH_ONLY = (1, 1), (1, 0), (0, 1)
+SPREAD = [1.0 + 0.001 * i for i in range(N)]  # small, but it moves
+FLAT = [1.0] * N                              # nothing reached the devices
+NO_GLOBAL = "not `statistical`: the MOS parameters that sw_stat_global scales"
+ZERO = "zero variance"
+#: (label, group, sections, switches, samples, what collect.py must say; [] = nothing)
+GUARDS = [
+    ("nominal: statistical, both switches on", "requests", STATISTICAL, BOTH, SPREAD, []),
+    ("global-only control: statistical, spread", "ctl-global", STATISTICAL, GLOBAL_ONLY, SPREAD, []),
+    ("mismatch-only control: statistical, spread", "ctl-mismatch", STATISTICAL, MISMATCH_ONLY, SPREAD, []),
+    ("nominal: typical with both switches on, the first campaign", "requests", TYPICAL, BOTH, SPREAD, [NO_GLOBAL]),
+    ("global-only control: typical, zero spread", "ctl-global", TYPICAL, GLOBAL_ONLY, FLAT, ["not `statistical`", ZERO]),
+    ("global-only control: typical, a spread from elsewhere", "ctl-global", TYPICAL, GLOBAL_ONLY, SPREAD, [NO_GLOBAL]),
+    ("global-only control: statistical, zero spread", "ctl-global", STATISTICAL, GLOBAL_ONLY, FLAT, [ZERO]),
+    ("nominal: mismatch switch off", "requests", STATISTICAL, GLOBAL_ONLY, SPREAD,
+     ["sw_stat_global,sw_stat_mismatch=(1, 0), expected (1, 1)"]),
+    ("mismatch-only control: global switch on", "ctl-mismatch", STATISTICAL, BOTH, SPREAD, ["expected (0, 1)"]),
+    ("nominal request: no netlist switches at all", "requests", STATISTICAL, None, SPREAD, ["sets sw_stat_global,sw_stat_mismatch=None"]),
+]
+
+
+def load_collect():
+    """sim/mc/collect.py by path: sim/gpio-corners/ has a collect.py of its own."""
+    spec = importlib.util.spec_from_file_location("mc_collect", COLLECT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def put_request(rec, group, stem, sections, switches):
+    d = os.path.join(rec, group)
+    os.makedirs(d, exist_ok=True)
+    netlist = "* no statistics switch in this netlist\n"
+    if switches is not None:
+        netlist += f".param sw_stat_global={switches[0]} sw_stat_mismatch={switches[1]}\n"
+    write(os.path.join(d, stem + ".sp"), netlist)
+    write(os.path.join(d, stem + ".json"), json.dumps(
+        {"corners": {"process": [{"name": sections[0], "sections": sections}]},
+         "monte_carlo": {"n": N, "seed": 20261027, "vary": "both"}}))
+
+
+def put_report(path, values, deck=PINNED):
+    """A `klt sim` report of one measurement `m` with the given sample values."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    write(path, json.dumps({
+        "provenance": {"deck": {"name": "sm141064.ngspice", "content_hash": deck}},
+        "corners": [{"corner_id": f"statistical/novdd/25C/mc{i}", "status": "pass",
+                     "measurements": [{"name": "m", "value": v}]} for i, v in enumerate(values)]}))
+
+
+def guard_cases(tmp):
+    """Every request-level guard; returns the failures [(label, said, must say)]."""
+    collect, bad = load_collect(), []
+    for label, group, sections, switches, samples, must in GUARDS:
+        rec = tempfile.mkdtemp(prefix="mc guard:", dir=tmp)
+        put_request(rec, group, "vol_5v_25C", sections, switches)
+        report = os.path.join(rec, "report.json")
+        put_report(report, samples)
+        said = (collect.check_request(rec, group, "vol_5v_25C")
+                + collect.check_report(report, N) + collect.check_deck(report, PINNED))
+        text = "\n".join(said)
+        if [m for m in must if m not in text] or (not must and said):
+            bad.append((label, said, must or "no problem"))
+    rec = tempfile.mkdtemp(prefix="mc guard:", dir=tmp)
+    put_request(rec, "requests", "vol_5v_25C", STATISTICAL, BOTH)
+    report = os.path.join(rec, "report.json")
+    put_report(report, SPREAD, deck=OTHER_DECK)
+    said = collect.check_deck(report, PINNED)
+    if "not the pinned model" not in "\n".join(said):
+        bad.append(("report from another model deck", said, "not the pinned model"))
+    return bad
+
+
+def record(tmp, control_section, control_samples):
+    """A synthetic record of one nominal request, pulldown_5v_25C, with both switch controls
+    and the pinned model stand-in; returns (record dir, model dir)."""
+    rec = tempfile.mkdtemp(prefix="mc record:", dir=tmp)
+    model = os.path.join(rec, "model")
+    os.makedirs(model)
+    write(os.path.join(model, "sm141064.ngspice"), MODEL_TEXT)
+    put_request(rec, "requests", REPEATED_REQUEST, STATISTICAL, BOTH)
+    put_report(os.path.join(rec, "klt", REPEATED_REQUEST + ".json"), [3.0 + 0.01 * i for i in range(N)])
+    put_request(rec, "ctl-global", REPEATED_REQUEST, control_section, GLOBAL_ONLY)
+    put_report(os.path.join(rec, "control", "global", REPEATED_REQUEST + ".json"), control_samples)
+    put_request(rec, "ctl-mismatch", REPEATED_REQUEST, STATISTICAL, MISMATCH_ONLY)
+    put_report(os.path.join(rec, "control", "mismatch", REPEATED_REQUEST + ".json"),
+               [3.0 + 0.0001 * i for i in range(N)])
+    return rec, model
+
+
+def run_collect(rec, model, yield_double):
+    """collect.main() on a record, in process; returns (exit status, output)."""
+    out = io.StringIO()
+    argv, env = sys.argv, dict(os.environ)
+    sys.argv = ["collect.py", rec, "--yield-cmd", f"{sys.executable} {yield_double}"]
+    os.environ.clear()
+    os.environ.update(env)
+    os.environ["PDK_MODELDIR"] = model
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                rc = load_collect().main()
+            except SystemExit as e:
+                rc = e.code
+    finally:
+        sys.argv = argv
+        os.environ.clear()
+        os.environ.update(env)
+    return rc, out.getvalue()
+
+
+def record_cases(tmp):
+    """Whole records through collect.main(); returns the failures [(label, found, expected)]."""
+    yield_double = os.path.join(tmp, "yield-double.py")
+    compile(YIELD, yield_double, "exec")  # a broken double must not pass for a collector fault
+    write(yield_double, YIELD)
+    big = [3.0 + 0.1 * i for i in range(N)]     # the global control's samples
+    small = [3.0 + 0.0001 * i for i in range(N)]  # the mismatch control's
+    bad = []
+
+    def case(label, rec_model, refuse):
+        rc, text = run_collect(*rec_model, yield_double)
+        found = []
+        if refuse:
+            if rc == 0:
+                found.append("exit 0: not refused")
+            found += [f"message lacks {m!r}" for m in refuse if m not in text]
+        elif rc != 0:
+            found.append(f"exit {rc}")
+        else:
+            row = [l for l in open(os.path.join(rec_model[0], "table.md"), encoding="utf-8")
+                   if REPEATED_REQUEST in l][0]
+            want = [f" {statistics.pstdev(v):.3g} " for v in (big, small)] + [" global "]
+            if row.split("|")[12:15] != want:
+                found.append(f"control columns {row.split('|')[12:15]}, expected {want}")
+        if found:
+            bad.append((label, found, refuse or "exit 0 with the control columns"))
+
+    case("valid record", record(tmp, STATISTICAL, big), [])
+    case("global-only control over typical, zero spread", record(tmp, TYPICAL, [3.0] * N),
+         ["ctl-global loads ['typical', ", ZERO])
+    case("global-only control over typical, a spread from elsewhere", record(tmp, TYPICAL, big),
+         [NO_GLOBAL])
+    rec, model = record(tmp, STATISTICAL, big)
+    shutil.rmtree(os.path.join(rec, "ctl-global"))
+    shutil.rmtree(os.path.join(rec, "ctl-mismatch"))
+    case("record without switch controls", (rec, model), ["no global-only control in the record"])
+    case("global-only control on statistical, zero spread", record(tmp, STATISTICAL, [3.0] * N),
+         [ZERO])
+    rec, model = record(tmp, STATISTICAL, big)
+    put_report(os.path.join(rec, "klt", REPEATED_REQUEST + ".json"), [3.0 + 0.01 * i for i in range(N)],
+               deck=OTHER_DECK)
+    case("nominal report from another model deck", (rec, model), ["not the pinned model"])
+    return bad
+
+
 def main():
-    bad, held, resumed = [], {v: [] for v in VERDICTS}, []
+    bad, held, resumed, failures = [], {v: [] for v in VERDICTS}, [], 0
     with tempfile.TemporaryDirectory() as tmp:
         for case in itertools.product(SUBMISSION, REPEAT, COLLECTOR):
             root = sandbox(tmp)
@@ -374,6 +591,20 @@ def main():
             print(("FAIL" if found else "ok") + f" [resume {verdict}]: " + ("; ".join(found) if found else
                   "a complete, an interrupted, a refused and an INVALID campaign each resume as they must"))
             resumed += found
+        guards = guard_cases(tmp)
+        for label, said, must in guards:
+            print(f"FAIL [guard: {label}]: collect.py must say {must!r}, it said {said!r}")
+        if not guards:
+            print(f"ok [guard]: {len(GUARDS) + 1} request shapes are judged by collect.py as they must be")
+        failures += len(guards)
+
+        records = record_cases(tmp)
+        for label, found, must in records:
+            print(f"FAIL [record: {label}]: expected {must!r}: " + "; ".join(found))
+        if not records:
+            print("ok [record]: 6 records through collect.main(): the valid one passes with the control "
+                  "columns, the five others are refused naming the cause")
+        failures += len(records)
     for case, proc, found in bad:
         print(f"FAIL [{describe(case)}]: " + "; ".join(found))
         print(f"---- output ----\n{proc.stdout}{proc.stderr}", end="")
@@ -386,14 +617,16 @@ def main():
                       f"the PASS and ROWS_FAIL ones")
         print(f"ok [{verdict}]: {which}: exit {expected(cases[0])[1]}, record.txt result={verdict}, "
               f"terminal message {message(verdict)!r}")
-    if bad or resumed:
+    if bad or resumed or failures:
         if bad:
             print(f"selftest: {len(bad)} of {len(bad) + sum(len(c) for c in held.values())} mc campaign-verdict "
                   f"cases fail")
         if resumed:
             print(f"selftest: {len(resumed)} mc resume case(s) fail")
+        if failures:
+            print(f"selftest: {failures} mc guard or record cases fail")
         return 1
-    print("selftest: all mc campaign-verdict and resume cases pass")
+    print("selftest: all mc campaign-verdict, resume, guard and record cases pass")
     return 0
 
 

@@ -731,11 +731,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "sim/mc/records/20261223T134322Z/yield/pulldown_3v3_25C.json",
+        "file": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
         "command": null,
         "kind": "yield",
         "check_status": "pass",
-        "content_hash": "sha256:b9d29ec3ea1c1c79d0ac433a109c6909915e287b16db30c521473c3b513dcf1e",
+        "content_hash": "sha256:df47870c9ad4300130b95c966184b790b7f1531db53d5735331de0d81f4c540e",
         "input_verified": true,
         "exit_status": 0,
         "yield_campaign": {
@@ -751,7 +751,7 @@
       },
       "citations_graded": [
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/pulldown_3v3_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
           "rows": [
             "pulldown_3v3"
           ],
@@ -759,7 +759,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/pulldown_3v3_25C.r_pulldown-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.r_pulldown-control.json",
           "rows": [
             "pulldown_3v3"
           ],
@@ -767,7 +767,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/pulldown_5v_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.json",
           "rows": [
             "pulldown_5v"
           ],
@@ -775,7 +775,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/pulldown_5v_25C.r_pulldown-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.r_pulldown-control.json",
           "rows": [
             "pulldown_5v"
           ],
@@ -783,7 +783,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/pullup_3v3_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/pullup_3v3_25C.json",
           "rows": [
             "pullup_3v3"
           ],
@@ -791,7 +791,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/pullup_5v_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/pullup_5v_25C.json",
           "rows": [
             "pullup_5v"
           ],
@@ -799,7 +799,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/voh_3v3_125C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/voh_3v3_125C.json",
           "rows": [
             "voh_3v3"
           ],
@@ -807,7 +807,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/voh_3v3_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/voh_3v3_25C.json",
           "rows": [
             "voh_3v3"
           ],
@@ -815,7 +815,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/voh_3v3_m40C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/voh_3v3_m40C.json",
           "rows": [
             "voh_3v3"
           ],
@@ -823,7 +823,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/voh_5v_125C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/voh_5v_125C.json",
           "rows": [
             "voh_5v"
           ],
@@ -831,7 +831,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/voh_5v_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/voh_5v_25C.json",
           "rows": [
             "voh_5v"
           ],
@@ -839,7 +839,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/voh_5v_m40C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/voh_5v_m40C.json",
           "rows": [
             "voh_5v"
           ],
@@ -847,7 +847,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/vol_3v3_125C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/vol_3v3_125C.json",
           "rows": [
             "vol_3v3"
           ],
@@ -855,7 +855,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/vol_3v3_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/vol_3v3_25C.json",
           "rows": [
             "vol_3v3"
           ],
@@ -863,7 +863,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/vol_3v3_m40C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/vol_3v3_m40C.json",
           "rows": [
             "vol_3v3"
           ],
@@ -871,7 +871,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/vol_5v_125C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/vol_5v_125C.json",
           "rows": [
             "vol_5v"
           ],
@@ -879,7 +879,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/vol_5v_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/vol_5v_25C.json",
           "rows": [
             "vol_5v"
           ],
@@ -887,7 +887,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/vol_5v_m40C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/vol_5v_m40C.json",
           "rows": [
             "vol_5v"
           ],
@@ -895,7 +895,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_125C.hyst-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.hyst-control.json",
           "rows": [
             "hyst_3v3"
           ],
@@ -903,7 +903,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_125C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
           "rows": [
             "vil_3v3",
             "vih_3v3"
@@ -912,7 +912,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_25C.hyst-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.hyst-control.json",
           "rows": [
             "hyst_3v3"
           ],
@@ -920,7 +920,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.json",
           "rows": [
             "vil_3v3",
             "vih_3v3"
@@ -929,7 +929,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_m40C.hyst-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.hyst-control.json",
           "rows": [
             "hyst_3v3"
           ],
@@ -937,7 +937,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_m40C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.json",
           "rows": [
             "vil_3v3",
             "vih_3v3"
@@ -946,7 +946,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_5v_125C.hyst-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.hyst-control.json",
           "rows": [
             "hyst_5v"
           ],
@@ -954,7 +954,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_5v_125C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
           "rows": [
             "vil_5v",
             "vih_5v"
@@ -963,7 +963,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_5v_25C.hyst-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.hyst-control.json",
           "rows": [
             "hyst_5v"
           ],
@@ -971,7 +971,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_5v_25C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.json",
           "rows": [
             "vil_5v",
             "vih_5v"
@@ -980,7 +980,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_5v_m40C.hyst-control.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.hyst-control.json",
           "rows": [
             "hyst_5v"
           ],
@@ -988,7 +988,7 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261223T134322Z/yield/xfer_5v_m40C.json",
+          "citation": "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.json",
           "rows": [
             "vil_5v",
             "vih_5v"
@@ -1021,11 +1021,11 @@
       },
       "citations": [
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/pulldown_3v3_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:b9d29ec3ea1c1c79d0ac433a109c6909915e287b16db30c521473c3b513dcf1e",
+          "content_hash": "sha256:df47870c9ad4300130b95c966184b790b7f1531db53d5735331de0d81f4c540e",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1040,11 +1040,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/pulldown_3v3_25C.r_pulldown-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.r_pulldown-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:c05a3994d6f11bbeb89fccfe5b809be0bf44abc6ebed23aa3387dcae7d25f1d6",
+          "content_hash": "sha256:7f5463e3b8ae2f2df8c51deb2a7788717210eed478add649883050aa84dc6401",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1057,11 +1057,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/pulldown_5v_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:cf7e365e924b3bb75a7064fc6c11ee872286fabbaf64e3c804662a3f740b21bc",
+          "content_hash": "sha256:cdcdf3b44bb3ad43652ee39033789e764b645e7461f4eba7a478d7ba5efa9d6d",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1076,11 +1076,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/pulldown_5v_25C.r_pulldown-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.r_pulldown-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:e17ffdbe6d0b9d07622a2bb4426da0037960cac0dc9b876381eecaa1b84214da",
+          "content_hash": "sha256:4f4c4a650d1b5d503fc1eea50ac9b054575df59b05658cb7d7dd0896e2fd1dad",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1093,11 +1093,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/pullup_3v3_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/pullup_3v3_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:03859e88f7f79ed283a4c79b072bd48d2827cd36ba8f286cccda694808dc2481",
+          "content_hash": "sha256:f3b99c0e889ff58d4783ce8dffc0b8f88820041c2821f8407ff73e1a5831a4a9",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1112,11 +1112,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/pullup_5v_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/pullup_5v_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:5fffec6bdf94b078ac512bef256467a80d443173e6945cecaa9a6a18dedc2ddf",
+          "content_hash": "sha256:a7a2fd5c8dfa3b8573d594ce5d1138ac4f1e6b8ed4e055d5b99acae6c94e3303",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1131,11 +1131,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/voh_3v3_125C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/voh_3v3_125C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:bc98aa964c8cf654fa2b97634544f5c945580e2d730f141f4701a7d421dd07e0",
+          "content_hash": "sha256:0a6e3de98fcb5115e5d8667494ceb6ad925bcea6d0b057fbe13f8ed6aa56f288",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1150,11 +1150,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/voh_3v3_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/voh_3v3_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:70edd6aa691464451c8bdbe420845eff38de138a3bfc7358520809fdcb5b83f5",
+          "content_hash": "sha256:a7ba00aaa7ac487bdb75f2896b393f721cc0b61a963db25d1b057cfeece59b1b",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1169,11 +1169,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/voh_3v3_m40C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/voh_3v3_m40C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:a251e344f796a55c23ebcfee9635afe2cca10e6be8b0420f3ace8880d578a41d",
+          "content_hash": "sha256:a5128d75161ab2568e5a627e6ff0fb89078d572024128ea3f66bee8401518795",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1188,11 +1188,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/voh_5v_125C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/voh_5v_125C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:a62ca5534e1aee908eac5bdca8cef6bbfc1a39163634ab367b6019432adf202e",
+          "content_hash": "sha256:805a1ab7d725fdf03ad9877b235b8994187f54d8210251c41f3226b5bd43aaec",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1207,11 +1207,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/voh_5v_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/voh_5v_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:1580ac063c4ba5c20c9066bfe2208b778f63624ba45c8b4962de89e745d6fbdd",
+          "content_hash": "sha256:bccc3934d78e4f345856cd4b5d41f77ced1f64c2fd43ad78af33e9b2120f7907",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1226,11 +1226,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/voh_5v_m40C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/voh_5v_m40C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:37dd0cb03eef48f4ef222ffb27469f7157e9b33223e62b8e9103f81bf27435af",
+          "content_hash": "sha256:511312c24e3ea2ebef6718f23d5d12bc45fe1f1fcbc8b1bd48dfedef88de1571",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1245,11 +1245,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/vol_3v3_125C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/vol_3v3_125C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:5aea7b9e4711b3e104ecfaf07853d83aeb0485e0e3796abf2220816d190623ed",
+          "content_hash": "sha256:8f1158182781b015d59940c959c94cc870fa6219644a6b6fd90d75475a9d81dd",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1264,11 +1264,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/vol_3v3_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/vol_3v3_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:2123aa6ce7f529072b951be598749089cc93224e307805ebd420785513e5fe0b",
+          "content_hash": "sha256:709147c0cbbd23940224f35f0a3a69d33b46fb774bbddad27c9bf2ca47eb406f",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1283,11 +1283,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/vol_3v3_m40C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/vol_3v3_m40C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:abb3727dd4ef977e51c941c3f75901cbed3f746e621748f431f94455e9f82040",
+          "content_hash": "sha256:887ff4ebe35c087fcf41a4aca57967826b24615df3e368445711da1f27479135",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1302,11 +1302,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/vol_5v_125C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/vol_5v_125C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:06c29c190155667ea838e1b70b7992991fe82b93d8b05b53c1d42e3b03251ec4",
+          "content_hash": "sha256:98d18bdd5787e322945e4b5f4b6acd2e7bf67e08e1747712ab54bfb1d5f84f7a",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1321,11 +1321,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/vol_5v_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/vol_5v_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:c599bc833601624d731e9fa518bb5a5d73d7a886a11c43dbca7db89493c72ebc",
+          "content_hash": "sha256:3b3752afebb0642a118ff212cb2143122c3354a0209683604649836719027663",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1340,11 +1340,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/vol_5v_m40C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/vol_5v_m40C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:d4d5100ca4a576c6f7e61d44d14c7a27dff9095dfa76aa302d2d0376911afd11",
+          "content_hash": "sha256:0260b2ae114a498d477b07dd1f0f18d180fdee31cad7d00f476a60ca7820c4b0",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1359,11 +1359,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_125C.hyst-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.hyst-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:c28a97d8317fb6ea27aa0bb5fdd3507f26f1da5e3b86995946022d6ca5a58fde",
+          "content_hash": "sha256:d8d1fab7b185249ab7d108cc53d5db3263a3c495e92358b3c071737330813e00",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1376,11 +1376,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_125C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:0e34cccc944ffa4de957b77a5290be42078d73f6dce17caa337ada12d54761e5",
+          "content_hash": "sha256:075f0a06d02f0764af848ba293e817abda16b736f9f77ac2fabb046b0a3197fa",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1397,11 +1397,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_25C.hyst-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.hyst-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:668e45e7fbb846631456168d018757ff44bab9f5769a04685ff16c5d2074f3b8",
+          "content_hash": "sha256:8fec3977d14bfe9e8fdc8e7584d7d4de0937b78e7f939a516ed5ebafff2e7a8d",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1414,11 +1414,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:55de44eeb26b753804a2d2978f534e9cb5a67d87a90a2b3bb0e58715a4e8e1b1",
+          "content_hash": "sha256:75a320638aa23fe960a075e4fc9d38e03fbe7b57ec23b5fcfb575f50dbdab54a",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1435,11 +1435,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_m40C.hyst-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.hyst-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:064fd26bbf9e2f1af5b7c6a58edc411683a36917c01dbebd4b3d6daf6b384034",
+          "content_hash": "sha256:70118e09afb40d3c663e4d60d2afb7fff84d359233fa09afae1ffb0bf51aa11c",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1452,11 +1452,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_3v3_m40C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:b38600a848f19674fb6bb648d0f6e67be0dfbda9f11a541084b0dbd09224b7d1",
+          "content_hash": "sha256:3e2e304a57129442210726cdae05f0598b843ef96739d6a30231340309c93847",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1473,11 +1473,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_5v_125C.hyst-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.hyst-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:5c289f9e495cc470f76928a4909e19f420303a959b1edff2a4c5c4658743adb7",
+          "content_hash": "sha256:a1e6ff977bb170541f74af9fcbfc55bd0572197c4f1b7cf0647ce591428ba846",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1490,11 +1490,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_5v_125C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:ed7d2f2bb9f8a4ae80a122cb567fb1bbdafbf4c84bf7c9fac3b1ec92bdaecea5",
+          "content_hash": "sha256:c1e8d6de3384a751bbd5f10fcfbcc9b4f8274eff7d035c2eaf07ae1890ff2e27",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1511,11 +1511,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_5v_25C.hyst-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.hyst-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:6607414f348ce3182c264cb58d718983f17645f12696129c88260f64523b5d62",
+          "content_hash": "sha256:f93c865427d56cb2e00b566ab5fe5b879bf3119c372cc1b150fb856ac1386cc0",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1528,11 +1528,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_5v_25C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:f00e4566624f4c3bc69d91d1d79231c64371ec20301ef03c859f55be64873450",
+          "content_hash": "sha256:165c8ea2a278587f8e847cec2c0f8f9ca635b291719c016dee0b96ab4f8cd4cd",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1549,11 +1549,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_5v_m40C.hyst-control.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.hyst-control.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:2d0e1237db48995902ea041fa05a7978242e2f7d90d1a010dc2a0794dcc69261",
+          "content_hash": "sha256:a9de99a1698577316d00ae9c4aa64428563888321c30b5a23cb65d73c1d01551",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {
@@ -1566,11 +1566,11 @@
           }
         },
         {
-          "file": "sim/mc/records/20261223T134322Z/yield/xfer_5v_m40C.json",
+          "file": "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.json",
           "command": null,
           "kind": "yield",
           "check_status": "pass",
-          "content_hash": "sha256:284c04f38b6b11c67cfe4473d236c4a8cf6054df3d6b78077eee3b00aad4ffb0",
+          "content_hash": "sha256:4c1fda79a73c73f77ad7392c2f3d0d49bba7f65357cc24cace3f0e53759e6165",
           "input_verified": true,
           "exit_status": 0,
           "yield_campaign": {

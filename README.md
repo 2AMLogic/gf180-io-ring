@@ -25,7 +25,7 @@ one corner with the metal included, over that budget, which sent the length back
 within its 6 V.
 The GPIO pad clamps are drawn in wide metal: 0.08 to 0.09 Ω from the landing to a clamp diode
 and 0.06 Ω from its tap ring to the rail. Both clamp diodes are 17.8 × 17.8 µm
-([DR-0010](spec/decisions/0010-pad-clamp-diode-size.md)). With that metal in series and the whole
+([DR-0011](spec/decisions/0011-pad-clamp-diode-size.md)). With that metal in series and the whole
 1.33 A in one diode, the drop at the landing is at most 2.47 V on the way to `DVDD` and 2.38 V on
 the way from `DVSS` over the 15 corners, inside the 3 V budget at every one of them; the diodes
 alone drop at most 2.02 V and 2.01 V
