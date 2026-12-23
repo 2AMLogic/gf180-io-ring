@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:2f0659cbc0c0d0664912d0f48a6175044aacb1888c07ca1b5bfa836a8633dc63"
+        "content_hash": "sha256:faa7bea3813c27f2d1873b6935ca6bb13f4296dda625fe9aa24d17db4f8aeb60"
       },
       {
         "check": "present",
@@ -31,14 +31,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:23edacb136b7b01f07a1aa0c964dcb9baf92208f6427b6fefca04d306bb7bdb9"
+        "content_hash": "sha256:483e3c042a515cfcfa33e38903fcbef0fa02f88bde6130902569f74d3125fec8"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:5aa1e15b71b1a3a1f812c5debe85e5f95a9b8fc715ade15a6c41d87ca4da8ed0"
+        "content_hash": "sha256:7f77bf45e721b0093f858f849ac3e72e375fbaf2d4cca73ae8f048d9aad99812"
       },
       {
         "check": "command",

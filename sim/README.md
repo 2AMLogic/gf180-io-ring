@@ -26,11 +26,13 @@ Pinned toolchain and the model smoke bench. Scope: see the repo README.
   to the diode and from its tap ring to the rail, extracted from `layout/gf180_io_ring.gds`;
   15 corners through `klt sim` on the batch fleet. See its README.
 
-- `characterization/` — aggregates the evidence `manifests/gf180-io-ring.json` cites
-  for T1 items 5 and 6 into one per-spec-row report (`report.md` plus a `report.json`
-  twin), limit and worst value and binding corner and Monte Carlo yield per row, with
-  a link to the record behind each number. Runs no simulation (`python3` only);
-  `run.sh --check` fails if the committed report is stale, and runs on every PR.
+- `characterization/` — T1 item 8: aggregates the evidence `manifests/gf180-io-ring.json` cites
+  for T1 items 5, 6 and 7 into one per-spec-row report (`report.md` plus a `report.json`
+  twin): limit and worst value and binding corner, Monte Carlo yield, and the post-layout
+  extracted leg with its shift against the schematic leg, with a link to the record behind
+  each number; and derives `manifests/evidence/item8.json`, the generic evidence envelope
+  the manifest cites for item 8. Runs no simulation (`python3` only); `run.sh --check` fails
+  if the committed report, envelope or item-8 pin is stale, and runs on every PR.
   See its README.
 
 ## Cold start

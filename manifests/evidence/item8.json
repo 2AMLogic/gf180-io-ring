@@ -1,0 +1,196 @@
+{
+  "derivation": {
+    "derived_by": "sim/characterization/build.py",
+    "failing_rows": [],
+    "related_records": [
+      {
+        "bench": "sim/pad-clamp-routed",
+        "issue": 275,
+        "points": 30,
+        "points_over": 8,
+        "row": "esd_pad_clamp",
+        "source": "sim/pad-clamp-routed/records/20261223T121439Z/klt/pad_clamp.json",
+        "status": "fail"
+      }
+    ],
+    "rows": [
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "vol_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "voh_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "rise_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "fall_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "vil_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "vih_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "hyst_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "cap_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "pull_5v",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "vol_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "voh_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "rise_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "fall_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "vil_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "vih_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "hyst_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "cap_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": "pass",
+        "post_layout": "pass",
+        "row": "pull_3v3",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": "pass",
+        "row": "esd_pad_clamp",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": null,
+        "row": "esd_rail_clamp",
+        "status": "pass"
+      },
+      {
+        "corner": "pass",
+        "monte_carlo": null,
+        "post_layout": null,
+        "row": "esd_core_rail_clamp",
+        "status": "pass"
+      }
+    ],
+    "rows_with_evidence": 21,
+    "status_rule": "pass only when every spec row of the spine carries at least one cited evidence cell and none fails: a declared gap, a row with no cited cell, or a failing or errored corner, Monte Carlo or post-layout cell makes it fail",
+    "unevidenced_rows": []
+  },
+  "kind": "generic",
+  "provenance": {
+    "input": {
+      "content_hash": "sha256:6fc7050433bda5def9ba8a688e6d11108a5ce52e4302719da9187163fa6b9060",
+      "paths": [
+        {
+          "content_hash": "sha256:3b017bfed51a953ae3f6ef31e5cf747d8c9dcbcdfc85304fef55909c469b4f27",
+          "path": {
+            "path": "sim/characterization/report.json",
+            "scope": "repo"
+          }
+        },
+        {
+          "content_hash": "sha256:e986c5ff8fde788ce05668a8c244622517ecf3d87d0c384e3d86637114c8fe3d",
+          "path": {
+            "path": "sim/characterization/report.md",
+            "scope": "repo"
+          }
+        }
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source": "sim/characterization/report.json",
+  "status": "pass",
+  "summary": "T1 item 8 (Characterization report): 21 spec rows, 21 with evidence, 0 failing their limit, 0 without evidence; pass",
+  "t1_item": 8
+}

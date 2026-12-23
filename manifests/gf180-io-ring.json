@@ -491,7 +491,11 @@
           "esd_pad_clamp"
         ]
       }
-    ]
+    ],
+    "8": {
+      "file": "manifests/evidence/item8.json",
+      "content_hash": "sha256:6fc7050433bda5def9ba8a688e6d11108a5ce52e4302719da9187163fa6b9060"
+    }
   },
   "spec_rows": {
     "5": [

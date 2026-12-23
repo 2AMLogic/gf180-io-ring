@@ -5,10 +5,12 @@ gf180-io-ring is a 5 V I/O ring with ESD cells on the gf180mcu open PDK, ported 
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) (`klt`), xschem and ngspice.
 The deliverable it is driving toward is T1 (sim-validated) on the klayout-tools
 design-evidence checklist: all 11 items `met` in `manifests/gf180-io-ring.signoff.json`,
-at which point the tracker (#5) closes. One item remains, the characterization report (8).
+at which point the tracker (#5) closes. All 11 are `met` since the characterization
+report (8) was cited (#21), and the record reports `tier: T1`.
 Everything here is pre-silicon evidence; no cell is ESD-rated.
 
-**Status as of 2026-12-23, `main` @ `089d4d3`.** Tracker: #5 (gap to T1).
+**Status as of 2026-12-23, `main` @ `238f3c0` with the item-8 change (#21).** Tracker: #5
+(gap to T1).
 `WORK_PLAN.md` is the machine-generated label view; this file is the reasoned plan. The
 evidence of record is the signoff verdict, `manifests/evidence/`, the append-only
 `sim/*/records/` and the decision records in `spec/decisions/`.
@@ -16,8 +18,7 @@ evidence of record is the signoff verdict, `manifests/evidence/`, the append-onl
 ## Where it stands
 
 The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.9.2, checked by
-`.github/workflows/signoff.yml`), grades **9 of 11 T1 items `met`**; its `tier` is still
-null.
+`.github/workflows/signoff.yml`), grades **all 11 T1 items `met`**; its `tier` is `T1`.
 
 | Item | Grade | Evidence or open work |
 |---|---|---|
@@ -28,7 +29,7 @@ null.
 | 5 Corner verification | met | `sim/gpio-corners/records/`; the two declared ESD gaps closed (#48, PR #50) |
 | 6 Monte Carlo | met | `sim/mc/records/` |
 | 7 Post-layout | met | `sim/gpio-pex/records/20261223T142540Z/`: the 19-request grid on the batch fleet, every row within its limit on the extracted leg, each delta explained from the extracted R/C, `body_bias` `biased` (#20) |
-| 8 Characterization report | unmet, `no_evidence` | `sim/characterization/` report on `main` with corner and Monte Carlo columns, not cited; #21 behind #20 |
+| 8 Characterization report | met | `sim/characterization/report.md`, cited through `manifests/evidence/item8.json`: one row per spec row across the corner, Monte Carlo and post-layout columns, each number linked to its record (#21) |
 | 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` |
 | 10 Repo hygiene | met | `manifests/item10-attestation.json` |
 | 11 Power delivery | met | `manifests/evidence/item11/` |
@@ -70,26 +71,38 @@ attempts, one launch was refused at the fleet's vCPU budget and eleven (on eight
 lost a leg to the instance-metadata credential flake of 2AMLogic/2am#9953; two resumes
 completed the record.
 
-The thread that moves the tier is now item 8 (#21).
+Item 8 is `met` since #21. `sim/characterization/report.md` carries, for each of the 21
+spec rows, the corner-matrix figure, the Monte Carlo yield where one is cited, and the
+post-layout extracted leg with its shift against the schematic leg, every number linked to
+the record it came from. The manifest cites it through `manifests/evidence/item8.json`, a
+generic envelope whose `status` is derived from the rows rather than asserted, and the
+verdict of record grades the block T1. The report carries one open finding the cited
+evidence does not show: with the drawn metal in series, the pad clamp drop is over the 3 V
+budget (`sim/pad-clamp-routed/records/20261223T121439Z/`, #275), a record the manifest
+cites for no item.
 
 ## Next
 
 In dependency order, each unblocked by the one before it:
 
-- **Item 8 `met` (#21).** Add the post-layout column to the per-row report in
-  `sim/characterization/`, wrap it in a generic evidence envelope and cite it. The manifest's
-  item-7 citations name the spec rows each `klt pex` report covers, and the grid record's
-  `rows.json` holds each row's delta; the report builder already acknowledges the citation
-  and leaves the column to this item. #21 also carries a suggestion to share the
-  binding-margin arithmetic with the corner collector.
-- **Close the tracker (#5).** When `klt signoff` grades the block T1.
+- **#275, the pad clamp diodes with the drawn metal in series (PR #284).** The 3 V budget
+  stands and the decision record is in that PR. Whichever of #284 and #21 lands second
+  regenerates the characterization report, the item-8 envelope and the verdict of record
+  against the new records (`sim/characterization/run.sh`, then the pin it prints).
+- **Close the tracker (#5).** `klt signoff` grades the block T1. Recording that and
+  closing the tracker is an owner step: this repo's checklist does not itself grant a tier
+  (`manifests/design-evidence-tiers.md`).
 
 ## Later
 
 - **One klt pin.** The pins differ by bench: signoff CI 0.9.2, `sim/gpio-corners` 0.10.0,
   `sim/gpio-pex` 0.10.0 by default, `sim/mc` and the item 3, 4 and 11 evidence scripts
   0.8.0. Question first: does regenerating items 3, 4 and 11 under a newer klt change any
-  verdict or hash?
+  verdict or hash? A newer pin also brings klt's own `spec_rows[]` table on `--manifest`
+  reports (klt #6255, after 0.9.2), which could replace the characterization report's
+  corner and yield columns but does not read `klt pex`; and `klt yield` and `klt pex`
+  still have no `--check` (klt #10803), so a tool-produced item-8 envelope is out of reach
+  at every current pin.
 - **Rows inherited from the origin.** `spec/io-ring.md` marks the cell set, GPIO function
   list, ring structure and the ESD-evidence wording `pending: sky130-io-ring#2`. Question
   first: what does the origin ratify, and does any row diverge here by decision record?
@@ -108,7 +121,7 @@ In dependency order, each unblocked by the one before it:
   `batch_no_capacity`, because stale admission holds took 192 of the fleet's 224 vCPU
   (2AMLogic/2am#10100, closed 08:23 UTC). A later run that day launched both legs and
   returned the numeric extracted result (`sim/gpio-pex/records/20261223T092413Z/record.md`).
-- **#21 (item 8)**, unblocked by #20.
+- **#21 (item 8)**, no longer waiting: built on the item-7 citations #20 landed.
 - **#66** is an automated hold digest, not work.
 
 ## Not planned
