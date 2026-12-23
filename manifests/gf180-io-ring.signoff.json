@@ -5,7 +5,7 @@
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 9,
+  "t1_met_count": 10,
   "source_doc": "manifests/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:d9287ec9dc6107e560e00b1a8b7a670f757722713b5c651dee3d2cbde058490a",
   "build": {
@@ -1597,10 +1597,971 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
+        "command": null,
+        "kind": "pex",
+        "check_status": "pass",
+        "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+        "input_verified": true,
+        "exit_status": 0,
+        "pex_inputs": [
+          {
+            "role": "testbenches[0].request",
+            "path": "sim/gpio-pex/records/20261223T142540Z/requests/vol_5v.json",
+            "sha256": "sha256:7f207c7723e10598baa3132a91e497797d3f0c2eeb249aa41746baf047a347a6",
+            "status": "verified"
+          },
+          {
+            "role": "testbenches[0].netlist",
+            "path": "sim/gpio-pex/records/20261223T142540Z/requests/vol_5v.sp",
+            "sha256": "sha256:1fd045afe2c33613da37a03da7a830b6cec117bfa0ee1a8385001aff7d9fa4f1",
+            "status": "verified"
+          },
+          {
+            "role": "testbenches[0].schematic_netlist",
+            "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+            "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+            "status": "verified"
+          },
+          {
+            "role": "reference_netlist",
+            "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+            "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+            "status": "verified"
+          }
+        ],
+        "body_bias": {
+          "status": "biased",
+          "unbiased_device_count": 0,
+          "unbiased_nets": []
+        }
+      },
+      "citations_graded": [
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
+          "rows": [
+            "vol_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
+          "rows": [
+            "voh_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
+          "rows": [
+            "rise_5v",
+            "fall_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
+          "rows": [
+            "vil_5v",
+            "vih_5v",
+            "hyst_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
+          "rows": [
+            "cap_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v.json",
+          "rows": [
+            "pull_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v_nominal.json",
+          "rows": [
+            "pull_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v.json",
+          "rows": [
+            "pull_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v_nominal.json",
+          "rows": [
+            "pull_5v"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
+          "rows": [
+            "vol_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
+          "rows": [
+            "voh_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
+          "rows": [
+            "rise_3v3",
+            "fall_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
+          "rows": [
+            "vil_3v3",
+            "vih_3v3",
+            "hyst_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
+          "rows": [
+            "cap_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3.json",
+          "rows": [
+            "pull_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3_nominal.json",
+          "rows": [
+            "pull_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3.json",
+          "rows": [
+            "pull_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3_nominal.json",
+          "rows": [
+            "pull_3v3"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json",
+          "rows": [
+            "esd_pad_clamp"
+          ],
+          "status": "met",
+          "reason": null
+        }
+      ],
+      "citations": [
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/vol_5v.json",
+              "sha256": "sha256:7f207c7723e10598baa3132a91e497797d3f0c2eeb249aa41746baf047a347a6",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/vol_5v.sp",
+              "sha256": "sha256:1fd045afe2c33613da37a03da7a830b6cec117bfa0ee1a8385001aff7d9fa4f1",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/voh_5v.json",
+              "sha256": "sha256:f36c1b0e61dfdaa65bdf109ad3d55208836167520e6a98aebffd7783f011e001",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/voh_5v.sp",
+              "sha256": "sha256:df88f06ae380755ada85f271c0ec4d88174c4bce39db1358e44d26f0f386c8b9",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/edges_5v.json",
+              "sha256": "sha256:8e33a39f613d985ad741b5ba40e20b1c206c7b133de4fb02f1a54938d3c70c62",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/edges_5v.sp",
+              "sha256": "sha256:8cfd52468b8f89a26fa38755cc271013c419e0c3fbbdec8490a88670dd4773c0",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/xfer_5v.json",
+              "sha256": "sha256:8f622920de100eb77e40467cf2573cbc7ef1f0f193ccef221596895c5b020de5",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/xfer_5v.sp",
+              "sha256": "sha256:c281af936325175a7e2f91d077d90e7908fd756b429279e0f3e5b31ff71e1847",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/cap_5v.json",
+              "sha256": "sha256:541c5f39d1c04e57fd709f7b498d9f74f701f720854b06c5ccd198163e73452f",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/cap_5v.sp",
+              "sha256": "sha256:88e272a4b4748634e3f1743d4673278c7287bd673bc73a32fd70fc6bb4ffcd7f",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v.json",
+              "sha256": "sha256:24b56f11e7816645e645d33f6d848b9b5097c3345dc65159cd7c4b492bf20834",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v.sp",
+              "sha256": "sha256:4e6d9908e397ccf4f70f00a284cfeaee01b22608552911fe3fc4e1ce9d540b9e",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v_nominal.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v_nominal.json",
+              "sha256": "sha256:a19a7a9565773267161454ccdbf912c718ad004319639a1fab5ddefb039b7c8e",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v_nominal.sp",
+              "sha256": "sha256:6496165fdf38a5f8c34678898d235ad991962bada0e655f5a7f0592dbf142bc8",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v.json",
+              "sha256": "sha256:495c664362baeb2abf1699834580851a8f083bf2506ab4391a5a47eda26d6b5e",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v.sp",
+              "sha256": "sha256:8f42368d13cfb8d2a6da88e2c5eec03fa7b252863410f84d48dc5964a6841658",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v_nominal.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v_nominal.json",
+              "sha256": "sha256:a0f40e5790c5a3e9c7f7902a8fd14f8a63f358b3593fdb85db67c67a36282304",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v_nominal.sp",
+              "sha256": "sha256:e37bd3dc3fdcce1a18eed08694e9cd7821974688e80d6cbbae7ae44fb7cc388c",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/vol_3v3.json",
+              "sha256": "sha256:3e76756140864d115d80a6c2bc22e83250e71dfac937f277e9389612520c1e7b",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/vol_3v3.sp",
+              "sha256": "sha256:1b43d412a25cf4cc4479e2ce47686caa49338ea4fb8ec21897193dddece1f7ff",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/voh_3v3.json",
+              "sha256": "sha256:c179b5aa8a17164960d1906be64e45737f91636e01fdcba0811c8326e1eb1662",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/voh_3v3.sp",
+              "sha256": "sha256:0dbee64551d241296bc62c2adee7b41f40747095a7963ce7bab5b5b907d55840",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.json",
+              "sha256": "sha256:fa2e6fe7bcb007cf5701fcc9292d6da8d6d205051ff4d8244969669c661a4fd6",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.sp",
+              "sha256": "sha256:6a11f5519e23521997d9b40bee30608a78b8ea7526584be60b3575051ef06584",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/xfer_3v3.json",
+              "sha256": "sha256:788e2c7eae1d465d5ee724c3de112d1760cd9e79cf57f4745a0f34085f9be7f2",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/xfer_3v3.sp",
+              "sha256": "sha256:2858c89b8cf3c40ece14c3820863bd04471a4de6120c58382658867c1bc7a8a9",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/cap_3v3.json",
+              "sha256": "sha256:7cd47500ffdb519fd19911b67e6192b348fea6d4b8d729bf1f0860d3166c69d0",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/cap_3v3.sp",
+              "sha256": "sha256:ba54f800076b581f7330637d6d13522a6de315ef94309266f87d3e2059465eb0",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3.json",
+              "sha256": "sha256:e260cd1c7a6f236689093db5f62344c924e6b6b6f18344e035410ce24d12a1df",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3.sp",
+              "sha256": "sha256:c33ab30e74036d95e65d47a1238ed3bda67ed8709d3aa3e4bc9e9a5efd2e4afe",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3_nominal.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3_nominal.json",
+              "sha256": "sha256:5c9082cb96deb63d3213c948ab8851f087157a4bad4b9048eb5067b806dfb527",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3_nominal.sp",
+              "sha256": "sha256:2c7a857b0d3674c1313666455efb30e9ba1455670bfcdc548af3d6c80c5388c2",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3.json",
+              "sha256": "sha256:9c6809a49a36ce10da625ecc331b02b0b644e3e30f9e3aae5b81e00686633dbb",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3.sp",
+              "sha256": "sha256:2986221e134e387d6721085c8dc377df14f5cd80a13034bbcbdf773c56291db9",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3_nominal.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3_nominal.json",
+              "sha256": "sha256:5968e71af8b9cf4b22f35b75ba959dcf1755f2f612a7e32a94cdfd7bc0dcdfdd",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3_nominal.sp",
+              "sha256": "sha256:f776c35a0277e04b8142ebf3a486f6b4d8fb8983a7343e6e6f25a3eb3f883f35",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        },
+        {
+          "file": "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json",
+          "command": null,
+          "kind": "pex",
+          "check_status": "pass",
+          "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+          "input_verified": true,
+          "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.json",
+              "sha256": "sha256:e31fcd47b7d0deaddc6e162943ee9aaa138eef88be58d93659e163bbb79a3e34",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.sp",
+              "sha256": "sha256:a37584c97d33c4ea7e2bd0fccb4fe967ea3c68e4503807c638cb6c5a57b0d3e6",
+              "status": "verified"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            },
+            {
+              "role": "reference_netlist",
+              "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+              "sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+              "status": "verified"
+            }
+          ],
+          "body_bias": {
+            "status": "biased",
+            "unbiased_device_count": 0,
+            "unbiased_nets": []
+          }
+        }
+      ]
     },
     {
       "tier": "T1",

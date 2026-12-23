@@ -1,0 +1,3143 @@
+{
+  "schema_version": 2,
+  "status": "pass",
+  "layout": {
+    "path": "layout/gf180_io_ring.gds",
+    "scope": "repo"
+  },
+  "netlist": {
+    "path": "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.spice",
+    "scope": "repo"
+  },
+  "reference_netlist": {
+    "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+    "scope": "repo"
+  },
+  "reference_netlist_sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+  "extraction": {
+    "deck": "gf180mcu",
+    "netlist_adaptation": null,
+    "device_count": 96,
+    "net_count": 33,
+    "netlist_sha256": "3596d268a10cbc402a3632b70e183860424799d9729822a4cf4724cf9728df76",
+    "model": {
+      "capacitance": "net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
+      "coupling": "vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
+      "resistance": "single lumped series resistance per net, distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star",
+      "frequency": "quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior"
+    },
+    "critical_nets": [],
+    "distributed_rc": false,
+    "mom_rlc_override": null,
+    "label_layers": null,
+    "device_models": null,
+    "device_classes": [
+      "nfet",
+      "pfet",
+      "bjt",
+      "cap_mim_2f0_m4m5_noshield",
+      "cap_nmos_03v3",
+      "cap_nmos_03v3_dn",
+      "cap_pmos_03v3",
+      "cap_pmos_03v3_dn",
+      "cap_nmos_06v0",
+      "cap_nmos_06v0_dn",
+      "cap_pmos_06v0",
+      "cap_pmos_06v0_dn",
+      "cap_nmos_03v3_b",
+      "cap_pmos_03v3_b",
+      "cap_nmos_06v0_b",
+      "cap_pmos_06v0_b",
+      "resistor",
+      "diode_nd2ps_06v0",
+      "diode_pd2nw_06v0"
+    ],
+    "unsupported_devices": [],
+    "rename_declared_pins": false,
+    "tie_declared_pins": true,
+    "pdk": {
+      "variant": "gf180mcuD",
+      "root": {
+        "path": null,
+        "scope": "external"
+      },
+      "version": "open_pdks c6d73a35f524070e85faff4a6a9eef49553ebc2b"
+    },
+    "substrate_dc_tie": {
+      "resistance_ohm": 1000000000000.0,
+      "mode": "shunt",
+      "nets": [
+        {
+          "net": "vsubs",
+          "device": "Rvsubs_dctie"
+        }
+      ],
+      "node_scope": "global",
+      "reference_node": "0"
+    },
+    "parasitic_integrity": {
+      "short_threshold_ohm": 1.0,
+      "cap_tolerance": {
+        "absolute_ff": 1e-06,
+        "relative": 1e-09
+      },
+      "max_detail_items": 20,
+      "nets_checked": 33,
+      "nets_with_findings": 0,
+      "open_nets": 0,
+      "island_components": 0,
+      "orphan_nodes": 0,
+      "suspicious_resistors": 0,
+      "short_candidates": 0,
+      "capacitance_mismatches": 0,
+      "nets": [
+        {
+          "net": "A",
+          "net_id": 9,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 16.356099,
+              "computed_ff": 16.356099,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "Ab",
+          "net_id": 10,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.43922,
+              "computed_ff": 9.43922,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "DVDD",
+          "net_id": 3,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 248.783252,
+              "computed_ff": 248.783252,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "DVSS",
+          "net_id": 87,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 281.769729,
+              "computed_ff": 281.769729,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "IE",
+          "net_id": 70,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.112025,
+              "computed_ff": 9.112025,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "IEb",
+          "net_id": 64,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 8.716434,
+              "computed_ff": 8.716434,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "OE",
+          "net_id": 12,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 16.955845,
+              "computed_ff": 16.955845,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "OEb",
+          "net_id": 14,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.859206,
+              "computed_ff": 9.859206,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PAD",
+          "net_id": 1,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 172.814756,
+              "computed_ff": 172.814756,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PD",
+          "net_id": 19,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 18.519027,
+              "computed_ff": 18.519027,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PDb",
+          "net_id": 21,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 10.225467,
+              "computed_ff": 10.225467,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PU",
+          "net_id": 16,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 17.90462,
+              "computed_ff": 17.90462,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PUb",
+          "net_id": 17,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.984872,
+              "computed_ff": 9.984872,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "VDD",
+          "net_id": 62,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 51.97022,
+              "computed_ff": 51.97022,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "Y",
+          "net_id": 79,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.982709,
+              "computed_ff": 9.982709,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "a_s",
+          "net_id": 11,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 10.38066,
+              "computed_ff": 10.38066,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "a_sb",
+          "net_id": 38,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.279645,
+              "computed_ff": 3.279645,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "dm",
+          "net_id": 63,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 1.40496,
+              "computed_ff": 1.40496,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "ng",
+          "net_id": 4,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 13.250834,
+              "computed_ff": 13.250834,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "nn",
+          "net_id": 23,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 2.728618,
+              "computed_ff": 2.728618,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "oe_s",
+          "net_id": 15,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 7.913638,
+              "computed_ff": 7.913638,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "oe_sb",
+          "net_id": 13,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 8.717296,
+              "computed_ff": 8.717296,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pd_s",
+          "net_id": 22,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 7.366736,
+              "computed_ff": 7.366736,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pd_sb",
+          "net_id": 20,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.169303,
+              "computed_ff": 3.169303,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pg",
+          "net_id": 6,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 18.788827,
+              "computed_ff": 18.788827,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pu_s",
+          "net_id": 18,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.558425,
+              "computed_ff": 3.558425,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pu_sb",
+          "net_id": 39,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 6.110358,
+              "computed_ff": 6.110358,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "sa",
+          "net_id": 61,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.400552,
+              "computed_ff": 3.400552,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "sb",
+          "net_id": 43,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 12.221041,
+              "computed_ff": 12.221041,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "sn",
+          "net_id": 40,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 6.225742,
+              "computed_ff": 6.225742,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "xp",
+          "net_id": 44,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 2.441804,
+              "computed_ff": 2.441804,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "yb",
+          "net_id": 78,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 2.790969,
+              "computed_ff": 2.790969,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "ynor",
+          "net_id": 65,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.775239,
+              "computed_ff": 9.775239,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tops": null,
+  "body_bias": {
+    "status": "biased",
+    "unbiased_device_count": 0,
+    "unbiased_nets": [],
+    "unbiased_pmos_body_nets": []
+  },
+  "measurement": {
+    "mode": "testbench",
+    "command": null,
+    "timeout_s": null,
+    "sides": null
+  },
+  "testbenches": [
+    {
+      "request": {
+        "path": "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.json",
+        "scope": "repo"
+      },
+      "request_sha256": "sha256:e31fcd47b7d0deaddc6e162943ee9aaa138eef88be58d93659e163bbb79a3e34",
+      "netlist": {
+        "path": "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.sp",
+        "scope": "repo"
+      },
+      "netlist_sha256": "sha256:a37584c97d33c4ea7e2bd0fccb4fe967ea3c68e4503807c638cb6c5a57b0d3e6",
+      "schematic_netlist": {
+        "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+        "scope": "repo"
+      },
+      "schematic_netlist_sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+      "corner_count": 15,
+      "measurement_names": [
+        "vf_up_hbm",
+        "vf_dn_hbm",
+        "vf_up_1ma",
+        "vf_dn_1ma"
+      ],
+      "sides": {
+        "schematic": {
+          "environment": {
+            "engine": "ngspice",
+            "engine_version": "47",
+            "ngspice_binary": "/usr/local/bin/ngspice",
+            "engine_host": "worker",
+            "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+            "remote": {
+              "provider": "aws-batch-fleet",
+              "job_id": "klt-sim-ea65c7b74c89",
+              "image_profile": "sim",
+              "region": "us-east-1",
+              "instance_id": "i-0e266de41cc3a3e13",
+              "instance_type": "c7i.4xlarge",
+              "availability_zone": "us-east-1d",
+              "ami_id": "ami-001472b34c8e75632",
+              "lifecycle": "spot",
+              "spot": true,
+              "state": "done",
+              "exit_code": "0",
+              "concurrency": "1",
+              "physical_cores": "8",
+              "elapsed_seconds": 12,
+              "client_submitted_at": "2026-12-23T15:12:30.551506Z",
+              "client_launched_at": "2026-12-23T15:13:11.391649Z",
+              "client_status_terminal_at": "2026-12-23T15:13:42.864063Z",
+              "client_collected_at": "2026-12-23T15:13:43.670862Z",
+              "runner_netlist_closure": [
+                {
+                  "sha256": "3bc936a4f5c1f32ea369d3427872f2a361b7beee8f4e1da809d13d31930d7476"
+                },
+                {
+                  "sha256": "b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc"
+                }
+              ],
+              "netlist_closure_verified_by": "worker",
+              "runner_klt_version": "0.10.0",
+              "client_klt_version": "0.10.0",
+              "runner_compatibility": "match",
+              "runner_request_features": {
+                "required": [
+                  "measurements[].expr",
+                  "options.stage_model_inputs"
+                ],
+                "missing": [],
+                "status": "supported"
+              },
+              "worker_environment": {
+                "capture": "ok",
+                "simulator": {
+                  "requested_binary": "ngspice",
+                  "binary_source": "PATH",
+                  "selected_path": "/usr/local/bin/ngspice",
+                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                  "version_probe": "ok",
+                  "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+                },
+                "pdk": {
+                  "variant": "gf180mcuD",
+                  "root": "/opt/pdk",
+                  "stamp_scheme": "sources-sha256",
+                  "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+                  "stamp_text": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+                  "models_staged": true,
+                  "stamp_scope": "image",
+                  "install": null,
+                  "store_layout": "flat"
+                },
+                "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+                "omp_num_threads": null,
+                "image_manifest": null,
+                "model_inputs": [
+                  {
+                    "name": "sm141064.ngspice",
+                    "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                  },
+                  {
+                    "name": "sm141064_mim.ngspice",
+                    "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                  }
+                ],
+                "diagnostics": [],
+                "pdk_stamp_comparison": {
+                  "basis": "staged_model_inputs",
+                  "client_stamp": {
+                    "variant": "gf180mcuD",
+                    "stamp_scheme": "sources-sha256",
+                    "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67"
+                  },
+                  "status": "match"
+                },
+                "ngspice_init": {
+                  "source": "thread_pin",
+                  "lines": [
+                    "set num_threads=1"
+                  ],
+                  "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+                },
+                "threads_per_worker": 1,
+                "engine_build_comparison": {
+                  "status": "mismatch",
+                  "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+                  "digest": "mismatch"
+                }
+              },
+              "runner_model_inputs": [
+                {
+                  "name": "sm141064.ngspice",
+                  "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                },
+                {
+                  "name": "sm141064_mim.ngspice",
+                  "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                }
+              ],
+              "runner_models_lib_sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957",
+              "runner_corner_section_libs": null,
+              "runner_osdi_preload": null,
+              "job_ceiling": {
+                "basis": "conservative_serial_bound",
+                "unit_count": 15,
+                "job_unit_count": 15,
+                "per_unit_timeout_s": 600,
+                "overhead_s": 120.0,
+                "job_bound_s": 9120.0,
+                "max_job_seconds": 3600.0,
+                "max_job_seconds_source": "fleet_config",
+                "exceeds_ceiling": true,
+                "check": "warn",
+                "max_units_per_job": 5,
+                "recommended_hosts": 3,
+                "warning": "batch job bound 9120s (options.timeout_s 600s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling",
+                "image_profile": "sim"
+              },
+              "models_lib_comparison": {
+                "status": "not_comparable",
+                "reason": "models_staged"
+              }
+            }
+          },
+          "corners": [
+            {
+              "corner_id": "typical/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            }
+          ]
+        },
+        "extracted": {
+          "environment": {
+            "engine": "ngspice",
+            "engine_version": "47",
+            "ngspice_binary": "/usr/local/bin/ngspice",
+            "engine_host": "worker",
+            "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+            "remote": {
+              "provider": "aws-batch-fleet",
+              "job_id": "klt-sim-09d331bc515e",
+              "image_profile": "sim",
+              "region": "us-east-1",
+              "instance_id": "i-0212d501e5aace85c",
+              "instance_type": "m6i.4xlarge",
+              "availability_zone": "us-east-1d",
+              "ami_id": "ami-001472b34c8e75632",
+              "lifecycle": "spot",
+              "spot": true,
+              "state": "done",
+              "exit_code": "0",
+              "concurrency": "1",
+              "physical_cores": "8",
+              "elapsed_seconds": 12,
+              "client_submitted_at": "2026-12-23T15:13:44.575476Z",
+              "client_launched_at": "2026-12-23T15:14:26.931222Z",
+              "client_status_terminal_at": "2026-12-23T15:14:58.342544Z",
+              "client_collected_at": "2026-12-23T15:14:59.128505Z",
+              "runner_netlist_closure": [
+                {
+                  "sha256": "042df4797cf41c1a70dd1b1dd4c7fca6aadb124f5f7557863e0fff112bb5df94"
+                },
+                {
+                  "sha256": "3662286fffe186c3e0adfa4e7b42c6f8d7292df594e127b6d0a20c28210033f7"
+                }
+              ],
+              "netlist_closure_verified_by": "worker",
+              "runner_klt_version": "0.10.0",
+              "client_klt_version": "0.10.0",
+              "runner_compatibility": "match",
+              "runner_request_features": {
+                "required": [
+                  "measurements[].expr",
+                  "options.stage_model_inputs"
+                ],
+                "missing": [],
+                "status": "supported"
+              },
+              "worker_environment": {
+                "capture": "ok",
+                "simulator": {
+                  "requested_binary": "ngspice",
+                  "binary_source": "PATH",
+                  "selected_path": "/usr/local/bin/ngspice",
+                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                  "version_probe": "ok",
+                  "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+                },
+                "pdk": {
+                  "variant": "gf180mcuD",
+                  "root": "/opt/pdk",
+                  "stamp_scheme": "sources-sha256",
+                  "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+                  "stamp_text": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+                  "models_staged": true,
+                  "stamp_scope": "image",
+                  "install": null,
+                  "store_layout": "flat"
+                },
+                "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+                "omp_num_threads": null,
+                "image_manifest": null,
+                "model_inputs": [
+                  {
+                    "name": "sm141064.ngspice",
+                    "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                  },
+                  {
+                    "name": "sm141064_mim.ngspice",
+                    "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                  }
+                ],
+                "diagnostics": [],
+                "pdk_stamp_comparison": {
+                  "basis": "staged_model_inputs",
+                  "client_stamp": {
+                    "variant": "gf180mcuD",
+                    "stamp_scheme": "sources-sha256",
+                    "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67"
+                  },
+                  "status": "match"
+                },
+                "ngspice_init": {
+                  "source": "thread_pin",
+                  "lines": [
+                    "set num_threads=1"
+                  ],
+                  "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+                },
+                "threads_per_worker": 1,
+                "engine_build_comparison": {
+                  "status": "mismatch",
+                  "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+                  "digest": "mismatch"
+                }
+              },
+              "runner_model_inputs": [
+                {
+                  "name": "sm141064.ngspice",
+                  "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                },
+                {
+                  "name": "sm141064_mim.ngspice",
+                  "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                }
+              ],
+              "runner_models_lib_sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957",
+              "runner_corner_section_libs": null,
+              "runner_osdi_preload": null,
+              "job_ceiling": {
+                "basis": "conservative_serial_bound",
+                "unit_count": 15,
+                "job_unit_count": 15,
+                "per_unit_timeout_s": 600,
+                "overhead_s": 120.0,
+                "job_bound_s": 9120.0,
+                "max_job_seconds": 3600.0,
+                "max_job_seconds_source": "fleet_config",
+                "exceeds_ceiling": true,
+                "check": "warn",
+                "max_units_per_job": 5,
+                "recommended_hosts": 3,
+                "warning": "batch job bound 9120s (options.timeout_s 600s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling",
+                "image_profile": "sim"
+              },
+              "models_lib_comparison": {
+                "status": "not_comparable",
+                "reason": "models_staged"
+              }
+            }
+          },
+          "corners": [
+            {
+              "corner_id": "typical/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            }
+          ]
+        }
+      },
+      "nothing_simulated_corners": []
+    }
+  ],
+  "corner_count": 15,
+  "delta": [
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 1.148322,
+      "extracted_value": 1.19603,
+      "delta_pct": 4.155,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 1.280062,
+      "extracted_value": 1.746677,
+      "delta_pct": 36.453,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 0.8679962,
+      "extracted_value": 0.8642248,
+      "delta_pct": -0.434,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 0.8021232,
+      "extracted_value": 0.8021516,
+      "delta_pct": 0.004,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 1.113216,
+      "extracted_value": 1.14122,
+      "delta_pct": 2.516,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 1.264838,
+      "extracted_value": 1.701053,
+      "delta_pct": 34.488,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 0.7923139,
+      "extracted_value": 0.783838,
+      "delta_pct": -1.07,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 0.7698696,
+      "extracted_value": 0.7673192,
+      "delta_pct": -0.331,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 1.046791,
+      "extracted_value": 1.044918,
+      "delta_pct": -0.179,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 1.222422,
+      "extracted_value": 1.618825,
+      "delta_pct": 32.428,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 0.6514441,
+      "extracted_value": 0.635259,
+      "delta_pct": -2.484,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 0.6461598,
+      "extracted_value": 0.6428631,
+      "delta_pct": -0.51,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 1.147897,
+      "extracted_value": 1.196278,
+      "delta_pct": 4.215,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 1.277036,
+      "extracted_value": 1.74644,
+      "delta_pct": 36.757,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 0.7932207,
+      "extracted_value": 0.7930765,
+      "delta_pct": -0.018,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 0.681208,
+      "extracted_value": 0.681481,
+      "delta_pct": 0.04,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 1.112629,
+      "extracted_value": 1.141578,
+      "delta_pct": 2.602,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 1.260422,
+      "extracted_value": 1.700917,
+      "delta_pct": 34.948,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 0.7510202,
+      "extracted_value": 0.7471807,
+      "delta_pct": -0.511,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 0.6766505,
+      "extracted_value": 0.6767615,
+      "delta_pct": 0.016,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 1.046004,
+      "extracted_value": 1.045436,
+      "delta_pct": -0.054,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 1.215701,
+      "extracted_value": 1.618828,
+      "delta_pct": 33.16,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 0.6309367,
+      "extracted_value": 0.6182446,
+      "delta_pct": -2.012,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 0.6124318,
+      "extracted_value": 0.6099447,
+      "delta_pct": -0.406,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 1.148577,
+      "extracted_value": 1.195768,
+      "delta_pct": 4.109,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 1.282563,
+      "extracted_value": 1.746882,
+      "delta_pct": 36.202,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 0.8971257,
+      "extracted_value": 0.8901538,
+      "delta_pct": -0.777,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 0.8936005,
+      "extracted_value": 0.8902962,
+      "delta_pct": -0.37,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 1.11359,
+      "extracted_value": 1.140854,
+      "delta_pct": 2.448,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 1.268542,
+      "extracted_value": 1.701168,
+      "delta_pct": 34.104,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 0.8097317,
+      "extracted_value": 0.7986911,
+      "delta_pct": -1.363,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 0.8119871,
+      "extracted_value": 0.8076378,
+      "delta_pct": -0.536,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 1.047314,
+      "extracted_value": 1.044398,
+      "delta_pct": -0.278,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 1.228148,
+      "extracted_value": 1.618818,
+      "delta_pct": 31.81,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 0.6616639,
+      "extracted_value": 0.6428415,
+      "delta_pct": -2.845,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 0.6652502,
+      "extracted_value": 0.6610026,
+      "delta_pct": -0.638,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 1.147707,
+      "extracted_value": 1.195835,
+      "delta_pct": 4.193,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 1.28066,
+      "extracted_value": 1.746718,
+      "delta_pct": 36.392,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 0.8893509,
+      "extracted_value": 0.8836732,
+      "delta_pct": -0.638,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 0.7082744,
+      "extracted_value": 0.7085456,
+      "delta_pct": 0.038,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 1.112427,
+      "extracted_value": 1.140949,
+      "delta_pct": 2.564,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 1.265591,
+      "extracted_value": 1.701188,
+      "delta_pct": 34.418,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 0.8037876,
+      "extracted_value": 0.7942485,
+      "delta_pct": -1.187,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 0.7038782,
+      "extracted_value": 0.7037156,
+      "delta_pct": -0.023,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 1.045736,
+      "extracted_value": 1.044535,
+      "delta_pct": -0.115,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 1.2234,
+      "extracted_value": 1.619095,
+      "delta_pct": 32.344,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 0.6570061,
+      "extracted_value": 0.640017,
+      "delta_pct": -2.586,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 0.625666,
+      "extracted_value": 0.6224266,
+      "delta_pct": -0.518,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 1.148948,
+      "extracted_value": 1.196218,
+      "delta_pct": 4.114,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 1.279476,
+      "extracted_value": 1.746616,
+      "delta_pct": 36.51,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 0.823863,
+      "extracted_value": 0.8230886,
+      "delta_pct": -0.094,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 0.879186,
+      "extracted_value": 0.8768867,
+      "delta_pct": -0.262,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 1.114023,
+      "extracted_value": 1.141486,
+      "delta_pct": 2.465,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 1.264103,
+      "extracted_value": 1.7009,
+      "delta_pct": 34.554,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 0.7703802,
+      "extracted_value": 0.7642938,
+      "delta_pct": -0.79,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 0.8022806,
+      "extracted_value": 0.7988704,
+      "delta_pct": -0.425,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_hbm",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 1.047876,
+      "extracted_value": 1.045298,
+      "delta_pct": -0.246,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_hbm",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_hbm",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 1.221471,
+      "extracted_value": 1.618543,
+      "delta_pct": 32.508,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_up_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_up_1ma",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 0.6412078,
+      "extracted_value": 0.6263936,
+      "delta_pct": -2.31,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "vf_dn_1ma",
+      "testbench": "esd_pad",
+      "measurement": "vf_dn_1ma",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 0.657826,
+      "extracted_value": 0.6548318,
+      "delta_pct": -0.455,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    }
+  ],
+  "coverage": {
+    "testbenches": 1,
+    "delta_rows": 60,
+    "corners_compared": 15,
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "comparison:[0,\"typical/novdd/-40C\",\"vf_up_hbm\"]",
+      "comparison:[1,\"typical/novdd/-40C\",\"vf_dn_hbm\"]",
+      "comparison:[10,\"typical/novdd/125C\",\"vf_up_1ma\"]",
+      "comparison:[11,\"typical/novdd/125C\",\"vf_dn_1ma\"]",
+      "comparison:[12,\"ff/novdd/-40C\",\"vf_up_hbm\"]",
+      "comparison:[13,\"ff/novdd/-40C\",\"vf_dn_hbm\"]",
+      "comparison:[14,\"ff/novdd/-40C\",\"vf_up_1ma\"]",
+      "comparison:[15,\"ff/novdd/-40C\",\"vf_dn_1ma\"]",
+      "comparison:[16,\"ff/novdd/25C\",\"vf_up_hbm\"]",
+      "comparison:[17,\"ff/novdd/25C\",\"vf_dn_hbm\"]",
+      "comparison:[18,\"ff/novdd/25C\",\"vf_up_1ma\"]",
+      "comparison:[19,\"ff/novdd/25C\",\"vf_dn_1ma\"]",
+      "comparison:[2,\"typical/novdd/-40C\",\"vf_up_1ma\"]",
+      "comparison:[20,\"ff/novdd/125C\",\"vf_up_hbm\"]",
+      "comparison:[21,\"ff/novdd/125C\",\"vf_dn_hbm\"]",
+      "comparison:[22,\"ff/novdd/125C\",\"vf_up_1ma\"]",
+      "comparison:[23,\"ff/novdd/125C\",\"vf_dn_1ma\"]",
+      "comparison:[24,\"ss/novdd/-40C\",\"vf_up_hbm\"]",
+      "comparison:[25,\"ss/novdd/-40C\",\"vf_dn_hbm\"]",
+      "comparison:[26,\"ss/novdd/-40C\",\"vf_up_1ma\"]",
+      "comparison:[27,\"ss/novdd/-40C\",\"vf_dn_1ma\"]",
+      "comparison:[28,\"ss/novdd/25C\",\"vf_up_hbm\"]",
+      "comparison:[29,\"ss/novdd/25C\",\"vf_dn_hbm\"]",
+      "comparison:[3,\"typical/novdd/-40C\",\"vf_dn_1ma\"]",
+      "comparison:[30,\"ss/novdd/25C\",\"vf_up_1ma\"]",
+      "comparison:[31,\"ss/novdd/25C\",\"vf_dn_1ma\"]",
+      "comparison:[32,\"ss/novdd/125C\",\"vf_up_hbm\"]",
+      "comparison:[33,\"ss/novdd/125C\",\"vf_dn_hbm\"]",
+      "comparison:[34,\"ss/novdd/125C\",\"vf_up_1ma\"]",
+      "comparison:[35,\"ss/novdd/125C\",\"vf_dn_1ma\"]",
+      "comparison:[36,\"fs/novdd/-40C\",\"vf_up_hbm\"]",
+      "comparison:[37,\"fs/novdd/-40C\",\"vf_dn_hbm\"]",
+      "comparison:[38,\"fs/novdd/-40C\",\"vf_up_1ma\"]",
+      "comparison:[39,\"fs/novdd/-40C\",\"vf_dn_1ma\"]",
+      "comparison:[4,\"typical/novdd/25C\",\"vf_up_hbm\"]",
+      "comparison:[40,\"fs/novdd/25C\",\"vf_up_hbm\"]",
+      "comparison:[41,\"fs/novdd/25C\",\"vf_dn_hbm\"]",
+      "comparison:[42,\"fs/novdd/25C\",\"vf_up_1ma\"]",
+      "comparison:[43,\"fs/novdd/25C\",\"vf_dn_1ma\"]",
+      "comparison:[44,\"fs/novdd/125C\",\"vf_up_hbm\"]",
+      "comparison:[45,\"fs/novdd/125C\",\"vf_dn_hbm\"]",
+      "comparison:[46,\"fs/novdd/125C\",\"vf_up_1ma\"]",
+      "comparison:[47,\"fs/novdd/125C\",\"vf_dn_1ma\"]",
+      "comparison:[48,\"sf/novdd/-40C\",\"vf_up_hbm\"]",
+      "comparison:[49,\"sf/novdd/-40C\",\"vf_dn_hbm\"]",
+      "comparison:[5,\"typical/novdd/25C\",\"vf_dn_hbm\"]",
+      "comparison:[50,\"sf/novdd/-40C\",\"vf_up_1ma\"]",
+      "comparison:[51,\"sf/novdd/-40C\",\"vf_dn_1ma\"]",
+      "comparison:[52,\"sf/novdd/25C\",\"vf_up_hbm\"]",
+      "comparison:[53,\"sf/novdd/25C\",\"vf_dn_hbm\"]",
+      "comparison:[54,\"sf/novdd/25C\",\"vf_up_1ma\"]",
+      "comparison:[55,\"sf/novdd/25C\",\"vf_dn_1ma\"]",
+      "comparison:[56,\"sf/novdd/125C\",\"vf_up_hbm\"]",
+      "comparison:[57,\"sf/novdd/125C\",\"vf_dn_hbm\"]",
+      "comparison:[58,\"sf/novdd/125C\",\"vf_up_1ma\"]",
+      "comparison:[59,\"sf/novdd/125C\",\"vf_dn_1ma\"]",
+      "comparison:[6,\"typical/novdd/25C\",\"vf_up_1ma\"]",
+      "comparison:[7,\"typical/novdd/25C\",\"vf_dn_1ma\"]",
+      "comparison:[8,\"typical/novdd/125C\",\"vf_up_hbm\"]",
+      "comparison:[9,\"typical/novdd/125C\",\"vf_dn_hbm\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "passed": 60,
+  "failed": 0,
+  "errored": 0,
+  "schematic_failed": 0,
+  "pin_count_mismatch": null,
+  "backend_failure": null,
+  "unfinished": [],
+  "flat_dut_mismatch": null,
+  "pin_order_mismatch": null,
+  "model_mismatch": {
+    "kind": "count_only",
+    "reference_only": [],
+    "extracted_only": [],
+    "counts": {
+      "reference": {
+        "diode_nd2ps_06v0": 1,
+        "diode_pd2nw_06v0": 1,
+        "nfet_03v3": 7,
+        "nfet_06v0": 19,
+        "pfet_03v3": 7,
+        "pfet_06v0": 19
+      },
+      "extracted": {
+        "diode_nd2ps_06v0": 1,
+        "diode_pd2nw_06v0": 1,
+        "nfet_03v3": 7,
+        "nfet_06v0": 30,
+        "pfet_03v3": 7,
+        "pfet_06v0": 50
+      }
+    },
+    "detail": "the reference (schematic) and extracted netlists instantiate the same device models/`.subckt`s and differ only in how many instances of each they carry. The usual cause is finger/multiplier decomposition: the layout draws a device as several fingers while the schematic has one instance (with `nf`/`m`, or none), a difference `klt lvs` has already reconciled. It does not by itself make `delta[]` unrelated, but representation effects (fingering, AS/AD) are folded into `delta[]` alongside the parasitics. See docs/cli/pex.md's `model_mismatch` section"
+  },
+  "instance_params_not_carried": {
+    "diode_nd2ps_06v0": [
+      "area",
+      "m",
+      "pj"
+    ],
+    "diode_pd2nw_06v0": [
+      "area",
+      "m",
+      "pj"
+    ],
+    "nfet_03v3": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "nfet_06v0": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "pfet_03v3": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "pfet_06v0": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ]
+  },
+  "flatten_schematic": false,
+  "schematic_flatten": null,
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "gf180mcuD",
+      "source": "--pdk-root flag",
+      "version": "open_pdks c6d73a35f524070e85faff4a6a9eef49553ebc2b",
+      "compatibility": {
+        "status": "mismatch",
+        "package": "open_pdks-gf180mcu",
+        "expected": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+      },
+      "install": null,
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:09232d1d451d53937b8796d243788049c5f3b124531b0d089f9e37b1fe1c5ea9",
+      "released": true,
+      "options": {
+        "metal_top": "9K",
+        "mim_cap": "cap_mim_2f0_m4m5_noshield",
+        "parasitic_corner": "nominal",
+        "poly_res": "1k"
+      },
+      "options_explicit": {
+        "metal_top": false,
+        "mim_cap": false,
+        "parasitic_corner": false,
+        "poly_res": false
+      },
+      "options_hash": "sha256:37e7e5ceccfed70a69315452320ddf7b5e64db419f06833c80a71e6236549e07"
+    },
+    "input": {
+      "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  }
+}
