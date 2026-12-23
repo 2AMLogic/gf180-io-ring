@@ -19,6 +19,7 @@ Decision records:
 - [DR-0007](decisions/0007-klayout-version-range-for-layout-regen.md): tolerated KLayout version range (`0.28.16`–`0.30.12`) and write guard for layout regeneration
 - [DR-0008](decisions/0008-core-rail-clamp-budget.md): 4.0 V peak budget for the unpowered core rail clamp
 - [DR-0009](decisions/0009-six-pad-support.md) (Proposed) covers analog GPIO, tied power pads and a single row of six for a 3.3 V part.
+- [DR-0010](decisions/0010-pad-clamp-diode-size.md): GPIO pad clamp diodes at 17.8 × 17.8 µm, the 3.0 V budget covering the whole way from the landing to the rail
 
 Rows marked `pending: sky130-io-ring#2` wait on the origin; when it ratifies, a
 decision record updates them. Spec changes go through a decision record.

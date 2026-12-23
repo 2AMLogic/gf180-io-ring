@@ -8,7 +8,7 @@ the coverage quoted below).
 ## Reports
 
 One `klt drc --format json` envelope per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd`, equal to
+(`input.content_hash` `sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995`, equal to
 `manifests/evidence/item2.json`). Each was produced with
 `uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt drc layout/gf180_io_ring.gds --deck gf180mcu --top <cell> --format json`
 (no `--waivers`, `--rules` subset or `--allow-deck-errors`) and passes
@@ -57,7 +57,7 @@ The layers without rules are the stream's boundary layer (`0/0`), the
 Metal1-5 label layers (`34/10`, `36/10`, `42/10`, `46/10`, `81/10`), which carry
 only net names, and the MOS-capacitor recognition marker `MOS_CAP_MK` (`166/5`),
 which `klt lvs` needs (T1 item 4) and the deck has no rule for. The diode
-recognition marker `DIODE_MK` (`115/5`) is also drawn, over the 10 x 17.8 diode
+recognition marker `DIODE_MK` (`115/5`) is also drawn, over the 17.8 x 17.8 diode
 Comp.
 
 ## Gaps against `spec/io-ring.md` §klt coverage

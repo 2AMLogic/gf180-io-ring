@@ -38,7 +38,7 @@ Decision records on `main`, all Accepted: DR-0001 (ESD structure), DR-0002 (PVT 
 set), DR-0003 (rail clamp devices, three amendments), DR-0004 (merged `DVSS`/`VSS` in
 pex), DR-0005 (`VDD`/`DVDD` coupling retired on the shared substrate), DR-0006 (powered
 rail transient duty), DR-0007 (KLayout version range for layout regeneration), DR-0008
-(4.0 V core rail clamp budget).
+(4.0 V core rail clamp budget), DR-0010 (17.8 × 17.8 µm GPIO pad clamp diodes).
 
 Delivered since the 2026-11-14 edition of this file:
 

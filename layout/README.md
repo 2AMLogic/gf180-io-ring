@@ -45,7 +45,7 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd`) was
+  (`sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995`) was
   produced and reproduced under KLayout `0.30.12`. No other release in the
   tolerated range has a recorded reproduction of this stream; the `0.28.16` record
   belonged to the previous one.
@@ -103,7 +103,12 @@ stripe (y = 70 to 85 µm) and meets it through Via4. A tab of `DVDD` Metal5 (y =
 97.5 µm, x = 1.5 to 73.5 µm) lies over the `DVDD` frame for the same purpose and reaches the
 `DVDD` stripe on three stems, each under 30 µm wide: Metal5 may not run wider than that
 without slots (`MSLOT5.1`), and the landing is the only Metal5 of the cell that is exempt,
-being under a pad. Cuts sit on a 0.62 µm lattice, the array spacing of the DRM's `Vn.2b`. The
+being under a pad. Each diode is 17.8 × 17.8 µm
+([DR-0010](../spec/decisions/0010-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
+were first fitted to, so each ring is that much wider and the two frames share what is left between
+the trunk columns: the `DVSS` frame reaches from x = 1.3 to 34.3 µm and the `DVDD` frame from 35.8 to
+70.0 µm. `gen_ring.py` reads the size from `design/gpio.spice`, because `klt lvs` does not compare
+a diode's area. Cuts sit on a 0.62 µm lattice, the array spacing of the DRM's `Vn.2b`. The
 router knows all of this metal (`Wiring.wide`, `plate`, `on_rail`), keeps its own wires 0.3 µm
 from it and drops no cut of its own within a lattice pitch of an array cut. No device, well
 or implant layer changed.
@@ -133,7 +138,7 @@ Net labels sit on a Metal2 pad of every terminal, so `klt components` and
 | Cell | Drawn | Placeholder / not drawn |
 |---|---|---|
 | all pad cells | 75 × 350 µm boundary; `DVDD`/`DVSS`/`VDD`/`VSS` stubs 1 µm wide on Metal3/4/5 (joined by Via3/Via4) at x = 0–1 and 74–75, y ranges per spec; a Metal5 stripe of full stub height joining each pair; Metal4 trunks and Metal3 bars, or the clamp straps, tying all stubs of a net | per-stub heights (7 or 15 µm; top `DVSS` stub 6 µm) are my choice within the spec's extents, so rails do not overlap |
-| `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure), on Metal3 and Metal4; both pad clamps at 10 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
+| `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure), on Metal3 and Metal4; both pad clamps at 17.8 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
 | `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, 48 copies of `XMN_clampio` with 10 fingers each in rows of 2 + 2 under the ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); wide metal from the `DVDD`/`DVSS` stripes to the clamp; the two cells are identical per the netlists | – |
 | `core_pad` | 3.3 V devices of the netlist with tap rings; all nets wired; wide metal from the `VDD`/`VSS` stripes to the clamp | – |
 | `corner` | 355 × 355 µm boundary; rail stubs on its right and top edges; each stripe turned as a Metal5 L of full width | – |
@@ -196,13 +201,17 @@ bounds of what the drawn metal gives.
 
 | Clamp diode | Landing to diode, typical / high | Tap ring to rail, typical / high |
 |---|---|---|
-| `D_dn`, to `DVSS` | 0.137 / 0.234 | 0.051 / 0.102 |
-| `D_up`, to `DVDD` | 0.122 / 0.215 | 0.063 / 0.109 |
+| `D_dn`, to `DVSS` | 0.089 / 0.154 | 0.060 / 0.132 |
+| `D_up`, to `DVDD` | 0.084 / 0.147 | 0.061 / 0.108 |
 
-The previous stream, which left the landing through one Via4 and a 0.4 µm wire and tied each
+With both diodes at 10 × 17.8 µm the same stream gave 0.137 and 0.122 Ω from the landing to the
+two diodes and 0.051 and 0.063 Ω from the tap rings to the rails (0.234, 0.215, 0.102 and 0.109 Ω
+at the high values). The wider diodes make the way from the landing 0.04 to 0.05 Ω shorter and,
+with a narrower `DVSS` frame beside its ring, the `DVSS` way to the rail about 0.01 Ω longer.
+The stream before issue #256, which left the landing through one Via4 and a 0.4 µm wire and tied each
 tap ring through one Via1, gave 27.3 and 24.6 Ω from the landing to the two diodes and 10.3 and
 32.2 Ω from the tap rings to the rails at typical values (70.5, 67.5, 32.2 and 66.0 Ω at the high
-ones): more than 30 V at 1.33 A before the current reached a diode. What the new resistances do
+ones): more than 30 V at 1.33 A before the current reached a diode. What these resistances do
 to the forward drop is simulated in `sim/pad-clamp-routed`.
 
 ## Checks run

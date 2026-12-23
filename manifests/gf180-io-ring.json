@@ -4,19 +4,19 @@
   "evidence": {
     "1": {
       "file": "manifests/evidence/item1.json",
-      "content_hash": "sha256:ad69bac66618d83e55a17d4398d87b1bc6d2c1c09d340e5f50a64eb7b105f726"
+      "content_hash": "sha256:1967c3e10ad9e64db39d9c5fa9c99400b2cdd850ab58470a222ccbff1415782d"
     },
     "2": {
       "file": "manifests/evidence/item2.json",
-      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
+      "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995"
     },
     "3": {
       "file": "manifests/evidence/item3/io_ring.json",
-      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
+      "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995"
     },
     "4": {
       "file": "manifests/evidence/item4/io_ring.json",
-      "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
+      "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995"
     },
     "9": {
       "file": "manifests/evidence/item9.json",
@@ -29,11 +29,11 @@
     "11": [
       {
         "file": "manifests/evidence/item11/io_ring.json",
-        "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
+        "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995"
       },
       {
         "file": "manifests/evidence/item4/io_ring.json",
-        "content_hash": "sha256:0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd"
+        "content_hash": "sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995"
       }
     ],
     "5": [
