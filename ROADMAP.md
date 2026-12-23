@@ -28,7 +28,7 @@ null.
 | 4 LVS clean | met | `manifests/evidence/item4/`; declared `DVSS`/`VSS` substrate join (DR-0004) |
 | 5 Corner verification | met | `sim/gpio-corners/records/`; the two declared ESD gaps closed (#48, PR #50) |
 | 6 Monte Carlo | met | `sim/mc/records/` |
-| 7 Post-layout | unmet, `no_evidence` | `sim/gpio-pex/` harness and seven local probe records; no grid run, #20 behind #61 |
+| 7 Post-layout | unmet, `no_evidence` | `sim/gpio-pex/` harness, seven local probe records and one single-corner fleet record (#61); no grid run, #20 next |
 | 8 Characterization report | unmet, `no_evidence` | `sim/characterization/` report on `main` with corner and Monte Carlo columns, not cited; #21 behind #20 |
 | 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` |
 | 10 Repo hygiene | met | `manifests/item10-attestation.json` |
@@ -60,16 +60,13 @@ rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
 ## Now
 
-Measured 2026-12-21: there are no open pull requests, and no open issue carries the ready
-label (`loom:issue`). Every open work item is `loom:blocked`. Nothing is startable by an
-automated role; the single thread that moves the tier is the one below.
-
-1. **Single-corner batch proof of the extracted GPIO leg (#61).** The local control
-   passed all nine `vol_5v` rows with klt 0.10.0 (#61, comment of 2026-12-15), and the
-   batch dry run validated. Two live launches on 2026-12-23 were refused for capacity, so
-   there is no fleet receipt.
-   Done when a `vol_5v` request returns a numeric extracted-leg result from the deployed
-   batch runner, recorded under `sim/gpio-pex/records/`. See Blocked and waiting.
+Measured 2026-12-23: the single-corner batch proof of the extracted GPIO leg (#61) has its
+fleet receipt. `sim/gpio-pex/run.sh --probe-batch` ran on the deployed klt 0.10.0 runner and
+returned nine numeric extracted `vol_5v` voltages with no errored row, equal to a local probe
+at the same commit, `2504115`, the layout before PR #266
+(`sim/gpio-pex/records/20261223T092413Z/record.md`). That proof was the gate on everything
+below, so the thread that moves the tier is now the first item under Next, the item 7 grid
+run (#20).
 
 ## Next
 
@@ -103,11 +100,11 @@ In dependency order, each unblocked by the one before it:
 
 ## Blocked and waiting
 
-- **#61, on batch fleet capacity.** Crew hosts can submit. On 2026-12-23 two launches of
-  `sim/gpio-pex/run.sh --probe-batch` were refused with `batch_no_capacity`, because stale
-  admission holds take 192 of the fleet's 224 vCPU (2AMLogic/2am#10100). Releasing them is
-  an operator step (2AMLogic/2am#10101).
-- **#20 (item 7), on #61.**
+- **#61, no longer waiting.** Two launches on 2026-12-23 were refused with
+  `batch_no_capacity`, because stale admission holds took 192 of the fleet's 224 vCPU
+  (2AMLogic/2am#10100, closed 08:23 UTC). A later run that day launched both legs and
+  returned the numeric extracted result (`sim/gpio-pex/records/20261223T092413Z/record.md`).
+- **#20 (item 7): its #61 gate is met.** The remaining work is the run itself.
 - **#21 (item 8), on #20.**
 - **#66** is an automated hold digest, not work.
 
