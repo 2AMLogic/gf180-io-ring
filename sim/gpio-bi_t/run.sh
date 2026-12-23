@@ -6,10 +6,13 @@
 #                                              the requests without a report.json, then collect. A finished
 #                                              record is left as it is
 #   sim/gpio-bi_t/run.sh --dry-run             translate, generate, `klt sim --dry-run` each request
-#   sim/gpio-bi_t/run.sh --negative KIND       negative control, must exit non-zero. KIND is one of
-#                                              bad-include | bad-model-path | bad-load | bad-measure
-#                                              1 = failed as it must; 3 = did not fail (the control
-#                                              failed); 2 = usage or environment error
+#   sim/gpio-bi_t/run.sh --negative KIND       negative control, one local corner. KIND is one of
+#                                              bad-include | bad-model-path | bad-load | bad-measure.
+#                                              Exit 1: failed as it must, the failure being the one KIND
+#                                              seeds. Exit 3: did not fail (the control failed).
+#                                              Exit 2: usage or environment error, or the control is
+#                                              void and not counted: klt crashed, left no readable
+#                                              report, or failed for another reason (README.md)
 # origin.txt holds the time, commit and PDK pin the requests were prepared under, and origin.sha256 the digests
 # of it and of the prepared inputs. A resume reports those, never its own, and refuses a record without them.
 # The grid is never run by looping ngspice here: it is a `klt sim` request set, which goes to the
@@ -70,11 +73,15 @@ if [ "$MODE" = neg ]; then
     || { echo "bi_t: usage: unknown negative-control kind '$KIND'" >&2; exit 2; }
   klt sim --backend local --format json --report-out "$OUT/probe-report.json" "$REQ/probe.json" \
     > "$OUT/probe.stdout" 2> "$OUT/probe.stderr"; RC=$?
-  python3 -I "$HERE/collect.py" --probe "$OUT/probe-report.json"; CRC=$?
-  if [ "$RC" -ne 0 ] || [ "$CRC" -ne 0 ]; then
-    echo "bi_t: negative control $KIND failed as it must (klt rc=$RC, collect rc=$CRC)" >&2; exit 1
-  fi
-  echo "bi_t: NEGATIVE CONTROL $KIND DID NOT FAIL" >&2; exit 3
+  # The control failed as it must only on the one collector status that means its own failure
+  # (3). 0 is a probe that passed, and every other status voids it: a crash, a missing or
+  # unreadable report, a refusal for another reason, or a crash of collect.py itself.
+  python3 -I "$HERE/collect.py" --probe "$KIND" "$OUT" "$RC"; CRC=$?
+  case "$CRC" in
+    3) echo "bi_t: negative control $KIND failed as it must (klt rc=$RC)" >&2; exit 1 ;;
+    0) echo "bi_t: NEGATIVE CONTROL $KIND DID NOT FAIL" >&2; exit 3 ;;
+    *) echo "bi_t: FAIL: negative control $KIND is void (klt rc=$RC, collect rc=$CRC); not counted" >&2; exit 2 ;;
+  esac
 fi
 
 if [ "$MODE" != resume ]; then

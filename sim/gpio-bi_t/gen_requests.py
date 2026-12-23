@@ -17,8 +17,12 @@ requests instead. The .meas thresholds are expressions of `dvdd`.
 carries a deliberate defect, for the negative controls in run.sh. A single corner
 is the one thing a dispatch host may run locally. KINDs: bad-include (the netlist
 includes a missing file), bad-model-path (models.lib does not exist), bad-load (a
-load current of 1 kA, far outside the model's range), bad-measure (the transient is
-stopped before the 10-90 % crossings happen, so the .meas cannot be evaluated).
+load current of 1 kA), bad-measure (the transient is stopped before the 10-90 %
+crossings happen, so the .meas cannot be evaluated). The corner is the typical
+section bundle of the nominal requests, passives included: bi_t instantiates
+cap_nmos_06v0, which only the moscap section defines, so with the bare `typical`
+section ngspice stops at `unknown subckt` before any seeded defect is reached.
+What each KIND does on the pinned toolchain is in README.md, "Negative controls".
 """
 import os
 import shutil
@@ -121,7 +125,8 @@ def write_probe(out, modeldir, kind):
     if kind == "bad-measure":
         analysis["args"] = "20p 1n 0 50p"
     write(out, "probe", text, request("probe.sp", libdir, analysis, DECKS[deck]["meas"],
-                                      {"process": ["typical"], "temperature_c": [25]}, timeout=120))
+                                      {"process": process_axis()[:1], "temperature_c": [25]},
+                                      timeout=120))
     print("probe")
 
 
