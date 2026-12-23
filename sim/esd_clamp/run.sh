@@ -6,9 +6,13 @@
 #   sim/esd_clamp/run.sh --backend local    override the klt backend (default: klt's own,
 #                                           i.e. $KLT_SIM_BACKEND, so the batch fleet on a
 #                                           dispatch worker)
-#   sim/esd_clamp/run.sh --bad-model-path   negative control: must exit non-zero. 1 = klt rejected
-#                                           the bad request (the control worked); 3 = klt accepted
-#                                           it (the control failed); 2 = usage or environment error
+#   sim/esd_clamp/run.sh --bad-model-path   negative control: klt sim --dry-run of a request with a
+#                                           made-up PDK root and model library. Exit 1: rejected as
+#                                           expected, klt refusing the request for that root (the
+#                                           control worked). Exit 3: accepted (the control failed).
+#                                           Exit 2: usage or environment error, or the control is
+#                                           void and not counted: klt crashed, or refused the
+#                                           request for another reason (README.md)
 # A failed unit, a failed submit or a failed wording check fails the run and writes
 # no record. There is no local-grid fallback for a failed batch submit.
 set -u
@@ -33,11 +37,17 @@ EFF="${BACKEND:-${KLT_SIM_BACKEND:-local}}"
 PDKROOT=""; case "$EFF" in local|local-parallel) PDKROOT="$(dirname "$(dirname "$(dirname "$PDK_MODELDIR")")")" ;; esac
 if [ "$BAD" = 1 ]; then
   $PY gen --out "$WORK" --pdk-root "$WORK/does-not-exist" --backend local --bad-lib || exit 2
-  if klt sim "$WORK/request_fwd.json" --dry-run --format json >"$WORK/dry.json" 2>"$WORK/dry.err"; then
-    echo "esd_clamp: FAIL: negative control was accepted" >&2; exit 3
-  fi
-  echo "esd_clamp: negative control rejected as expected: $(head -c 200 "$WORK/dry.err")" >&2
-  exit 1
+  klt sim "$WORK/request_fwd.json" --dry-run --format json >"$WORK/dry.json" 2>"$WORK/dry.err"; RC=$?
+  # The control worked only on the one judge status that means klt refused the request for the
+  # seeded bad root (3). 0 is a request klt accepted, and every other status voids it: a crash,
+  # a refusal for another reason, or a crash of the judge itself.
+  $PY negative --request "$WORK/request_fwd.json" --klt-rc "$RC" --stdout "$WORK/dry.json" --stderr "$WORK/dry.err"; VERDICT=$?
+  case "$VERDICT" in
+    3) exit 1 ;;
+    0) exit 3 ;;
+    2) exit 2 ;;
+    *) echo "esd_clamp: FAIL: negative control is void: the judge exited $VERDICT; not counted" >&2; exit 2 ;;
+  esac
 fi
 $PY gen --out "$WORK" ${PDKROOT:+--pdk-root "$PDKROOT"} ${BACKEND:+--backend "$BACKEND"} || exit 2
 for K in fwd leak cap; do

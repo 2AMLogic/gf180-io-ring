@@ -3,6 +3,7 @@
 
   esd_clamp.py gen    --out DIR [--pdk-root PATH] [--backend NAME] [--bad-lib]
   esd_clamp.py derive --fwd R --leak R --cap R --grid DIR/grid.json --out DIR --meta K=V ...
+  esd_clamp.py negative --request R --klt-rc N --stdout F --stderr F
   esd_clamp.py wording-check FILE_OR_DIR ...
   esd_clamp.py selftest
 
@@ -419,6 +420,54 @@ def selftest():
     return 0
 
 
+# ---------------------------------------------------------------- negative control
+
+def error_envelope(text):
+    """klt's error envelope in text, if any: the first JSON object with an "error" object.
+    klt prints it after any warning line, on stderr or on stdout depending on its version."""
+    decoder = json.JSONDecoder()
+    for i, ch in enumerate(text):
+        if ch == "{":
+            try:
+                obj, _ = decoder.raw_decode(text, i)
+            except ValueError:
+                continue
+            if isinstance(obj, dict) and isinstance(obj.get("error"), dict):
+                return obj["error"]
+    return None
+
+
+def cmd_negative(a):
+    """Judge run.sh --bad-model-path from klt's dry-run of the bad request, which exited
+    a.klt_rc with a.stdout and a.stderr. The request carries the PDK root run.sh made up,
+    and on the pinned toolchain (klt 0.8.0, 0.9.2, 0.10.11; issue #292) klt refuses it,
+    exit 1, with an envelope naming that root ("no supported-layout PDK install providing
+    variant ... Searched, in order: --pdk-root flag (<root>)"). Exit 3 only for that
+    refusal, 0 when klt accepted the request, 2 for anything else, which voids the control:
+    a crash, a refusal for another reason. Says why on stderr."""
+    def say(verdict):
+        print("esd_clamp: " + verdict, file=sys.stderr)
+    text = ""
+    for p in (a.stdout, a.stderr):
+        if os.path.exists(p):
+            text += open(p, encoding="utf-8", errors="replace").read()
+    if a.klt_rc == 0:
+        say("negative control was accepted: klt exited 0 on the bad request")
+        return 0
+    err = error_envelope(text)
+    if err is None:
+        say("negative control is void: klt exited %d without an error envelope, so not by "
+            "rejecting the request (a crash?); not counted" % a.klt_rc)
+        return 2
+    root = json.load(open(a.request)).get("models", {}).get("pdk_root") or ""
+    if err.get("command") != "sim" or root not in str(err.get("message")):
+        say("negative control is void: klt exited %d for another reason than the seeded bad PDK "
+            "root %s: %s; not counted" % (a.klt_rc, root, err.get("message")))
+        return 2
+    say("negative control rejected as expected: %s" % err.get("message"))
+    return 3
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -433,6 +482,11 @@ def main():
     d.add_argument("--grid", required=True)
     d.add_argument("--out", required=True)
     d.add_argument("--meta", nargs="*", default=[])
+    n = sp.add_parser("negative")
+    n.add_argument("--request", required=True, help="the bad request run.sh generated")
+    n.add_argument("--klt-rc", required=True, type=int, help="klt sim --dry-run's exit status")
+    n.add_argument("--stdout", required=True)
+    n.add_argument("--stderr", required=True)
     w = sp.add_parser("wording-check")
     w.add_argument("paths", nargs="+")
     sp.add_parser("selftest")
@@ -442,6 +496,8 @@ def main():
         return 0
     if a.cmd == "derive":
         return cmd_derive(a)
+    if a.cmd == "negative":
+        return cmd_negative(a)
     if a.cmd == "wording-check":
         return wording_check(a.paths)
     return selftest()
