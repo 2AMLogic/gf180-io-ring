@@ -56,6 +56,23 @@ those two records, not a simulation; the new record is.
   sizes would mean two layouts, two plates and two frames for 0.1 V of area.
 - The area is the sizing record's swept point, not an interpolation.
 
+## Result (simulated clamp behaviour, not a rating)
+
+`sim/pad-clamp-routed/records/20261223T133402Z/record.md`: the whole 1.33 A in one diode,
+the metal of the stream (`sha256:ba202974…`, its `networks.json`) in series, 15 DR-0002
+corners on the batch fleet (runner klt 0.10.0, ngspice 47).
+
+| Path at 1.33 A | Budget | Worst of 15 | Corner | Corners over budget | Before, 178 µm² |
+|---|---|---|---|---|---|
+| Landing to `DVDD` through `D_up` | 3.0 V | **2.467 V** | `ss`/125 °C | 0 | 3.439 V, 5 corners |
+| `DVSS` to the landing through `D_dn` | 3.0 V | **2.381 V** | `ss`/125 °C | 0 | 3.207 V, 3 corners |
+
+The diodes alone drop 2.015 V and 2.010 V at worst. The drawn paths are 0.084 Ω and 0.089 Ω
+from the landing to a diode and 0.061 Ω and 0.060 Ω from a tap ring to its rail at typical
+values (0.147, 0.154, 0.108 and 0.132 Ω at the PDK's high ones, 25 °C). The margin to the
+budget at the binding corner is 0.53 V on the way to `DVDD`; with the path resistance a lower
+bound, a path twice the drawn one would still meet it.
+
 ## Alternatives considered
 
 - **Option 1: count the metal in the budget, 3.5 V for the whole way.** Rejected. It
