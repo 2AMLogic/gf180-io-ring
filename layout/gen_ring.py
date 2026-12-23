@@ -649,47 +649,33 @@ def build_gpio():
     return c
 
 
-def build_supply(name, rail_dev_net, big_thick):
+def build_clamp_pad(name):
     c, wr = new_cell(name)
     devs = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
-    bigs = [d for d in devs if d["model"].startswith(("nfet", "pfet"))]
     caps = [d for d in devs if d["model"].startswith("cap")]
+    fets = [d for d in devs if d["model"].startswith(("nfet", "pfet"))]
+    clamps = [d for d in fets if d["name"].startswith("XMN_clamp")]
+    assert len(clamps) == 1, "%s: expected one XMN_clamp* device, found %d" % (name, len(clamps))
+    clamp = clamps[0]
+    thick = classify(clamp)[1]
+    gnd, rail = clamp["n"][2], clamp["n"][0]
+    rest = [d for d in fets if d is not clamp]
     y = 70.0
     for cp in caps:
         p = cp["p"]
-        mos_cap(c, 17.0, y + 2.0, p["c_width"], p["c_length"], cp["model"].endswith("06v0"),
+        x = 37.0 - p["c_width"] / 2.0
+        mos_cap(c, x, y + 2.0, p["c_width"], p["c_length"], cp["model"].endswith("06v0"),
                 cp["n"][0], cp["n"][1], wr)
-        label(c, "M1_LBL", cp["name"], 17.0, y + 2.0)
+        if thick:
+            label(c, "M1_LBL", cp["name"], x, y + 2.0)
         y += p["c_length"] + 8.0
-    sel = [d for d in bigs if d["name"] != "XMN_clampio"]
-    y = place_group(c, [d for d in sel if classify(d)[0] == "n"], y, "n", True, rail_dev_net[0], wr)
-    y = place_group(c, [d for d in sel if classify(d)[0] == "p"], y, "p", True, rail_dev_net[1], wr)
-    clamp = [d for d in bigs if d["name"] == "XMN_clampio"][0]
+    y = place_group(c, [d for d in rest if classify(d)[0] == "n"], y, "n", thick, gnd, wr)
+    y = place_group(c, [d for d in rest if classify(d)[0] == "p"], y, "p", thick, rail, wr)
     y0 = y + 4.0
-    y = place_clamp_array(c, clamp, y0, rail_dev_net[0], wr)
-    box(c, "ESD", 3.0, y0, 72.0, y)  # ESD implant over the clamp group
+    y = place_clamp_array(c, clamp, y0, gnd, wr, thick)
+    if thick:
+        box(c, "ESD", 3.0, y0, 72.0, y)  # ESD implant over the clamp group
     assert y < 346, "%s overflows: %s" % (name, y)
-    assert not wr.route(), wr.unrouted
-    wr.close_gaps()
-    return c
-
-
-def build_core_pad():
-    c, wr = new_cell("core_pad")
-    devs = parse_spice(os.path.join(ROOT, "design", "core_pad.spice"))
-    y = 70.0
-    for cp in [d for d in devs if d["model"].startswith("cap")]:
-        p = cp["p"]
-        mos_cap(c, 22.0, y + 2.0, p["c_width"], p["c_length"], False,
-                cp["n"][0], cp["n"][1], wr)
-        y += p["c_length"] + 8.0
-    mosd = [d for d in devs if d["model"].startswith(("nfet", "pfet"))]
-    clamp = [d for d in mosd if d["name"] == "XMN_clampco"][0]
-    rest = [d for d in mosd if d["name"] != "XMN_clampco"]
-    y = place_group(c, [d for d in rest if classify(d)[0] == "n"], y, "n", False, "VSS", wr)
-    y = place_group(c, [d for d in rest if classify(d)[0] == "p"], y, "p", False, "VDD", wr)
-    y = place_clamp_array(c, clamp, y + 4.0, "VSS", wr, False)
-    assert y < 346, "core_pad overflows: %s" % y
     assert not wr.route(), wr.unrouted
     wr.close_gaps()
     return c
@@ -776,9 +762,9 @@ def build_ring():
 
 check_stubs()
 build_gpio()
-build_supply("dvdd_pad", ("DVSS", "DVDD"), True)
-build_supply("dvss_pad", ("DVSS", "DVDD"), True)
-build_core_pad()
+build_clamp_pad("dvdd_pad")
+build_clamp_pad("dvss_pad")
+build_clamp_pad("core_pad")
 build_corner()
 build_filler("filler", SIDE_FILL)
 build_filler("filler_1", 1.0)
