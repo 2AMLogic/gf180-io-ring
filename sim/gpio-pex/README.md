@@ -38,5 +38,5 @@ defaults to klt 0.10.0, which carries the fix and matches the runner's major.min
 
 A worker's stores may lack the pinned open_pdks revision. Install it in a throwaway store and set
 `PDK_ROOT`, as `../gpio-corners/README.md` describes ("The pinned revision on the worker"); `run.sh`
-uses it to find the models and removes it from the `klt` call, so they are staged with the job.
+uses it to find the models and unsets it before calling `klt`, so they are staged with the job.
 See `records/20261109T2200Z-probe-klt-diode-fix/record.md`.

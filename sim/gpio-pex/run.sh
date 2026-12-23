@@ -15,9 +15,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SIM="$(dirname "$HERE")"
 REPO="$(dirname "$SIM")"
 KLT_CLIENT="${KLT_CLIENT:-uvx --from klayout-tools==0.10.0 klt}"
-# PDK_ROOT is read by check_env.sh only: with it set, klt can leave a model path for the runner to resolve
-# in its own PDK instead of staging the pinned file (../gpio-corners/run.sh has the measured case).
-NO_PDK_ROOT=(env -u PDK_ROOT)
 MODE=run
 BACKEND="batch"
 case "${1:-}" in
@@ -31,6 +28,9 @@ WAIT=(); [ "$BACKEND" = batch ] && WAIT=(--wait-for-capacity 600)
 
 ENVOUT="$("$SIM/check_env.sh")" || { echo "$ENVOUT"; exit 2; }
 eval "$(printf '%s\n' "$ENVOUT" | sed "s/^\([A-Z_]*\)=\(.*\)$/\1='\2'/")"
+# PDK_ROOT is for check_env.sh only: with it set, klt can leave a model path for the runner to resolve
+# in its own PDK instead of staging the pinned file (../gpio-corners/run.sh has the measured case).
+unset PDK_ROOT
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 if [ "$BACKEND" = batch ]; then OUT="$HERE/records/$STAMP"; mkdir -p "$OUT"; else OUT="$(mktemp -d)"; fi
@@ -47,7 +47,7 @@ PINS=$(sed -n 's/^\.subckt gpio //p' "$REQ/gpio.spice" | tr -d '\r' | tr ' ' ','
 STATUS=0
 while read -r stem; do
   # rc 0 pass, 4 = a failing or errored unit; the envelope is on stdout either way.
-  "${NO_PDK_ROOT[@]}" $KLT_CLIENT pex --deck gf180mcu --top gpio --pins "$PINS" --tie-declared-pins \
+  $KLT_CLIENT pex --deck gf180mcu --top gpio --pins "$PINS" --tie-declared-pins \
     --pdk "$VARIANT" --pdk-root "$(dirname "$(dirname "$(dirname "$PDK_MODELDIR")")")" \
     -o "$OUT/pex/$stem.spice" --outdir "$OUT/pex/$stem" --backend "$BACKEND" "${WAIT[@]}" --format json \
     "$REPO/layout/gf180_io_ring.gds" "$REQ/$stem.json" > "$OUT/pex/$stem.json" 2> "$OUT/pex/$stem.stderr"
