@@ -101,7 +101,7 @@
         "role": "testbench",
         "path": "sim/mc/collect.py",
         "passed": true,
-        "content_hash": "sha256:bfe28c6304b699085ddd74d58dbc738280ff05536d128a6586b3a03dae2772e5"
+        "content_hash": "sha256:e08e86d00238e0a6c6705edb3d7bafd48d04b2a4404cf0cce687a12cc4a35371"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "testbench",
         "path": "sim/mc/run.sh",
         "passed": true,
-        "content_hash": "sha256:3b7c2a0a5c63d5b282c536853aec13b0804db26cc8c71d96b2ef63aa0ae4ee6f"
+        "content_hash": "sha256:33e77afe74c13e16377c921d2a49b23a29f1d181d92e6334ea34d093fd800153"
       },
       {
         "check": "present",

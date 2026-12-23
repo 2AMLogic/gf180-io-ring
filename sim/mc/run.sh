@@ -8,7 +8,8 @@
 #   sim/mc/run.sh --resume RECORD_DIR   finish an interrupted campaign: resubmit only the requests without a
 #                                       report, then collect. A complete record is left as it is
 #   sim/mc/run.sh --dry-run             generate, `klt sim --dry-run` each request, check seed determinism
-#   sim/mc/run.sh --negative KIND       negative control, must exit non-zero. KIND: rx | pull | nostat
+#   sim/mc/run.sh --negative KIND       negative control, KIND: rx | pull | nostat. Exit 1: it failed as it must.
+#                                       Exit 0: it did not fail. Exit 2: it could not be judged (no pinned model), not counted
 # Every request loads the model's `statistical` section with both statistics switches on, so each
 # sample draws global (die-to-die) spread and device mismatch (DR-0010). The two switch controls
 # (ctl-global, ctl-mismatch) keep one switch on each, on the five decks at 5 V and 25 C.
@@ -21,7 +22,8 @@
 # fleet with `--backend batch`. If a submit fails the run fails and says so; there is no local
 # fallback.
 # Exit 0: data valid and every row meets its target yield. Exit 3: data valid, a row misses its limit
-# (the record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure.
+# (the record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure. Exit 2:
+# usage, the environment check, or a negative control that could not be judged.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SIM="$(dirname "$HERE")"
@@ -58,6 +60,8 @@ fi
 
 ENVOUT="$("$SIM/check_env.sh")" || { echo "$ENVOUT"; exit 2; }
 eval "$(printf '%s\n' "$ENVOUT" | sed "s/^\([A-Z_]*\)=\(.*\)$/\1='\2'/")"
+# These are shell variables, not exported. collect.py is a child process that reads PDK_MODELDIR
+# from the environment to hash the pinned model, so each call below passes it explicitly.
 # PDK_ROOT is for check_env.sh only: with it set, klt leaves the netlist's design.ngspice include
 # for the runner, whose PDK is the image's and not the pinned tree, and every unit dies on
 # missing_include (sim/gpio-corners/README.md, "The pinned revision on the worker").
@@ -140,9 +144,14 @@ if [ "$MODE" = neg ]; then
   mkdir -p "$OUT/klt"
   case "$KIND" in nostat) gen "$OUT/requests" --no-stat > "$OUT/requests.list" ;; *) gen "$OUT/requests" --negative "$KIND" > "$OUT/requests.list" ;; esac
   while read -r stem; do submit "$OUT/requests" "$stem" "$OUT/klt/$stem.json" || exit 1; done < "$OUT/requests.list"
-  python3 -I "$HERE/collect.py" "$OUT" --yield-cmd "$KLT_YIELD" --negative "$KIND"; RC=$?
-  if [ "$RC" -ne 0 ]; then echo "mc: negative control $KIND failed as it must (collect rc=$RC)" >&2; exit 1; fi
-  echo "mc: NEGATIVE CONTROL $KIND DID NOT FAIL" >&2; exit 0
+  # collect.py's 1 is the control failing as it must. 2 is no pinned model to check the decks
+  # against, which is not that failure: the control is void and is not counted.
+  PDK_MODELDIR="$PDK_MODELDIR" python3 -I "$HERE/collect.py" "$OUT" --yield-cmd "$KLT_YIELD" --negative "$KIND"; RC=$?
+  case "$RC" in
+    1) echo "mc: negative control $KIND failed as it must (collect rc=1)" >&2; exit 1 ;;
+    0) echo "mc: NEGATIVE CONTROL $KIND DID NOT FAIL" >&2; exit 0 ;;
+    *) echo "mc: FAIL: negative control $KIND is void: collect.py exited $RC, which is neither the failure it must show nor a pass; not counted" >&2; exit 2 ;;
+  esac
 fi
 
 mkdir -p "$OUT/klt" "$OUT/art" "$OUT/repeat"
@@ -206,7 +215,7 @@ PY
   printf '%s\n' "$SHAPE"
   echo "- repeat run of \`pulldown_5v_25C\` (same request, resubmitted): $REPRO"; } > "$OUT/meta.txt"
 
-python3 -I "$HERE/collect.py" "$OUT" --yield-cmd "$KLT_YIELD"; CRC=$?
+PDK_MODELDIR="$PDK_MODELDIR" python3 -I "$HERE/collect.py" "$OUT" --yield-cmd "$KLT_YIELD"; CRC=$?
 RESULT=INVALID; RC=1
 if [ "$SUBMITRC" = 0 ] && [ "$REPRO" = identical ]; then
   case "$CRC" in 0) RESULT=PASS; RC=0 ;; 3) RESULT=ROWS_FAIL; RC=3 ;; esac

@@ -67,7 +67,28 @@ Whole records then go through collect.main(): a valid one passes and its table c
 control's spread beside the nominal row with the switch that produced the larger one; one whose
 global-only control loads `typical` is refused naming the section and the zero spread; one with
 no controls is refused naming the missing control; one with a report from another model deck is
-refused naming the hash.
+refused naming the hash; one whose pinned model cannot be located is refused saying that no deck
+was checked.
+
+run.sh with the production collect.py (issue #285) comes last, both in one sandbox. run.sh gets
+PDK_MODELDIR by `eval`ing check_env.sh's output and never exported it, so collect.py, a child
+process, did not see it: `model_hash()` returned None and `check_deck()` passed every report
+without a word. PDK_MODELDIR is absent from the caller's environment; the check_env.sh stub
+names a directory holding a stand-in sm141064.ngspice, and the `klt` double's reports name its
+hash. Four campaigns:
+
+  1. every report names the stand-in: the campaign passes, each deck hash checked;
+  2. one nominal report names another deck: INVALID, and the collector names the hash;
+  3. the stub names a directory without the model: INVALID, and the collector says that no deck
+     was checked instead of passing;
+  4. a resume of a record holding such a report is INVALID the same way: `--resume` keeps the
+     reports already in the record, and checks their decks.
+
+The negative controls then. `run.sh --negative` counted any non-zero collector status as the
+control failing as it must, so a collector that could not check the decks made a passing control
+of it. Only status 1 is that failure now, 0 is a control that did not fail, and 2 (no pinned
+model) voids the control: run.sh exits 2 and does not count it. Checked with the production
+collect.py and no model, and with the double at 1, 0 and 2.
 """
 import contextlib
 import hashlib
@@ -99,7 +120,7 @@ ORIGIN = ("origin.txt", "origin.sha256")
 COMPLETE = ((0, "PASS", 0), (3, "ROWS_FAIL", 3))
 
 CHECK_ENV = '''#!/usr/bin/env bash
-echo "PDK_MODELDIR=/mc-selftest-model"
+echo "PDK_MODELDIR=${MC_SELFTEST_MODEL:-/mc-selftest-model}"
 echo "OPEN_PDKS=${MC_SELFTEST_PIN:-%s}"
 echo "VARIANT=gf180mcuD"
 echo "NGSPICE_VERSION=ngspice-42"
@@ -155,20 +176,32 @@ printf '{"corners":[{"corner_id":"c0","measurements":[{"name":"v","value":%s}]}]
 
 
 #: stands in for `klt yield <report> --format json`: one envelope, its statistics recomputed
-#: from the report's own samples, every measurement passing
-YIELD = '''import json, statistics, sys
-rep = json.load(open(sys.argv[2]))
+#: from the report's own samples, every measurement passing. `klt yield-samples` writes a samples
+#: document of the one named measurement, which a second `yield` reads as the known-bad variant's
+#: draw and reports as `detected`. A document without corners (run.sh's start-up probe) yields
+#: an empty envelope. Executable, so a sandbox can name it in KLT_YIELD.
+YIELD = '''#!/usr/bin/env python3
+import json, statistics, sys
+if sys.argv[1] == "--version":
+    print("klt 0.0.0 (sim/mc/selftest.py double)"); sys.exit(0)
+doc = json.load(open(sys.argv[2]))
+if sys.argv[1] == "yield-samples":
+    target = sys.argv[sys.argv.index("--measurement") + 1]
+    doc = {"control": True, "corners": [{"status": "pass", "measurements": [m for m in c["measurements"] if m["name"] == target]}
+                                         for c in doc["corners"]]}
+    print(json.dumps(doc)); sys.exit(0)
 names = {}
-for c in rep["corners"]:
-    for m in c["measurements"]:
+for c in doc.get("corners", []):
+    for m in c.get("measurements", []):
         names.setdefault(m["name"], []).append(m["value"])
+control = {"negative_control": {"verdict": "detected"}} if doc.get("control") else {}
 print(json.dumps({"measurements": [
     {"name": n, "unit": "V", "n": len(vs), "limits": {"min": 0.0, "max": 1e9, "target_yield": 0.98},
      "distribution": {"mean": statistics.mean(vs), "stddev": statistics.pstdev(vs)},
      "yield": {"empirical": {"estimate": 1.0,
                              "confidence_interval": {"low": 0.98, "high": 1.0}}},
      "capability": {"cpk": 1.0}, "sample_size": {"verdict": "sufficient"},
-     "source_corners": ["statistical/novdd/25C"], "status": "pass"} for n, vs in names.items()]}))
+     "source_corners": ["statistical/novdd/25C"], "status": "pass", **control} for n, vs in names.items()]}))
 '''
 
 
@@ -179,18 +212,28 @@ def write(path, text, executable=False):
         os.chmod(path, 0o755)
 
 
-def sandbox(tmp):
+def sandbox(tmp, prefix="mc selftest:", live=False):
     """A repository lookalike for one campaign: the production run.sh copied byte for byte to
-    sim/mc/, a stand-in design/gpio.spice and the doubles. Returns its root."""
+    sim/mc/, a stand-in design/gpio.spice and the doubles. `live` carries the production
+    collect.py as well, with sim/gpio_common.py, which it imports, and doubles shaped for what
+    the collector reads: the generator names the groups' stems as the production one does, `klt`
+    writes reports of MC_SELFTEST_N samples that name a model deck, and `yield` is a program of
+    its own, since the collector starts it itself. Returns its root."""
     # Exercise both shell word splitting (space) and PATH splitting (colon).
-    root = tempfile.mkdtemp(prefix="mc selftest:", dir=tmp)
+    root = tempfile.mkdtemp(prefix=prefix, dir=tmp)
     for rel in ("design", "sim", "sim/mc", "bin"):
         os.makedirs(os.path.join(root, rel))
     write(os.path.join(root, "design", "gpio.spice"), "* stand-in for design/gpio.spice\n")
     write(os.path.join(root, "sim", "check_env.sh"), CHECK_ENV, executable=True)
-    write(os.path.join(root, "sim", "mc", "gen_requests.py"), GEN)
-    write(os.path.join(root, "sim", "mc", "collect.py"), COLLECT_DOUBLE)
-    write(os.path.join(root, "bin", "klt"), KLT, executable=True)
+    write(os.path.join(root, "sim", "mc", "gen_requests.py"), LIVE_GEN if live else GEN)
+    if live:
+        shutil.copy2(os.path.join(HERE, "..", "gpio_common.py"), os.path.join(root, "sim", "gpio_common.py"))
+        shutil.copy2(COLLECT, os.path.join(root, "sim", "mc", "collect.py"))
+        write(os.path.join(root, "bin", "yield.py"), YIELD, executable=True)
+        write(os.path.join(root, "bin", "klt"), LIVE_KLT, executable=True)
+    else:
+        write(os.path.join(root, "sim", "mc", "collect.py"), COLLECT_DOUBLE)
+        write(os.path.join(root, "bin", "klt"), KLT, executable=True)
     shutil.copy2(RUN, os.path.join(root, "sim", "mc", "run.sh"))
     return root
 
@@ -207,10 +250,12 @@ def campaign(root, case):
 
 def start(root, args, when, **doubles):
     """Run the copied run.sh with args, from a checkout whose commit, time and PDK pin are `when`
-    and with the doubles set as named; returns the finished process."""
-    env = dict(os.environ, KLT_SIM="mc_selftest_klt", KLT_YIELD="mc_selftest_klt",
-               MC_SELFTEST_KLT=os.path.join(root, "bin", "klt"),
-               MC_SELFTEST_COMMIT=when[1], MC_SELFTEST_STAMP=when[0], MC_SELFTEST_PIN=when[2], **doubles)
+    and with the doubles set as named; returns the finished process. PDK_MODELDIR is never in
+    the caller's environment: run.sh has to get it to the collector itself."""
+    env = dict(os.environ, MC_SELFTEST_KLT=os.path.join(root, "bin", "klt"),
+               MC_SELFTEST_COMMIT=when[1], MC_SELFTEST_STAMP=when[0], MC_SELFTEST_PIN=when[2])
+    env.pop("PDK_MODELDIR", None)
+    env.update({"KLT_SIM": "mc_selftest_klt", "KLT_YIELD": "mc_selftest_klt", **doubles})
     # run.sh splits its command variables into words. Give it a single function
     # name and let that function invoke the double by its quoted absolute path.
     # git and date answer as functions too, so that the resuming checkout can be another one.
@@ -299,6 +344,12 @@ def drop(path):
         os.remove(path)
 
 
+def one_record(root):
+    """The one record a sandbox's cold campaign wrote under sim/mc/records/."""
+    records = os.path.join(root, "sim", "mc", "records")
+    return os.path.join(records, os.listdir(records)[0])
+
+
 def provenance(record, when):
     """Ways the meta.txt and record.txt of a record fail to name the time, commit and PDK pin of
     the checkout `when`, or name those of the other one; empty list = none."""
@@ -328,10 +379,6 @@ def check_resume(tmp, collector, verdict, status):
     complete = f"is complete (result={verdict}); nothing to resume, nothing changed"
     refused = "origin.sha256 is missing or does not match"
 
-    def one(root):
-        records = os.path.join(root, "sim", "mc", "records")
-        return os.path.join(records, os.listdir(records)[0])
-
     def expect(proc, status, says, what):
         out = proc.stdout + proc.stderr
         if proc.returncode != status or says not in out:
@@ -345,7 +392,7 @@ def check_resume(tmp, collector, verdict, status):
     # A complete campaign is left as it is, with or without the saved origin, under its verdict's exit status.
     first = sandbox(tmp)
     expect(campaign(first, (0, "identical", collector)), status, message(verdict), "the cold campaign")
-    record = one(first)
+    record = one_record(first)
     whole = tree(record)
     found += provenance(record, FIRST)
     what = "the resume of a complete record"
@@ -378,9 +425,9 @@ def check_resume(tmp, collector, verdict, status):
 
     # A campaign that a failed submission left INVALID is finished under the first campaign's origin.
     second = sandbox(tmp)
-    expect(campaign(second, (1, "identical", collector)), 1, message("INVALID", one(second)),
+    expect(campaign(second, (1, "identical", collector)), 1, message("INVALID", one_record(second)),
            "the refused campaign")
-    record = one(second)
+    record = one_record(second)
     found += provenance(record, FIRST)
     expect(resume(second, record, **doubles), status, message(verdict), "the resume of an INVALID campaign")
     found += provenance(record, FIRST)
@@ -572,6 +619,135 @@ def record_cases(tmp):
     put_report(os.path.join(rec, "klt", REPEATED_REQUEST + ".json"), [3.0 + 0.01 * i for i in range(N)],
                deck=OTHER_DECK)
     case("nominal report from another model deck", (rec, model), ["not the pinned model"])
+    case("pinned model not locatable", (rec, os.path.join(rec, "nowhere")),
+         ["cannot locate the pinned model", "no report's deck hash was checked"])
+    return bad
+
+
+# ------------------------------------------- run.sh with the production collect.py
+
+#: the generator double for a live sandbox: the groups' stems as the production generator names
+#: them (a known-bad variant and a switch control keep their nominal stem), and n from the environment
+LIVE_GEN = f'''import json, os, sys
+out = sys.argv[1]
+os.makedirs(out, exist_ok=True)
+switches, stems = (1, 1), ["{FAILED_REQUEST}", "{REPEATED_REQUEST}"]
+if "--negative" in sys.argv:
+    stems = [{{"rx": "{FAILED_REQUEST}", "pull": "{REPEATED_REQUEST}"}}[sys.argv[sys.argv.index("--negative") + 1]]]
+elif "--control" in sys.argv:
+    switches = {{"global": (1, 0), "mismatch": (0, 1)}}[sys.argv[sys.argv.index("--control") + 1]]
+for stem in stems:
+    with open(os.path.join(out, stem + ".sp"), "w") as f:
+        f.write(".param sw_stat_global=%d sw_stat_mismatch=%d\\n" % switches)
+    with open(os.path.join(out, stem + ".json"), "w") as f:
+        json.dump({{"corners": {{"process": [{{"name": "statistical", "sections": ["statistical"]}}]}},
+                   "monte_carlo": {{"n": int(os.environ["MC_SELFTEST_N"]), "seed": 20261027, "vary": "both"}}}}, f)
+print("\\n".join(stems))
+'''
+
+#: the `klt` double for a live sandbox: a report of MC_SELFTEST_N spreading samples of the
+#: measurement the deck's known-bad variant targets, naming the stand-in model deck or, for
+#: MC_SELFTEST_FOREIGN's stem, another deck; klt 0.10's copy of the report in -o included
+LIVE_KLT = f'''#!{sys.executable}
+import json, os, sys
+args = sys.argv[1:]
+if args[0] == "--version":
+    print("klt 0.0.0 (sim/mc/selftest.py double)"); sys.exit(0)
+if args[0] == "yield":
+    sys.exit(0)
+if args[0] != "sim":
+    sys.exit(f"klt double: unexpected arguments: {{args}}")
+stem = args[1][:-5] if args[1].endswith(".json") else args[1]
+art = args[args.index("-o") + 1] if "-o" in args else "."
+os.makedirs(art, exist_ok=True)
+deck = "{OTHER_DECK}" if stem == os.environ.get("MC_SELFTEST_FOREIGN") else "{PINNED}"
+name = "hyst" if stem.startswith("xfer") else "r_pulldown"
+report = {{"provenance": {{"deck": {{"name": "sm141064.ngspice", "content_hash": deck}}}},
+          "corners": [{{"corner_id": f"statistical/novdd/25C/mc{{i}}", "status": "pass",
+                       "measurements": [{{"name": name, "value": 3.0 + 0.01 * i}}]}}
+                      for i in range(int(os.environ["MC_SELFTEST_N"]))]}}
+print(json.dumps(report))
+with open(os.path.join(art, "report.json"), "w") as f:
+    f.write(json.dumps(report) + "\\n")
+'''
+
+#: (collector status run.sh's --negative sees, exit status, what it must say, what it must not)
+#: only 1 is the control failing as it must; 2 is no pinned model, which voids it
+NEGATIVE = ((1, 1, "negative control rx failed as it must", "void"),
+            (0, 0, "NEGATIVE CONTROL rx DID NOT FAIL", "failed as it must"),
+            (2, 2, "negative control rx is void", "failed as it must"))
+
+
+def live_sandbox(tmp, model):
+    """A live sandbox whose check_env.sh stub names `model` as PDK_MODELDIR; returns its root and
+    the doubles every start() of it needs. The root has no space: KLT_SIM and KLT_YIELD name
+    programs in it, and run.sh splits those variables on whitespace."""
+    root = sandbox(tmp, prefix="mc-selftest:", live=True)
+    return root, {"KLT_SIM": os.path.join(root, "bin", "klt"), "KLT_YIELD": os.path.join(root, "bin", "yield.py"),
+                  "MC_SELFTEST_MODEL": model, "MC_SELFTEST_N": str(N)}
+
+
+def judged(proc, status, says, silent=()):
+    """Ways a finished run.sh misses the exit status, the lines it must print and the lines it
+    must not print; empty list = none."""
+    out = proc.stdout + proc.stderr
+    found = [] if proc.returncode == status else [f"exit {proc.returncode}, expected {status}"]
+    found += [f"does not say {s!r}" for s in says if s not in out]
+    found += [f"says {s!r}" for s in silent if s in out]
+    return found
+
+
+def live_cases(tmp):
+    """The production run.sh with the production collect.py; returns the failures
+    [(label, found, expected)]."""
+    bad, foreign = [], f"collect: FAIL: {{}}: provenance.deck.content_hash is {OTHER_DECK!r}, not the pinned model"
+    model = tempfile.mkdtemp(prefix="mc-selftest-model:", dir=tmp)
+    write(os.path.join(model, "sm141064.ngspice"), MODEL_TEXT)
+
+    def case(label, proc, status, says, silent=()):
+        found = judged(proc, status, says, silent)
+        if found:
+            bad.append((label, found, f"exit {status} and say {says}"))
+
+    root, cmd = live_sandbox(tmp, model)
+    case("every report on the pinned model", start(root, (), FIRST, **cmd), 0, [message("PASS")])
+    root, cmd = live_sandbox(tmp, model)
+    proc = start(root, (), FIRST, MC_SELFTEST_FOREIGN=FAILED_REQUEST, **cmd)
+    case("a nominal report from another model deck", proc, 1,
+         [message("INVALID", one_record(root)), foreign.format(FAILED_REQUEST)])
+    root, cmd = live_sandbox(tmp, os.path.join(model, "nowhere"))
+    proc = start(root, (), FIRST, **cmd)
+    case("pinned model not locatable", proc, 1,
+         [message("INVALID", one_record(root)), "cannot locate the pinned model", "no report's deck hash was checked"])
+
+    # --resume submits only the requests without a report and collects the rest as they are, so a
+    # report from another model deck that is already in the record must be refused on resume.
+    root, cmd = live_sandbox(tmp, model)
+    case("the campaign that is resumed", start(root, (), FIRST, **cmd), 0, [message("PASS")])
+    record = one_record(root)
+    drop(os.path.join(record, "record.txt"))
+    put_report(os.path.join(record, "klt", REPEATED_REQUEST + ".json"), [3.0 + 0.01 * i for i in range(N)],
+               deck=OTHER_DECK)
+    case("resume of a record with a report from another model deck", resume(root, record, **cmd), 1,
+         [message("INVALID", record), foreign.format(REPEATED_REQUEST)])
+    return bad
+
+
+def negative_cases(tmp):
+    """run.sh --negative rx against the collector statuses; returns the failures
+    [(label, found, expected)]."""
+    bad = []
+    for rc, status, says, silent in NEGATIVE:
+        proc = start(sandbox(tmp), ["--negative", "rx"], FIRST, MC_SELFTEST_COLLECT_RC=str(rc))
+        found = judged(proc, status, [says], [silent])
+        if found:
+            bad.append((f"negative control, collector status {rc}", found, f"exit {status}, say {says!r}"))
+    # the production collector with no model to hash: exit 2, which is not the control failing
+    root, cmd = live_sandbox(tmp, "/mc-selftest-no-model")
+    found = judged(start(root, ["--negative", "rx"], FIRST, **cmd), 2,
+                   ["negative control rx is void", "cannot locate the pinned model"], ["failed as it must"])
+    if found:
+        bad.append(("negative control, pinned model not locatable", found, "exit 2, void, not counted"))
     return bad
 
 
@@ -602,9 +778,24 @@ def main():
         for label, found, must in records:
             print(f"FAIL [record: {label}]: expected {must!r}: " + "; ".join(found))
         if not records:
-            print("ok [record]: 6 records through collect.main(): the valid one passes with the control "
-                  "columns, the five others are refused naming the cause")
+            print("ok [record]: 7 records through collect.main(): the valid one passes with the control "
+                  "columns, the six others are refused naming the cause")
         failures += len(records)
+        live = live_cases(tmp)
+        for label, found, must in live:
+            print(f"FAIL [live: {label}]: expected {must}: " + "; ".join(found))
+        if not live:
+            print("ok [live]: run.sh and collect.py together, PDK_MODELDIR absent from the caller's environment: "
+                  "5 campaigns: every deck hash is checked on a cold start and on a resume, a report from another "
+                  "deck is refused naming the hash, and a model that cannot be located is refused, not skipped")
+        failures += len(live)
+        negative = negative_cases(tmp)
+        for label, found, must in negative:
+            print(f"FAIL [negative: {label}]: expected {must}: " + "; ".join(found))
+        if not negative:
+            print("ok [negative]: 4 runs of run.sh --negative rx: collector status 1 fails as it must, 0 did not "
+                  "fail, and 2 (no pinned model, with the double and with collect.py) voids the control, exit 2")
+        failures += len(negative)
     for case, proc, found in bad:
         print(f"FAIL [{describe(case)}]: " + "; ".join(found))
         print(f"---- output ----\n{proc.stdout}{proc.stderr}", end="")
@@ -624,9 +815,9 @@ def main():
         if resumed:
             print(f"selftest: {len(resumed)} mc resume case(s) fail")
         if failures:
-            print(f"selftest: {failures} mc guard or record cases fail")
+            print(f"selftest: {failures} mc guard, record, live or negative cases fail")
         return 1
-    print("selftest: all mc campaign-verdict, resume, guard and record cases pass")
+    print("selftest: all mc campaign-verdict, resume, guard, record, live and negative cases pass")
     return 0
 
 
