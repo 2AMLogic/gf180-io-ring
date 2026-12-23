@@ -7,6 +7,7 @@ not results for this block**, and carry no ESD claim.
 ## Cold start
 
     sim/gpio-bi_t/run.sh                          # full grid on the batch fleet
+    sim/gpio-bi_t/run.sh --resume records/<stamp>  # finish an interrupted run; a finished record is left as it is
     sim/gpio-bi_t/run.sh --dry-run                # translate, generate, validate; no simulation
     sim/gpio-bi_t/run.sh --negative bad-include   # must exit non-zero (1 = failed as it must, 3 = did not fail: control failed)
                          # also: bad-model-path | bad-load | bad-measure
@@ -16,10 +17,20 @@ one). It exits non-zero if the env check fails (`sim/check_env.sh`), the cell tr
 does not match the PDK's own spice netlist, a batch submit fails (there is **no local
 fallback**), or any PVT point has a missing, failed or non-finite measurement.
 
+`origin.txt` holds the time, the repo commit and the PDK pin the requests were prepared under, and
+`origin.sha256` the digests of it and of the prepared inputs. `--resume` reports that origin, not
+the time and commit of the resuming checkout, and marks a record it completes as such. It leaves a
+finished record unchanged, and it refuses an unfinished one whose digests are missing or do not
+match: to change a request, start a new record. Both committed records predate these files and have
+neither.
+
     python3 -I sim/gpio-bi_t/selftest.py         # no PDK, no fleet: replay the committed records
 
 `selftest.py` runs `collect.py` over the archived reports of `records/20261023T173526Z` into a
-temporary directory and checks the tables of both records below; `pnpm test` and CI run it.
+temporary directory and checks the tables of both records below. It also cold-starts a copy of
+`run.sh` with a stand-in for everything it calls and checks that a resume reports the first run's
+time, commit and PDK pin, leaves a finished record byte-identical and refuses a record without a
+verifiable origin; `pnpm test` and CI run it.
 
 ## What runs
 

@@ -41,6 +41,17 @@ rows 0.296 / 0.251 / 0.325 / 0.281, the third one a pass) and case 3 on the coll
 before the #152 fix (six columns, no supply); that is the point of the tests. Case 2
 keeps the committed correction from going stale if the collector moves again.
 
+The resume case cold-starts the production run.sh in a sandbox -- no PDK, no fleet, nothing
+written into the repository -- with stand-ins for check_env.sh, the CDL translation, the
+request generator, the collector, klt, git, date and ngspice, so that the resuming checkout
+can be given another commit, time and PDK pin than the first. It checks that a run the fleet
+refused is finished by a resume which reports the first run's time, commit and PDK pin
+(`origin.txt`) and says it was completed by `--resume`; that a finished record is left
+byte-identical, with or without the saved origin (`origin.txt`, `origin.sha256`; neither
+committed record has them); and that a resume of an unfinished record without a verifiable
+origin exits 1 and writes nothing. Before the fix the resumed record names the resuming
+checkout's commit and PDK pin, and a finished record is collected again.
+
 The spec paragraph both records quote was replaced by DR-0002 Amendment 1. Its earlier
 wording is kept in LIMITATION, pinned by hash. To check the fixture against the spec it was
 taken from, compare it with the paragraph in
@@ -58,9 +69,16 @@ from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 COLLECT = os.path.join(HERE, "collect.py")
+RUN = os.path.join(HERE, "run.sh")
 RECORDS = os.path.join(HERE, "records")
 ARCHIVE = "20261023T173526Z"
 CORRECTED = "20261126T170416Z"
+#: the time, repo commit and PDK pin of the checkout that prepared the requests, and of the one that resumes them
+FIRST = ("20000101T000000Z", "a" * 40, "bi-selftest-first")
+LATER = ("20000202T000000Z", "b" * 40, "bi-selftest-later")
+ORIGIN = ("origin.txt", "origin.sha256")
+#: the request stems the stand-in generator writes
+STEMS = ("cap_5v_5v00", "xfer_cs0_3v3_3v30")
 SPEC = os.path.join(REPO, "spec", "io-ring.md")
 # spec/io-ring.md 'Known limitation, measured' as ratified in 57b0217 and in force at both records.
 LIMITATION = os.path.join(HERE, "fixtures", "pvt-limitation-57b0217.md")
@@ -78,6 +96,61 @@ TRADED = (1.134, 1.331)
 QUOTED = b"**not the 5 V devices that carry the ring's I/O path**"
 QUOTED_EDIT = b"**also the 5 V devices that carry the ring's I/O path**"
 REPLAY_DIFFERS = "record.md without the dvdd sentence does not regenerate from the archived reports"
+
+CHECK_ENV = '''#!/usr/bin/env bash
+echo "PDK_MODELDIR=$PWD/model/libs.tech/ngspice"
+echo "OPEN_PDKS=${BI_T_SELFTEST_PIN:-%s}"
+echo "VARIANT=gf180mcuD"
+echo "NGSPICE_VERSION=ngspice-42"
+''' % FIRST[2]
+
+TRANSLATE = '''import sys
+print("* stand-in for bi_t.sp")
+'''
+
+GEN = f'''import os, sys
+out = sys.argv[1]
+os.makedirs(out, exist_ok=True)
+for stem in {STEMS!r}:
+    for ext in ("json", "sp"):
+        with open(os.path.join(out, stem + "." + ext), "w") as f:
+            f.write("stand-in\\n")
+print("\\n".join({STEMS!r}))
+'''
+
+COLLECT_STANDIN = '''import sys
+sys.exit(0)
+'''
+
+GIT = '''#!/usr/bin/env bash
+echo "${BI_T_SELFTEST_COMMIT:-%s}"
+''' % FIRST[1]
+
+DATE = '''#!/usr/bin/env bash
+echo "${BI_T_SELFTEST_STAMP:-%s}"
+''' % FIRST[0]
+
+KLT = r'''#!/usr/bin/env bash
+echo "$*" >> "$CALLS"
+if [ "$1" = --version ]; then echo "klt 0.0.0 (sim/gpio-bi_t/selftest.py stand-in)"; exit 0; fi
+[ "$1" = sim ] && [ "$2" = --batch-set ] || { echo "klt stand-in: unexpected arguments: $*" >&2; exit 2; }
+shift 2
+if [ -n "${BI_T_SELFTEST_REFUSE:-}" ]; then echo "klt stand-in: refusing the set" >&2; exit 1; fi
+out=.
+stems=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    --max-in-flight|--capacity-retries|--format) shift 2 ;;
+    --*) shift ;;
+    *) stems+=("$(basename "$1" .json)"); shift ;;
+  esac
+done
+for stem in "${stems[@]}"; do
+  mkdir -p "$out/$stem"
+  printf '{"corners": []}\n' > "$out/$stem/report.json"
+done
+'''
 
 
 def collect(tmp, meta, spec=SPEC):
@@ -326,12 +399,183 @@ def case_corrected(tmp):
                            "an edit inside its quoted limitation fails the check")
 
 
+def tree(record):
+    """Every file of a record directory: its path relative to the record -> its bytes."""
+    found = {}
+    for folder, _, files in os.walk(record):
+        for name in files:
+            path = os.path.join(folder, name)
+            with open(path, "rb") as f:
+                found[os.path.relpath(path, record)] = f.read()
+    return found
+
+
+def provenance(record, when):
+    """Ways the meta.txt and record.txt of a record fail to name the time, commit and PDK pin of the
+    checkout `when`, or name those of the other one; empty list = none."""
+    with open(os.path.join(record, "meta.txt"), encoding="utf-8") as f:
+        meta = f.read()
+    with open(os.path.join(record, "record.txt"), encoding="utf-8") as f:
+        fields = dict(line.rstrip("\n").split("=", 1) for line in f)
+    lines = meta.splitlines()
+    found = [f"meta.txt lacks a line starting {line!r}" for line in (
+        f"- date (UTC): {when[0]}",
+        f"- open_pdks revision (pinned, sim/toolchain.json): `{when[2]}`, variant `gf180mcuD`",
+        f"- repo commit: `{when[1]}`") if not any(held.startswith(line) for held in lines)]
+    if (fields.get("date_utc"), fields.get("open_pdks")) != (when[0], when[2]):
+        found.append(f"record.txt says date_utc={fields.get('date_utc')} and "
+                     f"open_pdks={fields.get('open_pdks')}, expected {when[0]} and {when[2]}")
+    other = LATER if when == FIRST else FIRST
+    if any(part in meta for part in other):
+        found.append("meta.txt names the other checkout's commit, time or PDK pin")
+    return found
+
+
+def drop(path):
+    """Remove path if it is there."""
+    if os.path.exists(path):
+        os.remove(path)
+
+
+def write(path, text, executable=False):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    if executable:
+        os.chmod(path, 0o755)
+
+
+def resume_sandbox(tmp):
+    """A repository lookalike for one bi_t run: the production run.sh copied byte for byte to
+    sim/gpio-bi_t/, a pinned PDK directory with the two files run.sh insists on, and the
+    stand-ins. Returns its root."""
+    root = tempfile.mkdtemp(prefix="bi_t-selftest-run-", dir=tmp)
+    for rel in ("model/libs.ref/gf180mcu_fd_io/cdl", "model/libs.ref/gf180mcu_fd_io/spice",
+                "sim", "sim/gpio-bi_t", "bin"):
+        os.makedirs(os.path.join(root, rel))
+    for rel in ("cdl/gf180mcu_fd_io.cdl", "spice/gf180mcu_fd_io.spice"):
+        write(os.path.join(root, "model", "libs.ref", "gf180mcu_fd_io", rel), "* stand-in for the foundry files\n")
+    write(os.path.join(root, "sim", "check_env.sh"), CHECK_ENV, executable=True)
+    write(os.path.join(root, "sim", "gpio-bi_t", "cdl2ngspice.py"), TRANSLATE)
+    write(os.path.join(root, "sim", "gpio-bi_t", "gen_requests.py"), GEN)
+    write(os.path.join(root, "sim", "gpio-bi_t", "collect.py"), COLLECT_STANDIN)
+    write(os.path.join(root, "bin", "klt"), KLT, executable=True)
+    write(os.path.join(root, "bin", "git"), GIT, executable=True)
+    write(os.path.join(root, "bin", "date"), DATE, executable=True)
+    write(os.path.join(root, "bin", "ngspice"), "#!/usr/bin/env bash\necho ngspice-42\n", executable=True)
+    shutil.copy2(RUN, os.path.join(root, "sim", "gpio-bi_t", "run.sh"))
+    return root
+
+
+def start(root, args, when, refuse=False):
+    """Run the copied run.sh with args, from a checkout whose commit, time and PDK pin are `when`;
+    returns the finished process."""
+    env = dict(os.environ, PATH=os.path.join(root, "bin") + os.pathsep + os.environ["PATH"],
+               CALLS=os.path.join(root, "calls"), BI_T_SELFTEST_COMMIT=when[1],
+               BI_T_SELFTEST_STAMP=when[0], BI_T_SELFTEST_PIN=when[2])
+    if refuse:
+        env["BI_T_SELFTEST_REFUSE"] = "1"
+    return subprocess.run([os.path.join(root, "sim", "gpio-bi_t", "run.sh"), *args], cwd=root, env=env,
+                          capture_output=True, text=True, check=False)
+
+
+def case_resume(tmp):
+    root = resume_sandbox(tmp)
+    record = os.path.join(root, "sim", "gpio-bi_t", "records", FIRST[0])
+    problems = []
+    complete = "is complete; nothing to resume, nothing changed"
+    refused = "origin.sha256 is missing or does not match"
+
+    def expect(proc, status, says, what):
+        out = proc.stdout + proc.stderr
+        if proc.returncode != status or says not in out:
+            problems.append(f"{what}: exit {proc.returncode} and printed {out.strip()!r}, "
+                            f"expected exit {status} and {says!r}")
+
+    def kept(done, before, what):
+        if tree(done) != before:
+            problems.append(f"{what} changed the record")
+
+    def sets():
+        path = os.path.join(root, "calls")
+        if not os.path.exists(path):
+            return 0
+        with open(path, encoding="utf-8") as f:
+            return f.read().count("--batch-set")
+
+    # The fleet refused the set: a resume from another checkout finishes the run under the first run's origin.
+    what = "the refused run"
+    expect(start(root, (), FIRST, refuse=True), 1, "bi_t: FAIL (record kept", what)
+    problems += provenance(record, FIRST)
+    what = "the resume from another checkout"
+    expect(start(root, ["--resume", record], LATER), 0, "bi_t: PASS", what)
+    problems += provenance(record, FIRST)
+    with open(os.path.join(record, "meta.txt"), encoding="utf-8") as f:
+        if "(completed by --resume" not in f.read():
+            problems.append("meta.txt of the record finished by --resume does not say so")
+    whole = tree(record)
+
+    # A finished record is left byte-identical, with or without the saved origin.
+    bare = os.path.join(root, "bare")
+    shutil.copytree(record, bare)
+    for name in ORIGIN:
+        drop(os.path.join(bare, name))
+    submitted = sets()
+    for done, origin in ((record, "with"), (bare, "without")):
+        before = tree(done)
+        what = f"the resume of a finished record {origin} the saved origin"
+        expect(start(root, ["--resume", done], LATER), 0, complete, what)
+        kept(done, before, what)
+    if sets() != submitted:
+        problems.append("the resume of a finished record submitted to the fleet")
+
+    # Interrupted before the report of one request was saved: resubmitted under the first run's origin.
+    for name in ("record.txt", "meta.txt", os.path.join("klt", STEMS[1], "report.json")):
+        os.remove(os.path.join(record, name))
+    what = "the resume of an interrupted run"
+    expect(start(root, ["--resume", record], LATER), 0, "bi_t: PASS", what)
+    kept(record, whole, what)
+    if sets() != submitted + 1:
+        problems.append("the resume of an interrupted run did not submit the request without a report")
+
+    # Without a verifiable origin nothing is submitted or written.
+    orphan = os.path.join(root, "orphan")
+    shutil.copytree(record, orphan)
+    for bad in (bare, orphan):
+        os.remove(os.path.join(bad, "record.txt"))
+    request = os.path.join(orphan, "requests", f"{STEMS[0]}.sp")
+    origin = os.path.join(orphan, "origin.txt")
+    with open(request, encoding="utf-8") as f:
+        deck = f.read()
+    saved = ""
+    if os.path.exists(origin):
+        with open(origin, encoding="utf-8") as f:
+            saved = f.read()
+    submitted = sets()
+    for bad, spoil in ((bare, lambda: None),
+                       (orphan, lambda: write(request, deck + "* changed\n")),
+                       (orphan, lambda: (write(request, deck), write(origin, saved.replace(FIRST[1], LATER[1])))),
+                       (orphan, lambda: (write(origin, saved), drop(os.path.join(orphan, "origin.sha256"))))):
+        spoil()
+        before = tree(bad)
+        what = "the resume of an unfinished record without a verifiable origin"
+        expect(start(root, ["--resume", bad], LATER), 1, refused, what)
+        kept(bad, before, what)
+    if sets() != submitted:
+        problems.append("a refused resume submitted to the fleet")
+    if problems:
+        return fail("resume", *problems)
+    return ok("resume", "a refused run is finished by a resume that reports the first run's time, commit and "
+                        "PDK pin and says it was completed by --resume; a finished record is left byte-identical; "
+                        "an unfinished one without a verifiable origin is refused with nothing written")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         replay, supply, corrected = case_replay(tmp), case_supply(tmp), case_corrected(tmp)
-        if not (replay and supply and corrected):
+        resumed = case_resume(tmp)
+        if not (replay and supply and corrected and resumed):
             return 1
-    print("selftest: all bi_t collector cases pass")
+    print("selftest: all bi_t collector and resume cases pass")
     return 0
 
 
