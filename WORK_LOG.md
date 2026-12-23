@@ -11,6 +11,10 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #293**: feat(sim): cite the item-7 post-layout grid as pex evidence
+- **PR #291**: fix(mc): count a negative control only when its known-bad rows miss their limits
+- **Issue #20** (closed): T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell
+- **Issue #289** (closed): sim/mc: --negative counts any collector refusal as the control failing as it must
 - **PR #288**: fix(mc): pass PDK_MODELDIR to collect.py so the deck check runs
 - **Issue #285** (closed): sim/mc: the pinned-model deck check is skipped when run.sh invokes collect.py
 - **PR #281**: fix: sample global process spread in the GPIO Monte Carlo campaign
