@@ -25,7 +25,9 @@ A run writes `records/<UTC stamp>/`: `pex/<request>.json` (the `klt pex` report 
 request), `requests/` (the generated requests, testbench bodies and the DUT header copy) and
 `requests.list`. `collect.py` adds `record.md`, `rows.json` (per spec row: the delta over the grid,
 the worst point of each leg and the first-order quantity the extracted R/C predicts) and
-`results.tsv` (every delta row). Records are append-only: never edit or delete one.
+`results.tsv` (every delta row), `origin.txt` (the time and repository commit of the cold start; the two
+records of 2026-12-23 predate it and have none) and `pex.flags` (the extra klt flags a resume must keep).
+Records are append-only: never edit or delete one.
 
 The `requests/` files are committed because each report records their digests
 (`request_sha256`, `netlist_sha256`, `schematic_netlist_sha256`, `reference_netlist_sha256`):

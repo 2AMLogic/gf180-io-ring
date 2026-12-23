@@ -73,6 +73,9 @@ else
   if [ "$BACKEND" = batch ]; then OUT="$HERE/records/$STAMP"; mkdir -p "$OUT"; else OUT="$(mktemp -d)"; fi
   REQ="$OUT/requests"; mkdir -p "$REQ" "$OUT/pex"
   printf '%s\n' "${PEX_FLAGS[@]}" > "$OUT/pex.flags"
+  # What the cold start ran under; a resume reports this, never its own commit.
+  printf 'date_utc=%s\nrepo_commit=%s\n' "$STAMP" \
+    "$(git -C "$REPO" rev-parse --verify HEAD 2>/dev/null || echo unknown)" > "$OUT/origin.txt"
   EXTRA=""; [ "$MODE" = probe ] && EXTRA="--probe"
   python3 -I "$HERE/gen_requests.py" "$REQ" "$PDK_MODELDIR" "$REPO/design" $EXTRA > "$OUT/requests.list" \
     || { echo "gpio-pex: FAIL: request generation" >&2; exit 1; }

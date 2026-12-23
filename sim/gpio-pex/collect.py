@@ -25,7 +25,6 @@ import json
 import os
 import re
 import statistics
-import subprocess
 import sys
 from datetime import datetime
 
@@ -765,6 +764,25 @@ def leg_cell(rep, side):
             f"ran {rmt['elapsed_seconds']} s, exit {rmt['exit_code']}")
 
 
+def origin_commit(rec):
+    """The repository commit of the record's cold start, from the `origin.txt` run.sh writes, or None
+    for a record made before the runner wrote one."""
+    try:
+        origin = dict(l.split("=", 1) for l in open(os.path.join(rec, "origin.txt")).read().split("\n") if "=" in l)
+    except OSError:
+        return None
+    commit = origin.get("repo_commit", "").strip()
+    return commit if commit and commit != "unknown" else None
+
+
+def commit_line(ctx):
+    """A record that predates `origin.txt` says so rather than naming the commit of a later collect."""
+    if ctx["commit"]:
+        return f"- Repository commit `{ctx['commit']}` at the cold start."
+    return ("- Repository commit of the cold start: not recorded (the runner that made this record wrote "
+            "no `origin.txt`); the reports pin the layout, the requests and the tool instead.")
+
+
 def ran_block(ctx, command):
     """The 'What ran' bullets shared by the grid record and a control record."""
     first, prov, pdk = ctx["first"], ctx["prov"], ctx["pdk"]
@@ -780,8 +798,8 @@ def ran_block(ctx, command):
                       f"`{sha256_file(path) if os.path.isfile(path) else 'file not kept'}`.")
     return [
         f"- Command: `{command}` (each leg is its own `klt sim` job on the Spot fleet); record `{ctx['stamp']}`.",
-        f"- Repository commit `{ctx['commit']}`. The run read `{LAYOUT}` with sha256 `{ctx['layout_hash']}`, "
-        "equal to every report's `provenance.input.content_hash` and to the file on disk at collect time.",
+        commit_line(ctx) + f" The run read `{LAYOUT}` with sha256 `{ctx['layout_hash']}`, equal to every "
+        "report's `provenance.input.content_hash` and to the file on disk at collect time.",
         f"- Client: klt {prov['klt_version']} (`{prov.get('klt_reinstall_spec')}`, commit "
         f"`{prov.get('klt_git_commit')}`), KLayout {prov['klayout_version']} on the submitting host; the "
         "client extracts the netlist and submits each leg as its own batch job.",
@@ -842,8 +860,7 @@ def load_record(rec, spec, corners, kind):
     ctx = {
         "kind": actual, "rec": rec, "spec": spec, "stems": stems, "reports": reports, "points": points,
         "reqdir": os.path.join(rec, "requests"), "stamp": os.path.basename(rec),
-        "commit": subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True,
-                                 text=True).stdout.strip(),
+        "commit": origin_commit(rec),
         "layout_hash": layout_hash, "net_hash": net_hash, "first": first,
         "prov": first["provenance"], "pdk": first["provenance"]["pdk"],
         "model": first["extraction"]["model"], "mm": first["model_mismatch"],

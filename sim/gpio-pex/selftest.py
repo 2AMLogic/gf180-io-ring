@@ -434,6 +434,10 @@ def check_resume(tmp):
     if open(os.path.join(control, "pex.flags")).read().split() != ["--device-only-leg"] \
             or open(os.path.join(record, "pex.flags")).read().split() != []:
         return fail("resume", "pex.flags does not record the flags of the cold start")
+    # origin.txt names the commit of the cold start (none in this scratch tree), and a resume keeps it
+    origin = os.path.join(control, "origin.txt")
+    if open(origin).read() != "date_utc=20000404T000000Z\nrepo_commit=unknown\n":
+        return fail("resume", f"origin.txt of a cold start reads {open(origin).read()!r}")
     # klt reports a third leg that never ran as `device_only_status` error with no value, and nothing
     # else: the run exits 1, that report is not complete, and a resume re-submits it with the third leg
     refuse("third-refuse", "on\n")
@@ -441,13 +445,16 @@ def check_resume(tmp):
     unrefuse("third-refuse")
     if out is None or "device-only leg produced no value" not in out:
         return fail("resume", f"a cold start whose third leg did not run did not say so: {out}")
-    broken = os.path.join(records, "20000505T000000Z")
+    third = os.path.join(records, "20000505T000000Z")
     clear_calls()
-    if run("--resume", broken) is None or called() != [picks[1] + ".json"] \
+    if run("--resume", third) is None or called() != [picks[1] + ".json"] \
             or not all("--device-only-leg" in l for l in open(calls).read().splitlines()):
         return fail("resume", f"a control whose third leg did not run was not re-submitted with it: {called()}")
-    if json.load(open(os.path.join(broken, "pex", picks[1] + ".json")))["delta"][0]["device_only_value"] != 1.05:
+    if json.load(open(os.path.join(third, "pex", picks[1] + ".json")))["delta"][0]["device_only_value"] != 1.05:
         return fail("resume", "the re-submitted control report still lacks its third-leg value")
+    # a resume reports the cold start's own time and commit, never those of the resuming invocation
+    if open(os.path.join(third, "origin.txt")).read() != "date_utc=20000505T000000Z\nrepo_commit=unknown\n":
+        return fail("resume", "a resume rewrote origin.txt")
     clear_calls()
     out = run("--resume", record)
     if out is None or called() or any("--device-only-leg" in l for l in out.splitlines()):
