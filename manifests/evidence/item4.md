@@ -8,7 +8,7 @@ klt's open `gf180mcu` extraction deck, with the exceptions listed below.**
 ## Reports
 
 One `klt lvs --format json` report per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904`, equal to
+(`input.content_hash` `sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d`, equal to
 `manifests/evidence/item2.json`), engine `klayout` (klt 0.8.0, KLayout 0.30.12,
 deck `gf180mcu`), reference the item-1 netlist `design/<cell>.spice` unedited,
 `reference.form: "subckt-call"`, `options.compare_mos_flavour: true`. Regenerate with
