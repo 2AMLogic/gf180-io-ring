@@ -12,7 +12,7 @@
   "block": "gf180-io-ring",
   "evidence_file_count": {
     "5": 17,
-    "6": 30,
+    "6": 0,
     "7": 19
   },
   "kind": "analog",
@@ -239,41 +239,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "vol",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/vol_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/vol_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOL at the spec load",
       "pex_limits_differ": false,
       "post_layout": {
@@ -555,41 +521,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "voh_drop",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.5
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/voh_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/voh_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOH drop, DVDD - VOH, at the spec load",
       "pex_limits_differ": false,
       "post_layout": {
@@ -1434,42 +1366,8 @@
         "worst_value": 1.61468
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_minus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "min": 1.5
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
       "pex_limits_differ": false,
       "post_layout": {
@@ -1750,42 +1648,8 @@
         "worst_value": 2.5469
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_plus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 3.5
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
       "pex_limits_differ": false,
       "post_layout": {
@@ -2067,41 +1931,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "hyst",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "min": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.hyst-control.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.hyst-control.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "hysteresis Vt+ - Vt-",
       "pex_limits_differ": false,
       "post_layout": {
@@ -2598,38 +2428,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "r_pulldown",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "max": 100000.0,
-          "min": 25000.0
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.json",
-        "source_corners": [
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.r_pulldown-control.json",
-          "sim/mc/records/20261223T105502Z/yield/pullup_5v_25C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "25C"
-        ],
-        "unit": "ohm"
-      },
+      "monte_carlo": null,
       "parameter": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
       "pex_limits_differ": false,
       "post_layout": {
@@ -2842,41 +2641,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "vol",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/vol_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/vol_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOL at the spec load",
       "pex_limits_differ": false,
       "post_layout": {
@@ -3158,41 +2923,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "voh_drop",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/voh_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/voh_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOH drop, DVDD - VOH, at the spec load",
       "pex_limits_differ": false,
       "post_layout": {
@@ -4037,42 +3768,8 @@
         "worst_value": 1.02355
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_minus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "min": 0.99
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
       "pex_limits_differ": false,
       "post_layout": {
@@ -4353,42 +4050,8 @@
         "worst_value": 1.76396
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_plus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 2.3099999999999996
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
       "pex_limits_differ": false,
       "post_layout": {
@@ -4670,41 +4333,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "hyst",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "min": 0.25
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.hyst-control.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.hyst-control.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "hysteresis Vt+ - Vt-",
       "pex_limits_differ": false,
       "post_layout": {
@@ -5201,38 +4830,7 @@
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "r_pulldown",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "max": 100000.0,
-          "min": 25000.0
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
-        "source_corners": [
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.r_pulldown-control.json",
-          "sim/mc/records/20261223T105502Z/yield/pullup_3v3_25C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "25C"
-        ],
-        "unit": "ohm"
-      },
+      "monte_carlo": null,
       "parameter": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
       "pex_limits_differ": false,
       "post_layout": {

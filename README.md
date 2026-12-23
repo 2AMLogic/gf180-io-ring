@@ -8,8 +8,10 @@ open-source xschem + ngspice flow.
 
 **Status: all ring cells drawn and clean under klt's DRC deck; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
-grades all 11 tier-1 items `met` and reports `tier: T1`: design sources (1), layout (2), DRC (3),
-LVS (4), corner verification (5), Monte Carlo (6), post-layout verification (7), the characterization
+grades 10 of 11 tier-1 items `met`, so the block does not currently report `tier: T1`. Monte Carlo (6) is
+unmet: its last complete campaign predates the current clamp diodes and is not cited
+([`sim/mc/README.md`](sim/mc/README.md)). Met: design sources (1), layout (2), DRC (3),
+LVS (4), corner verification (5), post-layout verification (7), the characterization
 report (8), testbenches (9), repo hygiene (10) and structural power delivery (11).
 The per-row figures behind items 5 to 7 are in one place,
 [`sim/characterization/report.md`](sim/characterization/report.md).

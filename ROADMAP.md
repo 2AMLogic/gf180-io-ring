@@ -18,7 +18,7 @@ evidence of record is the signoff verdict, `manifests/evidence/`, the append-onl
 ## Where it stands
 
 The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.9.2, checked by
-`.github/workflows/signoff.yml`), grades **all 11 T1 items `met`**; its `tier` is `T1`.
+`.github/workflows/signoff.yml`), grades **10 of 11 T1 items `met`**; item 6 is unmet until the Monte Carlo campaign is rerun on the resized clamp diodes (#275).
 
 | Item | Grade | Evidence or open work |
 |---|---|---|
@@ -27,7 +27,7 @@ The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.9.2, checke
 | 3 DRC clean | met | `manifests/evidence/item3/` |
 | 4 LVS clean | met | `manifests/evidence/item4/`; declared `DVSS`/`VSS` substrate join (DR-0004) |
 | 5 Corner verification | met | `sim/gpio-corners/records/`; the two declared ESD gaps closed (#48, PR #50) |
-| 6 Monte Carlo | met | `sim/mc/records/` |
+| 6 Monte Carlo | unmet | rerun on the 17.8 x 17.8 µm clamp diodes outstanding; `sim/mc/README.md` (#275) |
 | 7 Post-layout | met | `sim/gpio-pex/records/20261223T142540Z/`: the 19-request grid on the batch fleet, every row within its limit on the extracted leg, each delta explained from the extracted R/C, `body_bias` `biased` (#20) |
 | 8 Characterization report | met | `sim/characterization/report.md`, cited through `manifests/evidence/item8.json`: one row per spec row across the corner, Monte Carlo and post-layout columns, each number linked to its record (#21) |
 | 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` |
@@ -76,7 +76,7 @@ spec rows, the corner-matrix figure, the Monte Carlo yield where one is cited, a
 post-layout extracted leg with its shift against the schematic leg, every number linked to
 the record it came from. The manifest cites it through `manifests/evidence/item8.json`, a
 generic envelope whose `status` is derived from the rows rather than asserted, and the
-verdict of record grades the block T1. The report carries one open finding the cited
+verdict of record graded the block T1 (item 6 is now unmet, see above). The report carries one open finding the cited
 evidence does not show: with the drawn metal in series, the pad clamp drop is over the 3 V
 budget (`sim/pad-clamp-routed/records/20261223T121439Z/`, #275), a record the manifest
 cites for no item.
