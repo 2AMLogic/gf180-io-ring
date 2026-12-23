@@ -46,8 +46,9 @@ temporary directory and checks the tables of both records below; `pnpm test` and
 
 - **`VDD` = `DVDD`** (foundry convention). The spec holds core `VDD` at 3.3 V with `DVDD` at
   5 V; this bench does not exercise that level-shifter crossing. Stated in every record.
-- **Thick-oxide process corners are not corners.** The 5/6 V devices load their typical
-  section in every process corner (spec §PVT corners); the record quotes that limitation.
+- **Thick-oxide process corners.** The five process sections vary the parameters of the
+  shared 5/6 V FET cards. Both archived records quote the earlier interpretation of this
+  sweep. DR-0002 Amendment 1 corrects it and retains the explicit thick-oxide margin.
 - Pins: `PDRV0=PDRV1=0`, `SL=0`; `CS` is 0 or 1 only in the transfer decks.
 - **`DVDD` is split across requests**, not a `corners.params` axis: the fleet worker image
   predates that axis (`params_unsupported_worker`).

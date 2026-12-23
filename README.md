@@ -98,7 +98,7 @@ column (the spec is authoritative):
 | Pad capacitance | ≤ 3 pF added by the pad, input mode |
 | Geometry | 75 µm pitch, 350 µm depth, 355 × 355 µm corner |
 | ESD network | pad diodes to `DVDD`/`DVSS` plus a rail clamp; HBM 2 kV is a design target only |
-| PVT | 5 process × −40/25/125 °C × `DVDD` ±10 %; 5/6 V devices have no process skew in the open models |
+| PVT | 5 process × −40/25/125 °C × `DVDD` ±10 %, including modeled 5/6 V FET process skew |
 
 ESD robustness is a silicon property. Pre-silicon, this repo can show that
 the clamp network turns on and carries the intended current in simulation

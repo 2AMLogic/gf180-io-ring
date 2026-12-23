@@ -25,8 +25,8 @@ written into the repository -- and check what it writes against what is committe
      0.3*DVDD target; the upper trip and every other row are unchanged;
   2. `records/20261126T170416Z`, the committed correction (the same reports re-collected
      with the fixed collector, no simulation), regenerates byte for byte from its own
-     meta.txt and links the record it corrects: results.tsv on its six archived columns,
-     record.md once the one sentence that describes `dvdd` is taken out;
+     meta.txt and quoted spec paragraph and links the record it corrects: results.tsv on
+     its six archived columns, record.md once the one sentence that describes `dvdd` is taken out;
   3. the `dvdd` column: every row equals what its source report gives once the report is
      paired with the supply its request stem encodes (`4v50` is 4.5 V), and the repeated
      corner above reads 1.134 V at 4.5 V, 1.23 V at 5.0 V and 1.331 V at 5.5 V. Trading
@@ -65,11 +65,11 @@ EXAMPLE_DVDD = {1.134: 4.5, 1.23: 5.0, 1.331: 5.5}
 TRADED = (1.134, 1.331)
 
 
-def collect(tmp, meta):
+def collect(tmp, meta, spec=SPEC):
     """Run the production collector over the archived reports into a fresh dir under tmp."""
     out = tempfile.mkdtemp(prefix="bi_t-selftest-", dir=tmp)
     proc = subprocess.run([sys.executable, "-I", COLLECT, out, os.path.join(RECORDS, ARCHIVE, "klt"),
-                          SPEC, meta], capture_output=True, text=True, check=False)
+                          spec, meta], capture_output=True, text=True, check=False)
     return out, proc
 
 
@@ -267,7 +267,18 @@ def case_supply(tmp):
 
 def case_corrected(tmp):
     rec = os.path.join(RECORDS, CORRECTED)
-    out, proc = collect(tmp, os.path.join(rec, "meta.txt"))
+    # The quoted paragraph was an input to this record. Supply its archived wording
+    # so the byte comparison remains meaningful when the live spec is amended.
+    with open(os.path.join(rec, "record.md"), encoding="utf-8") as f:
+        record = f.read()
+    paragraphs = [p for p in record.split("\n\n") if p.startswith("> **Known limitation, measured.**")]
+    if len(paragraphs) != 1:
+        return fail("corrected", "expected one quoted PVT limitation in the archived record")
+    spec = os.path.join(tmp, "archived-spec.md")
+    with open(spec, "w", encoding="utf-8") as f:
+        for line in paragraphs[0].splitlines():
+            f.write(line.removeprefix("> ") + "\n")
+    out, proc = collect(tmp, os.path.join(rec, "meta.txt"), spec)
     if proc.returncode != 0:
         return fail("corrected", f"collect.py rc={proc.returncode}", proc.stderr.strip())
     problems = legacy_columns(os.path.join(out, "results.tsv"), os.path.join(rec, "results.tsv"))
@@ -277,9 +288,8 @@ def case_corrected(tmp):
         problems.append(f"the dvdd sentence appears {n} times in record.md, expected exactly once")
     if not same_bytes(before, os.path.join(rec, "record.md")):
         problems.append("record.md without the dvdd sentence does not regenerate from the archived reports")
-    with open(os.path.join(rec, "record.md"), encoding="utf-8") as f:
-        if f"records/{ARCHIVE}/record.md" not in f.read():
-            problems.append("record.md does not link the record it corrects")
+    if f"records/{ARCHIVE}/record.md" not in record:
+        problems.append("record.md does not link the record it corrects")
     if problems:
         return fail("corrected", *problems)
     return ok("corrected", f"records/{CORRECTED} regenerates byte for byte from records/{ARCHIVE} (results.tsv "

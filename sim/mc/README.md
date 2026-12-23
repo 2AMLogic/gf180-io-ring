@@ -3,9 +3,8 @@
 `klt yield` evidence for the statistical rows of `spec/io-ring.md` §"GPIO electrical targets":
 input thresholds (VIL/VIH), hysteresis, pull-up / pull-down, and VOL / VOH, at 5 V and 3.3 V
 `DVDD`. The cell is the block's own `design/gpio.spice`, **not** the foundry `bi_t` (that is
-`sim/gpio-bi_t/`, comparison only). Pre-silicon simulation: **no ESD claim**, and the 5/6 V
-corner sections carry no process skew (DR-0002 §3), so the spread below comes only from the
-library's own statistical hooks, never from invented numbers.
+`sim/gpio-bi_t/`, comparison only). Pre-silicon simulation: **no ESD claim**. The spread
+below comes from the library's statistical hooks at the typical process corner.
 
 ## Model finding (pinned open_pdks `c6d73a3`, variant `gf180mcuD`)
 
@@ -29,9 +28,9 @@ guard firing when the switches are left at their default 0.
 A full 5 × 3 × 3 corner × MC grid is not run. Each request is one corner with `monte_carlo`
 `n = 300`, `seed = 20261027`, `vary = both`:
 
-- **Process**: typical only. The 5/6 V devices load their typical section in every corner
-  (spec §PVT corners, DR-0002 §3), so ff/ss/fs/sf would repeat typical for the devices under
-  test; the diode/resistor/MOS-cap sections are typical too.
+- **Process**: typical only for MOS, diode, resistor and MOS-cap sections. The 5/6 V
+  FET parameters vary across `ff`, `ss`, `fs` and `sf` (DR-0002 Amendment 1).
+  The campaign did not sample statistical variation at those corners.
 - **Temperature**: −40 / 25 / 125 °C for thresholds, hysteresis, VOL, VOH. Pull rows are
   "at nominal" in the spec, so 25 °C only.
 - **Supply**: nominal `DVDD` (5.0 V and 3.3 V), core `VDD` = 3.3 V. The supply-corner spread is
@@ -111,6 +110,5 @@ netlist. `klt sim` client 0.8.0 on the batch fleet, `klt yield` over every repor
   5 V/125 °C VOH row missed their limits. The cell was resized on `main` afterwards; that record
   is kept as history and is not cited.
 - Spread is small (σ of a few mV on thresholds, below the ~5 mV time-grid floor on some rows): the
-  library's 06v0 statistical hooks are narrow. That is the PDK's number, not an invented skew, and
-  no 5/6 V process-corner skew is applied (DR-0002 §3).
+  these values characterize the library's 06v0 statistical hooks at typical only.
 - Pre-silicon simulation only: no ESD claim, and nothing here rates or qualifies a cell.

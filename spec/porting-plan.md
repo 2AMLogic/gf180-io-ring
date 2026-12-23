@@ -50,7 +50,7 @@ The PDK pin itself is issue #3's job; see DR-0002.
 | Geometry (pitch, depth, pad, rails) | surveyed from `gf180mcu_fd_io` LEF and the `gf180-tmds-tx` survey, not assumed | §Geometry |
 | ESD network and discharge paths | different devices (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`, 6 V GGNMOS with ESD implant); DR-0001 | §ESD network |
 | Latch-up and guard rings | gf180mcu rules differ; klt coverage measured | §Latch-up and guard rings |
-| PVT corners | process names come from this PDK's model library; the 5/6 V models have no skew sections (DR-0002) | §PVT corners |
+| PVT corners | gf180mcuD defines the process names and applies corner-specific parameters to shared 5/6 V FET cards (DR-0002 Amendment 1) | §PVT corners |
 | klt deck coverage | the deck and its gaps are per PDK | §klt coverage |
 
 ## Same-PDK sibling: adopt or record
