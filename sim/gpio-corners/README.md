@@ -11,7 +11,7 @@ spec row is relaxed.
     sim/gpio-corners/run.sh                    # 22 requests -> `klt sim` batch fleet
     sim/gpio-corners/run.sh --only esd_rail_release   # one request into a new record
     sim/gpio-corners/run.sh --dry-run          # generate and validate every request; no simulation
-    sim/gpio-corners/run.sh --resume RECORD    # resubmit only the requests without a report
+    sim/gpio-corners/run.sh --resume RECORD    # finish an interrupted run; a finished record is left as it is
     sim/gpio-corners/run.sh --probe            # local, ONE corner per deck (typical, 25 C): debug only
     python3 -I sim/gpio-corners/cite.py RECORD manifests/gf180-io-ring.json   # cite it as item 5 evidence
 
@@ -32,6 +32,12 @@ Use `--resume RECORD` to continue an interrupted batch run. Before retrying a re
 without a readable JSON report, the runner copies its previous stderr, partial report and
 `record.txt`, when present, into a separate directory under `superseded/`. This preserves
 the diagnostic from each capacity refusal (`batch_no_capacity`).
+
+`origin.txt` holds the time, the repo commit and the PDK pin the requests were prepared under,
+and `origin.sha256` the digests of it and of the prepared inputs. `--resume` reports that origin,
+not the time and commit of the resuming checkout. It leaves a finished record (`result=PASS`, or
+`PROBE`) unchanged, and it refuses an unfinished one whose digests are missing or do not match: to
+change a request, start a new record. The records committed before these files existed have neither.
 
 The model source path and digest that `meta.txt` (so `record.md`) reports are read from the
 record's own saved requests (`models.lib`) and envelopes (`staged_model_inputs[].source_sha256`),

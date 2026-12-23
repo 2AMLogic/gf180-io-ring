@@ -45,10 +45,10 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:ba202974e9cb87a454c7c44e8c8cd451c7c380df972cf7497e8cb04369d63995`) was
+  (`sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c`) was
   produced and reproduced under KLayout `0.30.12`. No other release in the
   tolerated range has a recorded reproduction of this stream; the `0.28.16` record
-  belonged to the previous one.
+  belonged to an earlier one.
 - **klt:** `0.8.0` on KLayout `0.30.12`, for every DRC, LVS and ERC report
   (`uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt`). Without the second pin
   uv installs whatever `klayout` wheel is newest.
@@ -140,7 +140,7 @@ Net labels sit on a Metal2 pad of every terminal, so `klt components` and
 |---|---|---|
 | all pad cells | 75 × 350 µm boundary; `DVDD`/`DVSS`/`VDD`/`VSS` stubs 1 µm wide on Metal3/4/5 (joined by Via3/Via4) at x = 0–1 and 74–75, y ranges per spec; a Metal5 stripe of full stub height joining each pair; Metal4 trunks and Metal3 bars, or the clamp straps, tying all stubs of a net | per-stub heights (7 or 15 µm; top `DVSS` stub 6 µm) are my choice within the spec's extents, so rails do not overlap |
 | `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure), on Metal3 and Metal4; both pad clamps at 17.8 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
-| `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, 48 copies of `XMN_clampio` with 10 fingers each in rows of 2 + 2 under the ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); wide metal from the `DVDD`/`DVSS` stripes to the clamp; the two cells are identical per the netlists | – |
+| `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, 48 copies of `XMN_clampio` with 10 fingers each in rows of 2 + 2, each under its own ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); wide metal from the `DVDD`/`DVSS` stripes to the clamp; the two cells are identical per the netlists | – |
 | `core_pad` | 3.3 V devices of the netlist with tap rings; all nets wired; wide metal from the `VDD`/`VSS` stripes to the clamp | – |
 | `corner` | 355 × 355 µm boundary; rail stubs on its right and top edges; each stripe turned as a Metal5 L of full width | – |
 | `filler*` | 1/5/10 µm × 350 µm boundary with rail stripes edge to edge | – |
@@ -151,7 +151,8 @@ both domains share the substrate; LVS reads that as one net `DVSS|VSS`, so the
 item-4 compare declares `hints.short_nets` `DVSS`/`VSS` (see
 `manifests/evidence/item4.md`).
 The Metal2/3/4 wiring is inside the `klt drc` run below (spacing, width and
-enclosure of Metal1-4 and Via1-3 are in the deck); density is not checked. The
+enclosure of Metal1-4 and Via1-3 are in the deck); that deck does not check density, and
+the PDK's runset finds it too low (below). The
 router leaves sub-minimum gaps between shapes of one net, so each wired cell closes
 gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and `gpio` and the
 supply pads on Metal3 and Metal4 as well.
@@ -187,7 +188,9 @@ edge and 0.032 Ω to the clamp on `VSS` (0.058 Ω high). Each clamp row is now 8
 needs for a Via2 array, and has no Via2 onto the plates (1078 cuts before). The `VDD` straps are
 inner and unchanged.
 
-What these resistances do to the clamp pulse is simulated in `sim/rail-clamp-routed`. Not
+What these resistances do to the clamp pulse is simulated in `sim/rail-clamp-routed`. Its latest
+record is of an earlier stream (`f0d018ea…`). On this one only the `core_pad` network differs: no
+entry by more than 2 %, and no value above at the digits shown. Not
 included here: contacts, diffusion and the substrate. Current density and electromigration are
 not evaluated.
 
@@ -212,8 +215,10 @@ with a narrower `DVSS` frame beside its ring, the `DVSS` way to the rail about 0
 The stream before issue #256, which left the landing through one Via4 and a 0.4 µm wire and tied each
 tap ring through one Via1, gave 27.3 and 24.6 Ω from the landing to the two diodes and 10.3 and
 32.2 Ω from the tap rings to the rails at typical values (70.5, 67.5, 32.2 and 66.0 Ω at the high
-ones): more than 30 V at 1.33 A before the current reached a diode. What these resistances do
-to the forward drop is simulated in `sim/pad-clamp-routed`.
+ones): more than 30 V at 1.33 A before the current reached a diode. What the new resistances do
+to the forward drop is simulated in `sim/pad-clamp-routed`. Its latest record is of the stream
+`0d3fb21c…`, before the device-rule fixes of issue #276; the resistances above are the same on
+both at the digits shown.
 
 ## Checks run
 
@@ -223,11 +228,10 @@ to the forward drop is simulated in `sim/pad-clamp-routed`.
   region, diode tap rings 1.5 µm clear of the diode, one Dualgate marker over
   stacked rows, Metal2 gap closing), not by waivers or rule subsets. This
   covers the Metal2/3/4 wiring and its vias.
-
-  The PDK's own runset (`libs.tech/klayout/tech/drc/gf180mcu.drc`) checks rules that klt's
-  deck does not model and reports violations on this stream; #276 lists them. The pad-clamp
-  metal of issue #256 removes its four `CUP.2` findings on the previous stream, one per GPIO
-  cell, and adds none.
+- The PDK's own DRC runset over `io_ring` (`manifests/evidence/item3/pdk/run.sh`): 6 violations,
+  all density minimums, down from 158,834 on the stream `f0d018ea…`. `manifests/evidence/item3.md`
+  lists them and says why they remain. The constants that answer to it are at the head of the device primitives in
+  `gen_ring.py`.
 
 - `klayout -b -r layout/check_connectivity.py`: for `gpio`, `dvdd_pad`,
   `dvss_pad`, `core_pad` and `corner`, no conductor carries two net labels, no

@@ -11,6 +11,14 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #279**: fix: clear the PDK runset's device, well and metal rules in the ring
+- **PR #280**: fix: keep a record's saved time, commit and PDK pin when resumed
+- **PR #277**: fix: carry the GPIO pad clamp current on wide metal with via arrays
+- **PR #274**: test: run the bench self-tests from one list plus the ESD clamp test
+- **Issue #276** (closed): The PDK's own DRC runset reports 158,830 violations on io_ring that klt's deck does not model
+- **Issue #278** (closed): Resuming a rail-clamp-routed record overwrites its commit and can blank its date
+- **Issue #256** (closed): GPIO pad reaches its clamp diodes through 0.4 µm metal, about 25 Ω
+- **Issue #267** (closed): Run the bench self-tests from one list, and include the ESD clamp test CI misses
 - **Issue #265** (closed): Core rail clamp misses its 4.0 V budget at one corner with the drawn metal included
 - **PR #272**: fix: shorten the core rail clamp to 0.6 um and re-record its peaks
 - **Issue #268** (closed): rail_resistance.py hardcodes the clamp geometry it probes: an nf change drifts silently

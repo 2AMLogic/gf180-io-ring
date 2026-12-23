@@ -58,17 +58,26 @@ Vt− ≥ 0.3·`DVDD`; VIH row = upper trip Vt+ ≤ 0.7·`DVDD`.
     KLT_SIM="env -u PDK_ROOT uvx --from klayout-tools==0.10.0 klt" KLT_YIELD="env -u PDK_ROOT uvx --from klayout-tools[yield]==0.10.0 klt" sim/mc/run.sh
     sim/mc/run.sh --dry-run                  # generate, `klt sim --dry-run`, check seed determinism
     sim/mc/run.sh --negative rx|pull|nostat  # must exit non-zero
-    sim/mc/run.sh --resume records/<stamp>   # resubmit only the requests without a report
+    sim/mc/run.sh --resume records/<stamp>   # finish an interrupted campaign; a complete record is left as it is
 
 Exit 0: all rows meet their target yield. Exit 3: data valid but a row misses its limit (the
 record says which; the spec is not relaxed). Exit 1: invalid data or a harness failure.
 Records under `records/<UTC stamp>/` are append-only.
 
-    python3 -I sim/mc/selftest.py            # no PDK, no fleet: the campaign verdict
+`origin.txt` holds the time, the repo commit and the PDK pin the requests were prepared under, and
+`origin.sha256` the digests of it and of the prepared inputs. `--resume` reports that origin, not
+the time and commit of the resuming checkout. Of a complete record (`result=PASS` or `ROWS_FAIL`)
+it changes no byte and exits with the status of that verdict; an unfinished one whose digests are
+missing or do not match it refuses: to change a request, start a new campaign. The committed
+records predate these files and have neither.
+
+    python3 -I sim/mc/selftest.py            # no PDK, no fleet: the campaign verdict and the resume
 
 `selftest.py` cold-starts a copy of `run.sh` with a stand-in for everything it calls and checks
 that `record.txt`, the terminal message and the exit status give the same verdict for every
-combination of submission status, repeat run and collector status; `pnpm test` and CI run it.
+combination of submission status, repeat run and collector status, and that a resume reports the
+first campaign's time, commit and PDK pin, leaves a complete record byte-identical and refuses a
+record without a verifiable origin; `pnpm test` and CI run it.
 
 ### Tool constraints met while building this
 
