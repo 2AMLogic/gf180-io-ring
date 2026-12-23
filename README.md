@@ -6,12 +6,15 @@ fillers, assembled into a closed ring — designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the
 open-source xschem + ngspice flow.
 
-**Status: all ring cells drawn and rule-clean; pre-silicon evidence only, nothing is ESD-rated.**
+**Status: all ring cells drawn and clean under klt's DRC deck; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
 grades 9 of the 11 tier-1 items `met`: design sources (1), layout (2), DRC (3), LVS (4),
 corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and structural power delivery (11).
 `layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
 corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
+The PDK's own DRC runset checks more rules than klt's deck and still reports 10 violations on the
+ring: six die-density minimums, which need chip-level fill, and four of `CUP.2`
+([list](manifests/evidence/item3.md), #256).
 
 The core clamp, its channel shortened to 0.6 µm, peaks at 3.757 V across 15 simulated corners
 against the 4.0 V budget in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md) with the

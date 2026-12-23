@@ -198,7 +198,7 @@ class Wiring:
         self.terminal(net, xc, yc, route)
 
     def poly_contact(self, net, xc, yc, route=True):
-        box(self.cell, "POLY", xc - 0.35, yc - 0.35, xc + 0.35, yc + 0.35)
+        box(self.cell, "POLY", xc - POLY_PAD, yc - POLY_PAD, xc + POLY_PAD, yc + POLY_PAD)
         box(self.cell, "CONT", xc - CT / 2, yc - CT / 2, xc + CT / 2, yc + CT / 2)
         self.m1_contact(net, xc, yc, route)
 
@@ -423,7 +423,16 @@ class Wiring:
 CT = 0.22        # contact
 SD = 0.62        # source/drain column width
 RING_W = 1.0     # tap ring width
+NW_ENC = 0.6     # Nwell beyond its tap ring
+WELL_GAP = 1.5 + 0.5 - 2 * NW_ENC    # between the wells of two groups place_group() stacks
 IMP_ENC = 0.4    # Nplus/Pplus extension beyond a device's comp and gate region
+# Rules of the PDK's own runset that klt's curated deck does not model (issue #276)
+GATE_CT = 0.2    # side of a source/drain column to its contact: CO.7 asks 0.15 to the gate
+CT_SPACE, CT_SPACE_ARRAY = 0.25, 0.28    # CO.2a; CO.2b in an array of 4 x 4 or more
+POLY_LEAD = 0.3  # comp to the gate bar and its contact pad: PL.5a_MV, PL.5b_MV
+POLY_PAD = 0.3   # half width of the poly pad under a gate contact
+DG_POLY = 0.4    # Dualgate enclosure of poly: DV.8, and PL.9 with it
+NW_SPACE = 1.7   # between Nwells of different nets, 5/6 V devices: NW.2b_MV
 
 
 # Rail-clamp metal (issue #253): Metal2 plates over the fingers, Metal3 + Metal4 straps from the
@@ -437,7 +446,8 @@ FEED = ((1, 2), (0, 1))              # (side, strap) that feeds the trigger inve
 V3_FILL = 0.8                        # Via3 pitch along the whole core straps
 SPINE_X, SPINE_W = 37.5, 2.0         # on grid column 45
 # Free Metal5 beside the core stripes of core_pad: (net, y0, y1), drawn between the cell's stubs
-CORE_M5 = [("VSS", 241.5, 246.0), ("VDD", 261.0, 263.5), ("VDD", 295.5, 310.0)]
+# and 0.6 um from the stripes of the I/O rails, which are over 10 um wide (MT.2b).
+CORE_M5 = [("VSS", 241.6, 246.0), ("VDD", 261.0, 263.4), ("VDD", 295.6, 310.0)]
 
 
 def plate_span(y0, y1):
@@ -458,14 +468,18 @@ def minus(a, b, holes):
     return out + ([(a, b)] if b > a else [])
 
 
-def contacts(cell, x0, y0, x1, y1, enc=0.12):
-    y = y0 + enc
-    while y + CT <= y1 - enc + 1e-9:
-        x = x0 + enc
-        while x + CT <= x1 - enc + 1e-9:
+def contacts(cell, x0, y0, x1, y1, xenc, yenc):
+    """Contacts over (x0,y0)-(x1,y1), xenc and yenc in from its sides, at the array spacing if
+    there are four or more both ways."""
+    def count(a, b, space):
+        return math.floor((b - a - CT + 1e-9) / (CT + space)) + 1
+    ax, bx, ay, by = x0 + xenc, x1 - xenc, y0 + yenc, y1 - yenc
+    dense = min(count(ax, bx, CT_SPACE), count(ay, by, CT_SPACE)) >= 4
+    space = CT_SPACE_ARRAY if dense else CT_SPACE
+    for j in range(count(ay, by, space)):
+        for i in range(count(ax, bx, space)):
+            x, y = ax + i * (CT + space), ay + j * (CT + space)
             box(cell, "CONT", x, y, x + CT, y + CT)
-            x += CT + 0.25
-        y += CT + 0.25
 
 
 def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr, v1_pitch=None):
@@ -490,7 +504,7 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr, v1_pitch=None):
             box(cell, "POLY", gx, y0 - 0.3, gx + l, y1 + 0.3)
         for i in range(per_row + 1):
             sx = x + i * pitch
-            contacts(cell, sx, y0, sx + SD, y1)
+            contacts(cell, sx, y0, sx + SD, y1, GATE_CT, 0.12)
             box(cell, "M1", sx + 0.06, y0, sx + SD - 0.06, y1)
         imp = "NPLUS" if kind == "n" else "PPLUS"
         # implant overlaps the gate region by IMP_ENC (deck: nplus/pplus
@@ -513,12 +527,12 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr, v1_pitch=None):
                 wr.m2rect(net, cols[0] - VPAD / 2, yv - VPAD / 2, cols[-1] + VPAD / 2, yv + VPAD / 2)
             wr.terminal(net, cols[0], yv)
         g0, g1 = x + SD, x + SD + (per_row - 1) * pitch + l
-        box(cell, "POLY", g0, y1 + 0.25, g1, y1 + 0.95)
+        box(cell, "POLY", g0, y1 + POLY_LEAD, g1, y1 + 0.6 + POLY_PAD)
         wr.poly_contact(gate, g0 + min(l, 1.0) / 2, y1 + 0.6, route=not v1_pitch)
         ytop = y1 + 1.4
     if thick:
         # one marker over all stacked rows, so no sub-minimum gap between rows
-        box(cell, "DUALGATE", x - 0.4, dg_y0 - 0.7, x + width + 0.4, dg_y1 + 0.7)
+        box(cell, "DUALGATE", x - 0.4, dg_y0 - 0.3 - DG_POLY, x + width + 0.4, dg_y1 + 0.6 + POLY_PAD + DG_POLY)
     return x + width, ytop - 0.4
 
 
@@ -532,10 +546,10 @@ def ring(cell, x0, y0, x1, y1, kind, net, wr):
                          (ox0, y0, x0, y1), (x1, y0, ox1, y1)):
         box(cell, "COMP", a, b, c, d)
         box(cell, imp, a - 0.16, b - 0.16, c + 0.16, d + 0.16)
-        contacts(cell, a, b, c, d, enc=0.2)
+        contacts(cell, a, b, c, d, 0.2, 0.2)
         box(cell, "M1", a, b, c, d)
     if kind == "n":
-        box(cell, "NWELL", ox0 - 0.6, oy0 - 0.6, ox1 + 0.6, oy1 + 0.6)
+        box(cell, "NWELL", ox0 - NW_ENC, oy0 - NW_ENC, ox1 + NW_ENC, oy1 + NW_ENC)
     label(cell, "M1_LBL", net, ox0 + 0.5, oy0 + 0.5)
     wr.via1(net, ox0 + 0.5, (y0 + y1) / 2)
     wr.terminal(net, ox0 + 0.5, (y0 + y1) / 2)
@@ -632,7 +646,10 @@ def place_clamp_array(cell, d, y, net, wr, thick, v1_pitch):
             cx += 1.0 + 1.5
         ex, ey = mos(cell, cx, cy, "n", p["W"], p["L"], nf, thick, 1, d["n"][:3], wr, v1_pitch)
         label(cell, "M1_LBL", d["name"], cx, cy)
-        add_to_row(rows, d["n"][:3], p["L"], cx, ex, cy + 0.4, cy + 0.4 + p["W"] / nf)
+        fy0, fy1 = cy + 0.4, cy + 0.4 + p["W"] / nf
+        if thick:   # the ESD implant follows each device's Nplus: none on the P+ taps (ESD.3b, ESD.7)
+            box(cell, "ESD", cx - IMP_ENC, fy0 - IMP_ENC, ex + IMP_ENC, fy1 + IMP_ENC)
+        add_to_row(rows, d["n"][:3], p["L"], cx, ex, fy0, fy1)
         rowh = ey - cy
         xmax = max(xmax, ex)
         cx = ex + 2.5 if k % 4 != 1 else ex + 1.5
@@ -642,7 +659,7 @@ def place_clamp_array(cell, d, y, net, wr, thick, v1_pitch):
     by0, by1 = y + RING_W + 0.5, gy1
     box(cell, "COMP", bx0, by0, bx1, by1)
     box(cell, "PPLUS", bx0 - 0.16, by0 - 0.16, bx1 + 0.16, by1 + 0.16)
-    contacts(cell, bx0, by0, bx1, by1, enc=0.2)
+    contacts(cell, bx0, by0, bx1, by1, 0.2, 0.2)
     box(cell, "M1", bx0, by0, bx1, by1)
     assert d["n"][3] == d["n"][2] == net, d["name"]     # the bar ties to the source plates
     return gy1 + RING_W + 1.5, rows, (bx0, bx1)
@@ -746,7 +763,7 @@ def diode(cell, x, y, kind, area_w, area_h, net, wr):
     else:
         box(cell, "PPLUS", x - 0.2, y - 0.2, x + area_w + 0.2, y + area_h + 0.2)
         box(cell, "NWELL", x - 1.0, y - 1.0, x + area_w + 1.0, y + area_h + 1.0)
-    contacts(cell, x, y, x + area_w, y + area_h, enc=0.3)
+    contacts(cell, x, y, x + area_w, y + area_h, 0.3, 0.3)
     box(cell, "M1", x + 0.2, y + 0.2, x + area_w - 0.2, y + area_h - 0.2)
     wr.via1(net, x + area_w / 2, y + area_h / 2)
     wr.terminal(net, x + area_w / 2, y + area_h / 2)
@@ -758,12 +775,12 @@ def mos_cap(cell, x, y, w, h, thick, gate, body, wr):
     box(cell, "POLY", x + 1.0, y - 0.3, x + w - 1.0, y + h + 0.3)
     box(cell, "NPLUS", x - IMP_ENC, y - IMP_ENC, x + w + IMP_ENC, y + h + IMP_ENC)
     if thick:
-        box(cell, "DUALGATE", x - 0.5, y - 0.5, x + w + 0.5, y + h + 0.5)
+        box(cell, "DUALGATE", x - 0.5, y - 0.3 - DG_POLY, x + w + 0.5, y + h + 1.15 + DG_POLY)
     # gate: poly lead above the plate; body: both diffusion strips beside the poly
     box(cell, "POLY", x + 1.0, y + h, x + 2.2, y + h + 1.15)
     wr.poly_contact(gate, x + 1.6, y + h + 0.8)
     for sx in (x + 0.2, x + w - 0.8):
-        contacts(cell, sx, y + 0.3, sx + 0.6, y + h - 0.3, enc=0.19)
+        contacts(cell, sx, y + 0.3, sx + 0.6, y + h - 0.3, 0.19, 0.19)
         box(cell, "M1", sx, y + 0.3, sx + 0.6, y + h - 0.3)
         wr.via1(body, sx + 0.3, y + h / 2)
         wr.terminal(body, sx + 0.3, y + h / 2)
@@ -832,12 +849,15 @@ def build_gpio():
     todo = [("n", True, "DVSS", ("XMN_drv",), ()), ("p", True, "DVDD", ("XMP_drv",), ()),
             ("n", True, "DVSS", None, drv), ("p", True, "DVDD", None, drv),
             ("p", True, "VDD", None, ()), ("n", True, "VSS", None, ())]
-    placed = 0
+    placed, well = 0, None      # `well`: the net of the Nwell just below, if there is one
     for kind, thick, bulk, names, skip in todo:
         g = pick(devs, kind, thick, bulk, names, skip)
         if g:
             placed += len(g)
+            if kind == "p" and well not in (None, bulk):
+                y += NW_SPACE - WELL_GAP
             y = place_group(c, g, y, kind, thick, bulk, wr)
+            well = bulk if kind == "p" else None
     assert y < 240, y
     yc = max(y, 250.0)
     for kind, bulk in (("n", "VSS"), ("p", "VDD")):
@@ -884,11 +904,8 @@ def build_clamp_pad(name):
         drivers = [d["name"] for d in group if d["n"][0] == clamp["n"][1]]
         assert len(drivers) == 1, (name, kind, drivers)
         y = place_group(c, group, y, kind, thick, bulk, wr, (drivers[0], cuts[0], inverter))
-    y0 = y + 4.0
-    y, rows, bar = place_clamp_array(c, clamp, y0, gnd, wr, thick, cuts[0])
+    y, rows, bar = place_clamp_array(c, clamp, y + 4.0, gnd, wr, thick, cuts[0])
     clamp_metal(c, wr, rows, inverter, bar, (edge, PITCH - edge), cuts, not thick, [] if thick else CORE_M5)
-    if thick:
-        box(c, "ESD", 3.0, y0, 72.0, y)  # ESD implant over the clamp group
     assert y < 346, "%s overflows: %s" % (name, y)
     assert not wr.route(), wr.unrouted
     for lyr in ROUTE_LAYERS:

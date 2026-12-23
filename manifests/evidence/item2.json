@@ -19,15 +19,15 @@
         "path": "layout/gf180_io_ring.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:f0d018eaceb4aedbbc9e01cb7d9db762a990c96571e49db4187620bfad02c805"
+      "content_hash": "sha256:4a259def9b300148eff803be20bc8c4b9cef6e981029df513c5b705a455d53ce"
     },
     "regeneration": {
       "generator": "klayout -b -r layout/gen_ring.py",
-      "regenerated_hash": "sha256:f0d018eaceb4aedbbc9e01cb7d9db762a990c96571e49db4187620bfad02c805",
+      "regenerated_hash": "sha256:4a259def9b300148eff803be20bc8c4b9cef6e981029df513c5b705a455d53ce",
       "reproductions": [
         {
           "klayout_version": "0.30.12",
-          "regenerated_hash": "sha256:f0d018eaceb4aedbbc9e01cb7d9db762a990c96571e49db4187620bfad02c805"
+          "regenerated_hash": "sha256:4a259def9b300148eff803be20bc8c4b9cef6e981029df513c5b705a455d53ce"
         }
       ]
     }
