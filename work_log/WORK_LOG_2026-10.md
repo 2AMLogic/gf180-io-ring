@@ -2,6 +2,13 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-23
+
+- **Issue #10** (closed): sim: characterize the foundry gf180mcu_fd_io__bi_t against the ratified GPIO electrical targets across the PVT set (comparison anchor)
+- **PR #13**: feat(sim): foundry bi_t PVT characterization bench against the GPIO targets
+- **Issue #11** (closed): sim: pad-clamp diode I-V, leakage and capacitance vs area across PVT to size the ESD pad clamps (HBM design target only)
+- **PR #12**: feat(sim): pad-clamp diode I-V, leakage and capacitance bench with area derivation
+
 ### 2026-10-21
 
 - **PR #9**: Bump Repo Skills 0.24.3 -> 0.24.7
