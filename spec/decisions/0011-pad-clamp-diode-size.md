@@ -91,8 +91,8 @@ bound, a path twice the drawn one would still meet it.
 ## Consequences
 
 - `design/gpio.sch`, `design/gpio.spice` and `design/io_ring.spice` carry
-  `area='17.8u * 17.8u'`, `pj='2*17.8u + 2*17.8u'`. In `layout/gen_ring.py` the diode is
-  `DIODE_W × DIODE_H`, its ring is derived from both and asserted against `CLAMPS`, and
+  `area='17.8u * 17.8u'`, `pj='2*17.8u + 2*17.8u'`. `layout/gen_ring.py` reads the diode's
+  width and length from `design/gpio.spice`, asserts each ring in `CLAMPS` against them, and
   the plates, frames and `DVDD` tab of #256 are refitted to the wider rings.
   `layout/rail_resistance.py` `PAD_CLAMPS` carries the same boxes and
   `drawn_clamps()` fails if the stream disagrees.

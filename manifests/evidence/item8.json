@@ -7,10 +7,10 @@
         "bench": "sim/pad-clamp-routed",
         "issue": 275,
         "points": 30,
-        "points_over": 8,
+        "points_over": 0,
         "row": "esd_pad_clamp",
-        "source": "sim/pad-clamp-routed/records/20261223T121439Z/klt/pad_clamp.json",
-        "status": "fail"
+        "source": "sim/pad-clamp-routed/records/20261223T144313Z/klt/pad_clamp.json",
+        "status": "pass"
       }
     ],
     "rows": [
@@ -169,17 +169,17 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:6fc7050433bda5def9ba8a688e6d11108a5ce52e4302719da9187163fa6b9060",
+      "content_hash": "sha256:9aafb03113e522f79dd3ceba6912b4c411a23f556e3c5e76f55959f9f55ef04d",
       "paths": [
         {
-          "content_hash": "sha256:3b017bfed51a953ae3f6ef31e5cf747d8c9dcbcdfc85304fef55909c469b4f27",
+          "content_hash": "sha256:b0ac1e39e9bb8b4b1b144bc82a59fc701fa72838381cdc59f1f0db94178669bb",
           "path": {
             "path": "sim/characterization/report.json",
             "scope": "repo"
           }
         },
         {
-          "content_hash": "sha256:e986c5ff8fde788ce05668a8c244622517ecf3d87d0c384e3d86637114c8fe3d",
+          "content_hash": "sha256:8bf0f39ff08ca74d2d826185125ef92f2244b8525fb628ce6fd50b8c9b079b0e",
           "path": {
             "path": "sim/characterization/report.md",
             "scope": "repo"

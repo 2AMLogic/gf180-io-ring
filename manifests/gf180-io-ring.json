@@ -494,7 +494,7 @@
     ],
     "8": {
       "file": "manifests/evidence/item8.json",
-      "content_hash": "sha256:6fc7050433bda5def9ba8a688e6d11108a5ce52e4302719da9187163fa6b9060"
+      "content_hash": "sha256:9aafb03113e522f79dd3ceba6912b4c411a23f556e3c5e76f55959f9f55ef04d"
     }
   },
   "spec_rows": {

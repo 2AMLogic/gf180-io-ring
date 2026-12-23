@@ -656,7 +656,9 @@ def classify(d):
 def diode_sizes(path):
     """name -> (width, length) in um of every diode card `D.. a b model area='w * l '` in a netlist."""
     out = {}
-    for ln in open(path).read().replace("\n+", " ").splitlines():
+    with open(path) as fh:
+        text = fh.read()
+    for ln in text.replace("\n+", " ").splitlines():
         m = re.match(r"^(D\S+) \S+ \S+ \S+ area='([0-9.]+)u \* ([0-9.]+)u ' pj=", ln)
         if m:
             out[m.group(1)] = (float(m.group(2)), float(m.group(3)))
@@ -1005,7 +1007,8 @@ def build_gpio():
     assert set(sizes) == {"D_up", "D_dn"} and len(set(sizes.values())) == 1, sizes
     diode_w, diode_h = sizes["D_up"]
     for x, (rx0, ry0, rx1, ry1), tap, rail, a, b, m5 in CLAMPS:
-        assert (rx0, ry0, rx1, ry1) == (x - 1.5, 66.5, x + diode_w + 1.5, 66.5 + 1.5 + diode_h + 1.5), (rail, rx0, ry0, rx1, ry1)
+        want = (x - 1.5, 66.5, x + diode_w + 1.5, 66.5 + 1.5 + diode_h + 1.5)
+        assert [round(v, 3) for v in (rx0, ry0, rx1, ry1)] == [round(v, 3) for v in want], (rail, rx0, ry0, rx1, ry1)
         diode(c, wr, x, ry0 + 1.5, "n" if tap == "p" else "p", diode_w, diode_h, "PAD")
         for r in m5:
             box(c, "M5", *r)
