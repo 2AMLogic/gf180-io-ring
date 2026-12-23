@@ -1,0 +1,26 @@
+cell      rail    edge to edge    rail to clamp
+gpio      DVSS       0.036 ohm            -
+gpio      DVDD       0.035 ohm            -
+gpio      VSS        0.214 ohm            -
+gpio      VDD        0.214 ohm            -
+dvdd_pad  DVSS       0.034 ohm        0.023 ohm
+dvdd_pad  DVDD       0.036 ohm        0.020 ohm
+dvdd_pad  VSS        0.214 ohm            -
+dvdd_pad  VDD        0.214 ohm            -
+dvss_pad  DVSS       0.034 ohm        0.023 ohm
+dvss_pad  DVDD       0.036 ohm        0.020 ohm
+dvss_pad  VSS        0.214 ohm            -
+dvss_pad  VDD        0.214 ohm            -
+core_pad  DVSS       0.037 ohm            -
+core_pad  DVDD       0.040 ohm            -
+core_pad  VSS        0.121 ohm        0.040 ohm
+core_pad  VDD        0.091 ohm        0.029 ohm
+corner    DVSS       0.063 ohm            -
+corner    DVDD       0.061 ohm            -
+corner    VSS        0.277 ohm            -
+corner    VDD        0.319 ohm            -
+cell      pad clamp path              typical high
+gpio      landing to diode, DVSS        0.137 ohm      0.234 ohm
+gpio      tap ring to rail, DVSS        0.051 ohm      0.102 ohm
+gpio      landing to diode, DVDD        0.122 ohm      0.215 ohm
+gpio      tap ring to rail, DVDD        0.063 ohm      0.109 ohm

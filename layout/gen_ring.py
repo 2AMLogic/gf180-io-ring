@@ -14,8 +14,10 @@
 # Metal4 trunks that tie every rail stub of a net together. The rails cross each
 # cell as full-height Metal5 stripes; in the corner the stripes turn as nested
 # L shapes. Wide Metal3/4 straps join the stripes to the rail clamp (issue #253).
-# layout/rail_resistance.py measures both. LVS (#17) is the proof of connectivity.
-# Nothing here is ESD-rated or qualified.
+# In gpio the bond landing meets its two clamp diodes and their tap rings meet
+# their rails through wide metal and arrays of cuts (issue #256).
+# layout/rail_resistance.py measures all of it. LVS (#17) is the proof of
+# connectivity. Nothing here is ESD-rated or qualified.
 import heapq
 import math
 import os
@@ -137,6 +139,59 @@ def gy(j):
     return GY0 + GP * j
 
 
+# --- arrays of cuts ------------------------------------------------------------
+PADCUT = 0.62   # cut pitch of the pad-clamp arrays: 0.36 um between cuts, the array value of Vn.2b
+
+
+class Cuts:
+    """Via cuts of one cell by layer. put() drops a cut only where no cut of that layer is
+    within PADCUT, so arrays never crowd each other or the router's own cuts."""
+
+    def __init__(self, cell):
+        self.cell, self.at = cell, {}
+
+    def near(self, cut, x, y):
+        """Whether a cut of layer `cut` lies within PADCUT of (x, y)."""
+        kx, ky = math.floor(x / PADCUT), math.floor(y / PADCUT)
+        for a in (kx - 1, kx, kx + 1):
+            for b in (ky - 1, ky, ky + 1):
+                for u, v in self.at.get(cut, {}).get((a, b), ()):
+                    if (u - x) ** 2 + (v - y) ** 2 < (PADCUT - GRID) ** 2:
+                        return True
+        return False
+
+    def add(self, cut, x, y):
+        """One cut at (x, y), wherever the others are."""
+        k = (math.floor(x / PADCUT), math.floor(y / PADCUT))
+        self.at.setdefault(cut, {}).setdefault(k, []).append((x, y))
+        box(self.cell, cut, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
+
+    def put(self, cut, pts):
+        """A cut at each lattice point that is clear; an array that would be empty is an error."""
+        n = 0
+        for x, y in pts:
+            if not self.near(cut, x, y):
+                self.add(cut, x, y)
+                n += 1
+        assert n, "%s: empty %s array" % (self.cell.name, cut)
+
+
+def lattice(x0, y0, x1, y1, keep, dx=0.0, dy=0.0):
+    """Points at PADCUT spacing about the centre of (x0,y0)-(x1,y1), moved by (dx, dy), that
+    satisfy keep(x, y)."""
+    cx, cy = (x0 + x1) / 2.0 + dx, (y0 + y1) / 2.0 + dy
+    nx, ny = int((x1 - x0) / PADCUT / 2) + 1, int((y1 - y0) / PADCUT / 2) + 1
+    xs = [round((cx + k * PADCUT) / GRID) * GRID for k in range(-nx, nx + 1)]
+    ys = [round((cy + m * PADCUT) / GRID) * GRID for m in range(-ny, ny + 1)]
+    return [(x, y) for y in ys for x in xs if keep(x, y)]
+
+
+def inside(rects, m=0.0):
+    """keep() for lattice(): the points whose cut keeps m of metal around it inside one of `rects`."""
+    m += VIA / 2
+    return lambda x, y: any(r[0] + m <= x <= r[2] - m and r[1] + m <= y <= r[3] - m for r in rects)
+
+
 class Wiring:
     def __init__(self, cell):
         self.cell = cell
@@ -147,6 +202,8 @@ class Wiring:
         self.terms = {}    # net -> [(x, y)] M2 points awaiting a grid node
         self.groups = {}   # net -> [[node, ...]] metal already on the grid
         self.unrouted = []
+        self.cuts = Cuts(cell)
+        self.inwide = set()  # (layer, i, j) nodes inside a wide shape; an array joins it to its neighbour layer
 
     # -- M2 shapes ------------------------------------------------------------
     def m2rect(self, net, x0, y0, x1, y1, draw=True):
@@ -222,6 +279,7 @@ class Wiring:
                 assert self.occ.get((l, i, j)) in (None, net), (net, l, x, y)
                 self.occ[(l, i, j)] = net
                 nodes.append((l, i, j))
+                self.inwide.add((l, i, j))
             elif x0 - keep < x < x1 + keep and y0 - keep < y < y1 + keep:
                 assert self.occ.get((l, i, j)) in (None, net), (net, l, x, y)
                 cur = self.blk.get((l, i, j))
@@ -295,7 +353,7 @@ class Wiring:
 
     def via23(self, l, x, y):
         """Via between routing layer l and l+1 with pads on both."""
-        box(self.cell, VIA_AT[l], x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
+        self.cuts.add(VIA_AT[l], x, y)
         for lyr in (ROUTE_LAYERS[l], ROUTE_LAYERS[l + 1]):
             box(self.cell, lyr, x - VPAD / 2, y - VPAD / 2, x + VPAD / 2, y + VPAD / 2)
 
@@ -392,8 +450,10 @@ class Wiring:
                 pref = (not horiz) if l != 1 else horiz
                 moves.append(((l, i + di, j + dj), 1.0 if pref else 3.0))
             for dl in (-1, 1):
-                if 0 <= l + dl <= 2:
-                    moves.append(((l + dl, i, j), 6.0))
+                m = (l + dl, i, j)
+                if 0 <= l + dl <= 2 and (self.joined(n, m) or
+                                         not self.cuts.near(VIA_AT[min(l, l + dl)], gx(i), gy(j))):
+                    moves.append((m, 6.0))
             for m, c in moves:
                 if not (0 <= m[1] < NX and 0 <= m[2] < NY):
                     continue
@@ -406,6 +466,11 @@ class Wiring:
                     heapq.heappush(heap, (nd, m))
         return None
 
+    def joined(self, a, b):
+        """Nodes of one grid point on neighbouring routing layers that lie inside wide shapes:
+        an array of cuts joins them, so the router adds none."""
+        return a in self.inwide and b in self.inwide
+
     def draw(self, net, path):
         h = WIRE / 2
         for a, b in zip(path, path[1:]):
@@ -413,7 +478,7 @@ class Wiring:
                 xa, ya, xb, yb = gx(a[1]), gy(a[2]), gx(b[1]), gy(b[2])
                 box(self.cell, ROUTE_LAYERS[a[0]], min(xa, xb) - h, min(ya, yb) - h,
                     max(xa, xb) + h, max(ya, yb) + h)
-            else:
+            elif not self.joined(a, b):
                 self.via23(min(a[0], b[0]), gx(a[1]), gy(a[2]))
         for n in path:
             self.occ[n] = net
@@ -522,9 +587,10 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr, v1_pitch=None):
     return x + width, ytop - 0.4
 
 
-def ring(cell, x0, y0, x1, y1, kind, net, wr):
+def tap_ring(cell, x0, y0, x1, y1, kind, net):
     """Non-broken tap ring around (x0,y0)-(x1,y1): P+ tap for 'p' substrate
-    (tied DVSS/VSS), N+ tap inside an Nwell for 'n' well (tied DVDD/VDD)."""
+    (tied DVSS/VSS), N+ tap inside an Nwell for 'n' well (tied DVDD/VDD).
+    Returns the ring's outer extent."""
     o = RING_W
     ox0, oy0, ox1, oy1 = x0 - o, y0 - o, x1 + o, y1 + o
     imp = "PPLUS" if kind == "p" else "NPLUS"
@@ -537,6 +603,12 @@ def ring(cell, x0, y0, x1, y1, kind, net, wr):
     if kind == "n":
         box(cell, "NWELL", ox0 - 0.6, oy0 - 0.6, ox1 + 0.6, oy1 + 0.6)
     label(cell, "M1_LBL", net, ox0 + 0.5, oy0 + 0.5)
+    return ox0, oy0, ox1, oy1
+
+
+def ring(cell, x0, y0, x1, y1, kind, net, wr):
+    """A tap ring tied to its rail through one Metal2 point (Wiring.terminal)."""
+    ox0, oy0, ox1, oy1 = tap_ring(cell, x0, y0, x1, y1, kind, net)
     wr.via1(net, ox0 + 0.5, (y0 + y1) / 2)
     wr.terminal(net, ox0 + 0.5, (y0 + y1) / 2)
     return ox0, oy0, ox1, oy1
@@ -736,8 +808,39 @@ def clamp_metal(cell, wr, clamp_rows, inverter_rows, bar, xs, cuts, bands, m5):
         box(cell, "M5", 1.5, a, PITCH - 1.5, b)
 
 
-def diode(cell, x, y, kind, area_w, area_h, net, wr):
-    """diode_nd2ps_06v0 (N+/Psub) or diode_pd2nw_06v0 (P+/Nwell), 10 x 17.8."""
+# --- pad clamps of gpio (issue #256) ---------------------------------------------
+# The landing carries Metal3 and Metal4 under all of it, each clamp diode a plate of Metal2,
+# Metal3 and Metal4 that reaches the landing on Metal3 and Metal4, and each diode's tap ring a
+# frame of Metal1 to Metal4 around three sides of it: IN to the diode's plate, `a` and `b` out to
+# the free metal on either side, and up to FTOP. The DVSS frame lies under the DVSS stripe that
+# crosses the cell; a block of DVDD Metal5 comes down to the DVDD frame. Between the layers,
+# arrays of cuts on a PADCUT lattice. The landing and the blocks carry no grid node.
+LAND = (7.5, 2.0, 67.5, 62.0)    # Metal5 landing (spec Geometry)
+OPEN = (9.5, 4.0, 65.5, 60.0)    # its pad opening: no cut under it
+IN = 1.0                         # how far a frame reaches from the ring towards the diode's plate
+FTOP = 97.5                      # where a frame ends above the ring: 1.0 um below the first device group
+# From the left: the diode's x, its tap ring inside (x0,y0)-(x1,y1), the tap kind, the rail, how
+# far the frame reaches left and right of the ring, and the Metal5 over the frame where the cell
+# does not already draw its stripe there. The DVDD block is a wide tab over the frame on three
+# stems to the stripe, each under 30 um wide: Metal5 may not run wider than that without slots
+# (MSLOT5.1), and the landing is the only Metal5 of the cell that is exempt, being under a pad.
+CLAMPS = [
+    (6.0, (4.5, 66.5, 17.5, 87.3), "p", "DVSS", 2.2, 14.5, ()),
+    (46.0, (44.5, 66.5, 57.5, 87.3), "n", "DVDD", 5.4, 11.5,
+     ((1.5, 86.5, 73.5, 97.5), (1.5, 97.5, 29.5, 118.0), (31.5, 97.5, 59.5, 118.0), (61.5, 97.5, 73.5, 118.0))),
+]
+
+
+def both(a, b):
+    """keep() for lattice(): the points that satisfy a and b."""
+    return lambda x, y: a(x, y) and b(x, y)
+
+
+def diode(cell, wr, x, y, kind, area_w, area_h, net):
+    """diode_nd2ps_06v0 (N+/Psub) or diode_pd2nw_06v0 (P+/Nwell), 10 x 17.8, on its plate: Metal2
+    over it and on to 0.5 um below the frame over its ring (tap_frame), Metal3 and Metal4 the
+    same and on down to the landing. A Via1 array over the diode, Via2 and Via3 over the plate.
+    The plate is on the grid as `net` (Wiring.on_rail)."""
     box(cell, "COMP", x, y, x + area_w, y + area_h)
     box(cell, "DIODE_MK", x, y, x + area_w, y + area_h)
     box(cell, "DUALGATE", x - 0.5, y - 0.5, x + area_w + 0.5, y + area_h + 0.5)
@@ -747,9 +850,46 @@ def diode(cell, x, y, kind, area_w, area_h, net, wr):
         box(cell, "PPLUS", x - 0.2, y - 0.2, x + area_w + 0.2, y + area_h + 0.2)
         box(cell, "NWELL", x - 1.0, y - 1.0, x + area_w + 1.0, y + area_h + 1.0)
     contacts(cell, x, y, x + area_w, y + area_h, enc=0.3)
-    box(cell, "M1", x + 0.2, y + 0.2, x + area_w - 0.2, y + area_h - 0.2)
-    wr.via1(net, x + area_w / 2, y + area_h / 2)
-    wr.terminal(net, x + area_w / 2, y + area_h / 2)
+    m1 = (x + 0.2, y + 0.2, x + area_w - 0.2, y + area_h - 0.2)
+    box(cell, "M1", *m1)
+    plate = (x, y - 0.1, x + area_w, y + area_h + 1.0)
+    run = (x, LAND[3], x + area_w, plate[3])
+    nodes = wr.plate(net, *plate)
+    for l in (1, 2):
+        nodes += wr.wide(l, net, *run)
+    wr.on_rail(net, nodes)
+    wr.cuts.put("V1", lattice(*m1, inside([m1], 0.1)))
+    wr.cuts.put("V2", lattice(*plate, inside([plate], VIA_ENC)))
+    wr.cuts.put("V3", lattice(*run, inside([run], VIA_ENC), PADCUT / 2, PADCUT / 2))
+
+
+def tap_frame(cell, wr, x0, y0, x1, y1, kind, net, a, b, m5):
+    """The tap ring of a clamp diode (tap_ring around (x0,y0)-(x1,y1)) in a frame of Metal1, Metal2,
+    Metal3 and Metal4: IN towards the diode's plate on both sides, `a` and `b` beyond the ring, up
+    to FTOP above it, open towards the landing, where that plate passes. The bottom bar of the ring
+    gets Metal1 and Metal2 only, under the plate and on down towards the landing. `m5` lists the
+    Metal5 that carries the rail over the frame, drawn by the caller. Via1 over the frame and the
+    strip, Via2 and Via3 over the frame, Via4 where it lies under `m5`. The frame is on the grid as
+    `net`, already tied to the rail (Wiring.on_rail)."""
+    ox0, oy0, ox1, oy1 = tap_ring(cell, x0, y0, x1, y1, kind, net)
+    fx0, fx1 = ox0 - a, ox1 + b
+    bars = [(fx0, oy0, x0 - IN, FTOP), (x1 + IN, oy0, fx1, FTOP), (fx0, y1, fx1, FTOP)]
+    strip = (fx0, oy0 - 2.5, fx1, oy0 + 1.9)
+    nodes = wr.plate(net, *strip)
+    for r in [strip] + bars:
+        box(cell, "M1", *r)
+    for r in bars:
+        nodes += wr.plate(net, *r)
+    for l in (1, 2):
+        for r in bars:
+            nodes += wr.wide(l, net, *r)
+    wr.on_rail(net, nodes)
+    frame, under = inside(bars, VIA_ENC), inside(m5, VIA_ENC)
+    all5 = (min(r[0] for r in m5), min(r[1] for r in m5), max(r[2] for r in m5), max(r[3] for r in m5))
+    wr.cuts.put("V4", lattice(*all5, both(under, frame)))
+    wr.cuts.put("V3", lattice(fx0, oy0, fx1, FTOP, frame, PADCUT / 2, PADCUT / 2))
+    wr.cuts.put("V2", lattice(fx0, oy0, fx1, FTOP, frame))
+    wr.cuts.put("V1", lattice(fx0, oy0, fx1, FTOP, inside(bars + [strip], VIA_ENC)))
 
 
 def mos_cap(cell, x, y, w, h, thick, gate, body, wr):
@@ -780,15 +920,23 @@ def new_cell(name, strapped=()):
 
 
 def pad_landing(c, wr):
-    box(c, "M5", 7.5, 2.0, 67.5, 62.0)       # spec: 60 x 60 at (7.5, 2)
-    box(c, "PAD", 9.5, 4.0, 65.5, 60.0)      # >= 2.0 um enclosure by Metal5
-    label(c, "M5_LBL", "PAD", 37.5, 32.0)
-    # PAD net leaves the landing through Metal4 at x = 37.5 (grid column 45)
-    i = round((37.5 - GX0) / GP)
-    box(c, "V4", gx(i) - VIA / 2, 60.0, gx(i) + VIA / 2, 60.0 + VIA)
-    box(c, "M4", gx(i) - WIRE / 2, 59.9, gx(i) + WIRE / 2, gy(0) + WIRE / 2)
-    wr.groups.setdefault("PAD", []).append([(2, i, 0)])
-    wr.occ[(2, i, 0)] = "PAD"
+    """The landing: Metal5 with the pad opening (spec Geometry), Metal3 and Metal4 under all of it.
+    Via4 and Via3 arrays sit in the 2 um between the opening and the edge of the landing, none
+    under the opening. No grid node lies on it; the plates of the diodes (diode) reach it."""
+    x0, y0, x1, y1 = LAND
+    box(c, "M5", x0, y0, x1, y1)
+    box(c, "PAD", *OPEN)
+    label(c, "M5_LBL", "PAD", (x0 + x1) / 2.0, (y0 + y1) / 2.0)
+    for l in (1, 2):
+        wr.wide(l, "PAD", x0, y0, x1, y1)
+    ox0, oy0, ox1, oy1 = OPEN
+    m = VIA_ENC + VIA / 2      # the cut's centre, this far from the opening and from the edge
+
+    def rim(x, y):
+        return (x0 + m <= x <= x1 - m and y0 + m <= y <= y1 - m
+                and not (ox0 - m < x < ox1 + m and oy0 - m < y < oy1 + m))
+    wr.cuts.put("V4", lattice(x0, y0, x1, y1, rim))
+    wr.cuts.put("V3", lattice(x0, y0, x1, y1, rim, PADCUT / 2, PADCUT / 2))
 
 
 def pin(c, name, x, y, wr, layer="M2"):
@@ -820,11 +968,13 @@ def build_gpio():
     by = {d["name"]: d for d in devs}
     # pad-side clamps (178 um^2 each, spec ESD network): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
-    # and the P+ side of D_up
-    diode(c, 6.0, 68.0, "n", 10.0, 17.8, "PAD", wr)
-    ring(c, 4.5, 66.5, 17.5, 87.3, "p", "DVSS", wr)
-    diode(c, 46.0, 68.0, "p", 10.0, 17.8, "PAD", wr)
-    ring(c, 44.5, 66.5, 57.5, 87.3, "n", "DVDD", wr)
+    # and the P+ side of D_up. Both meet the landing and their ring meets its rail
+    # through wide metal (CLAMPS).
+    for x, (rx0, ry0, rx1, ry1), tap, rail, a, b, m5 in CLAMPS:
+        diode(c, wr, x, ry0 + 1.5, "n" if tap == "p" else "p", 10.0, 17.8, "PAD")
+        for r in m5:
+            box(c, "M5", *r)
+        tap_frame(c, wr, rx0, ry0, rx1, ry1, tap, rail, a, b, m5 or ((0.0, STUBS[0][1], PITCH, STUBS[0][2]),))
     # output driver devices: PMOS in Nwell + N+ ring, NMOS + P+ ring; every
     # group shares one bulk net, so the ring ties exactly that net
     y = 98.0
@@ -849,7 +999,8 @@ def build_gpio():
     for n, px, py in GPIO_CORE_PINS:
         pin(c, n, px, py, wr)
     assert not wr.route(), wr.unrouted
-    wr.close_gaps()
+    for lyr in ROUTE_LAYERS:
+        wr.close_gaps(lyr)
     return c
 
 
@@ -997,6 +1148,12 @@ for name, (w, h) in {"gpio": (PITCH, DEPTH), "dvdd_pad": (PITCH, DEPTH),
                      "filler_1": (1.0, DEPTH), "corner": (CORNER, CORNER)}.items():
     bb = layout.cell(name).bbox()
     assert (bb.left, bb.bottom, bb.right, bb.top) == (0, 0, um(w), um(h)), (name, bb)
+
+# every cut is drawn once: a coincident copy changes no check, only the stream
+for c in layout.each_cell():
+    for cut in ("V1", "V2", "V3", "V4"):
+        at = [str(s.bbox()) for s in c.shapes(LI[cut]).each()]
+        assert len(at) == len(set(at)), "%s: %d coincident %s cuts" % (c.name, len(at) - len(set(at)), cut)
 
 opts = pya.SaveLayoutOptions()
 opts.format = "GDS2"
