@@ -61,6 +61,7 @@ SUITES = (
     "sim/gpio-bi_t/selftest.py",
     "sim/mc/selftest.py",
     "sim/pad-clamp-routed/selftest.py",
+    "sim/rail-clamp-routed/selftest.py",
     "sim/esd_clamp/test_derive.py",
     "layout/selftest.py",
 )

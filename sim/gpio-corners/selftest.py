@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Exercise the corner runner and collector against recorded results without a fleet."""
+"""Exercise the corner runner and collector against recorded results without a fleet.
+
+The resume cases pin what a record says about where it came from: a resume reports the time, commit
+and PDK pin the requests were prepared under (`origin.txt`), never those of the resuming checkout;
+a finished record is left byte-identical; a record whose saved origin is missing or does not match
+its inputs is refused with nothing written.
+"""
 from copy import deepcopy
 import json
 import os
@@ -12,11 +18,23 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 REPLAY = HERE / "records/20261028T182957Z/klt"
+FIRST = ("20000101T000000Z", "a" * 40, "test")
+LATER = ("20000202T000000Z", "b" * 40, "pin-later")
 
 
 def script(path, body):
     path.write_text("#!/usr/bin/env bash\nset -eu\n" + body)
     path.chmod(0o755)
+
+
+def tree(record):
+    return {p.relative_to(record): p.read_bytes() for p in record.rglob("*") if p.is_file()}
+
+
+def seal(record):
+    """Write origin.sha256 over a record prepared by hand, as run.sh does over one it prepared."""
+    subprocess.run(["bash", "-c", 'cd "$1" && sha256sum origin.txt requests.list requests/* > origin.sha256',
+                    "seal", str(record)], check=True)
 
 
 def models_block(record):
@@ -42,6 +60,7 @@ def check(root):
     lib.touch()
     script(root / "ngspice", "echo ngspice-42\n")
     script(root / "date", 'echo "${STAMP:-20000101T000000Z}"\n')
+    script(root / "git", 'echo "$COMMIT"\n')
     script(root / "klt", """echo "$*" >> calls
 if [[ $1 == --version ]]; then echo 'klt test'; exit 0; fi
 if [[ $2 == --dry-run ]]; then exit 0; fi
@@ -53,13 +72,37 @@ cat "$REPLAY/$(basename "${!#}")"
     calls = root / "calls"
     records = bench / "records"
 
-    def run(*args, status=0, pdk_root="pdk", stamp=""):
+    def pin(rev):
+        (sim / "toolchain.json").write_text(json.dumps({
+            "open_pdks": rev, "ngspice_min_major": 42, "python_min": "3.9"}))
+        pinned = root / "pdk/volare/gf180mcu/versions" / rev / "gf180mcuD/libs.tech/ngspice/sm141064.ngspice"
+        pinned.parent.mkdir(parents=True, exist_ok=True)
+        pinned.touch(exist_ok=True)
+
+    def run(*args, status=0, pdk_root="pdk", stamp="", commit=FIRST[1], rev=FIRST[2]):
+        pin(rev)
         proc = subprocess.run([bench / "run.sh", *args], cwd=root, check=False, text=True,
-                              capture_output=True, env=dict(env, PDK_ROOT=pdk_root, STAMP=stamp))
+                              capture_output=True, env=dict(env, PDK_ROOT=pdk_root, STAMP=stamp, COMMIT=commit))
         assert proc.returncode == status, (args, proc.returncode, proc.stdout, proc.stderr)
+        return proc.stdout + proc.stderr
 
     def submits():
         return [c for c in calls.read_text().splitlines() if c.startswith("sim --backend batch")]
+
+    def provenance(record, when=FIRST):
+        """meta.txt, record.md and record.txt name the run's own time, commit and PDK pin."""
+        for name in ("meta.txt", "record.md"):
+            if name == "record.md" and not (record / name).exists():
+                continue
+            text = (record / name).read_text()
+            for line in (f"- date (UTC): {when[0]}\n",
+                         f"- open_pdks revision (pinned, sim/toolchain.json): `{when[2]}`, variant `gf180mcuD`\n",
+                         f"- repo commit: `{when[1]}`"):
+                assert line in text, (name, line, text)
+            assert not any(part in text for part in LATER), name
+        assert f"date_utc={when[0]}\nopen_pdks={when[2]}\nvariant=gf180mcuD\n" in (record / "record.txt").read_text()
+
+    later = {"commit": LATER[1], "stamp": LATER[0], "rev": LATER[2]}
 
     for args in (("--only", "esd_rail_release", "--dry-run"), ("--probe", "extra"),
                  ("--dry-run", "--only", "esd_pad"), ("--resume", ".", "--dry-run"),
@@ -84,19 +127,23 @@ cat "$REPLAY/$(basename "${!#}")"
     assert [p.name for p in (record / "requests").glob("*.json")] == ["esd_pad.json"]
     [line] = models_block(record)
     assert f"read from `{lib.resolve()}` (sha256 `unavailable`)" in line, line
+    provenance(record)
     stderr = "klt-sim-esd_pad.stderr"
-    before = {p: p.read_bytes() for p in record.rglob("*") if p.is_file()}
+    before = tree(record)
     before_calls = calls.read_bytes()
     run("--only", "esd_rail", status=1)
-    assert {p: p.read_bytes() for p in record.rglob("*") if p.is_file()} == before
+    assert tree(record) == before
     assert calls.read_bytes() == before_calls
 
+    # Refused again, then finished, each time from a checkout of another commit, time and PDK pin.
     partial = record / "klt/esd_pad.json"
     partial.write_text("{")
     refusal.write_text("second capacity refusal\n")
-    run("--resume", record, status=1)
+    run("--resume", record, status=1, **later)
+    provenance(record)
     refusal.unlink()
-    run("--resume", record)
+    run("--resume", record, **later)
+    provenance(record)
     archives = list((record / "superseded").iterdir())
     assert sorted((d / stderr).read_text() for d in archives) == [
         "first capacity refusal\n", "second capacity refusal\n"]
@@ -111,11 +158,11 @@ cat "$REPLAY/$(basename "${!#}")"
     lib2 = root / "pdk2" / lib.relative_to(root / "pdk")
     lib2.parent.mkdir(parents=True)
     lib2.write_text("not the model the fleet was given\n")
-    meta, before_submits = (record / "meta.txt").read_bytes(), submits()
-    run("--resume", record, pdk_root="pdk2")
-    assert (record / "meta.txt").read_bytes() == meta and submits() == before_submits
-    assert "pdk2" not in (record / "record.md").read_text()
+    before_submits = submits()
 
+    # A record whose saved request carries no `models.lib` and whose envelope no source digest, sealed as
+    # run.sh seals one and interrupted before record.txt was written: the resumed record reports both as
+    # `unavailable`, reads nothing from the resuming checkout's PDK store and submits nothing.
     stripped = root / "stripped"
     shutil.copytree(record, stripped)
     partial = stripped / "klt/esd_pad.json"
@@ -127,10 +174,40 @@ cat "$REPLAY/$(basename "${!#}")"
     request = json.loads(partial.read_text())
     del request["models"]["lib"]
     partial.write_text(json.dumps(request))
-    run("--resume", stripped)
+    (stripped / "record.txt").unlink()
+    seal(stripped)
+    run("--resume", stripped, **later)
     [line] = models_block(stripped)
     assert line.count("`unavailable`") == 2 and digest not in line, line
     assert submits() == before_submits and "`unavailable`" in (stripped / "record.md").read_text()
+    assert "pdk2" not in (stripped / "record.md").read_text()
+    provenance(stripped)
+
+    # A finished record is left byte-identical and submits nothing, with or without the saved origin.
+    earlier = root / "earlier"
+    shutil.copytree(HERE / "records/20261223T101227Z", earlier)
+    for done in (record, stripped, earlier):
+        before = tree(done)
+        out = run("--resume", done, pdk_root="pdk2", **later)
+        assert "is complete" in out and tree(done) == before, done
+
+    # Without a verifiable origin nothing is submitted or written.
+    (earlier / "record.txt").unlink()
+    orphan = root / "orphan"
+    shutil.copytree(record, orphan)
+    (orphan / "record.txt").unlink()
+    deck = orphan / "requests/esd_pad.sp"
+    text, origin = deck.read_text(), (orphan / "origin.txt").read_text()
+    for bad, spoil in ((earlier, lambda: None),
+                       (orphan, lambda: deck.write_text(text + "* changed\n")),
+                       (orphan, lambda: (deck.write_text(text), (orphan / "origin.txt").write_text(
+                           origin.replace(FIRST[1], LATER[1])))),
+                       (orphan, lambda: (orphan / "origin.txt").unlink())):
+        spoil()
+        before = tree(bad)
+        out = run("--resume", bad, status=1)
+        assert "origin.sha256" in out and tree(bad) == before, bad
+    assert submits() == before_submits
 
     run("--only", "esd_pad", pdk_root="pdk2", stamp="20000101T000001Z")
     [line] = models_block(records / "20000101T000001Z")

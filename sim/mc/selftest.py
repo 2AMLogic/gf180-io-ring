@@ -33,6 +33,20 @@ first two rows. (ok, identical, 4) and (failed, DIFFERENT, 3) are those defects 
 first under another unexpected collector status, the second with a failed submission and a
 different repeat recording ROWS_FAIL all the same. The fifteen others hold before and after.
 That is the point of the test.
+
+The resume cases then cold-start, in the same sandbox with doubles for git and date as well, a
+campaign of each complete verdict and one that a failed submission left INVALID, and check that:
+
+- a resume of a complete record exits with the status of its verdict, says that it is complete, and
+  leaves every file byte-identical, with or without the saved origin (`origin.txt`,
+  `origin.sha256`; no committed record has them);
+- a resume of an interrupted campaign, or of the INVALID one, gives the record the time, commit and
+  PDK pin the requests were prepared under, never those of the resuming checkout;
+- a resume of an unfinished record without the saved origin, or with a request changed after it
+  was saved, exits 1, says why, and leaves every file byte-identical.
+
+On run.sh before the fix the resumed records name the resuming checkout's commit and PDK pin, a
+complete record is collected again, and a record without an origin is resumed without complaint.
 """
 import itertools
 import os
@@ -49,13 +63,19 @@ SUBMISSION = (0, 1)
 REPEAT = ("identical", "DIFFERENT")
 COLLECTOR = (0, 1, 2, 3, 4)
 VERDICTS = ("PASS", "ROWS_FAIL", "INVALID")
+#: the resuming checkout has another commit, time and PDK pin than the one that prepared the requests
+FIRST = ("20000101T000000Z", "a" * 40, "mc-selftest-first")
+LATER = ("20000202T000000Z", "b" * 40, "mc-selftest-later")
+ORIGIN = ("origin.txt", "origin.sha256")
+#: (collector status, verdict, exit status) of the two complete verdicts, whose records `--resume` leaves as they are
+COMPLETE = ((0, "PASS", 0), (3, "ROWS_FAIL", 3))
 
 CHECK_ENV = '''#!/usr/bin/env bash
 echo "PDK_MODELDIR=/mc-selftest-model"
-echo "OPEN_PDKS=mc-selftest"
+echo "OPEN_PDKS=${MC_SELFTEST_PIN:-%s}"
 echo "VARIANT=gf180mcuD"
 echo "NGSPICE_VERSION=ngspice-42"
-'''
+''' % FIRST[2]
 
 GEN = f'''import os, sys
 out = sys.argv[1]
@@ -127,19 +147,34 @@ def campaign(root, case):
     """Cold-start the copied run.sh with the doubles set to the three statuses of a case;
     returns the finished process."""
     submission, repeat, collector = case
+    doubles = {"MC_SELFTEST_COLLECT_RC": str(collector), "MC_SELFTEST_REPEAT": repeat}
+    if submission:
+        doubles["MC_SELFTEST_FAIL"] = FAILED_REQUEST
+    return start(root, (), FIRST, **doubles)
+
+
+def start(root, args, when, **doubles):
+    """Run the copied run.sh with args, from a checkout whose commit, time and PDK pin are `when`
+    and with the doubles set as named; returns the finished process."""
     env = dict(os.environ, KLT_SIM="mc_selftest_klt", KLT_YIELD="mc_selftest_klt",
                MC_SELFTEST_KLT=os.path.join(root, "bin", "klt"),
-               MC_SELFTEST_COLLECT_RC=str(collector), MC_SELFTEST_REPEAT=repeat)
-    if submission:
-        env["MC_SELFTEST_FAIL"] = FAILED_REQUEST
+               MC_SELFTEST_COMMIT=when[1], MC_SELFTEST_STAMP=when[0], MC_SELFTEST_PIN=when[2], **doubles)
     # run.sh splits its command variables into words. Give it a single function
     # name and let that function invoke the double by its quoted absolute path.
+    # git and date answer as functions too, so that the resuming checkout can be another one.
     launch = '''mc_selftest_klt() { "$MC_SELFTEST_KLT" "$@"; }
-export -f mc_selftest_klt
-exec bash sim/mc/run.sh
+git() { echo "$MC_SELFTEST_COMMIT"; }
+date() { echo "$MC_SELFTEST_STAMP"; }
+export -f mc_selftest_klt git date
+exec bash sim/mc/run.sh "$@"
 '''
-    return subprocess.run(["bash", "-c", launch], cwd=root, env=env,
+    return subprocess.run(["bash", "-c", launch, "run.sh", *args], cwd=root, env=env,
                           capture_output=True, text=True, check=False)
+
+
+def resume(root, record, **doubles):
+    """Resume record from a checkout of another commit, time and PDK pin than the first."""
+    return start(root, ["--resume", record], LATER, **doubles)
 
 
 def expected(case):
@@ -192,8 +227,139 @@ def problems(root, case, proc):
     return found
 
 
+def tree(record):
+    """Every file of a record directory, less the klt double's own submission counters: its path
+    relative to the record -> its bytes."""
+    found = {}
+    for folder, _, files in os.walk(record):
+        for name in files:
+            if name == "submitted":
+                continue
+            path = os.path.join(folder, name)
+            with open(path, "rb") as f:
+                found[os.path.relpath(path, record)] = f.read()
+    return found
+
+
+def drop(path):
+    """Remove path if it is there."""
+    if os.path.exists(path):
+        os.remove(path)
+
+
+def provenance(record, when):
+    """Ways the meta.txt and record.txt of a record fail to name the time, commit and PDK pin of
+    the checkout `when`, or name those of the other one; empty list = none."""
+    with open(os.path.join(record, "meta.txt"), encoding="utf-8") as f:
+        meta = f.read()
+    with open(os.path.join(record, "record.txt"), encoding="utf-8") as f:
+        fields = dict(line.rstrip("\n").split("=", 1) for line in f)
+    other = LATER if when == FIRST else FIRST
+    lines = meta.splitlines()
+    found = [f"meta.txt lacks a line starting {line!r}" for line in (
+        f"- date (UTC): {when[0]}",
+        f"- open_pdks revision (pinned, sim/toolchain.json): `{when[2]}`, variant `gf180mcuD`",
+        f"- repo commit: `{when[1]}`") if not any(held.startswith(line) for held in lines)]
+    if (fields.get("date_utc"), fields.get("open_pdks")) != (when[0], when[2]):
+        found.append(f"record.txt says date_utc={fields.get('date_utc')} and "
+                     f"open_pdks={fields.get('open_pdks')}, expected {when[0]} and {when[2]}")
+    if any(part in meta for part in other):
+        found.append("meta.txt names the other checkout's commit, time or PDK pin")
+    return found
+
+
+def check_resume(tmp, collector, verdict, status):
+    """Problems of the resume cases for one complete verdict, made by collector status `collector`
+    and exiting `status`; empty list = none."""
+    found = []
+    doubles = {"MC_SELFTEST_COLLECT_RC": str(collector), "MC_SELFTEST_REPEAT": "identical"}
+    complete = f"is complete (result={verdict}); nothing to resume, nothing changed"
+    refused = "origin.sha256 is missing or does not match"
+
+    def one(root):
+        records = os.path.join(root, "sim", "mc", "records")
+        return os.path.join(records, os.listdir(records)[0])
+
+    def expect(proc, status, says, what):
+        out = proc.stdout + proc.stderr
+        if proc.returncode != status or says not in out:
+            found.append(f"{what}: exit {proc.returncode} and printed {out.strip()!r}, "
+                         f"expected exit {status} and {says!r}")
+
+    def kept(record, before, what):
+        if tree(record) != before:
+            found.append(f"{what} changed the record")
+
+    # A complete campaign is left as it is, with or without the saved origin, under its verdict's exit status.
+    first = sandbox(tmp)
+    expect(campaign(first, (0, "identical", collector)), status, message(verdict), "the cold campaign")
+    record = one(first)
+    whole = tree(record)
+    found += provenance(record, FIRST)
+    what = "the resume of a complete record"
+    expect(resume(first, record, **doubles), status, complete, what)
+    kept(record, whole, what)
+    bare = os.path.join(first, "bare")
+    shutil.copytree(record, bare)
+    for name in ORIGIN:
+        drop(os.path.join(bare, name))
+    before = tree(bare)
+    what = "the resume of a complete record without the saved origin"
+    expect(resume(first, bare, **doubles), status, complete, what)
+    kept(bare, before, what)
+
+    # Interrupted before the verdict was written, and once before a report was saved and with that
+    # request then refused: the record is the one the first campaign writes.
+    for name in ("record.txt", "meta.txt"):
+        os.remove(os.path.join(record, name))
+    what = "the resume of an interrupted campaign"
+    expect(resume(first, record, **doubles), status, message(verdict), what)
+    kept(record, whole, what)
+    for name in ("record.txt", "meta.txt", os.path.join("klt", f"{FAILED_REQUEST}.json")):
+        os.remove(os.path.join(record, name))
+    expect(resume(first, record, MC_SELFTEST_FAIL=FAILED_REQUEST, **doubles), 1, message("INVALID", record),
+           "the refused resume")
+    what = "the resume after a refusal"
+    expect(resume(first, record, **doubles), status, message(verdict), what)
+    kept(record, whole, what)
+    found += provenance(record, FIRST)
+
+    # A campaign that a failed submission left INVALID is finished under the first campaign's origin.
+    second = sandbox(tmp)
+    expect(campaign(second, (1, "identical", collector)), 1, message("INVALID", one(second)),
+           "the refused campaign")
+    record = one(second)
+    found += provenance(record, FIRST)
+    expect(resume(second, record, **doubles), status, message(verdict), "the resume of an INVALID campaign")
+    found += provenance(record, FIRST)
+
+    # Without a verifiable origin nothing is submitted or written.
+    orphan = os.path.join(first, "orphan")
+    shutil.copytree(record, orphan)
+    for bad in (bare, orphan):
+        drop(os.path.join(bad, "record.txt"))
+    request = os.path.join(orphan, "requests", f"{REPEATED_REQUEST}.json")
+    origin = os.path.join(orphan, "origin.txt")
+    with open(request, encoding="utf-8") as f:
+        text = f.read()
+    saved = ""
+    if os.path.exists(origin):
+        with open(origin, encoding="utf-8") as f:
+            saved = f.read()
+    for bad, spoil in ((bare, lambda: None),
+                       (orphan, lambda: write(request, text + "* changed\n")),
+                       (orphan, lambda: (write(request, text), write(origin, saved.replace(FIRST[1], LATER[1])))),
+                       (orphan, lambda: (write(origin, saved), drop(os.path.join(orphan, "origin.sha256"))))):
+        spoil()
+        before = tree(bad)
+        what = "the resume of an unfinished record without a verifiable origin"
+        expect(resume(first, bad, **doubles), 1, refused, what)
+        kept(bad, before, what)
+    return found
+
+
 def main():
-    bad, held = [], {v: [] for v in VERDICTS}
+    bad, held, resumed = [], {v: [] for v in VERDICTS}, []
     with tempfile.TemporaryDirectory() as tmp:
         for case in itertools.product(SUBMISSION, REPEAT, COLLECTOR):
             root = sandbox(tmp)
@@ -203,6 +369,11 @@ def main():
                 bad.append((case, proc, found))
             else:
                 held[expected(case)[0]].append(case)
+        for collector, verdict, status in COMPLETE:
+            found = check_resume(tmp, collector, verdict, status)
+            print(("FAIL" if found else "ok") + f" [resume {verdict}]: " + ("; ".join(found) if found else
+                  "a complete, an interrupted, a refused and an INVALID campaign each resume as they must"))
+            resumed += found
     for case, proc, found in bad:
         print(f"FAIL [{describe(case)}]: " + "; ".join(found))
         print(f"---- output ----\n{proc.stdout}{proc.stderr}", end="")
@@ -215,11 +386,14 @@ def main():
                       f"the PASS and ROWS_FAIL ones")
         print(f"ok [{verdict}]: {which}: exit {expected(cases[0])[1]}, record.txt result={verdict}, "
               f"terminal message {message(verdict)!r}")
-    if bad:
-        print(f"selftest: {len(bad)} of {len(bad) + sum(len(c) for c in held.values())} mc campaign-verdict "
-              f"cases fail")
+    if bad or resumed:
+        if bad:
+            print(f"selftest: {len(bad)} of {len(bad) + sum(len(c) for c in held.values())} mc campaign-verdict "
+                  f"cases fail")
+        if resumed:
+            print(f"selftest: {len(resumed)} mc resume case(s) fail")
         return 1
-    print("selftest: all mc campaign-verdict cases pass")
+    print("selftest: all mc campaign-verdict and resume cases pass")
     return 0
 
 
