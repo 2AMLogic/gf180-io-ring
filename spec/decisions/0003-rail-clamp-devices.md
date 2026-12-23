@@ -207,3 +207,33 @@ latching, for the `DVDD`↔`DVSS` clamp; item 5 says what stays open.
    capacity (`batch_no_capacity`), and one whose 15 corners all died on `missing_include`
    because the client's `PDK_ROOT` made klt resolve the `design.ngspice` include on the
    runner (`run.sh` now removes `PDK_ROOT` from that call).
+
+## Amendment 4 (issue #253): the clamps with the drawn metal included; the core budget is missed
+
+Appended; decision items 1–4 and Amendments 1–3 are left as written. Evidence:
+`sim/rail-clamp-routed/records/20261223T073115Z/` (15 PVT corners, batch fleet), with the resistance of
+the metal in `layout/gf180_io_ring.gds` (sha256 `5e79317a…`) between the cell edges and
+the clamp devices. Amendments 1 and 2 simulated the netlists, whose rails have no resistance.
+
+1. **Layout.** The rails cross every cell as Metal5 stripes and the clamps are fed through wide
+   Metal2–4 (`layout/README.md` §Rail resistance has the values). The devices, their sizes and
+   their netlists are unchanged.
+2. **`DVDD`↔`DVSS`: within budget (simulated clamp behaviour, not a rating).** With the pulse
+   entering a `DVDD` pad and leaving the `DVSS` pad one GPIO away, the peak from pad to pad is at
+   most 4.77 V and the highest peak between the rails at any cell edge on the way 4.76 V. One `DVDD`
+   pad on its own reaches 5.47 V. The budget is 6 V; all three worst cases are at `ss`/125 °C.
+3. **Core `VDD`↔`VSS`: budget missed at one corner.** Peak `VDD` on one core-supply pad is
+   4.13 V at `ss`/125 °C against the 4.0 V of DR-0008. The other 14 corners are within it; the
+   next highest is 3.92 V at `sf/125 °C`. Amendment 2 item 4's 15 of 15 holds for the netlist
+   without metal only.
+4. **Why more metal does not settle it.** The margin without metal is 0.12 V. At this corner the
+   PDK's high metal and via values apply, a third higher again at 125 °C, and the drawn metal
+   costs 0.25 V. Host probes at `ss`/125 °C (not records) put the peak at 4.05 V with the
+   typical via value instead of the high one, and at 3.99 V with every metal sheet at a tenth of
+   its resistance. Neither more cuts nor more metal alone gives a margin.
+5. **Open, and not decided here.** The 4.0 V budget stands. Ways to meet it, none evaluated:
+   a stronger clamp in the same cell depth (a shorter channel, or fewer tap bars), or a check
+   that counts the core-supply pads of the ring in parallel, which the rail resistance between
+   them limits. Each needs a decision and a new record.
+6. **Not shown.** The limits of the bench are in `sim/rail-clamp-routed/README.md`: no bond
+   landing, no contacts or diffusion in the networks, no self-heating, no current-density check.

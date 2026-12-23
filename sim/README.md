@@ -16,6 +16,11 @@ Pinned toolchain and the model smoke bench. Scope: see the repo README.
   targets across the PVT set (comparison anchor, reference values only); grid goes to
   the batch fleet via `klt sim`. See its README.
 
+- `rail-clamp-routed/` — the rail-clamp pulses of `gpio-corners` repeated with the
+  resistance of the drawn metal between the rails and the clamps, extracted from
+  `layout/gf180_io_ring.gds`; 15 corners through `klt sim` on the batch fleet. See its
+  README.
+
 - `characterization/` — aggregates the evidence `manifests/gf180-io-ring.json` cites
   for T1 items 5 and 6 into one per-spec-row report (`report.md` plus a `report.json`
   twin), limit and worst value and binding corner and Monte Carlo yield per row, with
