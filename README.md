@@ -26,12 +26,12 @@ coupling on the basis of the shared substrate. The cross-domain path has no simu
 
 Open items:
 
-- **Item 7, post-layout verification: `no_evidence`.** A local probe produced numeric GPIO
-  deltas at one corner. The PEX generator produces all 19 GPIO grid requests and excludes
-  the supply-pad decks. The deployed fleet runner is klt 0.10.0, and `sim/gpio-pex/run.sh`
-  defaults to a matching client, which carries the diode `area=`/`pj=` fix.
-  The full grid (#20) needs a numeric extracted GPIO result from the deployed runner (#61,
-  `sim/gpio-pex/run.sh --probe-batch`).
+- **Item 7, post-layout verification: `no_evidence`.** The one-corner `vol_5v` probe has come
+  back numeric from the deployed batch runner (klt 0.10.0) at the layout of commit `2504115`:
+  nine extracted voltages, no errored row, equal to a local probe at the same commit
+  ([record](sim/gpio-pex/records/20261223T092413Z/record.md)). The PEX generator produces all
+  19 GPIO grid requests and excludes the supply-pad decks. The full grid (#20) has not run on
+  the fleet.
 - **Item 8, characterization report: `no_evidence`.** Tracked in #21.
 
 The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:

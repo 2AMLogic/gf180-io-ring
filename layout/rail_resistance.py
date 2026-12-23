@@ -4,13 +4,16 @@
     layout/rail_resistance.sh                 # table, from the committed stream
     layout/rail_resistance.sh --out nets.json # also write the networks sim/rail-clamp-routed uses
     layout/rail_resistance.sh --gds FILE      # another stream
-    layout/rail_resistance.sh --selftest      # the solver against shapes with a known answer
+    layout/rail_resistance.sh --selftest      # the solver on known shapes, the probes on a test netlist
 
 (the wrapper supplies the pinned klayout, numpy and scipy). Two numbers per rail:
 
 edge to edge   left Metal5 edge to right Metal5 edge (corner: right edge to top edge), all stubs
                of the net tied at each edge, which is how abutting cells meet
 rail to clamp  both Metal5 edges tied, to the middle of every clamp FET finger, fingers tied
+
+The clamp and inverter fingers are found from L, W and nf in design/<cell>.spice, so the stream has
+to be drawn from those netlists (layout/regen.sh --check).
 
 Method: a two-dimensional sheet solve. The metal of one net is cut into rectangles along its own
 edges, no longer than --step on a side; neighbours on a layer are joined by their sheet
@@ -28,7 +31,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 import klayout.db as pya
@@ -49,15 +54,16 @@ CUTS = (("M1", "V1", "M2"), ("M2", "V2", "M3"), ("M3", "V3", "M4"), ("M4", "V4",
 VALUES = {"typical": (0.09, 0.04, 4.5), "high": (0.102, 0.049, 15.0), "low": (0.078, 0.031, 4.5)}
 RAILS = ("DVSS", "DVDD", "VSS", "VDD")
 CELLS = ("gpio", "dvdd_pad", "dvss_pad", "core_pad", "corner")
-# FETs of each supply pad's clamp: label -> (L, fingers, finger width), as in design/*.spice.
-# The label sits at the origin gen_ring.py passes to mos(), so the finger columns follow from
-# its constants: source on the even columns, drain on the odd ones.
-IO = {"supply": "DVDD", "ground": "DVSS", "gate": "gio", "clamp": ("XMN_clampio", 0.8, 10, 10.0),
-      "pfet": ("XMP_iio", 0.55, 1, 10.0), "nfet": ("XMN_iio", 0.7, 1, 20.0)}
-CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco", "clamp": ("XMN_clampco", 0.6, 10, 10.0),
-        "pfet": ("XMP_ico", 0.28, 10, 5.0), "nfet": ("XMN_ico", 0.28, 14, 5.0)}
+# Rails, gate net and FETs of each supply pad's clamp; pad_devices() adds the FET sizes. A FET's
+# label sits at the origin gen_ring.py passes to mos(), so the finger columns follow from its
+# constants: source on the even columns, drain on the odd ones.
+IO = {"supply": "DVDD", "ground": "DVSS", "gate": "gio",
+      "clamp": "XMN_clampio", "pfet": "XMP_iio", "nfet": "XMN_iio"}
+CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco",
+        "clamp": "XMN_clampco", "pfet": "XMP_ico", "nfet": "XMN_ico"}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
 SD = 0.62
+DESIGN = os.path.join(os.path.dirname(HERE), "design")
 MERGE = 0.05       # grid lines closer than this are one line, um
 
 
@@ -170,6 +176,28 @@ def resistors(name, g):
 
 
 # --- the ring's cells -----------------------------------------------------------
+def pad_devices(cname, design=DESIGN):
+    """The CLAMP entry of a supply pad with each FET as (label, L, fingers, finger width) in um,
+    read from <cell>.spice; None for the other cells. W in the netlist is over all fingers."""
+    if cname not in CLAMP:
+        return None
+    pad = dict(CLAMP[cname])
+    with open(os.path.join(design, cname + ".spice")) as f:
+        lines = f.read().replace("\n+", " ").splitlines()
+    for role in ("clamp", "pfet", "nfet"):
+        name = pad[role]
+        found = [ln for ln in lines if ln.split()[:1] == [name]]
+        assert len(found) == 1, "%s.spice: %d devices named %s, expected one" % (cname, len(found), name)
+        value = {}
+        for prm, form in (("L", r"([0-9.]+)u"), ("W", r"([0-9.]+)u"), ("nf", r"([1-9][0-9]*)")):
+            m = re.search(r"\s%s=%s(?!\S)" % (prm, form), found[0])
+            assert m, "%s.spice: %s has no readable %s" % (cname, name, prm)
+            value[prm] = float(m.group(1))
+        nf = int(value["nf"])
+        pad[role] = (name, value["L"], nf, value["W"] / nf)
+    return pad
+
+
 def net_shapes(lay, cell):
     """net name -> {layer: merged Region} of the drawn metal, named by the Metal2-5 labels."""
     l2n = pya.LayoutToNetlist(pya.RecursiveShapeIterator(lay, cell, []))
@@ -225,12 +253,11 @@ def gate_contacts(lay, cell, fet):
 
 
 def solve_cell(job):
-    gds, cname, step, sets = job
+    gds, cname, step, sets, pad = job
     lay = pya.Layout()
     lay.read(gds)
     cell = lay.cell(cname)
     shapes = net_shapes(lay, cell)
-    pad = CLAMP.get(cname)
     rec = {"rails": {}}
     side = "top" if cname == "corner" else "left"
     for rail in RAILS:
@@ -268,8 +295,47 @@ def geometry(lay, cname):
     return h.hexdigest()
 
 
+def netlist_selftest():
+    """The probe points follow the netlist: sizes unlike those in design/, and gaps in the file."""
+    sizes = {"clamp": (0.6, 12, 10.0), "pfet": (0.5, 12, 4.0), "nfet": (0.4, 16, 5.0)}
+    lines = {role: "%s d g s b fet_03v3 L=%gu W=%gu\n+ nf=%d ad='int((nf+1)/2) * W/nf * 0.18u' m=2\n"
+             % (CORE[role], length, nf * wf, nf) for role, (length, nf, wf) in sizes.items()}
+    lay = pya.Layout()
+    cell = lay.create_cell("core_pad")
+    for role in sizes:
+        cell.shapes(lay.layer(*M1_LABEL)).insert(pya.Text(CORE[role], 0, 0))
+
+    def read(text):
+        with tempfile.TemporaryDirectory() as design:
+            with open(os.path.join(design, "core_pad.spice"), "w") as f:
+                f.write(text)
+            return pad_devices("core_pad", design)
+
+    def refused(text):
+        try:
+            read(text)
+        except AssertionError:
+            return True
+        return False
+    good = "".join(lines.values())
+    pad = read(good)
+    out = []
+    for role, (length, nf, wf) in sizes.items():
+        # nf fingers have nf + 1 source and drain columns
+        want = [(i * (length + 0.62) + 0.31, 0.4 + wf / 2) for i in range(nf + 1)]
+        got = sorted(p for drain in (False, True) for p in fingers(lay, cell, pad[role], drain)[0])
+        out.append(("%s, nf = %d: %d of %d columns probed" % (role, nf, len(got), len(want)),
+                    len(got) == len(want) and np.allclose(got, want)))
+    out.append(("missing device refused", refused(good.replace(lines["nfet"], ""))))
+    for prm in ("L=0.5u ", "W=48u", "nf=12 "):
+        assert prm in lines["pfet"], prm
+        gap = lines["pfet"].replace(prm, "")
+        out.append(("missing %s refused" % prm.split("=")[0], refused(good.replace(lines["pfet"], gap))))
+    return out
+
+
 def selftest():
-    """Shapes with a closed-form answer."""
+    """Shapes with a closed-form answer, then the sizes read from a netlist."""
     ends = {"a": ("side", "M5", "left"), "b": ("side", "M5", "right")}
     def r(metal, cuts=None, ports=ends, step=0.5):
         return between(*Mesh(metal, cuts or {}, step).network(ports, "typical"), ["a"], ["b"])
@@ -291,6 +357,9 @@ def selftest():
         ok = abs(got / want - 1) <= tol
         bad += not ok
         print("%-4s %-34s %.5f ohm, expected %.5f" % ("ok" if ok else "FAIL", name, got, want))
+    for name, ok in netlist_selftest():
+        bad += not ok
+        print("%-4s %s" % ("ok" if ok else "FAIL", name))
     return 1 if bad else 0
 
 
@@ -307,12 +376,13 @@ def main():
     lay = pya.Layout()
     lay.read(args.gds)
     sets = tuple(VALUES) if args.out else ("typical",)
+    pads = {c: pad_devices(c) for c in args.cells}
     twin, first = {}, {}
     for c in args.cells:
-        twin[c] = first.setdefault(geometry(lay, c), c)
+        twin[c] = first.setdefault((geometry(lay, c), repr(pads[c])), c)
     todo = sorted(set(twin.values()))
     with ProcessPoolExecutor(2) as pool:
-        solved = dict(zip(todo, pool.map(solve_cell, [(args.gds, c, args.step, sets) for c in todo])))
+        solved = dict(zip(todo, pool.map(solve_cell, [(args.gds, c, args.step, sets, pads[c]) for c in todo])))
     print("%-9s %-5s %14s %16s" % ("cell", "rail", "edge to edge", "rail to clamp"))
     for c in args.cells:
         for rail, row in solved[twin[c]]["rails"].items():
