@@ -1,5 +1,5 @@
-- date (UTC): 20261223T112723Z
+- date (UTC): 20261223T114045Z
 - open_pdks revision (pinned, sim/toolchain.json): `c6d73a35f524070e85faff4a6a9eef49553ebc2b`, variant `gf180mcuD`
 - klt client: `klt 0.10.0`; backend: batch
-- repo commit: `7b4b5649c5e0ddd4e5175b73a534289452fe0529`; DUT: `design/gpio.spice` (its two clamp diodes) with the metal of `layout/gf180_io_ring.gds`
+- repo commit: `1ab83524cc253dd0e003b5dcd9a9edf0da8716e7`; DUT: `design/gpio.spice` (its two clamp diodes) with the metal of `layout/gf180_io_ring.gds`
 - models staged with each job (`stage_model_inputs`): read from `/tmp/loom-issue-256/pdk/volare/gf180mcu/versions/c6d73a35f524070e85faff4a6a9eef49553ebc2b/gf180mcuD/libs.tech/ngspice/sm141064.ngspice` (sha256 `6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa`), the same in all 1 request of this record; source path from each saved request's `models.lib`, digest from its envelope's `staged_model_inputs` library entry (`source_sha256`)

@@ -13,7 +13,7 @@ dvss_pad  VSS        0.214 ohm            -
 dvss_pad  VDD        0.214 ohm            -
 core_pad  DVSS       0.037 ohm            -
 core_pad  DVDD       0.040 ohm            -
-core_pad  VSS        0.112 ohm        0.032 ohm
+core_pad  VSS        0.121 ohm        0.040 ohm
 core_pad  VDD        0.091 ohm        0.029 ohm
 corner    DVSS       0.063 ohm            -
 corner    DVDD       0.061 ohm            -

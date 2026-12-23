@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "netlist": {
-    "path": "sim/pad-clamp-routed/records/20261223T112723Z/requests/pad_clamp.sp",
+    "path": "sim/pad-clamp-routed/records/20261223T114045Z/requests/pad_clamp.sp",
     "scope": "repo"
   },
   "status": "fail",
@@ -43,13 +43,13 @@
     },
     "models_lib_sha256": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
     "models_lib_sha256_scope": "client",
-    "netlist_sha256": "c456df2ea48895fa905496a56a5b5cce330a78ab6cce67177fb0167b45147b13",
+    "netlist_sha256": "34e55594ab9207ba0e1df5675471e4fe5abf9ff670d17bb271f48748bbf0ea30",
     "netlist_sha256_scope": "staged",
     "netlist_closure": [
       {
-        "path": "sim/pad-clamp-routed/records/20261223T112723Z/requests/pad_clamp.sp",
+        "path": "sim/pad-clamp-routed/records/20261223T114045Z/requests/pad_clamp.sp",
         "scope": "repo",
-        "sha256": "c456df2ea48895fa905496a56a5b5cce330a78ab6cce67177fb0167b45147b13"
+        "sha256": "34e55594ab9207ba0e1df5675471e4fe5abf9ff670d17bb271f48748bbf0ea30"
       },
       {
         "path": null,
@@ -80,12 +80,12 @@
     ],
     "remote": {
       "provider": "aws-batch-fleet",
-      "job_id": "klt-sim-7f5d1768fb47",
+      "job_id": "klt-sim-7c758cf4aab3",
       "image_profile": "sim",
       "region": "us-east-1",
-      "instance_id": "i-0ff5b5a79703e334c",
-      "instance_type": "c7i.4xlarge",
-      "availability_zone": "us-east-1d",
+      "instance_id": "i-0f1e04d051f8b21b9",
+      "instance_type": "m6i.4xlarge",
+      "availability_zone": "us-east-1a",
       "ami_id": "ami-001472b34c8e75632",
       "lifecycle": "spot",
       "spot": true,
@@ -93,14 +93,14 @@
       "exit_code": "3",
       "concurrency": "1",
       "physical_cores": "8",
-      "elapsed_seconds": 17,
-      "client_submitted_at": "2026-12-23T11:27:24.758281Z",
-      "client_launched_at": "2026-12-23T11:27:56.097507Z",
-      "client_status_terminal_at": "2026-12-23T11:28:27.548248Z",
-      "client_collected_at": "2026-12-23T11:28:28.248271Z",
+      "elapsed_seconds": 12,
+      "client_submitted_at": "2026-12-23T11:40:47.001537Z",
+      "client_launched_at": "2026-12-23T11:41:18.328560Z",
+      "client_status_terminal_at": "2026-12-23T11:41:49.713786Z",
+      "client_collected_at": "2026-12-23T11:41:50.435286Z",
       "runner_netlist_closure": [
         {
-          "sha256": "94b95ee28398ecfcfd581380405f5b24bfb118c11816215dd85f9810d56ad145"
+          "sha256": "13f8bce18f797e6401980b45c3aad2a974fab5a698359aef44df050aef5fc3ba"
         },
         {
           "sha256": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692"
@@ -139,7 +139,7 @@
           "install": null,
           "store_layout": "flat"
         },
-        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
         "omp_num_threads": null,
         "image_manifest": null,
         "model_inputs": [
@@ -645,7 +645,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:c456df2ea48895fa905496a56a5b5cce330a78ab6cce67177fb0167b45147b13",
+      "content_hash": "sha256:34e55594ab9207ba0e1df5675471e4fe5abf9ff670d17bb271f48748bbf0ea30",
       "role": "netlist"
     }
   },
@@ -776,7 +776,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "pass",
-      "runtime_s": 0.117,
+      "runtime_s": 0.118,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -838,7 +838,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "pass",
-      "runtime_s": 0.171,
+      "runtime_s": 0.118,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -900,7 +900,7 @@
       "supply_v": {},
       "temperature_c": 125,
       "status": "fail",
-      "runtime_s": 0.117,
+      "runtime_s": 0.169,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -962,7 +962,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "pass",
-      "runtime_s": 0.168,
+      "runtime_s": 0.117,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1024,7 +1024,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "pass",
-      "runtime_s": 0.118,
+      "runtime_s": 0.117,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1086,7 +1086,7 @@
       "supply_v": {},
       "temperature_c": 125,
       "status": "pass",
-      "runtime_s": 0.116,
+      "runtime_s": 0.117,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1148,7 +1148,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "fail",
-      "runtime_s": 0.166,
+      "runtime_s": 0.117,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1210,7 +1210,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "fail",
-      "runtime_s": 0.166,
+      "runtime_s": 0.167,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1396,7 +1396,7 @@
       "supply_v": {},
       "temperature_c": 25,
       "status": "pass",
-      "runtime_s": 0.033,
+      "runtime_s": 0.035,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1458,7 +1458,7 @@
       "supply_v": {},
       "temperature_c": 125,
       "status": "fail",
-      "runtime_s": 0.033,
+      "runtime_s": 0.034,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1520,7 +1520,7 @@
       "supply_v": {},
       "temperature_c": -40,
       "status": "pass",
-      "runtime_s": 0.033,
+      "runtime_s": 0.034,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
@@ -1644,7 +1644,7 @@
       "supply_v": {},
       "temperature_c": 125,
       "status": "fail",
-      "runtime_s": 0.033,
+      "runtime_s": 0.034,
       "engine_exit_code": 0,
       "engine_killed_by_signal": null,
       "measurements": [
