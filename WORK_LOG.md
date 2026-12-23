@@ -11,6 +11,8 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #288**: fix(mc): pass PDK_MODELDIR to collect.py so the deck check runs
+- **Issue #285** (closed): sim/mc: the pinned-model deck check is skipped when run.sh invokes collect.py
 - **PR #281**: fix: sample global process spread in the GPIO Monte Carlo campaign
 - **Issue #282** (closed): sim/mc/run.sh hands PDK_ROOT to the klt client, so every fleet unit fails with missing_include
 - **Issue #261** (closed): Sample global process spread in the GPIO Monte Carlo campaign
