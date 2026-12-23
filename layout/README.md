@@ -107,8 +107,9 @@ being under a pad. Each diode is 17.8 × 17.8 µm
 ([DR-0010](../spec/decisions/0010-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
 were first fitted to, so each ring is that much wider and the two frames share what is left between
 the trunk columns: the `DVSS` frame reaches from x = 1.3 to 34.3 µm and the `DVDD` frame from 35.8 to
-70.0 µm. `gen_ring.py` reads the size from `design/gpio.spice`, because `klt lvs` does not compare
-a diode's area. Cuts sit on a 0.62 µm lattice, the array spacing of the DRM's `Vn.2b`. The
+70.0 µm. `gen_ring.py` reads the size from `design/gpio.spice` and `layout/rail_resistance.sh`
+fails if a drawn diode is not the width and length the netlist gives, because `klt lvs` does not
+compare a diode's area. Cuts sit on a 0.62 µm lattice, the array spacing of the DRM's `Vn.2b`. The
 router knows all of this metal (`Wiring.wide`, `plate`, `on_rail`), keeps its own wires 0.3 µm
 from it and drops no cut of its own within a lattice pitch of an array cut. No device, well
 or implant layer changed.

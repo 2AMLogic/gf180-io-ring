@@ -105,9 +105,11 @@ fleet" below): 135 points per row.
 - **Core rail clamp.** `esd_core_rail`: the same 1.33 A / 10 ns-rise pulse into `VDD` of
   `core_pad.spice`, peak `VDD` against 4.0 V, at the 15 corners. The clamp is 56 x 100 um via `m=56` with
   a 0.6 um channel, and the trigger inverter `pfet` 8 x 50 um, `nfet` 4 x 70 um (DR-0003 Amendments 2
-  and 5). **The 15-corner record is [20261223T101227Z](records/20261223T101227Z/record.md)** (batch
-  fleet, runner klt 0.10.0, ngspice-47): worst 3.492 V at `ss`/125 °C, 15 of 15 within 4.0 V. With the
-  channel at 0.8 um it was 3.881 V (`20261028T182957Z`, which still supplies this bench's other decks).
+  and 5). **The 15-corner record is [20261223T132711Z](records/20261223T132711Z/record.md)** (batch
+  fleet, runner klt 0.10.0, ngspice-47), the whole bench on the 17.8 × 17.8 µm clamp diodes of
+  [DR-0010](../../spec/decisions/0010-pad-clamp-diode-size.md): worst 3.492 V at `ss`/125 °C, 15 of 15
+  within 4.0 V. With the channel at 0.8 um it was 3.881 V (`20261028T182957Z`, the last record on the
+  178 µm² diodes, which item 5 cited before).
   With the drawn metal included the same pad peaks at 3.757 V
   ([`sim/rail-clamp-routed`](../rail-clamp-routed/records/20261223T101014Z/record.md)).
 - **Rail clamp on the fleet.** `gen_requests.py` always writes the `esd_rail` request: a 1.33 A /
@@ -141,8 +143,9 @@ fleet" below): 135 points per row.
   spec rows; the current row is the whole rail's current, clamp plus trigger, not the clamp
   FET's drain current. Simulated clamp behaviour only: no cell is ESD-rated or
   qualified.
-  **The 15-corner record is [20261221T042931Z](records/20261221T042931Z/record.md)** (batch
-  fleet, runner klt 0.10.0, ngspice-47): 15 of 15 corners released. Its `record.md` carries
+  **The 15-corner record is [20261223T132711Z](records/20261223T132711Z/record.md)** (batch
+  fleet, runner klt 0.10.0, ngspice-47; first [20261221T042931Z](records/20261221T042931Z/record.md)):
+  15 of 15 corners released. Its `record.md` carries
   a **release assessment**: each corner's gate, `DVDD` and rail current read against three
   declared bench assumptions (`collect.py`, `REL_*`: gate under 0.5 V, `DVDD` within 1 % of
   5 V, rail current under 100 uA), which are not request limits and not spec rows, so klt
