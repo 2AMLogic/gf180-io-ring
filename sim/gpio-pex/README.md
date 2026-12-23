@@ -3,11 +3,11 @@
 T1 item 7 (post-layout verification): the item-5 GPIO spec suite re-run on the netlist extracted
 from `layout/gf180_io_ring.gds`, reported by `klt pex` as a per-corner, per-row
 schematic-vs-extracted delta. **Status: not met.** See the latest record's `record.md`.
-Blocker (#61): batch fleet capacity. The deployed runner is klt 0.10.0, which carries the diode
-`area=`/`pj=` fix, but on 2026-12-23 two `--probe-batch` launches were refused with
-`batch_no_capacity`: stale admission holds take 192 of the fleet's 224 vCPU (2AMLogic/2am#10100;
-releasing them is 2AMLogic/2am#10101). No numeric extracted leg has come back from the
-fleet yet.
+The deployed runner is klt 0.10.0, which carries the diode `area=`/`pj=` fix. On 2026-12-23
+`--probe-batch` ran the one-corner `vol_5v` probe on the fleet (#61), at the layout of commit
+`2504115`: both legs numeric, nine rows, none errored, equal to a local `--probe` at the same
+commit ([record](records/20261223T092413Z/record.md)). Two earlier launches that day were
+refused with `batch_no_capacity`. The 19-request grid has not run; that is #20.
 
 ```console
 sim/gpio-pex/run.sh           # 19 requests, each a `klt pex --backend batch` (fleet only; no local fallback)
