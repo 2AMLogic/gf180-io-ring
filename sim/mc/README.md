@@ -54,6 +54,8 @@ Vt− ≥ 0.3·`DVDD`; VIH row = upper trip Vt+ ≤ 0.7·`DVDD`.
 ## Cold start
 
     KLT_YIELD=<klt with klt_yield_native> sim/mc/run.sh      # KLT_SIM defaults to uvx klayout-tools==0.8.0
+    # runner image at klt 0.10.0, PDK_ROOT needed for the pinned models (#282):
+    KLT_SIM="env -u PDK_ROOT uvx --from klayout-tools==0.10.0 klt" KLT_YIELD="env -u PDK_ROOT uvx --from klayout-tools[yield]==0.10.0 klt" sim/mc/run.sh
     sim/mc/run.sh --dry-run                  # generate, `klt sim --dry-run`, check seed determinism
     sim/mc/run.sh --negative rx|pull|nostat  # must exit non-zero
     sim/mc/run.sh --resume records/<stamp>   # resubmit only the requests without a report
@@ -75,6 +77,9 @@ combination of submission status, repeat run and collector status; `pnpm test` a
   klayout-tools==0.8.0 klt`. `klt yield` needs the `klt_yield_native` extension, which is not on PyPI
   (`klt-yield-native` unresolvable), so `KLT_YIELD` is a venv built from a klayout-tools checkout
   with `maturin develop` (`native/yield`; the record used `klt 0.8.1.dev61`). Neither is the host-wide klt.
+  Since klt 0.10.0 the wheel is on PyPI: `uvx --from "klayout-tools[yield]==0.10.0" klt yield` runs,
+  and the runner image is 0.10.0, so `KLT_SIM` has to be pinned to 0.10.0 for a batch run. `run.sh`
+  does not unset `PDK_ROOT` for the client as the other benches do (#282); the `KLT_SIM` above does.
 - **OpenMP oversubscription on the fleet.** The runner does not pin `OMP_NUM_THREADS`; with
   several units per instance a transient that takes 0.4 s alone takes minutes (8 identical units:
   all timed out at 100 s), while operating-point decks are unaffected. Each netlist carries
@@ -99,9 +104,14 @@ each record resubmits `pulldown_5v_25C` and requires bit-identical values.
 
 ## Results
 
-Record `records/20261028T232951Z/` (committed, append-only; `meta.txt` has the pins). Design under
-test: `design/gpio.spice` at repo commit `6db410d`; `gpio.spice.nominal` in the record is the exact
-netlist. `klt sim` client 0.8.0 on the batch fleet, `klt yield` over every report.
+Record `records/20261223T134322Z/` (committed, append-only; `meta.txt` has the pins), on the
+17.8 × 17.8 µm clamp diodes of [DR-0010](../../spec/decisions/0010-pad-clamp-diode-size.md). Design under
+test: `design/gpio.spice` at repo commit `c3c8a15`; `gpio.spice.nominal` in the record is the exact
+netlist. `klt sim` client 0.10.0 on the batch fleet (runner 0.10.0, ngspice 47), `klt yield` 0.10.0 over
+every report. The record before it, `records/20261028T232951Z/` (client 0.8.0, runner 0.8.0), is the
+same campaign on the 178 µm² diodes: its 16 DC rows (VOL, VOH, the pulls) read the same to five digits;
+of the 18 transient threshold rows, six means and six standard deviations move in the fifth digit, with
+the same verdicts.
 
 - 22 requests × 300 samples, seed 20261027, `vary = both`, typical process, −40/25/125 °C for
   thresholds, hysteresis, VOL and VOH, 25 °C for the pulls, at 5 V and 3.3 V `DVDD`.
