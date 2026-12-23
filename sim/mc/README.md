@@ -109,6 +109,6 @@ netlist. `klt sim` client 0.8.0 on the batch fleet, `klt yield` over every repor
   `L = 8 µm`, driver `W = 40 µm`), where the pull-up (183 kΩ at 5 V, 307 kΩ at 3.3 V) and the
   5 V/125 °C VOH row missed their limits. The cell was resized on `main` afterwards; that record
   is kept as history and is not cited.
-- Spread is small (σ of a few mV on thresholds, below the ~5 mV time-grid floor on some rows): the
+- Spread is small (σ of a few mV on thresholds, below the ~5 mV time-grid floor on some rows):
   these values characterize the library's 06v0 statistical hooks at typical only.
 - Pre-silicon simulation only: no ESD claim, and nothing here rates or qualifies a cell.
