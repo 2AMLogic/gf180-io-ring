@@ -1,0 +1,18 @@
+{
+  "completed_at": "2026-12-23T10:14:32.380338+00:00",
+  "job_id": "klt-sim-a3ac1c8afc55",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-23T10:14:00.823830+00:00",
+  "netlist_closure": [
+    {
+      "sha256": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692"
+    }
+  ],
+  "netlist_sha256": "2a1d0eedb8d882921bb343870f4fac0a6d3faeefc8f8b6a87eae1af0b5224d37",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "ddc97fb87bd25dedfffb4351b87a68b3e1da3a70e0bbb5094ceae69bca0d7341",
+  "state": "done",
+  "unit_count": 15,
+  "units_sha256": "abfa1613df19eacebfc983827fd407503b896955988b57ec3ad7d4fb6cafe1a8"
+}

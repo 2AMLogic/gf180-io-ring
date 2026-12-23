@@ -13,10 +13,14 @@ corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and
 `layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
 corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
 
-The core clamp peaked at 3.881 V across 15 simulated corners against the 4.0 V budget
-in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md). With the resistance of the drawn
-metal included it reaches 4.134 V at one of the 15 corners, over that budget; the `DVDD` clamp
-stays within its 6 V ([record](sim/rail-clamp-routed/records/20261223T073115Z/record.md)).
+The core clamp, its channel shortened to 0.6 µm, peaks at 3.757 V across 15 simulated corners
+against the 4.0 V budget in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md) with the
+resistance of the drawn metal included
+([record](sim/rail-clamp-routed/records/20261223T101014Z/record.md)), and at 3.492 V without it
+([record](sim/gpio-corners/records/20261223T101227Z/record.md)). At 0.8 µm it reached 4.134 V at
+one corner with the metal included, over that budget, which sent the length back for decision
+([DR-0003](spec/decisions/0003-rail-clamp-devices.md), Amendment 5). The `DVDD` clamp stays
+within its 6 V.
 [DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
 coupling on the basis of the shared substrate. The cross-domain path has no simulation.
 

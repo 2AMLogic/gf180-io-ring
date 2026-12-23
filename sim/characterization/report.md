@@ -30,7 +30,7 @@ Every limit and every number below is read from a cited envelope. The binding co
 | `pull_3v3` | pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2 | [GPIO electrical targets](../../spec/io-ring.md#gpio-electrical-targets) | >= 25 kohm and <= 100 kohm | 55.34 kohm | `typical/novdd/25C` ([envelope](../gpio-corners/records/20261028T182957Z/klt/pullup_3v3_nominal.json)) | yes | yield 100 %; CI low 98.78 % (clopper-pearson, 0.95 confidence, n = 300); 25C; target 98 %; negative control cited for this row ([envelope](../mc/records/20261028T232951Z/yield/pulldown_3v3_25C.json)) | no evidence |
 | `esd_pad_clamp` | pad clamp from DVSS, forward drop at the 1.33 A stress current; pad clamp to DVDD, forward drop at the 1.33 A stress current | [ESD network](../../spec/io-ring.md#esd-network) | <= 3 V | 1.283 V | `ss/novdd/-40C` ([envelope](../gpio-corners/records/20261028T182957Z/klt/esd_pad.json)) | yes | no evidence (row is not statistical / not cited for item 6) | no evidence |
 | `esd_rail_clamp` | DVDD-DVSS rail clamp, peak DVDD under a 1.33 A / 10 ns-rise pulse | [ESD network](../../spec/io-ring.md#esd-network) | <= 6 V | 5.39 V | `ss/novdd/125C` ([envelope](../gpio-corners/records/20261028T182957Z/klt/esd_rail.json)) | yes | no evidence (row is not statistical / not cited for item 6) | no evidence |
-| `esd_core_rail_clamp` | core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse | [ESD network](../../spec/io-ring.md#esd-network) | <= 4 V | 3.881 V | `ss/novdd/125C` ([envelope](../gpio-corners/records/20261028T182957Z/klt/esd_core_rail.json)) | yes | no evidence (row is not statistical / not cited for item 6) | no evidence |
+| `esd_core_rail_clamp` | core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse | [ESD network](../../spec/io-ring.md#esd-network) | <= 4 V | 3.492 V | `ss/novdd/125C` ([envelope](../gpio-corners/records/20261223T101227Z/klt/esd_core_rail.json)) | yes | no evidence (row is not statistical / not cited for item 6) | no evidence |
 
 ## What has no evidence, and why
 
@@ -108,7 +108,7 @@ Every file read for each row, which is exactly the set the manifest cites.
 | `pull_3v3` | [`pulldown_3v3_nominal.json`](../gpio-corners/records/20261028T182957Z/klt/pulldown_3v3_nominal.json), [`pullup_3v3_nominal.json`](../gpio-corners/records/20261028T182957Z/klt/pullup_3v3_nominal.json) | [`pulldown_3v3_25C.json`](../mc/records/20261028T232951Z/yield/pulldown_3v3_25C.json), [`pulldown_3v3_25C.r_pulldown-control.json`](../mc/records/20261028T232951Z/yield/pulldown_3v3_25C.r_pulldown-control.json), [`pullup_3v3_25C.json`](../mc/records/20261028T232951Z/yield/pullup_3v3_25C.json) |
 | `esd_pad_clamp` | [`esd_pad.json`](../gpio-corners/records/20261028T182957Z/klt/esd_pad.json) | no evidence |
 | `esd_rail_clamp` | [`esd_rail.json`](../gpio-corners/records/20261028T182957Z/klt/esd_rail.json) | no evidence |
-| `esd_core_rail_clamp` | [`esd_core_rail.json`](../gpio-corners/records/20261028T182957Z/klt/esd_core_rail.json) | no evidence |
+| `esd_core_rail_clamp` | [`esd_core_rail.json`](../gpio-corners/records/20261223T101227Z/klt/esd_core_rail.json) | no evidence |
 
 ## Regenerating this report
 
