@@ -394,9 +394,16 @@ def expected_stems():
     return sorted(mod.COVERS)
 
 
+CREDENTIAL = ("the instance-metadata credential lookup failed on the submitting host (`No credentials "
+              "found in credential_source referenced in profile batch-runner-submit`)")
+THIRD_LEG = ("the device-only leg produced no value; klt names no cause for a third leg that did not run "
+             "(klayout-tools#10787)")
+
+
 def failure_cause(record_dir):
-    """Why one archived attempt failed, from its report (an error envelope, or a report with errored
-    rows) or else from its stderr, which is where klt puts the envelope when it exits 1."""
+    """Why one archived attempt failed: from its report (an error envelope, a report whose third leg
+    produced nothing, or one with errored rows) or else from its stderr, where klt puts the envelope
+    when it exits 1."""
     stem = os.path.basename(record_dir).split(".")[0]
     text = ""
     try:
@@ -404,23 +411,25 @@ def failure_cause(record_dir):
     except (OSError, ValueError):
         d = None
     if isinstance(d, dict):
-        if d.get("error"):
-            text = json.dumps(d["error"])
-        else:
-            bad = [r for r in d.get("delta") or [] if r.get("status") == "error"]
-            bf = d.get("backend_failure") or {}
-            text = json.dumps(bf) + " ".join(json.dumps(r.get("error")) for r in bad[:1])
-    if "credential_source" in text or not text:
+        rows = d.get("delta") or []
+        if rows and all(r.get("device_only_status") == "error" for r in rows) and not any(
+                isinstance(r.get("device_only_value"), (int, float)) for r in rows):
+            return THIRD_LEG
+        text = json.dumps(d.get("error") or d.get("backend_failure") or {})
+        text += " ".join(json.dumps(r.get("error")) for r in rows if r.get("status") == "error")[:600]
+    if not d or not text.strip("{}"):
         try:
             text += open(os.path.join(record_dir, stem + ".stderr"), errors="replace").read()
         except OSError:
             pass
     if "credential_source" in text:
-        return ("the instance-metadata credential lookup failed on the submitting host (`No credentials "
-                "found in credential_source referenced in profile batch-runner-submit`)")
-    if "capacity" in text:
-        m = re.search(r"capacity wait budget of [0-9]+s exhausted after [0-9]+ launch attempt\(s\)", text)
+        return CREDENTIAL
+    m = re.search(r"capacity wait budget of [0-9]+s exhausted after [0-9]+ launch attempt\(s\)", text)
+    if m or "batch_no_capacity" in text:
         return f"`batch_no_capacity`: {m.group(0) if m else 'the fleet was over its vCPU budget'}"
+    m = re.search(r"batch backend failed:\s*(.{0,160})", text)
+    if m:
+        return f"batch backend failed: {m.group(1).rstrip('\",; ')}"
     m = re.search(r'"message":\s*"([^"]{0,160})', text)
     return m.group(1) if m else text.strip()[:160] or "no report and no diagnosis"
 
@@ -765,7 +774,7 @@ def ran_block(ctx, command):
     if ctx["kind"] == "control":
         dev = first.get("device_only_netlist") or {}
         path = os.path.join(ctx["rec"], "pex", ctx["stems"][0] + ".device-only.spice")
-        netl_line += (f" Parasitic-free netlist (`--device-only-leg`): `{dev.get('path', {}).get('path')}`, sha256 "
+        netl_line += (f" Parasitic-free netlist (`--device-only-leg`): `{dev.get('path')}`, sha256 "
                       f"`{first.get('device_only_netlist_sha256')}`, {first.get('device_card_count')} device cards, "
                       f"`device_cards_match` {first.get('device_cards_match')}; hashed here as "
                       f"`{sha256_file(path) if os.path.isfile(path) else 'file not kept'}`.")
@@ -938,6 +947,15 @@ def main():
         ctx["control"] = load_record(control, spec, corners, "control")
         if (ctx["control"]["layout_hash"], ctx["control"]["net_hash"]) != (ctx["layout_hash"], ctx["net_hash"]):
             sys.exit("collect: FAIL: the control extracted another layout or wrote another netlist")
+        # the measured split of each row the control covers, keyed as the grid's own rows are
+        split = {(r["request"], r["measurement"]): r["control"] for r in ctx["control"]["rows"]}
+        covered = 0
+        for r in ctx["rows"]:
+            if split.get((r["request"], r["measurement"])):
+                r["control"] = split[(r["request"], r["measurement"])]
+                covered += 1
+        if not covered:
+            sys.exit("collect: FAIL: the control covers no row of this record")
     write_tables(rec, ctx)
     if ctx["kind"] == "control":
         write_control_record(ctx)
@@ -949,7 +967,9 @@ def main():
     failing = sorted({r["row"] for r in rows if r["limited"] and r["extracted_failing"]})
     print(f"collect: {len(ctx['stems'])} requests, {len(ctx['points'])} delta rows, both legs finite, none errored; "
           f"{len(failing)} spec row(s) miss their limit on the extracted leg"
-          + (f": {', '.join(failing)}" if failing else ""))
+          + (f": {', '.join(failing)}" if failing else "")
+          + (f"; device-only control {ctx['control']['stamp']} covers {len(ctx['control']['stems'])} request(s)"
+             if ctx.get("control") else ""))
 
 
 if __name__ == "__main__":

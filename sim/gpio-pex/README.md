@@ -37,8 +37,9 @@ is anchored to the exact schematic-side inputs as well as to the layout hash.
 The fleet refuses a launch at its vCPU budget (`batch_no_capacity`), and a submit can fail before
 it reaches the fleet (on 2026-12-23 eleven attempts on eight requests of the grid record lost a leg
 to `No credentials found in credential_source referenced in profile batch-runner-submit`, an
-instance-metadata credential lookup that failed on the submitting host; 2AMLogic/2am#9953).
-`run.sh` exits non-zero in both cases and never falls back to a local run. `run.sh --resume RECORD` re-submits only the requests
+instance-metadata credential lookup that failed on the submitting host; 2AMLogic/2am#9953,
+again as 2AMLogic/2am#10133). `run.sh` exits non-zero in both cases and never falls back to a
+local run. `run.sh --resume RECORD` re-submits only the requests
 without a complete report, in the same record: a report is complete when its legs all ran to the
 end on the fleet (a `fail` against the limits is a result and is kept; an error is not). Each
 re-run request has its earlier report, netlist and stderr moved under `superseded/`, so every
@@ -73,6 +74,11 @@ same devices and junction areas, no R or C cards): each delta row then also carr
 is device representation (schematic to parasitic-free) and how much is parasitics. Such a record is
 a control, not item-7 evidence (`cite.py` refuses it); `collect.py --control` reads one into the
 grid record, where each controlled row's explanation quotes the measured split.
+
+A third leg whose submission fails is silent in klt 0.10.0: every row reads `device_only_status`
+`error` with no value, and the report names no cause and exits 0 (klayout-tools#10787). `run.sh`
+treats such a report as incomplete, exits 1, and `--resume` re-submits the request with its third
+leg (`pex.flags` records the flags of the cold start).
 
 ## What the extraction does not represent
 
