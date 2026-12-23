@@ -64,13 +64,18 @@ gen() {  # gen DIR [generator flags]: write requests, print the stems
 }
 
 submit() {  # submit REQDIR STEM REPORT: one request to the fleet, report to REPORT
-  local rc
+  local rc art="$OUT/art/$(basename "$1")/$2"
   [ -s "$3" ] && python3 -I -c "import json,sys; json.load(open(sys.argv[1]))" "$3" 2>/dev/null && return 0
-  mkdir -p "$(dirname "$3")" "$OUT/art/$(basename "$1")"
+  mkdir -p "$(dirname "$3")" "$art"
   # --wait-for-capacity 600: a launch refused at the fleet's capacity cap
   # (batch_no_capacity / batch_concurrency_cap) waits with backoff inside klt; nothing runs locally
-  (cd "$1" && "${SIM_CMD[@]}" sim "$2.json" --backend batch --wait-for-capacity 600 --format json -o "$OUT/art/$(basename "$1")/$2" > "$3" 2> "${3%.json}.stderr"); rc=$?
-  case "$rc" in 0|3) ;; *) echo "mc: batch submit of $2 exited $rc (see ${3%.json}.stderr); not falling back to local" >&2; rm -f "$3"; return 1 ;; esac
+  (cd "$1" && "${SIM_CMD[@]}" sim "$2.json" --backend batch --wait-for-capacity 600 --format json -o "$art" > "$3" 2> "${3%.json}.stderr"); rc=$?
+  case "$rc" in
+    0|3) # klt 0.10 also writes the report into its -o directory. REPORT is the copy the record
+         # keeps, so the artifact copy goes when it is the same bytes (the batch receipt stays).
+         if cmp -s "$art/report.json" "$3"; then rm -f "$art/report.json"; fi ;;
+    *) echo "mc: batch submit of $2 exited $rc (see ${3%.json}.stderr); not falling back to local" >&2; rm -f "$3"; return 1 ;;
+  esac
 }
 
 submit_group() {  # submit_group GROUP REPORTDIR: every request in $OUT/GROUP, reports to REPORTDIR
