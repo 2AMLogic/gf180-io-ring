@@ -11,6 +11,10 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #297**: feat(sim): add the post-layout column to the characterization report
+- **PR #296**: fix(sim): count bi_t and esd_clamp controls only on seeded failure
+- **Issue #21** (closed): T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring
+- **Issue #292** (closed): sim: gpio-bi_t and esd_clamp negative controls count a crashed klt as the control failing as it must
 - **PR #293**: feat(sim): cite the item-7 post-layout grid as pex evidence
 - **PR #291**: fix(mc): count a negative control only when its known-bad rows miss their limits
 - **Issue #20** (closed): T1 item 7 (post-layout verification): klt pex delta of the GPIO spec suite against the extracted ring cell
