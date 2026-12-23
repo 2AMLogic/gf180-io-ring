@@ -168,21 +168,25 @@ Fixed and named (DR-0002):
 
 | Axis | Values |
 |---|---|
-| Process, MOS | `typical`, `ff`, `ss`, `fs`, `sf` (top-level `.lib` sections at lines 105, 137, 169, 201, 233 of `libs.tech/ngspice/sm141064.ngspice`; corner names also confirmed by `klt pdk corners --pdk gf180mcuD`) |
+| Process, MOS | `typical`, `ff`, `ss`, `fs`, `sf` (top-level `.lib` sections of `libs.tech/ngspice/sm141064.ngspice` in gf180mcuD: lines 105, 140, 175, 210, 245 at the pinned open_pdks `c6d73a35`, and 105, 137, 169, 201, 233 at `f6eeac7`; names confirmed by `klt pdk corners --pdk gf180mcuD`) |
 | Process, passives | `res_typical`, `res_ff`, `res_ss`; `diode_typical`, `diode_ff`, `diode_ss`; `moscap_*`; `mimcap_*`; `bjt_*` where used |
 | Temperature | −40 °C, 25 °C, 125 °C |
 | `DVDD` | nominal −10 % / nominal / nominal +10 %: 4.5 / 5.0 / 5.5 V in 5 V mode; 2.97 / 3.3 / 3.63 V in 3.3 V mode |
 | Core `VDD` | 2.97 / 3.3 / 3.63 V, crossed with `DVDD` for any result involving the level shifter |
 
-**Known limitation, measured.** In the model file, every top-level process
-section (`typical`, `ff`, `ss`, `fs`, `sf`) loads the *typical* sections
-`nfet_06v0_t`, `pfet_06v0_t`, `nfet_06v0_nvt_t` for the 5/6 V devices; only the
-3.3 V FETs have skewed sections. So a process corner moves the core devices
-but **not the 5 V devices that carry the ring's I/O path**. `klt pdk corners`
-also reports `fs` and `sf` as incomplete (MOS skewed, other families left at
-typical). The recorded results must say so, and thick-oxide process spread is
-covered only by supply, temperature and an explicit margin, not by a corner.
-Reference points: the foundry Liberty set spans `ff_n40C_5v50`, `ff_125C_5v50`,
+**Known limitation, measured.** The five MOS process sections in the pinned
+gf180mcuD model set corner-specific parameters before loading the shared
+5/6 V FET cards. The five-process sweeps therefore exercise modeled variation
+on the 5 V I/O path as well as on the 3.3 V path. At `fs` and `sf` the MOS
+devices skew while the benches use typical passive sections. How well the
+modeled thick-oxide spread covers silicon remains unverified. Record this
+limitation and retain the explicit thick-oxide margin (DR-0002 Amendment 1).
+
+**Statistical coverage.** The recorded Monte Carlo campaign samples device
+mismatch at `typical` only. Global (die-to-die) spread is not evaluated at any
+corner (DR-0002 Amendment 1).
+
+The foundry Liberty set spans `ff_n40C_5v50`, `ff_125C_5v50`,
 `ss_125C_4v50`, `tt_025C_5v00` `[LIB]`.
 
 Temperature is 25 °C, not the 27 °C that `[TMDS]` DR-0013 uses, because the
@@ -214,13 +218,19 @@ tool gap, without design detail):
 1. DRC deck lacks Dualgate/5-6 V rule coverage beyond COMP width and spacing: [klayout-tools#3791](https://github.com/2AMLogic/klayout-tools/issues/3791).
 2. DRC deck lacks the ESD implant rule set (`ESD.*`) and guard-ring marker rules (`GR.*`): [#3792](https://github.com/2AMLogic/klayout-tools/issues/3792).
 3. Latch-up tap distance covers only 3.3 V devices: [#3793](https://github.com/2AMLogic/klayout-tools/issues/3793).
-4. `klt pdk corners` shows `fs`/`sf` incomplete for gf180mcu, and the PDK's 5/6 V FET
-   models have no process skew sections; there is no way to see this from `klt sim`
-   output unless the user checks, so a corner report should flag which device flavors
-   do not move: [#3794](https://github.com/2AMLogic/klayout-tools/issues/3794).
+4. **Partly closed.** A corner report should show which MOS flavours move at each
+   corner ([#3794](https://github.com/2AMLogic/klayout-tools/issues/3794)).
+   `klt pdk corners --format json` now lists `03v3`, `06v0` and `06v0_nvt` separately.
+   klt 0.8.0 and 0.9.2 compare section names only and wrongly report `06v0` as `typical`
+   at every corner. [#5663](https://github.com/2AMLogic/klayout-tools/issues/5663)
+   corrected that classification, and 0.10.0 reports `06v0` as `param` at `ff`, `ss`,
+   `fs` and `sf`. **Still open:** the default text table prints one `mos` entry per
+   corner and hides the split:
+   [#10686](https://github.com/2AMLogic/klayout-tools/issues/10686).
 
 These were checked by running `klt deck`/`klt pdk` queries (single-unit, no
-layout, no simulation) and were filed on 2026-10-17 as linked above. Not run: a
+layout, no simulation) and were filed on 2026-10-17 as linked above; #5663 and
+#10686 were filed later. Not run: a
 `klt drc` pass on a drawn layout, since no layout exists yet; the coverage above is
 from the deck's rule list, not from a layout run.
 
@@ -258,8 +268,8 @@ The 2 kV HBM value is a design target only.
 - **(b) Origin harness on gf180mcu**: `pending: sky130-io-ring#2`. The origin has
   no harness (`sim/` is a placeholder at `9cf5d41`), so there is nothing to run.
   When one lands, record whether it runs unchanged or a divergence by decision
-  record. Known candidate divergences: the PDK model section names, and the
-  typical-only 5/6 V models above.
+  record. Candidate divergences include the PDK model section names and the
+  parameter skews used for 5/6 V devices.
 - **(c) `gf180-tmds-tx` clamp for a general-purpose pad**: answered in DR-0001.
 - Rail-clamp device choice and the `VDD`/`DVDD` cross-domain coupling: deferred to
   the ESD design issue; each gets a decision record.
