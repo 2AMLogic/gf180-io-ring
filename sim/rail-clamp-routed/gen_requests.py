@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Write the `klt sim` requests that repeat the rail-clamp pulses with the routed metal included.
+
+    python3 -I gen_requests.py <outdir> <modeldir> <design-dir> <networks.json> [--probe]
+
+The pulse, the budgets, the convergence options and the 15 DR-0002 corners are the ones of
+../gpio-corners/gen_requests.py, imported and unchanged. What differs is the pad cell: each is
+`design/<cell>.spice` with the resistor networks of `layout/rail_resistance.sh --out ...`
+between the cell edges and the device pins. Every clamp row has its own drain, gate and source
+node, and the trigger inverter has its own supply, ground and output nodes.
+
+Resistance over PVT: `res_ss` corners use the network extracted at the PDK's high values,
+`res_ff` the low ones, all others the typical ones; `rsh_rm4` of the loaded section selects.
+Every resistor then follows the PDK's metal temperature coefficient.
+
+Three decks:
+
+dvdd_pair    a DVDD pad, the GPIO cell between them and a DVSS pad, joined by their rails. The
+             pulse enters the DVDD rail at the outer edge of the DVDD pad and leaves the DVSS
+             rail at the outer edge of the DVSS pad.
+dvdd_single  one DVDD pad, both edges of each rail tied to the pulse source or to ground.
+core_single  the same for VDD on the core-supply pad.
+
+--probe writes the same decks at one corner, ss / 125 C, for a local run.
+"""
+import importlib.util
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIM = os.path.dirname(HERE)
+sys.path.insert(0, SIM)
+from gpio_common import process_axis, request, write  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location(
+    "corners_requests", os.path.join(SIM, "gpio-corners", "gen_requests.py"))
+corners = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(corners)
+
+# rm1..rm4 in sm141064.ngspice: r_tc1 = 3.33e-3 about 25 C. Metal5 (tm11k) has 3.7e-3; the
+# networks are mostly Metal1-4, so its extra 3 % at 125 C is left out and stated in the README.
+TC1, T_NOM = 3.33e-3, 25
+# cell -> (rails, gate net, clamp, inverter pfet, inverter nfet)
+CELLS = {"dvdd_pad": ("DVDD", "DVSS", "gio", "XMN_clampio", "XMP_iio", "XMN_iio"),
+         "dvss_pad": ("DVDD", "DVSS", "gio", "XMN_clampio", "XMP_iio", "XMN_iio"),
+         "core_pad": ("VDD", "VSS", "gco", "XMN_clampco", "XMP_ico", "XMN_ico")}
+PULSE = f"PULSE(0 {corners.I_HBM} 1n 10n 10n 100n 1)"
+TRAN = {"kind": "tran", "args": "0.1n 130n 0 0.2n"}
+
+
+def die(msg):
+    sys.exit("rail-clamp-routed: gen_requests: " + msg)
+
+
+def resistor(name, a, b, typical, high, low):
+    return (f"R{name} {a} {b} r='(r_typ*{typical:.6g}+r_high*{high:.6g}+r_low*{low:.6g})"
+            f"*(1+{TC1}*(temper-{T_NOM}))'")
+
+
+def routed_cell(cell, designdir, net):
+    """`design/<cell>.spice` as `.subckt <cell>_routed` with the extracted networks in series."""
+    supply, ground, gate, clamp, pfet, nfet = CELLS[cell]
+    text = open(os.path.join(designdir, cell + ".spice")).read().replace("\n+", " ")
+    rows = [f"c{k:02d}" for k in range(net["rows"])]
+    out = [f".subckt {cell}_routed {supply}_a {supply}_b {ground}_a {ground}_b"]
+    seen = set()
+    for line in text.splitlines():
+        if not line.startswith("X"):
+            continue
+        tok = line.split()
+        name = tok[0]
+        k = next(i for i, t in enumerate(tok) if re.match(r"(nfet|pfet|cap_nmos)_", t))
+        nodes, rest = tok[1:k], tok[k:]
+        seen.add(name)
+        if name == clamp:
+            m = int(rest[-1].split("=")[1])
+            if nodes != [supply, gate, ground, ground] or m % len(rows):
+                die(f"{cell}: unexpected clamp card: {' '.join(tok[:k])} m={m} over {len(rows)} rows")
+            card = " ".join(rest[:-1] + [f"m={m // len(rows)}"])
+            out += [f"{name}_{r} {supply}_{r} {gate}_{r} {ground}_{r} {ground}_{r} {card}" for r in rows]
+            continue
+        pin = {supply: f"{supply}_t", ground: f"{ground}_t"}
+        if gate in nodes:
+            pin[gate] = {pfet: f"{gate}_p", nfet: f"{gate}_n"}[name]
+        out.append(" ".join([name] + [pin.get(n, n) for n in nodes] + rest))
+    if not {clamp, pfet, nfet} <= seen:
+        die(f"{cell}: missing clamp or inverter devices, found {sorted(seen)}")
+    for node in (supply, ground, gate):
+        v = {s: {(a, b): r for a, b, r in net["nets"][node][s]} for s in ("typical", "high", "low")}
+        if not v["typical"].keys() == v["high"].keys() == v["low"].keys():
+            die(f"{cell} {node}: the three networks differ in shape")
+        for i, (a, b) in enumerate(sorted(v["typical"])):
+            out.append(resistor(f"{node}{i}", f"{node}_{a}", f"{node}_{b}",
+                                *(v[s][(a, b)] for s in ("typical", "high", "low"))))
+    return out + [f".ends {cell}_routed"]
+
+
+def deck(title, options, modeldir, cells, designdir, nets, body):
+    lines = [f"* {title}",
+             f"* Generated by gen_requests.py from design/*.spice and the metal of GDS sha256 {nets['sha256']}.",
+             f".include {modeldir}/design.ngspice", options,
+             ".param r_high='rsh_rm4 > 0.095 ? 1 : 0'",
+             ".param r_low='rsh_rm4 < 0.085 ? 1 : 0'",
+             ".param r_typ='1 - r_high - r_low'"]
+    for c in cells:
+        lines += routed_cell(c, designdir, nets["cells"][c])
+    return "\n".join(lines + body) + "\n"
+
+
+def rail_across(nets, cell, rail, name, a, b):
+    r = nets["cells"][cell]["rails"][rail]["edge_to_edge_ohm"]
+    return resistor(name, a, b, r["typical"], r["high"], r["low"])
+
+
+def source_options(builder):
+    """The .options card of the gpio-corners deck this one repeats."""
+    return next(l for l in builder("")[0].splitlines() if l.startswith(".options"))
+
+
+def dvdd_pair(modeldir, designdir, nets):
+    body = ["Rleak in 0 1Meg", f"Ipulse 0 in {PULSE}",
+            "Xdvdd in p1 g0 g1 dvdd_pad_routed",
+            rail_across(nets, "gpio", "DVDD", "gpio_dvdd", "p1", "p2"),
+            rail_across(nets, "gpio", "DVSS", "gpio_dvss", "g1", "g2"),
+            "Xdvss p2 p3 g2 0 dvss_pad_routed"]
+    lim = corners.lim(hi=corners.V_RAIL_BUDGET)
+    meas = [corners.mspice("v_peak", ".meas tran v_peak MAX v(in)", "V", lim)]
+    for name, a, b in (("dvdd_outer", "in", "g0"), ("dvdd_inner", "p1", "g1"),
+                       ("dvss_inner", "p2", "g2"), ("dvss_outer", "p3", None)):
+        v = f"par('v({a})-v({b})')" if b else f"v({a})"
+        meas.append(corners.mspice(f"v_cell_{name}", f".meas tran v_cell_{name} MAX {v}", "V", lim))
+    meas.append(corners.mspice("v_end", ".meas tran v_end FIND v(in) AT=110n", "V"))
+    text = deck("DVDD pad to DVSS pad across one GPIO cell, routed metal included",
+                source_options(corners.esd_rail_netlist), modeldir, ("dvdd_pad", "dvss_pad"),
+                designdir, nets, body)
+    return text, meas
+
+
+def single(cell, node, limit, options, title):
+    def build(modeldir, designdir, nets):
+        body = [f"Rleak {node} 0 1Meg", f"Ipulse 0 {node} {PULSE}", f"Xpad {node} {node} 0 0 {cell}_routed"]
+        meas = [corners.mspice("v_peak", f".meas tran v_peak MAX v({node})", "V", corners.lim(hi=limit)),
+                corners.mspice("v_end", f".meas tran v_end FIND v({node}) AT=110n", "V")]
+        return deck(title, source_options(options), modeldir, (cell,), designdir, nets, body), meas
+    return build
+
+
+DECKS = {
+    "dvdd_pair": dvdd_pair,
+    "dvdd_single": single("dvdd_pad", "dvdd", corners.V_RAIL_BUDGET, corners.esd_rail_netlist,
+                          "one DVDD pad, routed metal included, ideal rails outside it"),
+    "core_single": single("core_pad", "vdd", corners.V_CORE_BUDGET, corners.esd_core_rail_netlist,
+                          "one core-supply pad, routed metal included, ideal rails outside it"),
+}
+
+
+def main():
+    args = sys.argv[1:]
+    probe = "--probe" in args
+    if probe:
+        args.remove("--probe")
+    if len(args) != 4:
+        sys.exit(__doc__)
+    out, modeldir, designdir, networks = args
+    nets = json.load(open(networks))
+    os.makedirs(out, exist_ok=True)
+    grid = corners.grid_corners()
+    if probe:
+        grid = {"process": [p for p in process_axis() if p["name"] == "ss"], "temperature_c": [125]}
+    for stem, build in DECKS.items():
+        text, meas = build(modeldir, designdir, nets)
+        write(out, stem, text, request(stem + ".sp", modeldir, TRAN, meas, grid, 900))
+        print(stem)
+
+
+if __name__ == "__main__":
+    main()
