@@ -25,8 +25,10 @@ written into the repository -- and check what it writes against what is committe
      0.3*DVDD target; the upper trip and every other row are unchanged;
   2. `records/20261126T170416Z`, the committed correction (the same reports re-collected
      with the fixed collector, no simulation), regenerates byte for byte from its own
-     meta.txt and quoted spec paragraph and links the record it corrects: results.tsv on
-     its six archived columns, record.md once the one sentence that describes `dvdd` is taken out;
+     meta.txt and the spec paragraph of its day, and links the record it corrects:
+     results.tsv on its six archived columns, record.md once the one sentence that
+     describes `dvdd` is taken out. The paragraph comes from a fixture taken from the spec
+     history, never from the record under test: an edit inside the quotation must fail;
   3. the `dvdd` column: every row equals what its source report gives once the report is
      paired with the supply its request stem encodes (`4v50` is 4.5 V), and the repeated
      corner above reads 1.134 V at 4.5 V, 1.23 V at 5.0 V and 1.331 V at 5.5 V. Trading
@@ -38,9 +40,16 @@ the six archived columns. Case 1 fails on the collector before the #151 fix (low
 rows 0.296 / 0.251 / 0.325 / 0.281, the third one a pass) and case 3 on the collector
 before the #152 fix (six columns, no supply); that is the point of the tests. Case 2
 keeps the committed correction from going stale if the collector moves again.
+
+The spec paragraph both records quote was replaced by DR-0002 Amendment 1. Its earlier
+wording is kept in LIMITATION, pinned by hash. To check the fixture against the spec it was
+taken from, compare it with the paragraph in
+`git show 57b0217b90e3c606cec86c0756630dddd15ec3e5:spec/io-ring.md`.
 """
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -53,6 +62,9 @@ RECORDS = os.path.join(HERE, "records")
 ARCHIVE = "20261023T173526Z"
 CORRECTED = "20261126T170416Z"
 SPEC = os.path.join(REPO, "spec", "io-ring.md")
+# spec/io-ring.md 'Known limitation, measured' as ratified in 57b0217 and in force at both records.
+LIMITATION = os.path.join(HERE, "fixtures", "pvt-limitation-57b0217.md")
+LIMITATION_SHA256 = "da780497384510d635742fb6e91369aea3fcb3465a267c8bda572aff62b63dd5"
 LOWER = "VIL as lower trip Vt-"
 EXPECTED = {("5v", f"{LOWER}, CS=0"): "0.242*DVDD", ("5v", f"{LOWER}, CS=1"): "0.205*DVDD",
             ("3v3", f"{LOWER}, CS=0"): "0.266*DVDD", ("3v3", f"{LOWER}, CS=1"): "0.230*DVDD"}
@@ -63,6 +75,9 @@ DVDD_SENTENCE = ("The corner ID repeats across the three DVDD requests of a deck
 EXAMPLE = ("xfer_cs0", "5v", "fs/novdd/125C", "vt_minus")
 EXAMPLE_DVDD = {1.134: 4.5, 1.23: 5.0, 1.331: 5.5}
 TRADED = (1.134, 1.331)
+QUOTED = b"**not the 5 V devices that carry the ring's I/O path**"
+QUOTED_EDIT = b"**also the 5 V devices that carry the ring's I/O path**"
+REPLAY_DIFFERS = "record.md without the dvdd sentence does not regenerate from the archived reports"
 
 
 def collect(tmp, meta, spec=SPEC):
@@ -265,35 +280,50 @@ def case_supply(tmp):
                         "two of them fails the check with the six archived columns unchanged")
 
 
-def case_corrected(tmp):
-    rec = os.path.join(RECORDS, CORRECTED)
-    # The quoted paragraph was an input to this record. Supply its archived wording
-    # so the byte comparison remains meaningful when the live spec is amended.
-    with open(os.path.join(rec, "record.md"), encoding="utf-8") as f:
-        record = f.read()
-    paragraphs = [p for p in record.split("\n\n") if p.startswith("> **Known limitation, measured.**")]
-    if len(paragraphs) != 1:
-        return fail("corrected", "expected one quoted PVT limitation in the archived record")
-    spec = os.path.join(tmp, "archived-spec.md")
-    with open(spec, "w", encoding="utf-8") as f:
-        for line in paragraphs[0].splitlines():
-            f.write(line.removeprefix("> ") + "\n")
-    out, proc = collect(tmp, os.path.join(rec, "meta.txt"), spec)
+def corrected_problems(tmp, rec):
+    """Problems of the record directory rec against a replay of it from the archived reports, its
+    own meta.txt and the LIMITATION fixture; nothing quoted in rec's record.md feeds the replay."""
+    out, proc = collect(tmp, os.path.join(rec, "meta.txt"), LIMITATION)
     if proc.returncode != 0:
-        return fail("corrected", f"collect.py rc={proc.returncode}", proc.stderr.strip())
+        return [f"collect.py rc={proc.returncode}", proc.stderr.strip()]
     problems = legacy_columns(os.path.join(out, "results.tsv"), os.path.join(rec, "results.tsv"))
     before = os.path.join(out, "record.before.md")
     n = without(os.path.join(out, "record.md"), before, DVDD_SENTENCE)
     if n != 1:
         problems.append(f"the dvdd sentence appears {n} times in record.md, expected exactly once")
     if not same_bytes(before, os.path.join(rec, "record.md")):
-        problems.append("record.md without the dvdd sentence does not regenerate from the archived reports")
-    if f"records/{ARCHIVE}/record.md" not in record:
-        problems.append("record.md does not link the record it corrects")
+        problems.append(REPLAY_DIFFERS)
+    with open(os.path.join(rec, "record.md"), encoding="utf-8") as f:
+        if f"records/{ARCHIVE}/record.md" not in f.read():
+            problems.append("record.md does not link the record it corrects")
+    return problems
+
+
+def case_corrected(tmp):
+    with open(LIMITATION, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    if digest != LIMITATION_SHA256:
+        return fail("corrected", f"{os.path.relpath(LIMITATION, REPO)} is sha256 {digest}, "
+                                 f"expected {LIMITATION_SHA256}")
+    rec = os.path.join(RECORDS, CORRECTED)
+    problems = corrected_problems(tmp, rec)
+    # Negative control: the same record with one word changed inside its quotation.
+    edited = os.path.join(tmp, "edited-record")
+    shutil.copytree(rec, edited)
+    with open(os.path.join(edited, "record.md"), "r+b") as f:
+        body = f.read()
+        f.seek(0)
+        f.truncate()
+        f.write(body.replace(QUOTED, QUOTED_EDIT))
+    if body.count(QUOTED) != 1:
+        problems.append(f"{QUOTED.decode()!r} is not in record.md exactly once")
+    elif corrected_problems(tmp, edited) != [REPLAY_DIFFERS]:
+        problems.append("a record.md edited inside its quoted limitation is not refused for that edit alone")
     if problems:
         return fail("corrected", *problems)
     return ok("corrected", f"records/{CORRECTED} regenerates byte for byte from records/{ARCHIVE} (results.tsv "
-                           "on its six archived columns, record.md without its one dvdd sentence) and links it")
+                           "on its six archived columns, record.md without its one dvdd sentence) and links it; "
+                           "an edit inside its quoted limitation fails the check")
 
 
 def main():

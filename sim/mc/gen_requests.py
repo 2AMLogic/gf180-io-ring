@@ -8,10 +8,11 @@ One request per (deck, supply mode, temperature): a single corner (typical proce
 batch fleet (KLT_SIM_BACKEND=batch). Nothing here runs ngspice. The spec limits ride in the
 request (`measurements[].limits`), so `klt yield <report>` needs no separate limits file.
 
-Reduced campaign, stated in README.md: typical process only (DR-0002 section 3: the 5/6 V
-sections carry no skew, so ff/ss/fs/sf would only repeat typical for the devices under test),
--40/25/125 C, nominal DVDD (5.0 V and 3.3 V), core VDD = 3.3 V. The pull rows are
-nominal-only in the spec, so they run at 25 C only.
+Reduced campaign, stated in README.md: typical process only, -40/25/125 C, nominal DVDD
+(5.0 V and 3.3 V), core VDD = 3.3 V. The ff/ss/fs/sf sections do shift the 5/6 V FETs under
+test (DR-0002 Amendment 1), so the samples support statistics at typical only; the spread at
+the other four corners is not evaluated. The pull rows are nominal-only in the spec, so they
+run at 25 C only.
 
 Variation: `vary: both` re-seeds every sample; `.param sw_stat_global=1 sw_stat_mismatch=1`
 in the netlist (after the model includes, so it wins over design.ngspice's 0 defaults)
