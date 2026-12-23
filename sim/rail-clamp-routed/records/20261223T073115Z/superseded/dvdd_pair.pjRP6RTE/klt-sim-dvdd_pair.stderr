@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "output directory '/home/ubuntu/GitHub/gf180-io-ring/.loom/worktrees/issue-253/sim/rail-clamp-routed/records/20261223T073115Z/requests/.klt/sim' is owned by another run (owner unknown); wait for it to finish and retry",
+    "code": "outdir_locked"
+  }
+}

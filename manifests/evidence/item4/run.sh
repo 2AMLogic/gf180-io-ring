@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the T1 item-4 LVS reports (klt 0.8.0). Run from anywhere.
+# Regenerate the T1 item-4 LVS reports (klt 0.8.0, KLayout 0.30.12). Run from anywhere.
 #   <cell>.json      layout vs the item-1 netlist design/<cell>.spice, with the declared
 #                    hint hints.short_nets {DVSS, VSS}: the ring draws no deep-Nwell
 #                    isolation, so both domains share one p-substrate and the extractor
@@ -11,7 +11,8 @@ cd "$(dirname "$0")/../../.."
 ROOT=$PWD
 D=manifests/evidence/item4
 mkdir -p $D/raw
-KLT=(uvx --from "klayout-tools==0.8.0" klt)
+# The engine is pinned too: klt 0.8.0 accepts newer klayout wheels, so uv would drift.
+KLT=(uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt)
 req() {  # req <cell> <with-hint: 1|0>
   # compare_mos_flavour: a 3.3 V device where the netlist has 5/6 V (or the reverse) must not match.
   # The layout is extracted flat, so the ring's hierarchical reference is flattened.

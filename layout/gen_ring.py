@@ -11,9 +11,11 @@
 # Devices are placed from the netlists (W, L, nf) inside guard rings and wired
 # from the same netlists: S/D straps and gate contacts on Metal2, tap rings tied
 # to their rail, a small grid router (Metal2/3/4) for the nets, and pre-planned
-# Metal4 trunks that tie every rail stub of a net together. The corner turn
-# joins the right-edge and top-edge stubs of each net. LVS (#17) is the proof;
-# the drawing is connectivity only. Nothing here is ESD-rated or qualified.
+# Metal4 trunks that tie every rail stub of a net together. The rails cross each
+# cell as full-height Metal5 stripes; in the corner the stripes turn as nested
+# L shapes. Wide Metal3/4 straps join the stripes to the rail clamp (issue #253).
+# layout/rail_resistance.py measures both. LVS (#17) is the proof of connectivity.
+# Nothing here is ESD-rated or qualified.
 import heapq
 import math
 import os
@@ -104,9 +106,11 @@ def stub_stack(cell, x0, x1, y0, y1, net):
 
 
 def rails(cell, width=PITCH, height=DEPTH):
+    """Rail stubs on both edges, joined across the cell by a Metal5 stripe of full stub height."""
     for net, a, b in STUBS:
         for x0, x1 in ((0.0, 1.0), (width - 1.0, width)):
             stub_stack(cell, x0, x1, a, b, net)
+        box(cell, "M5", 0.0, a, width, b)
 
 
 # --- wiring: terminals, rail trunks, grid router -------------------------------
@@ -118,6 +122,7 @@ def rails(cell, width=PITCH, height=DEPTH):
 GP, GX0, NX = 0.78, 2.4, 91          # x_i = 2.4 + 0.78 i: i = 90 mirrors i = 0
 GY0, NY = 64.0, 364                  # rows span y = 64 ... 347.1 (below the pad)
 WIRE, VPAD, VIA = 0.4, 0.46, 0.26
+VIA_ENC, GRID = 0.2, 0.005           # wide metal around a via array; manufacturing grid
 INFLATE = 0.6        # M2 nodes this close to another net's M2 shape are unusable
 SPACE = 0.3          # stub-to-foreign-M2 clearance
 TRUNK_I = {"DVSS": 0, "DVDD": 2, "VSS": 4, "VDD": 6}
@@ -179,26 +184,78 @@ class Wiring:
         box(self.cell, "V1", x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
         self.m2rect(net, x - VPAD / 2, y - VPAD / 2, x + VPAD / 2, y + VPAD / 2)
 
-    def terminal(self, net, x, y):
-        self.terms.setdefault(net, []).append((x, y))
-        label(self.cell, "M2_LBL", net, x, y)    # one net label per terminal
+    def terminal(self, net, x, y, route=True):
+        """One net label per terminal; route=False for a terminal already on drawn metal."""
+        if route:
+            self.terms.setdefault(net, []).append((x, y))
+        label(self.cell, "M2_LBL", net, x, y)
 
     # -- gate / diffusion contacts -------------------------------------------
-    def m1_contact(self, net, xc, yc):
+    def m1_contact(self, net, xc, yc, route=True):
         """M1 pad with V1 + M2 pad at (xc, yc); registers the terminal."""
         box(self.cell, "M1", xc - 0.25, yc - 0.25, xc + 0.25, yc + 0.25)
         self.via1(net, xc, yc)
-        self.terminal(net, xc, yc)
+        self.terminal(net, xc, yc, route)
 
-    def poly_contact(self, net, xc, yc):
+    def poly_contact(self, net, xc, yc, route=True):
         box(self.cell, "POLY", xc - 0.35, yc - 0.35, xc + 0.35, yc + 0.35)
         box(self.cell, "CONT", xc - CT / 2, yc - CT / 2, xc + CT / 2, yc + CT / 2)
-        self.m1_contact(net, xc, yc)
+        self.m1_contact(net, xc, yc, route)
+
+    # -- wide metal -------------------------------------------------------------
+    @staticmethod
+    def nodes_near(x0, y0, x1, y1):
+        """Grid (i, j) inside the closed box, clipped to the grid."""
+        i0, i1 = max(0, math.ceil((x0 - GX0) / GP)), min(NX - 1, math.floor((x1 - GX0) / GP))
+        j0, j1 = max(0, math.ceil((y0 - GY0) / GP)), min(NY - 1, math.floor((y1 - GY0) / GP))
+        return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
+
+    def wide(self, l, net, x0, y0, x1, y1):
+        """Draw a wide shape on routing layer l (1 = Metal3, 2 = Metal4). Grid nodes inside it
+        belong to `net`, and only `net` may use the nodes close to its edge (close_gaps fills
+        the slivers this leaves). Returns the nodes inside."""
+        box(self.cell, ROUTE_LAYERS[l], x0, y0, x1, y1)
+        half, keep, nodes = VPAD / 2, VPAD / 2 + SPACE, []
+        for i, j in self.nodes_near(x0 - keep, y0 - keep, x1 + keep, y1 + keep):
+            x, y = gx(i), gy(j)
+            if x0 + half <= x <= x1 - half and y0 + half <= y <= y1 - half:
+                assert self.occ.get((l, i, j)) in (None, net), (net, l, x, y)
+                self.occ[(l, i, j)] = net
+                nodes.append((l, i, j))
+            elif x0 - keep < x < x1 + keep and y0 - keep < y < y1 + keep:
+                assert self.occ.get((l, i, j)) in (None, net), (net, l, x, y)
+                cur = self.blk.get((l, i, j))
+                self.blk[(l, i, j)] = net if cur in (None, net) else "#"
+        return nodes
+
+    def plate(self, net, x0, y0, x1, y1):
+        """Draw a wide Metal2 shape; returns the grid nodes inside it."""
+        self.m2rect(net, x0, y0, x1, y1)
+        half = VPAD / 2
+        nodes = [(0, i, j) for i, j in self.nodes_near(x0 + half, y0 + half, x1 - half, y1 - half)]
+        for nd in nodes:
+            assert self.occ.get(nd) in (None, net), (net, nd)
+            self.occ[nd] = net
+        return nodes
+
+    def via_array(self, cut, x0, y0, x1, y1, pitch):
+        """Cuts at `pitch` centred in the overlap (x0,y0)-(x1,y1) of two wide shapes."""
+        def ticks(a, b):
+            n = int((b - a - 2 * VIA_ENC - VIA) / pitch + 1e-9) + 1
+            first = (a + b - (n - 1) * pitch) / 2
+            return [round((first + k * pitch) / GRID) * GRID for k in range(n)]
+        for y in ticks(y0, y1):
+            for x in ticks(x0, x1):
+                box(self.cell, cut, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
 
     # -- rail trunks ------------------------------------------------------------
-    def trunks(self, stubs, width=PITCH):
-        """Metal4 trunk per rail net on each side, Metal3 bars from every stub."""
+    def trunks(self, stubs, width=PITCH, skip=()):
+        """Metal4 trunk per rail net on each side, Metal3 bars from every stub. The Metal5
+        stripes join the two sides, so both trunks of a net are one group for the router.
+        A net in `skip` has its stripes tied by wide straps instead."""
         for net, ti in TRUNK_I.items():
+            if net in skip:
+                continue
             ss = [(a, b) for n, a, b in stubs if n == net]
             for side in (0, 1):
                 i = ti if side == 0 else NX - 1 - ti
@@ -218,7 +275,12 @@ class Wiring:
                 nodes = [(2, i, j) for j in range(min(rows), max(rows) + 1)]
                 for nd in nodes:
                     self.occ[nd] = net
-                self.groups.setdefault(net, []).append(nodes)
+                self.on_rail(net, nodes)
+
+    def on_rail(self, net, nodes):
+        """Grid nodes of metal that the Metal5 stripes already join to the rest of `net`."""
+        gs = self.groups.setdefault(net, [[]])
+        gs[0].extend(nodes)
 
     def close_gaps(self, layer="M2", gap=0.15):
         """Fill sub-minimum gaps between drawn Metal2 shapes (morphological
@@ -364,6 +426,38 @@ RING_W = 1.0     # tap ring width
 IMP_ENC = 0.4    # Nplus/Pplus extension beyond a device's comp and gate region
 
 
+# Rail-clamp metal (issue #253): Metal2 plates over the fingers, Metal3 + Metal4 straps from the
+# plates to the Metal5 stripes, a gate spine in the middle. Cut pitches are (Via1, Via2 and
+# Via3, Via4); the core rails have half the stripe area and the tighter budget, so their cuts
+# are at the 0.36 um array spacing.
+CUTS = {"io": (0.8, 0.8, 1.0), "core": (0.62, 0.62, 0.62)}
+STRAPS = 8                           # vertical straps, alternating supply and ground
+STRAP_GAP = 0.5
+FEED = ((1, 2), (0, 1))              # (side, strap) that feeds the trigger inverter: supply, ground
+V3_FILL = 0.8                        # Via3 pitch along the whole core straps
+SPINE_X, SPINE_W = 37.5, 2.0         # on grid column 45
+# Free Metal5 beside the core stripes of core_pad: (net, y0, y1), drawn between the cell's stubs
+CORE_M5 = [("VSS", 241.5, 246.0), ("VDD", 261.0, 263.5), ("VDD", 295.5, 310.0)]
+
+
+def plate_span(y0, y1):
+    """(source, drain) Metal2 plate y ranges over a finger drawn from y0 to y1."""
+    ym = (y0 + y1) / 2.0
+    return (ym + 0.2, y1), (y0, ym - 0.2)
+
+
+def minus(a, b, holes):
+    """The parts of (a, b) outside `holes`, bottom first."""
+    out = []
+    for h0, h1 in sorted(holes):
+        if h1 <= a or h0 >= b:
+            continue
+        if h0 > a:
+            out.append((a, h0))
+        a = max(a, h1)
+    return out + ([(a, b)] if b > a else [])
+
+
 def contacts(cell, x0, y0, x1, y1, enc=0.12):
     y = y0 + enc
     while y + CT <= y1 - enc + 1e-9:
@@ -374,12 +468,13 @@ def contacts(cell, x0, y0, x1, y1, enc=0.12):
         y += CT + 0.25
 
 
-def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr):
+def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr, v1_pitch=None):
     """nf-finger MOS, W total split over fingers (and `rows` stacked blocks).
     nets = (drain, gate, source); the S/D columns get Metal2 straps
     (source = even columns at the top, drain = odd columns at the bottom) and
-    the gates a poly bar with one contact. Returns (x1, y1) of the drawn extent
-    (COMP + poly, before implant)."""
+    the gates a poly bar with one contact. With `v1_pitch` each S/D column gets a
+    column of Via1 over half the finger instead, and plate_row() draws the Metal2 over
+    it. Returns (x1, y1) of the drawn extent (COMP + poly, before implant)."""
     per_row = nf // rows
     wf = w / nf
     pitch = l + SD
@@ -406,6 +501,12 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr):
         drain, gate, source = nets
         for par, net, yv in ((0, source, y1 - 0.37), (1, drain, y0 + 0.37)):
             cols = [x + i * pitch + SD / 2 for i in range(par, per_row + 1, 2)]
+            if v1_pitch:
+                ya, yb = plate_span(y0, y1)[par]
+                for xc in cols:
+                    wr.via_array("V1", xc - SD / 2, ya, xc + SD / 2, yb, v1_pitch)
+                wr.terminal(net, cols[0], (ya + yb) / 2, route=False)
+                continue
             for xc in cols:
                 wr.via1(net, xc, yv)
             if len(cols) > 1:
@@ -413,7 +514,7 @@ def mos(cell, x, y, kind, w, l, nf, thick, rows, nets, wr):
             wr.terminal(net, cols[0], yv)
         g0, g1 = x + SD, x + SD + (per_row - 1) * pitch + l
         box(cell, "POLY", g0, y1 + 0.25, g1, y1 + 0.95)
-        wr.poly_contact(gate, g0 + min(l, 1.0) / 2, y1 + 0.6)
+        wr.poly_contact(gate, g0 + min(l, 1.0) / 2, y1 + 0.6, route=not v1_pitch)
         ytop = y1 + 1.4
     if thick:
         # one marker over all stacked rows, so no sub-minimum gap between rows
@@ -469,9 +570,18 @@ def classify(d):
 MAXW = 67.5
 
 
-def place_group(cell, devs, y, kind, thick, net, wr):
+def add_to_row(rows, nets, length, x0, x1, y0, y1):
+    """Extend the last plated row if the device sits beside it, else start a new one."""
+    if rows and rows[-1][4] == y0:
+        x0 = rows.pop()[2]
+    rows.append((nets, length, x0, x1, y0, y1))
+
+
+def place_group(cell, devs, y, kind, thick, net, wr, plated=None):
     """Pack single/multi-finger devices of one flavour into rows inside a tap
-    ring tied to `net`. Returns the y above the group's outer ring."""
+    ring tied to `net`. Returns the y above the group's outer ring. `plated` is
+    (device name, Via1 pitch, list): that device is drawn for plate_row(), and each row
+    of it is appended to the list as (nets, L, x0, x1, y0, y1)."""
     x0 = RING_W + 1.5 + 1.0
     cx, cy, rowh, xmax, first = x0, y + RING_W + 1.5, 0.0, x0, True
     for d in devs:
@@ -486,8 +596,12 @@ def place_group(cell, devs, y, kind, thick, net, wr):
         for _ in range(int(p.get("m", 1))):
             if cx + w_est > x0 + MAXW and not first:
                 cx, cy, rowh = x0, cy + rowh + 2.5, 0.0
+            v1 = plated[1] if plated and d["name"] == plated[0] else None
             ex, ey = mos(cell, cx, cy, kind, p["W"], p["L"], nf, thick, rows,
-                         d["n"][:3], wr)
+                         d["n"][:3], wr, v1)
+            if v1:
+                assert rows == 1, d["name"]
+                add_to_row(plated[2], d["n"][:3], p["L"], cx, ex, cy + 0.4, cy + 0.4 + wf)
             label(cell, "M1_LBL", d["name"], cx, cy)
             rowh = max(rowh, ey - cy)
             xmax = max(xmax, ex)
@@ -499,23 +613,26 @@ def place_group(cell, devs, y, kind, thick, net, wr):
     return gy1 + RING_W + 1.5
 
 
-def place_clamp_array(cell, d, y, net, wr, thick=True):
+def place_clamp_array(cell, d, y, net, wr, thick, v1_pitch):
     """The `m=` copies of the clamp FET as rows of 2 + 2 devices, with a shared P+ tap bar
     between the two pairs and the usual ring around: every NCOMP stays within the 5/6 V
-    substrate-tap distance (comp.tap_distance.psub.mv.1) of a ring side or the bar."""
+    substrate-tap distance (comp.tap_distance.psub.mv.1) of a ring side or the bar.
+    Returns the y above the group, its plated rows and the x range of the tap bar."""
     p = d["p"]
     nf = int(p["nf"])
     x0 = RING_W + 1.5 + 1.0
     cx, cy, rowh, xmax = x0, y + RING_W + 1.5, 0.0, x0
     bar_x = None
+    rows = []
     for k in range(int(p["m"])):
         if k % 4 == 0 and k:
             cx, cy = x0, cy + rowh + 2.5
         if k % 4 == 2:
             bar_x = cx
             cx += 1.0 + 1.5
-        ex, ey = mos(cell, cx, cy, "n", p["W"], p["L"], nf, thick, 1, d["n"][:3], wr)
+        ex, ey = mos(cell, cx, cy, "n", p["W"], p["L"], nf, thick, 1, d["n"][:3], wr, v1_pitch)
         label(cell, "M1_LBL", d["name"], cx, cy)
+        add_to_row(rows, d["n"][:3], p["L"], cx, ex, cy + 0.4, cy + 0.4 + p["W"] / nf)
         rowh = ey - cy
         xmax = max(xmax, ex)
         cx = ex + 2.5 if k % 4 != 1 else ex + 1.5
@@ -527,9 +644,96 @@ def place_clamp_array(cell, d, y, net, wr, thick=True):
     box(cell, "PPLUS", bx0 - 0.16, by0 - 0.16, bx1 + 0.16, by1 + 0.16)
     contacts(cell, bx0, by0, bx1, by1, enc=0.2)
     box(cell, "M1", bx0, by0, bx1, by1)
-    wr.via1(net, bx0 + 0.5, (by0 + by1) / 2)
-    wr.terminal(net, bx0 + 0.5, (by0 + by1) / 2)
-    return gy1 + RING_W + 1.5
+    assert d["n"][3] == d["n"][2] == net, d["name"]     # the bar ties to the source plates
+    return gy1 + RING_W + 1.5, rows, (bx0, bx1)
+
+
+def plate_row(row, wr):
+    """The Metal2 of one plated row: a source plate over the upper half of all its fingers, a
+    drain plate over the lower half, a bar over the gate contacts. The plates run on to the
+    gate spine if the row stops short of it. Returns [(net, x0, x1, y0, y1)] of the plates."""
+    (drain, gate, source), length, x0, x1, y0, y1 = row
+    px0, px1 = min(x0, SPINE_X - SPINE_W / 2), max(x1, SPINE_X + SPINE_W / 2)
+    out = []
+    for net, (a, b) in zip((source, drain), plate_span(y0, y1)):
+        wr.on_rail(net, wr.plate(net, px0, a, px1, b))
+        out.append((net, px0, px1, a, b))
+    gx0 = x0 + SD + min(length, 1.0) / 2
+    wr.m2rect(gate, gx0 - VPAD / 2, y1 + 0.6 - VPAD / 2, max(x1 - SD, gx0 + VPAD / 2), y1 + 0.6 + VPAD / 2)
+    return out
+
+
+def clamp_metal(cell, wr, clamp_rows, inverter_rows, bar, xs, cuts, bands, m5):
+    """The metal between the rail stripes and the rail clamp.
+
+    Over the clamp, STRAPS vertical straps on Metal3 and Metal4 alternate between supply and
+    ground, with the gate spine in the middle. The spine and one strap per rail (FEED) run on
+    down to the trigger inverter, on Metal4 only, so the router keeps Metal3 there. A feed
+    strap skips the clamp rows below its lowest stripe: the inverter then sees the rail, not
+    the clamp's own voltage drop. With `bands`, each stripe of the two rails also has Metal4
+    of its own net across the whole strap range `xs`; the other net's straps pass under it on
+    Metal3. `m5` lists the Metal5 of the two rails beyond the stripes."""
+    v1, v23, v4 = cuts
+    supply, spine_net, ground = clamp_rows[0][0]
+    plates = [pl for row in inverter_rows + clamp_rows for pl in plate_row(row, wr)]
+    for net, _, _, a, b in plates[2 * len(inverter_rows):]:
+        if net == ground:
+            wr.via_array("V1", bar[0], a, bar[1], b, v1)
+    for (_, gate, _), length, x0, _, _, y1 in inverter_rows:      # the trigger node
+        wr.terminal(gate, x0 + SD + min(length, 1.0) / 2, y1 + 0.6)
+    ylo, yhi = clamp_rows[0][4], clamp_rows[-1][5]
+    half = SPINE_W / 2
+    # taps of the spine: the clamp's gate bars and the inverter's drain plates
+    taps = [(spine_net, SPINE_X - half, SPINE_X + half, r[5] + 0.6 - VPAD / 2, r[5] + 0.6 + VPAD / 2) for r in clamp_rows]
+    foot = {n: min([ylo] + [a for m, _, _, a, _ in plates if m == n]) for n in (supply, ground, spine_net)}
+    stripes = {n: [(a, b) for m, a, b in STUBS if m == n and b > ylo and a < yhi] for n in (supply, ground)}
+    band = {n: stripes[n] if bands else [] for n in (supply, ground)}
+
+    def vertical(net, x0, x1, bottom, top, tap, fill):
+        holes = [(a - STRAP_GAP, b + STRAP_GAP) for n in band if n != net for a, b in band[n]]
+        m4 = minus(bottom, top, holes)
+        nodes = wr.wide(1, net, x0, ylo, x1, top)
+        for a, b in m4:
+            nodes += wr.wide(2, net, x0, a, x1, b)
+        for n, px0, px1, a, b in tap:
+            qx0, qx1 = max(x0, px0), min(x1, px1)
+            if n != net or qx1 - qx0 < 1.0 or b <= bottom:
+                continue
+            if b < ylo:
+                nodes += wr.wide(1, net, qx0, a, qx1, b)
+            wr.via_array("V2", qx0, a, qx1, b, v23)
+            for c, e in m4:
+                if min(b, e) - max(a, c) > VPAD - GRID and not (fill and a > ylo - GRID):
+                    wr.via_array("V3", qx0, max(a, c), qx1, min(b, e), v23)
+        for c, e in m4 if fill else ():
+            wr.via_array("V3", x0, max(c, ylo), x1, e, V3_FILL)
+        return nodes, m4
+
+    nodes, _ = vertical(spine_net, SPINE_X - half, SPINE_X + half, foot[spine_net], yhi + 0.6 + VPAD / 2, taps + plates, False)
+    wr.groups.setdefault(spine_net, [[]])[0].extend(nodes)
+    mid, per_side = half + STRAP_GAP, STRAPS // 2
+    for side, (xa, xb) in enumerate(((xs[0], SPINE_X - mid), (SPINE_X + mid, xs[1]))):
+        w = int((xb - xa - (per_side - 1) * STRAP_GAP) / per_side / GRID) * GRID
+        for k in range(per_side):
+            net = (supply, ground)[k % 2]
+            x0 = xa + k * (w + STRAP_GAP)
+            first = min(a for a, _ in stripes[net])
+            feed = FEED[net == ground] == (side, k)
+            bottom = min(foot[net] if feed else ylo, first)
+            top = max([yhi] + [b for _, b in stripes[net]])
+            tap = [pl for pl in plates if not (feed and ylo <= pl[3] < first)]
+            nodes, m4 = vertical(net, x0, x0 + w, bottom, top, tap, bands)
+            wr.on_rail(net, nodes)
+            for a, b in ([] if bands else [(a, b) for m, a, b in STUBS if m == net]) + [(a, b) for m, a, b in m5 if m == net]:
+                for c, e in m4:
+                    if min(b, e) - max(a, c) >= 1.0:
+                        wr.via_array("V4", x0, max(a, c), x0 + w, min(b, e), v4)
+    for net in band:
+        for a, b in band[net]:
+            wr.on_rail(net, wr.wide(2, net, xs[0], a, xs[1], b))
+            wr.via_array("V4", xs[0], a, xs[1], b, v4)
+    for net, a, b in m5:
+        box(cell, "M5", 1.5, a, PITCH - 1.5, b)
 
 
 def diode(cell, x, y, kind, area_w, area_h, net, wr):
@@ -566,12 +770,12 @@ def mos_cap(cell, x, y, w, h, thick, gate, body, wr):
 
 
 # --- cells --------------------------------------------------------------------
-def new_cell(name):
+def new_cell(name, strapped=()):
     c = layout.create_cell(name)
     box(c, "BNDRY", 0, 0, PITCH, DEPTH)
     rails(c)
     wr = Wiring(c)
-    wr.trunks(STUBS)
+    wr.trunks(STUBS, skip=strapped)
     return c, wr
 
 
@@ -650,7 +854,6 @@ def build_gpio():
 
 
 def build_clamp_pad(name):
-    c, wr = new_cell(name)
     devs = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
     caps = [d for d in devs if d["model"].startswith("cap")]
     fets = [d for d in devs if d["model"].startswith(("nfet", "pfet"))]
@@ -659,6 +862,11 @@ def build_clamp_pad(name):
     clamp = clamps[0]
     thick = classify(clamp)[1]
     gnd, rail = clamp["n"][2], clamp["n"][0]
+    # The core rails have two short stripes each, both within the clamp group, so the straps tie
+    # them and take the place of their trunks. The I/O rails reach below it and keep theirs.
+    strapped = () if thick else (rail, gnd)
+    c, wr = new_cell(name, strapped)
+    edge = max(gx(i) for n, i in TRUNK_I.items() if n not in strapped) + VPAD / 2 + STRAP_GAP
     rest = [d for d in fets if d is not clamp]
     y = 70.0
     for cp in caps:
@@ -669,15 +877,22 @@ def build_clamp_pad(name):
         if thick:
             label(c, "M1_LBL", cp["name"], x, y + 2.0)
         y += p["c_length"] + 8.0
-    y = place_group(c, [d for d in rest if classify(d)[0] == "n"], y, "n", thick, gnd, wr)
-    y = place_group(c, [d for d in rest if classify(d)[0] == "p"], y, "p", thick, rail, wr)
+    # the trigger inverter drives the clamp gate, so its supply and output are plated too
+    cuts, inverter = CUTS["io" if thick else "core"], []
+    for kind, bulk in (("n", gnd), ("p", rail)):
+        group = [d for d in rest if classify(d)[0] == kind]
+        drivers = [d["name"] for d in group if d["n"][0] == clamp["n"][1]]
+        assert len(drivers) == 1, (name, kind, drivers)
+        y = place_group(c, group, y, kind, thick, bulk, wr, (drivers[0], cuts[0], inverter))
     y0 = y + 4.0
-    y = place_clamp_array(c, clamp, y0, gnd, wr, thick)
+    y, rows, bar = place_clamp_array(c, clamp, y0, gnd, wr, thick, cuts[0])
+    clamp_metal(c, wr, rows, inverter, bar, (edge, PITCH - edge), cuts, not thick, [] if thick else CORE_M5)
     if thick:
         box(c, "ESD", 3.0, y0, 72.0, y)  # ESD implant over the clamp group
     assert y < 346, "%s overflows: %s" % (name, y)
     assert not wr.route(), wr.unrouted
-    wr.close_gaps()
+    for lyr in ROUTE_LAYERS:
+        wr.close_gaps(lyr)
     return c
 
 
@@ -696,13 +911,17 @@ def build_corner():
     box(c, "BNDRY", 0, 0, CORNER, CORNER)
     # rail stubs on the right edge (x=354..355, mate with the next pad cell)
     # and on the top edge (y=354..355), same ordinate list, so the turn closes
+    # The turn: each stub's Metal5 runs on as an L of full stub width with its elbow at
+    # (a, a). A stub further from the pad edge has its elbow further in, so the L's nest.
     for net, a, b in STUBS:
         stub_stack(c, CORNER - 1.0, CORNER, a, b, net)
         stub_stack_h(c, a, b, CORNER - 1.0, CORNER, net)
-    # The turn: per net an L of Metal4 (vertical trunk x_k joined to a horizontal
-    # trunk y_k at their corner), Metal3 bars from every right-edge stub to the
-    # vertical trunk and from every top-edge stub down to the horizontal one.
-    # Nets nest (outer x_k, y_k first), so no two trunks cross.
+        box(c, "M5", a, a, CORNER, b)
+        box(c, "M5", a, a, b, CORNER)
+    # The ties between the L's of one net: per net an L of Metal4 (vertical trunk x_k
+    # joined to a horizontal trunk y_k at their corner), Metal3 bars from every
+    # right-edge stub to the vertical trunk and from every top-edge stub down to the
+    # horizontal one. Nets nest (outer x_k, y_k first), so no two trunks cross.
     for k, net in enumerate(("DVSS", "DVDD", "VSS", "VDD")):
         xk = yk = CORNER - 2.6 - 1.6 * k
         mids = [(a + b) / 2.0 for n, a, b in STUBS if n == net]
