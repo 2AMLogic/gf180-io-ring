@@ -101,7 +101,7 @@ Net labels sit on a Metal2 pad of every terminal, so `klt components` and
 |---|---|---|
 | all pad cells | 75 × 350 µm boundary; `DVDD`/`DVSS`/`VDD`/`VSS` stubs 1 µm wide on Metal3/4/5 (joined by Via3/Via4) at x = 0–1 and 74–75, y ranges per spec; Metal4 trunks and Metal3 bars tying all stubs of a net | per-stub heights (7 or 15 µm; top `DVSS` stub 6 µm) are my choice within the spec's extents, so rails do not overlap |
 | `gpio` | Metal5 60 × 60 µm landing at (7.5, 2) with a Pad opening (2 µm enclosure); both pad clamps at 10 × 17.8 µm, each in its own tap ring; every transistor of `gpio.spice` at its W/L/nf (driver 16 × 5 µm PMOS / 8 × 5 µm NMOS), thick ones under Dualgate, grouped by (type, oxide, bulk net) in tap rings tied to that bulk net; all 34 nets wired (level shifters, NAND/NOR, Schmitt, input stage, pad); `A OE IE PU PD Y` Metal2 pins on the core edge | devices are grouped by flavour, not placed by function, so signal nets run long |
-| `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, `XMN_clampio` 60 fingers in two rows under the ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); the two cells are identical per the netlists | – |
+| `dvdd_pad`, `dvss_pad` | devices of the netlist (MOS cap, 48 copies of `XMN_clampio` with 10 fingers each in rows of 2 + 2 under the ESD implant, others) with tap rings; all nets wired (`tio`, `gio`, the four rails); the two cells are identical per the netlists | – |
 | `core_pad` | 3.3 V devices of the netlist with tap rings; all nets wired | – |
 | `corner` | 355 × 355 µm boundary; rail stubs on its right and top edges; the turn joining the two edges of each net | – |
 | `filler*` | 1/5/10 µm × 350 µm boundary with rail stripes edge to edge | – |
