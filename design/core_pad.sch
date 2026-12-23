@@ -22,7 +22,7 @@ C {devices/lab_pin.sym} 380 240 0 0 {name=l11 sig_type=std_logic lab=gco}
 C {devices/lab_pin.sym} 340 270 2 0 {name=l12 sig_type=std_logic lab=tco}
 C {devices/lab_pin.sym} 380 300 0 0 {name=l13 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 380 270 0 0 {name=l14 sig_type=std_logic lab=VSS}
-C {symbols/nfet_03v3.sym} 520 195 0 0 {name=MN_clampco L=0.8u W=100u nf=10 m=56 model=nfet_03v3 spiceprefix=X}
+C {symbols/nfet_03v3.sym} 520 195 0 0 {name=MN_clampco L=0.6u W=100u nf=10 m=56 model=nfet_03v3 spiceprefix=X}
 C {devices/lab_pin.sym} 540 165 0 0 {name=l15 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 500 195 2 0 {name=l16 sig_type=std_logic lab=gco}
 C {devices/lab_pin.sym} 540 225 0 0 {name=l17 sig_type=std_logic lab=VSS}

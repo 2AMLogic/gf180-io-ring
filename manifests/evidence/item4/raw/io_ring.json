@@ -164,8 +164,8 @@
     "engine": "klayout",
     "engine_version": "0.30.12",
     "netgen_binary": null,
-    "layout_sha256": "5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d",
-    "reference_sha256": "72c6b94c1cf4219587e726c218095f7b370b0e256b0ff8a1b9f8033c8db76120",
+    "layout_sha256": "f0d018eaceb4aedbbc9e01cb7d9db762a990c96571e49db4187620bfad02c805",
+    "reference_sha256": "9b7c75dadb0a2d5fe9fb09bf90978b5972b124121ef5a2fb08700453776d9fe4",
     "extracted_netlist": null
   },
   "provenance": {
@@ -189,7 +189,7 @@
       "options_hash": "sha256:6a7dc7660a470994263c5ca8ace6d8ac8c605d77e6876a9c5490949de6e7cb05"
     },
     "input": {
-      "content_hash": "sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d",
+      "content_hash": "sha256:f0d018eaceb4aedbbc9e01cb7d9db762a990c96571e49db4187620bfad02c805",
       "role": "layout"
     },
     "klayout_version_mismatch": false
@@ -35919,7 +35919,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$1744",
+        "layout": "\\$1884",
         "reference": null,
         "class": "nfet"
       },
@@ -41359,23 +41359,6 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$771",
-        "reference": null,
-        "class": "nfet"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
         "layout": "\\$7710",
         "reference": null,
         "class": "nfet__06v0"
@@ -41532,23 +41515,6 @@
         "layout": "\\$7719",
         "reference": null,
         "class": "nfet__06v0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$772",
-        "reference": null,
-        "class": "nfet"
       },
       "property": null,
       "details": null,
@@ -41733,23 +41699,6 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$773",
-        "reference": null,
-        "class": "nfet"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
         "layout": "\\$7730",
         "reference": null,
         "class": "nfet__06v0"
@@ -41920,23 +41869,6 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$774",
-        "reference": null,
-        "class": "nfet"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
         "layout": "\\$7740",
         "reference": null,
         "class": "nfet__06v0"
@@ -42093,23 +42025,6 @@
         "layout": "\\$7749",
         "reference": null,
         "class": "nfet__06v0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$775",
-        "reference": null,
-        "class": "nfet"
       },
       "property": null,
       "details": null,
@@ -43824,6 +43739,23 @@
       "side": "layout",
       "net": null,
       "device": {
+        "layout": "\\$785",
+        "reference": null,
+        "class": "nfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
         "layout": "\\$7850",
         "reference": null,
         "class": "nfet__06v0"
@@ -43980,6 +43912,23 @@
         "layout": "\\$7859",
         "reference": null,
         "class": "nfet__06v0"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$786",
+        "reference": null,
+        "class": "nfet"
       },
       "property": null,
       "details": null,
@@ -44164,6 +44113,23 @@
       "side": "layout",
       "net": null,
       "device": {
+        "layout": "\\$787",
+        "reference": null,
+        "class": "nfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
         "layout": "\\$7870",
         "reference": null,
         "class": "nfet__06v0"
@@ -44334,6 +44300,23 @@
       "side": "layout",
       "net": null,
       "device": {
+        "layout": "\\$788",
+        "reference": null,
+        "class": "nfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
         "layout": "\\$7880",
         "reference": null,
         "class": "nfet__06v0"
@@ -44490,6 +44473,23 @@
         "layout": "\\$7889",
         "reference": null,
         "class": "nfet__06v0"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$789",
+        "reference": null,
+        "class": "nfet"
       },
       "property": null,
       "details": null,
@@ -44847,6 +44847,23 @@
         "layout": "\\$7909",
         "reference": null,
         "class": "nfet__06v0"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$791",
+        "reference": null,
+        "class": "nfet"
       },
       "property": null,
       "details": null,
@@ -60147,23 +60164,6 @@
         "layout": "\\$8809",
         "reference": null,
         "class": "nfet__06v0"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$881",
-        "reference": null,
-        "class": "nfet"
       },
       "property": null,
       "details": null,
