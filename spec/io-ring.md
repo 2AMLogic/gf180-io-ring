@@ -265,7 +265,7 @@ bond landings, and include the extracted resistance of the landing connections,
 the routed rails and the metal to each clamp, at the PDK's
 [high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use).
 Report each clamp's share of the current and the pair's leakage at 3.63 V, `ff`,
-125 °C. Neither has a limit. Self-heating is
+125 °C. Neither has a limit. Self-heating and each clamp's current-carrying margin are
 [not evaluated](decisions/0009-six-pad-support.md#not-evaluated).
 The 2 kV HBM value is a design target only.
 

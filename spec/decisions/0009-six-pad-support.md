@@ -92,7 +92,8 @@ static. Use a high-impedance analog load for the DC current checks. Measure the
 signed pad current and the total current from the tied supply separately, and
 report the 25 °C leakage against its own limit. For path resistance, hold the
 pad bias and measure the change in `AIN` voltage per small change in load
-current. For capacitance, apply a small AC signal to `PAD` with both rails at AC
+current, between [two separate extracted points](#post-layout-check-of-the-analog-path).
+For capacitance, apply a small AC signal to `PAD` with both rails at AC
 ground. State which metal parasitics are included when reporting against the
 full pad budget.
 
@@ -204,11 +205,11 @@ the rails between them have low resistance, and rail stubs joined by 0.4 µm wir
 not enough. **Every cell in the row, including the GPIO from #245, needs Metal5 rails
 drawn from edge to edge**, with [one exception](#crossing-in-the-supply-cell) in the
 supply cell. The existing pad cells have them since #253, from `rails()` in
-`layout/gen_ring.py`. For one 75 µm cell at 25 °C:
+`layout/gen_ring.py`. For one 75 µm cell at 25 °C, from its left edge to its right edge:
 
 | Conductor across the cell | Squares | Typical | High |
 |---|---|---|---|
-| One 0.4 µm wire on Metal1 to Metal4, as routed before #253 | 188 | 17 Ω | 19 Ω |
+| One 0.4 µm wire on Metal1 to Metal4, as routed before #253, without its vias | 188 | 17 Ω | 19 Ω |
 | One 15 µm Metal5 stripe | 5 | 0.20 Ω | 0.25 Ω |
 | All `DVSS` stripes of `gpio` together, extracted | | 0.037 Ω | 0.045 Ω |
 | All `DVDD` stripes of `gpio` together, extracted | | 0.040 Ω | 0.049 Ω |
@@ -257,7 +258,7 @@ its turn-on.
 | Metal5 | 0.04 Ω per square | 0.049 Ω per square |
 | One via cut | 4.5 Ω | 15 Ω |
 | Via4 cuts for 0.1 Ω | 45 | 150 |
-| 26 Via4 cuts, as in one 15 µm rail stub | 0.17 Ω | 0.58 Ω |
+| 26 cuts, as in the Via3 or the Via4 array of one 15 µm rail stub | 0.17 Ω | 0.58 Ω |
 
 These are the values in `layout/rail_resistance.py`. The sheet values come from the
 pinned `sm141064.ngspice` and the cuts from `gf180mcuD.tech`. That Magic file gives
@@ -282,27 +283,37 @@ from edge to edge on Metal5, it would cut the landing off from its rail.
 **In the supply cell only, that one `DVSS` stripe leaves Metal5 between the edge
 stubs.** It crosses on Metal3 and Metal4 in parallel, both from edge to edge at the
 full 15 µm height. The supply landing then continues on Metal5 to the `DVDD` stripe.
-All other `DVSS` stripes stay on Metal5. At 25 °C the crossing stripe compares as
-follows:
+All other `DVSS` stripes stay on Metal5.
 
-| Path of the one stripe across the supply cell | Typical | High |
+The table gives the resistance of that one stripe at 25 °C, from its Metal5 edge on the
+left of the cell to its Metal5 edge on the right. In each stub the current passes a Via4
+array between Metal5 and Metal4. The part that crosses on Metal3 also passes a Via3 array
+in each stub. Every array has 26 cuts, as drawn today.
+
+| Part of the path | Typical | High |
 |---|---|---|
-| Metal3 and Metal4 in parallel | 0.225 Ω | 0.255 Ω |
-| Via4 in the two stubs, 26 cuts each as drawn today | 0.35 Ω | 1.15 Ω |
-| Crossing, total | 0.57 Ω | 1.41 Ω |
+| Via4 arrays of the two stubs, in series | 0.35 Ω | 1.15 Ω |
+| Metal4 path | 0.45 Ω | 0.51 Ω |
+| Metal3 path, with the Via3 arrays of the two stubs | 0.80 Ω | 1.66 Ω |
+| Metal4 and Metal3 paths in parallel | 0.29 Ω | 0.39 Ω |
+| **Crossing, total** (Via4 arrays plus the parallel paths) | **0.63 Ω** | **1.54 Ω** |
 | Metal5 stripe it replaces | 0.20 Ω | 0.25 Ω |
 
-The vias dominate, so the crossing stripe carries little of the current unless its via
-arrays grow. The other five `DVSS` stripes are 66 of the 81 µm of `DVSS` Metal5. Without
-any help from the crossing they give 0.056 Ω across the cell at the high value, against
-0.045 Ω for all six.
+A debug run of the sheet solver in `layout/rail_resistance.py` on this geometry gives the
+same two totals.
+
+The vias dominate, so the crossing stripe carries little of the current unless its Via3
+and Via4 arrays grow. The other five `DVSS` stripes are 66 of the 81 µm of `DVSS`
+Metal5. Without any help from the crossing they give 0.056 Ω across the cell at the high
+value, against 0.045 Ω for all six.
 
 The ground landing needs no exception, because the same `DVSS` stripe is the first
 one it meets.
 
 If #246 takes the supply under the stripe instead, the rule needs no exception, but
-every Via4 array on that path carries the whole pulse. To add no more than 0.1 Ω, or
-133 mV, an array needs 150 cuts at the high value and 200 at 125 °C.
+every Via4 array on that path carries the whole pulse, and any part on Metal3 passes Via3
+as well. To add no more than 0.1 Ω, or 133 mV, one Via4 array needs 150 cuts at the high
+value and 200 at 125 °C.
 
 Higher up in both power cells, `DVDD` and `DVSS` stripes alternate. Any metal that
 joins two stripes of one net, or takes a stripe to the clamp, has to pass the other
@@ -341,7 +352,8 @@ not either:
 - **Supply ramp and release.** Whether this clamp stays off while the supply ramps, and
   whether it releases after a pulse, is unknown. DR-0003, Amendment 3 shows release for
   the `DVDD` clamp only.
-- **Snapback and failure current.** The simulation shows neither.
+- **Snapback and failure current.** The simulation shows neither. How much current each
+  clamp can carry therefore stays open, even when the rail stays within 4.0 V.
 - **Current density** and electromigration in the metal and the via cuts.
 - **Substrate resistance.** Metal networks extracted as in `sim/rail-clamp-routed` also
   leave out contacts and diffusion.
@@ -362,12 +374,18 @@ and its ESD rows are still proposed. This record compares with them as follows:
 | A series resistor and a local clamp at the receiver gate, with the diode pair and supply clamp alone as fallback (ESD.3) | The origin's fallback, as in this repo's [ESD network](../io-ring.md#esd-network), where a secondary stage is a stretch. |
 
 Rail resistance is no reason to depart from ESD.9, because ESD.9 already includes it.
-The reason is that an uneven split does no harm here while the voltage holds. One clamp
-alone took the whole 1.33 A at 3.881 V in the record without metal. With its drawn metal
-it reached 4.13 V, so that reserve is not proven for the drawn clamp. The pass criterion
-is therefore the voltage itself: 4.0 V at the landings and in every cell. We read ±40% as
-each clamp carrying 30% to 70% of the pulse. #246 has to explain a split outside that
-range, but the range is not a limit.
+The reason is what this simulation can judge. It gives the rail voltage for any split, and
+the voltage has a limit, so the voltage is the pass criterion: 4.0 V at the landings and in
+every cell. One clamp alone took the whole 1.33 A at 3.881 V in the record without metal.
+With its drawn metal it reached 4.13 V, so that voltage reserve is not proven for the drawn
+clamp.
+
+**A peak within 4.0 V does not show that an uneven split is safe for the clamps.** The clamp
+that carries more current also absorbs more of the pulse energy, and the simulation models
+neither self-heating nor failure current. Each clamp's current-carrying margin
+[stays open](#not-evaluated), which is why #246 reports the split. We read ±40% as each
+clamp carrying 30% to 70% of the pulse. #246 has to explain a split outside that range, but
+the range is not a limit.
 
 The origin leaves its clamp device and sizing (gate G5) and its trigger time constant
 (gate G6) open. It lists clamp devices and time constants as specific to each PDK.
@@ -413,13 +431,27 @@ says whether every device body had a proper bias.
 | Row | Evidence | T1 items | Issue |
 |---|---|---|---|
 | Analog GPIO | The schematic with the disabled receiver above. In analog mode, `Y` low and the current rows below. In digital mode, the existing 3.3 V GPIO rows for drive, edges, thresholds, hysteresis and pulls. | 1, 5, 9 | #245 |
-| Analog path resistance | Magnitude of ΔV(`AIN`)/ΔI(load) across the pad range, at each supply and corner. | 5, 7, 9 | #245, then #250 on the extracted cell (item 7) |
+| Analog path resistance | Magnitude of ΔV(`AIN`)/ΔI(load) across the pad range, at each supply and corner. On the extracted cell, between [two separate points](#post-layout-check-of-the-analog-path). | 5, 7, 9 | #245, then #250 on the extracted cell (item 7) |
 | Added pad capacitance | Admittance at `PAD` at 1 MHz with `AIN` unloaded, from the extracted cell with its landing and `AIN` route. | 5, 7, 9 | #250 |
 | Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 9 | #245 |
 | Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | #245 |
 | Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | #246 |
 | Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. Peaks from pad to pad and inside each cell, and each clamp's share of the current. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak). | 5, 7, 9 | #246 |
 | Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | #246 |
+
+### Post-layout check of the analog path
+
+The resistance runs from the `PAD` bond landing to the point where `AIN` leaves the cell.
+#250 needs both as separate nodes in the extracted netlist, with the resistance of the
+route between them.
+
+`klt pex` does not give that for a plain metal route. It writes two labels on one net as one
+pin, `AIN|PAD`, so ΔV(`AIN`)/ΔI reads zero whatever the route is. A debug extraction of
+`gpio` with an `AIN` label added on its `PAD` metal did this in klt 0.10.0, also with
+`--resistance-graph --resistance-network`
+([klayout-tools#10720](https://github.com/2AMLogic/klayout-tools/issues/10720)). #250
+therefore has to separate the two points and check the netlist it simulates. A netlist in
+which they are one node is not evidence for this row.
 
 ### Post-layout check of the clamp peak
 
