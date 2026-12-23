@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the Monte Carlo `klt sim` requests (and their netlists) for the own-design GPIO.
 
-    python3 -I gen_requests.py <outdir> <modeldir> <gpio.spice> [--negative rx|pull] [--probe | --no-stat]
+    python3 -I gen_requests.py <outdir> <modeldir> <gpio.spice> [--negative rx|pull] [--no-stat]
 
 One request per (deck, supply mode, temperature): a single corner (typical process) with
 `monte_carlo` n samples, so each request is a multi-unit job that `klt sim` sends to the
@@ -28,8 +28,6 @@ same requests, deliberately mis-sized cell) for `klt yield-samples --negative-co
 --no-stat writes ONE request (pull-up, 5 V, 25 C, 10 samples) with sw_stat_global and
 sw_stat_mismatch left at the library default 0: every sample is identical, and collect.py
 must refuse it (zero variance is not a pass).
---probe writes ONE single-corner, non-MC request (typical, 25 C, 5 V) per deck for the
-local sanity check in run.sh --dry-run.
 """
 import os
 import re
@@ -141,11 +139,9 @@ def mis_size(text, kind):
 def main():
     args = sys.argv[1:]
     neg = None
-    probe = "--probe" in args
     nostat = "--no-stat" in args
-    for flag in ("--probe", "--no-stat"):
-        if flag in args:
-            args.remove(flag)
+    if nostat:
+        args.remove("--no-stat")
     if "--negative" in args:
         i = args.index("--negative")
         neg = args[i + 1] if i + 1 < len(args) else None
@@ -167,15 +163,12 @@ def main():
                 continue
             if nostat and (deck != "pullup" or mode != "5v"):
                 continue
-            for t in ([25] if probe else d["temps"]):
-                if probe and mode != "5v":
-                    continue
+            for t in d["temps"]:
                 stem = f"{deck}_{mode}_{'m' if t < 0 else ''}{abs(t)}C"
                 req = request(stem + ".sp", modeldir, d["analysis"], d["meas"],
                               {"process": [PROCESS], "temperature_c": [t]})
-                if not probe:
-                    req["monte_carlo"] = {"n": 10 if nostat else MC_N, "seed": MC_SEED,
-                                          "vary": "both"}
+                req["monte_carlo"] = {"n": 10 if nostat else MC_N, "seed": MC_SEED,
+                                      "vary": "both"}
                 write(out, stem, netlist(deck, mode, d, modeldir, 0 if nostat else 1), req)
                 names.append(stem)
     print("\n".join(names))
