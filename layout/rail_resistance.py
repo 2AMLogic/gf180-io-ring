@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Extract the supply-rail resistance of the ring cells from the drawn GDS (issue #253).
+"""Extract the supply-rail resistance of the ring cells from the drawn GDS (issue #253), and of
+the pad clamps of gpio (issue #256).
 
     layout/rail_resistance.sh                 # table, from the committed stream
-    layout/rail_resistance.sh --out nets.json # also write the networks sim/rail-clamp-routed uses
+    layout/rail_resistance.sh --out nets.json # also write the networks sim/rail-clamp-routed and
+                                              # sim/pad-clamp-routed use
     layout/rail_resistance.sh --gds FILE      # another stream
     layout/rail_resistance.sh --selftest      # the solver against shapes with a known answer
 
@@ -12,17 +14,25 @@ edge to edge   left Metal5 edge to right Metal5 edge (corner: right edge to top 
                of the net tied at each edge, which is how abutting cells meet
 rail to clamp  both Metal5 edges tied, to the middle of every clamp FET finger, fingers tied
 
+and, for gpio, two per pad clamp (issue #256):
+
+landing to diode  the middle 10 x 10 um of the landing (Metal5, tied) to the Metal1 of the clamp
+                  diode (tied), on the PAD net
+tap to rail       the Metal1 of the diode's tap ring (tied) to both Metal5 edges of its rail
+
 Method: a two-dimensional sheet solve. The metal of one net is cut into rectangles along its own
 edges, no longer than --step on a side; neighbours on a layer are joined by their sheet
 resistance and layers by one resistor per via cut. Eliminating the interior nodes gives the exact
 DC resistance between the ports of that mesh. The table uses the PDK's nominal values at 25 C.
 Contacts, diffusion and the substrate are not included. This is not a current-capacity or
-electromigration check.
+electromigration check. The diode's Metal1 and the tap ring are each one node, so the pad-clamp
+values are a lower bound of what the drawn metal can give.
 
 With --out each supply pad also gets the network the bench needs, at the PDK's typical, high and
 low values: ports `a` and `b` (the two edges), `cNN` (clamp row NN, fingers tied) and `t` (the
 trigger inverter's supply pins) on the two rails, and `p`, `n` (inverter drains) and `cNN` (clamp
-gate contacts of row NN) on the gate net.
+gate contacts of row NN) on the gate net. gpio gets its two pad-clamp resistances, in the same
+three value sets.
 """
 import argparse
 import hashlib
@@ -57,6 +67,11 @@ IO = {"supply": "DVDD", "ground": "DVSS", "gate": "gio", "clamp": ("XMN_clampio"
 CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco", "clamp": ("XMN_clampco", 0.8, 10, 10.0),
         "pfet": ("XMP_ico", 0.28, 10, 5.0), "nfet": ("XMN_ico", 0.28, 14, 5.0)}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
+# The pad clamps of gpio, as gen_ring.py CLAMPS draws them: rail of the diode's tap ring, the
+# diode's 10 x 17.8 um, the outer extent of the tap ring 1.5 um around it.
+PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 16.0, 85.8), (3.5, 65.5, 18.5, 88.3)),
+                       ("DVDD", (46.0, 68.0, 56.0, 85.8), (43.5, 65.5, 58.5, 88.3))]}
+LANDING = (32.5, 27.0, 42.5, 37.0)    # the middle 10 x 10 um of the landing, where the current enters
 SD = 0.62
 MERGE = 0.05       # grid lines closer than this are one line, um
 
@@ -224,6 +239,46 @@ def gate_contacts(lay, cell, fet):
     return [[(x + SD + min(length, 1.0) / 2, y + 0.4 + wf + 0.6) for x, y in row] for row in device_rows(lay, cell, fet)]
 
 
+def points(region, dbu, step):
+    """Points `step` apart that lie in `region`, on a grid about its centre and off its lines."""
+    b = region.bbox()
+    cx, cy = (b.left + b.right) / 2.0 * dbu, (b.bottom + b.top) / 2.0 * dbu
+    nx, ny = int(b.width() * dbu / step / 2) + 1, int(b.height() * dbu / step / 2) + 1
+    out = []
+    parts = [p.bbox() for p in region.decompose_trapezoids_to_region().each()]   # rectilinear, as in mesh_of
+    for k in range(-nx, nx):
+        for m in range(-ny, ny):
+            x, y = cx + (k + 0.5) * step, cy + (m + 0.5) * step
+            if any(b.contains(pya.Point(int(round(x / dbu)), int(round(y / dbu)))) for b in parts):
+                out.append((x, y))
+    return out
+
+
+def pad_clamp(lay, shapes, clamps, step, sets):
+    """rail -> {landing_to_diode_ohm, tap_to_rail_ohm}, each by value set (see the module docstring)."""
+    dbu = lay.dbu
+
+    def part(net, layer, r):
+        """The `layer` of `net` inside r, merged."""
+        return (shapes[net][layer] & pya.Region(pya.Box(*[int(round(v / dbu)) for v in r]))).merged()
+
+    ports = {"land": ("points", "M5", points(part("PAD", "M5", LANDING), dbu, step / 2))}
+    for rail, diode, _ in clamps:
+        ports[rail] = ("points", "M1", points(part("PAD", "M1", diode), dbu, step / 2))
+    mesh = mesh_of(shapes["PAD"], dbu, step)
+    out = {rail: {"landing_to_diode_ohm": {}} for rail, _, _ in clamps}
+    for v in sets:
+        name, g = mesh.network(ports, v)
+        for rail in out:
+            out[rail]["landing_to_diode_ohm"][v] = between(name, g, ["land"], [rail])
+    for rail, _, ring in clamps:
+        ends = {"a": ("side", "M5", "left"), "b": ("side", "M5", "right"),
+                "tap": ("points", "M1", points(part(rail, "M1", ring), dbu, step / 2))}
+        mesh = mesh_of(shapes[rail], dbu, step)
+        out[rail]["tap_to_rail_ohm"] = {v: between(*mesh.network(ends, v), ["tap"], ["a", "b"]) for v in sets}
+    return out
+
+
 def solve_cell(job):
     gds, cname, step, sets = job
     lay = pya.Layout()
@@ -257,6 +312,8 @@ def solve_cell(job):
         mesh = mesh_of(shapes[pad["gate"]], lay.dbu, step)
         rec["nets"][pad["gate"]] = {v: resistors(*mesh.network(ports, v)) for v in sets}
         rec["rows"] = len(taps)
+    if cname in PAD_CLAMPS:
+        rec["pad_clamp"] = pad_clamp(lay, shapes, PAD_CLAMPS[cname], step, sets)
     return rec
 
 
@@ -285,17 +342,28 @@ def selftest():
          r({"M5": [(0, 0, 10, 0.26)], "M4": [(9, 0, 20, 0.26)]}, {"V4": [(9.625, 0.13)]},
            {"a": ends["a"], "b": ("side", "M4", "right")}, step=0.26),
          9.625 / 0.26 * square + 4.5 + 10.375 / 0.26 * 0.09, 1e-6),
+        # the pad-clamp ports: the cells under tied points are the ports themselves, so no half
+        # cell: 15 cells of Metal5 to the cut, the cut, 24 cells of Metal4
+        ("tied points at both ends",
+         r({"M5": [(0, 0, 10, 0.5)], "M4": [(5, 0, 20, 0.5)]}, {"V4": [(7.75, 0.25)]},
+           {"a": ("points", "M5", [(0.25, 0.25)]), "b": ("points", "M4", [(19.75, 0.25)])}),
+         15 * square + 4.5 + 24 * 0.09, 1e-9),
     ]
     bad = 0
     for name, got, want, tol in cases:
         ok = abs(got / want - 1) <= tol
         bad += not ok
         print("%-4s %-34s %.5f ohm, expected %.5f" % ("ok" if ok else "FAIL", name, got, want))
+    # points(): one point per cell of its grid over a 10 x 10 um region, none on its lines
+    grid = points(pya.Region(pya.Box(0, 0, 10000, 10000)), 0.001, 1.0)
+    ok = len(grid) == 100 and all(0 < x < 10 and 0 < y < 10 for x, y in grid)
+    bad += not ok
+    print("%-4s %-34s %d points, expected 100" % ("ok" if ok else "FAIL", "points fill a 10 x 10 um region", len(grid)))
     return 1 if bad else 0
 
 
 def main():
-    ap = argparse.ArgumentParser(description="supply-rail resistance of the ring cells")
+    ap = argparse.ArgumentParser(description="supply-rail and pad-clamp resistance of the ring cells")
     ap.add_argument("--gds", default=os.path.join(HERE, "gf180_io_ring.gds"))
     ap.add_argument("--out")
     ap.add_argument("--step", type=float, default=1.0, help="longest mesh rectangle, um")
@@ -319,6 +387,20 @@ def main():
             clamp = row.get("rail_to_clamp_ohm")
             print("%-9s %-5s %10.3f ohm %s" % (c, rail, row["edge_to_edge_ohm"]["typical"],
                                                "%12.3f ohm" % clamp["typical"] if clamp else "%12s" % "-"))
+    shown = False
+    for c in args.cells:
+        clamp = solved[twin[c]].get("pad_clamp")
+        if not clamp:
+            continue
+        if not shown:
+            shown = True
+            print("%-9s %-24s %10s %s" % ("cell", "pad clamp path", "typical", "high" if args.out else ""))
+        for rail, row in clamp.items():
+            for what, label in (("landing_to_diode_ohm", "landing to diode"),
+                                ("tap_to_rail_ohm", "tap ring to rail")):
+                print("%-9s %-24s %10.3f ohm %s" % (
+                    c, "%s, %s" % (label, rail), row[what]["typical"],
+                    "%10.3f ohm" % row[what]["high"] if args.out else ""))
     if args.out:
         with open(args.gds, "rb") as f:
             digest = hashlib.sha256(f.read()).hexdigest()
