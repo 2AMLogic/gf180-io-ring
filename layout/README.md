@@ -208,6 +208,11 @@ to the forward drop is simulated in `sim/pad-clamp-routed`.
   stacked rows, Metal2 gap closing), not by waivers or rule subsets. This
   covers the Metal2/3/4 wiring and its vias.
 
+  The PDK's own runset (`libs.tech/klayout/tech/drc/gf180mcu.drc`) checks rules that klt's
+  deck does not model and reports violations on this stream; #276 lists them. The pad-clamp
+  metal of issue #256 removes its four `CUP.2` findings on the previous stream, one per GPIO
+  cell, and adds none.
+
 - `klayout -b -r layout/check_connectivity.py`: for `gpio`, `dvdd_pad`,
   `dvss_pad`, `core_pad` and `corner`, no conductor carries two net labels, no
   net label sits on two conductors, and every net of `design/<cell>.spice` has a

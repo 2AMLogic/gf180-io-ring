@@ -8,7 +8,7 @@ the coverage quoted below).
 ## Reports
 
 One `klt drc --format json` envelope per top cell of `layout/gf180_io_ring.gds`
-(`input.content_hash` `sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d`, equal to
+(`input.content_hash` `sha256:7715a2c32fafc800bdde41106e4f2ab579d3961379be3e78b8aebf82d747744a`, equal to
 `manifests/evidence/item2.json`). Each was produced with
 `uvx --from "klayout-tools==0.8.0" --with klayout==0.30.12 klt drc layout/gf180_io_ring.gds --deck gf180mcu --top <cell> --format json`
 (no `--waivers`, `--rules` subset or `--allow-deck-errors`) and passes
@@ -80,12 +80,26 @@ decision record is the route if it should change. Still unchecked
 | Pad size and spacing | not public; only `pad.enclosing.metal5.1` is checked |
 | SAB, MetalTop | `sab.*`, `metaltop.*` are in `rules_skipped`. `via1.*`, `via2.*` and their Metal enclosures are checked now that the stream draws Via1/Via2 |
 
-The Metal2/3/4 wiring and the wide rail metal are drawn and are inside this clean
-result (Via1/Via2/Via3 and Metal1-4 spacing, width and enclosure rules are
-checked). Gaps under 0.28 um that the router leaves between shapes of one net were
-closed in the generator (`Wiring.close_gaps`; Metal2 in `gpio`, Metal2-4 in the
-supply pads), not waived. MetalTop and SAB are not checked; connectivity is evidenced by
-`layout/check_connectivity.py` and `klt components`, not by the deck.
+The Metal2/3/4 wiring, the wide rail metal and the wide metal of the pad clamps
+(issue #256) are drawn and are inside this clean result (Via1 to Via4 and Metal1-5
+spacing, width and enclosure rules are checked). The clamp's cut arrays sit on a
+0.62 um lattice: 0.36 um between cuts, the array spacing of the DRM's `Vn.2b`, which
+the deck does not model (its via rule is the plain 0.26 um of `Vn.2a`). Metal3 and
+Metal4 run under the pad opening; the deck has no circuit-under-pad rule (the PDK's
+`cup.rb` asks 1 um of width and of slot space there, and the plates are solid).
+Gaps under 0.28 um that the router leaves between shapes of one net were
+closed in the generator (`Wiring.close_gaps`; Metal2 in every wired cell, Metal3-4
+in `gpio` and the supply pads), not waived. MetalTop and SAB are not checked;
+connectivity is evidenced by `layout/check_connectivity.py` and `klt components`,
+not by the deck.
+
+## The PDK's own runset
+
+`klt drc` is clean against klt's deck only. The PDK's own KLayout runset
+(`libs.tech/klayout/tech/drc/gf180mcu.drc`) checks rules that deck does not model, among
+them `CO.2b`, `CO.7` and `CUP.2`, and reports violations on this stream; #276 counts them
+by rule. The pad-clamp metal of issue #256 removes the four `CUP.2` findings of the
+previous stream, one per GPIO cell, and adds none.
 
 ## Negative control
 

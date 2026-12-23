@@ -158,7 +158,7 @@
     "engine": "klayout",
     "engine_version": "0.30.12",
     "netgen_binary": null,
-    "layout_sha256": "5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d",
+    "layout_sha256": "7715a2c32fafc800bdde41106e4f2ab579d3961379be3e78b8aebf82d747744a",
     "reference_sha256": "72c6b94c1cf4219587e726c218095f7b370b0e256b0ff8a1b9f8033c8db76120",
     "extracted_netlist": null
   },
@@ -183,7 +183,7 @@
       "options_hash": "sha256:6a7dc7660a470994263c5ca8ace6d8ac8c605d77e6876a9c5490949de6e7cb05"
     },
     "input": {
-      "content_hash": "sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d",
+      "content_hash": "sha256:7715a2c32fafc800bdde41106e4f2ab579d3961379be3e78b8aebf82d747744a",
       "role": "layout"
     },
     "klayout_version_mismatch": false

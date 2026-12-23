@@ -21,6 +21,11 @@ Pinned toolchain and the model smoke bench. Scope: see the repo README.
   `layout/gf180_io_ring.gds`; 15 corners through `klt sim` on the batch fleet. See its
   README.
 
+- `pad-clamp-routed/` — the `esd_pad` forward-drop check of `gpio-corners` repeated with each
+  pad clamp diode carrying the whole 1.33 A and the resistance of the metal from the landing
+  to the diode and from its tap ring to the rail, extracted from `layout/gf180_io_ring.gds`;
+  15 corners through `klt sim` on the batch fleet. See its README.
+
 - `characterization/` — aggregates the evidence `manifests/gf180-io-ring.json` cites
   for T1 items 5 and 6 into one per-spec-row report (`report.md` plus a `report.json`
   twin), limit and worst value and binding corner and Monte Carlo yield per row, with
