@@ -426,6 +426,41 @@ def pct(x):
     return f"{x * 100:.4g} %"
 
 
+def mc_processes(report):
+    """Process sections the cited Monte Carlo envelopes sampled, over every row."""
+    return sorted({p for r in report["rows"] for p in (r["monte_carlo"] or {}).get("processes", [])})
+
+
+SKEWED = ("ff", "ss", "fs", "sf")
+
+
+def mc_coverage(report):
+    """The first sentences of "Monte Carlo is not corner coverage", read from the process
+    sections the cited envelopes sampled. The first campaign's record and this prose
+    disagreed once (issue #261): the text said what the campaign was meant to sample.
+    `statistical` is the library's own Monte Carlo section; under any other name this report
+    says only which section it was."""
+    processes = mc_processes(report)
+    if not processes:
+        return f"No Monte Carlo campaign is cited, so every item-{ITEM_MC} cell is `no evidence`."
+    if processes == ["statistical"]:
+        what = ("samples the **`statistical` section** with both statistics switches on, so each "
+                "sample draws global (die-to-die) spread as well as device mismatch, around the "
+                "typical centre ([`DR-0010`]"
+                f"({link('spec/decisions/0010-monte-carlo-global-spread.md')}))")
+    else:
+        what = ("samples process section(s) " + ", ".join(f"**`{p}`**" for p in processes)
+                + ", which this report does not characterise "
+                  "([`sim/mc/README.md`](../mc/README.md))")
+    unsampled = [s for s in SKEWED if s not in processes]
+    bound = (f": the skewed sections {', '.join(f'`{s}`' for s in unsampled)} are not sampled, and a"
+             if unsampled else ", and a")
+    return (f"Every cited yield campaign {what}. That is what `measurements[].source_corners` "
+            f"names, so an item-{ITEM_MC} figure can never stand in for an item-{ITEM_CORNER} "
+            f"corner verdict{bound} row with a Monte Carlo cell but no corner cell is not covered "
+            f"across process.")
+
+
 def render_md(report, fmt):
     """Render report.md from report.json and nothing else."""
     n5 = report["evidence_file_count"][ITEM_CORNER]
@@ -451,7 +486,7 @@ def render_md(report, fmt):
         "weakest cited campaign for that row.",
         "",
         "| Row | Parameter | Spec section | Limit | Worst | Binding corner | Meets limit |"
-        " Monte Carlo (typical process only) | Post-layout |",
+        " Monte Carlo (global spread and mismatch around typical) | Post-layout |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
 
@@ -574,16 +609,10 @@ def render_md(report, fmt):
         "",
         "### Monte Carlo is not corner coverage",
         "",
-        "Every cited yield campaign samples the **`typical` process section only** "
-        f"(`measurements[].source_corners`), so an item-{ITEM_MC} figure can never stand in "
-        f"for an item-{ITEM_CORNER} corner verdict, and a row with a Monte Carlo cell but no "
-        "corner cell is not covered across process. The campaigns vary device mismatch only. "
-        "Global (die-to-die) spread is not evaluated, so the yields do not include it "
-        "([`sim/mc/README.md`](../mc/README.md)). The temperatures actually cited differ "
-        "per row and are printed in each cell: the output-level and transfer rows are cited "
-        "at three temperatures, the pull-device rows at 25 C alone. Where a row's cited "
-        "campaigns disagree, the cell reports the weakest of them (lowest confidence-interval "
-        "low bound).",
+        mc_coverage(report) + " The temperatures actually cited differ per row and are "
+        "printed in each cell: the output-level and transfer rows are cited at three "
+        "temperatures, the pull-device rows at 25 C alone. Where a row's cited campaigns "
+        "disagree, the cell reports the weakest of them (lowest confidence-interval low bound).",
         "",
         "### The two columns do not always share a limit",
         "",

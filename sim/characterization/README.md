@@ -53,12 +53,15 @@ binding `DVDD` extreme and the Monte Carlo campaign at nominal `DVDD`. The repor
 renders the Monte Carlo limit inline for those rows. Neither is relaxed and neither is
 reconciled — reconciling them would be a spec change and belongs in a decision record.
 
-**Monte Carlo is never corner coverage.** Every cited yield campaign samples device
-mismatch in the `typical` process section only, with no global (die-to-die) spread
-([`sim/mc/README.md`](../mc/README.md)), and the temperatures cited differ per row (three for
-the output-level and transfer rows, 25 C alone for the pull devices). A Monte Carlo
-figure therefore cannot stand in for a missing corner verdict, and the report says so
-in each cell and in its methodology section.
+**Monte Carlo is never corner coverage.** Every cited yield campaign samples the model's
+`statistical` section with both statistics switches on, so each sample draws global
+(die-to-die) spread as well as device mismatch, around the typical centre
+([`DR-0010`](../../spec/decisions/0010-monte-carlo-global-spread.md),
+[`sim/mc/README.md`](../mc/README.md)). No skewed section is sampled, and the temperatures
+cited differ per row (three for the output-level and transfer rows, 25 C alone for the pull
+devices). A Monte Carlo figure therefore cannot stand in for a missing corner verdict, and the
+report says so in each cell and in its methodology section, which names the sections it read
+from the cited envelopes' `source_corners` rather than asserting them.
 
 **The row-to-file mapping is asserted, not derived.** The manifest states which spec
 rows each envelope is evidence for; `klt signoff` records every item-5 row source as
