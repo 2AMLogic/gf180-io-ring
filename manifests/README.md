@@ -10,8 +10,8 @@ output: the machine-readable gap-to-T1 checklist.
   pinned to the cited artifact's `content_hash`. Item 1 cites
   `evidence/item1.json`, item 2 cites `evidence/item2.json`, item 3 cites
   `evidence/item3/io_ring.json`, item 4 cites `evidence/item4/io_ring.json`, item 9 cites `evidence/item9.json`, item 10 cites
-  `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report. Items 5 and 6 cite the corner and Monte Carlo envelopes
-  described below. Items 7 and 8 still have no cited evidence.
+  `item10-attestation.json` and item 11 cites `evidence/item11/io_ring.json` with item 4's report. Items 5, 6 and 7 cite the corner, Monte Carlo and
+  post-layout envelopes described below. Item 8 still has no cited evidence.
 - **`evidence/item1.json`**: the item-1 attestation envelope, produced from
   `design/item1-inventory.json` (`klt signoff --attest 1`, needs `klt` >= 0.8.0,
   hence the pin). Regenerate it whenever a design source or netlist changes; see
@@ -110,6 +110,21 @@ Item 6 cites the `klt yield` reports (and the paired negative-control reports) o
 `sim/mc/records/`, each with the spec rows it covers, and declares the row set under
 `spec_rows."6"`. See [`sim/mc/README.md`](../sim/mc/README.md) for the campaign and its limits.
 Re-cite after a new record, then regenerate the record above.
+
+## Item 7 citations (post-layout verification)
+
+Item 7 cites the `klt pex` reports of one grid record under `sim/gpio-pex/records/`: one report
+per GPIO request of the item-5 suite (19), each pinned to the layout hash it extracted, with the
+spec rows it covers. `klt signoff` accepts only `pex`-kind evidence for this item and grades it
+`met` only when every cited report is `pass` and fresh. Cite a new record with
+`python3 -I sim/gpio-pex/cite.py <record> manifests/gf180-io-ring.json`, then regenerate the
+record above. `cite.py` refuses, without touching the manifest, a record that is not the whole
+grid, a report that is not `pass` or has an errored row, a `body_bias` other than `biased`, a
+leg that did not run on the batch fleet, a layout that no longer matches the item-2 pin, or a
+schematic-side input that no longer re-hashes to the digest its report records (the requests
+and testbench bodies are committed with the record for that reason: `input_verified` and
+`pex_inputs` on the citation). Re-run and re-cite whenever `layout/gf180_io_ring.gds` changes.
+See [`sim/gpio-pex/README.md`](../sim/gpio-pex/README.md).
 
 ## Item 5 citations (corner verification)
 
