@@ -54,7 +54,7 @@ CELLS = ("gpio", "dvdd_pad", "dvss_pad", "core_pad", "corner")
 # its constants: source on the even columns, drain on the odd ones.
 IO = {"supply": "DVDD", "ground": "DVSS", "gate": "gio", "clamp": ("XMN_clampio", 0.8, 10, 10.0),
       "pfet": ("XMP_iio", 0.55, 1, 10.0), "nfet": ("XMN_iio", 0.7, 1, 20.0)}
-CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco", "clamp": ("XMN_clampco", 0.8, 10, 10.0),
+CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco", "clamp": ("XMN_clampco", 0.6, 10, 10.0),
         "pfet": ("XMP_ico", 0.28, 10, 5.0), "nfet": ("XMN_ico", 0.28, 14, 5.0)}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
 SD = 0.62
