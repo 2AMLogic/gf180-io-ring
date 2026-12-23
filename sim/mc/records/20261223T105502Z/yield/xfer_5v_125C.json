@@ -1,0 +1,366 @@
+{
+  "samples": "sim/mc/records/20261223T105502Z/klt/xfer_5v_125C.json",
+  "limits": null,
+  "source": {
+    "kind": "sim-report",
+    "netlist": "sim/mc/records/20261223T105502Z/requests/xfer_5v_125C.sp",
+    "monte_carlo": {
+      "n": 300,
+      "seed": 20261027,
+      "vary": "both",
+      "family_mismatch": [
+        {
+          "family": "other",
+          "active": null,
+          "note": "mismatch activity for the 'other' family is not independently verified for PDK family 'gf180mcu'; treat any sampled spread for it as unconfirmed."
+        },
+        {
+          "family": "mosfet",
+          "active": true,
+          "note": "MOS per-instance mismatch (the fets_mm include) is gated by the model-level sw_stat_mismatch switch and scales the per-device delvto/mulu0 terms -- active whenever that switch is set (see docs/cli/sim.md's 'Known-good mismatch mechanisms')."
+        },
+        {
+          "family": "diode",
+          "active": null,
+          "note": "mismatch activity for the 'diode' family is not independently verified for PDK family 'gf180mcu'; treat any sampled spread for it as unconfirmed."
+        }
+      ],
+      "family_mismatch_scan": {
+        "scanned": [
+          "sim/mc/records/20261223T105502Z/requests/xfer_5v_125C.sp",
+          "<external>/design.ngspice",
+          "sim/mc/records/20261223T105502Z/requests/gpio.spice"
+        ],
+        "not_scanned": []
+      }
+    },
+    "provenance": {
+      "klt_version": "0.10.9",
+      "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+      "klt_reinstall_spec": "klayout-tools==0.10.9",
+      "klayout_version": "0.30.14",
+      "pdk": {
+        "name": "gf180mcuD",
+        "source": "search root: ~/.ciel",
+        "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "ambiguous_sources": [
+          "search root: ~/.volare"
+        ],
+        "linked_trees": [
+          {
+            "name": "gf180mcuD",
+            "version": "open_pdks c6d73a35f524070e85faff4a6a9eef49553ebc2b"
+          }
+        ],
+        "install": {
+          "sha256": "307fa030469edc6d1f7b3b8fa42d10dc41d19525bad49cb26a8572bf45fa4918",
+          "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+          "via": "artifact-broker",
+          "synced": "2026-11-23T06:50:25Z"
+        },
+        "store_layout": "manager_family"
+      },
+      "deck": {
+        "name": "sm141064.ngspice",
+        "content_hash": "sha256:6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
+        "released": false
+      },
+      "input": {
+        "content_hash": "sha256:c605f10963e683dc80185962eaaad3b2c2797e703d9d64e1fb9623a163525125",
+        "role": "netlist"
+      }
+    },
+    "sample_count": 900,
+    "native": {
+      "module": "klt_yield_native",
+      "version": "0.1.0"
+    }
+  },
+  "schema_version": 1,
+  "confidence": 0.95,
+  "target_ci_halfwidth": 0.01,
+  "min_samples": 2,
+  "status": "pass",
+  "measurement_count": 3,
+  "measurements": [
+    {
+      "name": "vt_plus",
+      "unit": "V",
+      "n": 300,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "max": 3.5,
+        "target_yield": 0.98
+      },
+      "source_corners": [
+        "statistical/novdd/125C"
+      ],
+      "distribution": {
+        "model": "normal",
+        "mean": 2.6358057000000006,
+        "stddev": 0.020590986659589305,
+        "min": 2.57613,
+        "max": 2.69227,
+        "median": 2.63442,
+        "skewness": -0.0604979677903936,
+        "excess_kurtosis": 0.05610283371181435,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.34462353291427833,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "consistent"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.987779025305707,
+            "high": 1.0
+          },
+          "n": 300
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 1.0,
+            "high": 1.0
+          },
+          "n": 300
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": 13.989847666309547,
+        "cpk_confidence_interval": {
+          "low": 12.867942675686598,
+          "high": 15.111752656932497
+        },
+        "sigma_to_spec": 41.969542998928645,
+        "sigma_to_spec_confidence_interval": {
+          "low": 38.60382802705979,
+          "high": 45.33525797079749
+        },
+        "limiting_side": "upper"
+      },
+      "sample_size": {
+        "n": 300,
+        "observed_ci_halfwidth": 0.006110487347146476,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": 183,
+        "verdict": "sufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "pass",
+      "warnings": [
+        "measurement 'vt_plus': no sample fell outside the limits, so the empirical yield is bounded only from below -- \"at least 98.7779% at 95% confidence, N = 300\" is the honest statement, not \"100% yield\""
+      ],
+      "spec_row": null
+    },
+    {
+      "name": "vt_minus",
+      "unit": "V",
+      "n": 300,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 1.5,
+        "target_yield": 0.98
+      },
+      "source_corners": [
+        "statistical/novdd/125C"
+      ],
+      "distribution": {
+        "model": "normal",
+        "mean": 1.9699353000000024,
+        "stddev": 0.021690290205697065,
+        "min": 1.895,
+        "max": 2.035,
+        "median": 1.97,
+        "skewness": -0.15340304010990993,
+        "excess_kurtosis": 0.44169602575487055,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.27165822912888293,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "consistent"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.987779025305707,
+            "high": 1.0
+          },
+          "n": 300
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 1.0,
+            "high": 1.0
+          },
+          "n": 300
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": 7.221899684811833,
+        "cpk_confidence_interval": {
+          "low": 6.641844756287656,
+          "high": 7.801954613336009
+        },
+        "sigma_to_spec": 21.6656990544355,
+        "sigma_to_spec_confidence_interval": {
+          "low": 19.925534268862968,
+          "high": 23.405863840008028
+        },
+        "limiting_side": "lower"
+      },
+      "sample_size": {
+        "n": 300,
+        "observed_ci_halfwidth": 0.006110487347146476,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": 183,
+        "verdict": "sufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "pass",
+      "warnings": [
+        "measurement 'vt_minus': no sample fell outside the limits, so the empirical yield is bounded only from below -- \"at least 98.7779% at 95% confidence, N = 300\" is the honest statement, not \"100% yield\""
+      ],
+      "spec_row": null
+    },
+    {
+      "name": "hyst",
+      "unit": "V",
+      "n": 300,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 0.4,
+        "target_yield": 0.98
+      },
+      "source_corners": [
+        "statistical/novdd/125C"
+      ],
+      "distribution": {
+        "model": "normal",
+        "mean": 0.6658706299999991,
+        "stddev": 0.008944745652937963,
+        "min": 0.639353,
+        "max": 0.687651,
+        "median": 0.666607,
+        "skewness": -0.17283219868955785,
+        "excess_kurtosis": -0.3262035927845428,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.5471195219478807,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "consistent"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.987779025305707,
+            "high": 1.0
+          },
+          "n": 300
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 1.0,
+            "high": 1.0
+          },
+          "n": 300
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": 9.907888583083862,
+        "cpk_confidence_interval": {
+          "low": 9.112887013211118,
+          "high": 10.702890152956606
+        },
+        "sigma_to_spec": 29.723665749251587,
+        "sigma_to_spec_confidence_interval": {
+          "low": 27.338661039633354,
+          "high": 32.10867045886982
+        },
+        "limiting_side": "lower"
+      },
+      "sample_size": {
+        "n": 300,
+        "observed_ci_halfwidth": 0.006110487347146476,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": 183,
+        "verdict": "sufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "pass",
+      "warnings": [
+        "measurement 'hyst': no sample fell outside the limits, so the empirical yield is bounded only from below -- \"at least 98.7779% at 95% confidence, N = 300\" is the honest statement, not \"100% yield\""
+      ],
+      "spec_row": null
+    }
+  ],
+  "warnings": [
+    "no measurement declared a negative_control -- this campaign has no seeded, known-bad variant demonstrating that the statistics above can actually detect a degraded design; see docs/cli/yield.md#negative-control"
+  ]
+}
