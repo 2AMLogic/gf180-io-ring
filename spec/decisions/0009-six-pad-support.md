@@ -159,17 +159,17 @@ into a 0.4 µm Metal4 wire. That cut alone would drop 6.0 V at the PDK's typical
 One alternative is to retain the two 4800 µm I/O clamps from `dvdd_pad` and
 `dvss_pad`. Their sizing was verified against a 6 V budget, itself an
 assumption from the device class, with a peak of 5.39 V for a single clamp. We
-chose the core topology because its existing 5600 µm clamp peaked at 3.881 V
-alone, in a record without metal resistance. That clamp and the landing fit in one
-350 µm cell: the landing in `gpio` ends at y = 62 µm, and everything drawn in
-`core_pad` starts at y = 70 µm.
+chose the core topology because its existing 5600 µm clamp alone stays within 4.0 V at
+all 15 corners. Its worst peak, at `ss`, 125 °C, is [3.757 V with its drawn
+metal](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md)
+and [3.492 V without it](../../sim/gpio-corners/records/20261223T101227Z/record.md).
+That clamp and the landing fit in one 350 µm cell: the landing in `gpio` ends at
+y = 62 µm, and everything drawn in `core_pad` starts at y = 70 µm.
 
-**With its drawn metal, that clamp alone misses 4.0 V at one of the 15 corners.** It
-peaks at 4.13 V at `ss`, 125 °C
-([DR-0003, Amendment 4](0003-rail-clamp-devices.md)). #265 is open to fix this in
-`core_pad`, probably with a shorter channel, and #246 takes the clamp as #265 leaves it.
-The clamp probes in this record used today's 0.8 µm channel. The pair shares the pulse, so
-the miss does not carry over to it, but no record shows that the pair passes either.
+**#246 uses this clamp with its 0.6 µm channel**, the length since #265
+([DR-0003, Amendment 5](0003-rail-clamp-devices.md)). At 0.8 µm the same clamp reached
+4.13 V with its metal. Both records are for one clamp without a bond landing. No record
+shows that the pair passes.
 
 The other alternative is to divide one clamp between the two cells. We chose two
 full-size clamps because each cell then repeats the circuit that has a record: the
@@ -179,13 +179,14 @@ recorded 1.33 A.
 
 Extra width is not the reason, because the peak does not simply fall as the clamp
 gets wider. In the probes in DR-0003, Amendment 2, item 3, one trigger inverter
-gave 4.2 V with a 4800 µm clamp and 4.4 V with a 6400 µm clamp.
+gave 4.2 V with a 4800 µm clamp and 4.4 V with a 6400 µm clamp, both at the earlier
+0.8 µm channel.
 
 Dividing the clamp has no record to rest on:
 
 - **Trigger halved too:** the ratio is kept. With no resistance between them, the
-  halves are electrically the one recorded clamp. That leaves 0.12 V of margin
-  without metal, and none with the metal of `core_pad`.
+  halves are electrically the one recorded clamp. That leaves 0.24 V of margin with the
+  metal of `core_pad`, before the two landing connections.
 - **Full trigger kept:** the ratio of drive to gate capacitance has never been
   recorded.
 
@@ -195,7 +196,7 @@ advantage is lower [leakage](#clamp-leakage).
 No parallel combination has a recorded peak. The two triggers' turn-on and the
 sharing of pulse current require a simulation of the pair. If the routed pair
 misses 4.0 V, return the topology for decision before offering a tied supply. See
-[DR-0003, Amendments 1, 2 and 4](0003-rail-clamp-devices.md) and
+[DR-0003, Amendments 1, 2, 4 and 5](0003-rail-clamp-devices.md) and
 [DR-0008](0008-core-rail-clamp-budget.md).
 
 ### Rail resistance between the clamps
@@ -215,28 +216,29 @@ supply cell. The existing pad cells have them since #253, from `rails()` in
 | All `DVDD` stripes of `gpio` together, extracted | | 0.040 Ω | 0.049 Ω |
 
 The extracted values are from the
-[routed-clamp record](../../sim/rail-clamp-routed/records/20261223T073115Z/record.md).
+[routed-clamp record](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md).
 
 Local debug probes show the effect on the clamps. They used one corner, `ss`,
 125 °C, with a lumped resistor in each rail:
 
 | Resistance of each rail between the two power pads | Peak, two full-size clamps |
 |---|---|
-| near 0 | 3.00 V |
-| 0.54 Ω | 3.04 V |
-| 2 Ω | 4.01 V |
-| 48 Ω (rails drawn as before #253) | 34.6 V |
+| near 0 | 2.88 V |
+| 0.54 Ω | 2.90 V |
+| 2 Ω | 3.76 V |
+| 48 Ω (rails drawn as before #253) | 34.3 V |
 
 Three cells of extracted `DVDD` stripes come to 0.20 Ω at the high value and 125 °C.
 That is well inside the 0.54 Ω probe.
 
 These peaks are not recorded results, and no deck or extraction is committed for
-them. They used the PDK revision on the host, `f6eeac7`, not the pinned `c6d73a3`.
-They also leave out the landing connections and the metal from the rails to each
-clamp, so the peak at the bond pads will be higher. In `core_pad` that clamp metal
-costs a single clamp 0.25 V. The 48 Ω figure is a debug extraction from #246.
+them. They used the 0.6 µm channel and the pinned `sm141064.ngspice`. The same deck gave
+3.492 V for one clamp, the recorded value. The probes leave out the landing connections
+and the metal from the rails to each clamp, so the peak at the bond pads will be higher.
+In `core_pad` the drawn metal costs a single clamp 0.27 V. The 48 Ω figure is a debug
+extraction from #246.
 
-The same probes gave 3.85, 4.20 and 5.17 V for two half-size clamps at the first
+The same probes gave 3.47, 3.82 and 4.79 V for two half-size clamps at the first
 three resistances, with the clamp device halved and the full trigger kept. The
 choice of full-size clamps does not rest on them.
 
@@ -254,7 +256,12 @@ high resistance can meet any transistor corner. This is stricter than
 high-resistance corner. The two have the same resistances and differ only in metal
 capacitance, which can move the peak either way. On the clamp gate, extra capacitance
 slows turn-on. On the trigger's sense node (`tco` in `design/core_pad.spice`), it keeps
-the inverter driving that gate for longer. The choice matters only for the
+the inverter driving that gate for longer. In a local debug probe of one clamp without
+metal, at `ss`, 125 °C, 1 pF added to the gate raised the peak by 3 mV, and 1 pF added to
+`tco` lowered it by 0.12 V. We picked 1 pF for the probe. The wiring capacitance of these
+nodes has not been extracted.
+
+The choice between the two matters only for the
 [`klt pex` run](#post-layout-check-of-the-clamp-peak), because networks extracted as in
 `sim/rail-clamp-routed` contain no capacitance.
 
@@ -276,8 +283,8 @@ factor to the cuts. **At the high value and 125 °C, 0.1 Ω takes 200 Via4 cuts.
 is room for them: a 60 µm wide array at the 0.62 µm pitch of `core_pad` holds 96 cuts
 per row.
 
-The path has little to spare. The probe at 0.54 Ω per rail leaves 0.96 V below the
-limit, and the two landing connections and the metal to each clamp still have to come
+The margin has to cover the whole path. The probe at 0.54 Ω per rail leaves 1.10 V below
+the limit, and the two landing connections and the metal to each clamp still have to come
 out of that. Two landing connections of 0.1 Ω each take 0.27 V.
 
 ### Crossing in the supply cell
@@ -333,12 +340,11 @@ no deck is committed for them.
 
 | Clamp in each power cell | One clamp | Pair |
 |---|---|---|
-| Full size | 0.24 µA | 0.48 µA |
-| Half size, full trigger kept | 0.14 µA | 0.28 µA |
+| Full size | 0.31 µA | 0.61 µA |
+| Half size, full trigger kept | 0.17 µA | 0.35 µA |
 
-We accept the extra 0.2 µA so that each cell uses the clamp with a recorded peak. A
-0.6 µm channel, which #265 proposes, raises one full-size clamp to 0.31 µA in the same
-kind of probe.
+We accept the extra 0.26 µA so that each cell uses the clamp with a recorded peak. The
+0.6 µm channel accounts for 0.06 µA of each full-size clamp (DR-0003, Amendment 5).
 
 No row limits this. The disabled-input row allocates current to each GPIO, and the
 clamps are in the power cells. The consumer's sleep-current budget is still open, so
@@ -360,7 +366,8 @@ not either:
   whether it releases after a pulse, is unknown. DR-0003, Amendment 3 shows release for
   the `DVDD` clamp only.
 - **Snapback and failure current.** The simulation shows neither. How much current each
-  clamp can carry therefore stays open, even when the rail stays within 4.0 V.
+  clamp can carry therefore stays open, even when the rail stays within 4.0 V. The shorter
+  0.6 µm channel makes this gap matter more (DR-0003, Amendment 5).
 - **Current density** and electromigration in the metal and the via cuts.
 - **The peak at `hrlc`.** The check uses [`hrhc` only](#which-resistance-values-to-use), so
   the effect of lower metal capacitance on the peak stays unknown.
@@ -385,9 +392,8 @@ and its ESD rows are still proposed. This record compares with them as follows:
 Rail resistance is no reason to depart from ESD.9, because ESD.9 already includes it.
 The reason is what this simulation can judge. It gives the rail voltage for any split, and
 the voltage has a limit, so the voltage is the pass criterion: 4.0 V at the landings and in
-every cell. One clamp alone took the whole 1.33 A at 3.881 V in the record without metal.
-With its drawn metal it reached 4.13 V, so that voltage reserve is not proven for the drawn
-clamp.
+every cell. One clamp alone took the whole 1.33 A at 3.757 V in the record with its drawn
+metal. That record has no bond landing, so it does not show the same for this assembly.
 
 **A peak within 4.0 V does not show that an uneven split is safe for the clamps.** The clamp
 that carries more current also absorbs more of the pulse energy, and the simulation models
