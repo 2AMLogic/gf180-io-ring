@@ -45,7 +45,7 @@ Pins and policy ([DR-0007](../spec/decisions/0007-klayout-version-range-for-layo
 - **Tolerated KLayout write range (policy):** `0.28.16` through `0.30.12`
   inclusive (`klayout -v`).
 - **Recorded KLayout reproductions (evidence):** the committed stream
-  (`sha256:5e79317a87f5152daf2530980de70b53252b29afe8dcd0cffac63fcfd2a9c71d`) was
+  (`sha256:f0d018eaceb4aedbbc9e01cb7d9db762a990c96571e49db4187620bfad02c805`) was
   produced and reproduced under KLayout `0.30.12`. No other release in the
   tolerated range has a recorded reproduction of this stream; the `0.28.16` record
   belonged to the previous one.
@@ -75,8 +75,8 @@ filler; same mix as `design/io_ring.sch`). Cell and pin names follow
 `m=` copies of a device are drawn as separate devices (`klt lvs` expands `m` into unit
 devices). The `DVDD`/`DVSS` pad clamp is 48 such copies in rows of 2 + 2 with a shared
 P+ tap bar between the pairs, so every NCOMP stays within the 5/6 V tap distance. The
-core-supply pad clamp is 56 copies drawn the same way (3.3 V devices, no ESD marker); its
-rows fit under the generator's 346 µm limit (an assertion in `build_clamp_pad`). The clamp
+core-supply pad clamp is 56 copies drawn the same way (3.3 V devices, 0.6 um channel, no ESD
+marker); its rows fit under the generator's 346 µm limit (an assertion in `build_clamp_pad`). The clamp
 FETs and the inverter that drives their gate have a column of Via1 over half of every finger;
 all other devices have one Via1 per source or drain column.
 
@@ -148,14 +148,20 @@ the middle of every clamp finger.
 | `gpio`, edge to edge | 0.037 | 0.040 | 0.214 | 0.214 |
 | `dvdd_pad`, `dvss_pad`, edge to edge | 0.034 | 0.036 | 0.214 | 0.214 |
 | `dvdd_pad`, `dvss_pad`, rail to clamp | 0.023 | 0.020 | – | – |
-| `core_pad`, edge to edge | 0.037 | 0.040 | 0.112 | 0.091 |
-| `core_pad`, rail to clamp | – | – | 0.032 | 0.029 |
+| `core_pad`, edge to edge | 0.037 | 0.040 | 0.121 | 0.091 |
+| `core_pad`, rail to clamp | – | – | 0.040 | 0.029 |
 | `corner`, edge to edge | 0.063 | 0.061 | 0.277 | 0.319 |
 
 At the PDK's high values (0.102 and 0.049 Ω/sq, 15 Ω per cut) the ways to the clamp rise to
-0.053 Ω on `DVSS`, 0.047 Ω on `DVDD`, 0.058 Ω on `VSS` and 0.056 Ω on `VDD`, and the metal gains a
-further third at 125 °C. The previous stream had 33 to 43 Ω edge to edge in `gpio`, 12 to 26 Ω in
-the corner, and 1.3 to 4.2 Ω from a rail to its clamp.
+0.053 Ω on `DVSS`, 0.047 Ω on `DVDD`, 0.071 Ω on `VSS` and 0.056 Ω on `VDD`, and the metal gains a
+further third at 125 °C.
+
+The stream before issue #253 had 33 to 43 Ω edge to edge in `gpio`, 12 to 26 Ω in the corner, and
+1.3 to 4.2 Ω from a rail to its clamp. With the core clamp's channel at 0.8 um it was 0.112 Ω edge to
+edge and 0.032 Ω to the clamp on `VSS` (0.058 Ω high). Each clamp row is now 8 um narrower, so in
+`core_pad` the outer `VSS` strap overlaps its Metal2 plate by 0.9 um, under the 1 um `clamp_metal`
+needs for a Via2 array, and has no Via2 onto the plates (1078 cuts before). The `VDD` straps are
+inner and unchanged.
 
 What these resistances do to the clamp pulse is simulated in `sim/rail-clamp-routed`. Not
 included here: contacts, diffusion and the substrate. Current density and electromigration are

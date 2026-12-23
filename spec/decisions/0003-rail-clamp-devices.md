@@ -239,3 +239,67 @@ the clamp devices. Amendments 1 and 2 simulated the netlists, whose rails have n
    landing, no contacts or diffusion in the networks, no self-heating, no current-density check.
    Antenna rules are not checked either, and the wide metal raises the antenna ratio of the gates
    tied to `DVSS` and `VSS` up to sevenfold (`manifests/evidence/item11.md` §Limits).
+
+## Amendment 5 (issue #265): core clamp channel at 0.6 µm; the budget is met with the drawn metal
+
+Appended; decision items 1–4 and Amendments 1–4 are left as written. Evidence:
+`sim/rail-clamp-routed/records/20261223T101014Z/` (15 PVT corners, batch fleet: Spot job
+`klt-sim-6111b2317d8d`, runner klt 0.10.0, ngspice-47), with the metal of
+`layout/gf180_io_ring.gds` (sha256 `f0d018ea…`) between the cell edges and the clamp devices, and
+`sim/gpio-corners/records/20261223T101227Z/` (`esd_core_rail`, 15 PVT corners, batch fleet). This
+answers Amendment 4 item 5 for the core `VDD`↔`VSS` clamp and retires its miss.
+
+1. **Decision.** The core clamp `nfet_03v3` keeps its 5600 µm (56 × 100 µm, 10 fingers, via
+   `m=56`) and its channel shortens from 0.8 to 0.6 µm: `L=0.6u` on `MN_clampco` in
+   `design/core_pad.sch`. The netlists are regenerated with `klt netlist` and the stream with
+   `layout/regen.sh`. The trigger, the clamp width, the rail plan and DR-0008's 4.0 V budget are
+   unchanged.
+2. **Why the shorter channel.** Amendment 4 item 4 showed that neither more metal nor more cuts
+   give back the 0.25 V the drawn metal costs at `ss`/125 °C. At 125 °C the peak falls on the
+   plateau, where the clamp's on-resistance sets it (Amendment 2 item 3), and 5600 µm is already
+   the widest group the cell holds. The channel shortens that resistance without growing the
+   cell. Not taken:
+   - **Fewer substrate-tap bars.** The bars keep every NCOMP within the deck's substrate-tap
+     distance (`place_clamp_array`), so removing them trades a checked rule for clamp width, and
+     width alone was not the lever (Amendment 1 item 2, Amendment 2 item 3).
+   - **Counting the ring's core-supply pads in parallel.** That changes what DR-0008 bounds and
+     needs wider core rail stripes, which change the ratified rail plan and every cell that
+     abuts. It is not needed while one pad meets the budget at all 15 corners.
+   - **0.5 µm.** 0.6 µm leaves 0.24 V, and a shorter channel brings the clamp nearer snapback,
+     which the models do not cover (item 7).
+   The deck's `ESD.pl` minimum of 0.8 µm covers 5/6 V gates under the ESD implant. This clamp is
+   a 3.3 V device without that implant, so it does not apply.
+3. **Result with the drawn metal (simulated clamp behaviour, not a rating).** Peak `VDD` on one
+   core-supply pad is at most 3.757 V (`ss`/125 °C, worst of 15) against the 4.0 V of DR-0008:
+   15 of 15 corners within it, none over. The next highest is 3.545 V at `sf`/125 °C. The margin
+   at the binding corner is 0.24 V, where 0.8 µm missed by 0.13 V. The `DVDD` rows of the same
+   record are unchanged: 4.767 V from pad to pad and 5.475 V for one pad, against 6 V.
+4. **Result without metal.** `esd_core_rail`, the netlist alone: peak `VDD` is at most 3.492 V
+   (`ss`/125 °C, worst of 15), against 3.881 V at 0.8 µm (Amendment 2 item 4). This record is
+   the item-5 evidence for `esd_core_rail_clamp`; the 2026-10-28 record it replaces stays
+   untouched.
+5. **Cost in metal.** Each clamp row is 8 µm narrower. In `core_pad` the `VSS` way from a rail to
+   the clamp rises from 0.032 to 0.040 Ω (0.058 to 0.071 Ω at the PDK's high values) and edge to
+   edge from 0.112 to 0.121 Ω. The outer `VSS` strap now overlaps its Metal2 plate by 0.9 µm,
+   under the 1 µm `clamp_metal` needs for a Via2 array, so it has no Via2 onto the plates. The
+   `VDD` values do not move: 0.029 Ω to the clamp. Both results above include this.
+6. **Cost in leakage (local probes, not records).** With the cell powered at 3.63 V and no pulse,
+   the current into `VDD` at `ff`/125 °C is 0.306 µA against 0.243 µA at 0.8 µm: local ngspice-47
+   operating points on the pinned models, one corner each. The clamp gate sits at 0 V, so this is
+   clamp leakage, about 0.06 µA more per cell and 0.25 µA over the ring's four core-supply pads.
+   At typical/25 °C it is 0.35 nA at either length. It is not a corner record and sets no limit.
+7. **Not evaluated.** Snapback of the clamp is not in the models, and nothing here bounds the
+   headroom to it; the shorter channel makes that gap matter more, not less. Release after the
+   pulse on a powered core rail stays **Not evaluated** (Amendment 3 item 5). Self-heating,
+   current density and the antenna rules stay as in Amendment 4 item 6; the largest ungraded
+   antenna ratio on `VSS` moves from 1405 to 1378 (`manifests/evidence/item11.md` §Limits).
+   No cell is ESD-rated or qualified.
+8. **Physical verification.** For the new stream the nine `klt drc` reports are `clean`, the six
+   `klt lvs` compares `match` against the regenerated netlists, and `klt erc` has no finding.
+   The same layout against the 0.8 µm netlist fails the compare on `l_um`, so the match is on
+   the new length.
+9. **Provenance.** The models executed are the pinned revision's (`c6d73a35`, `sim/toolchain.json`),
+   staged with each job; the envelopes' `staged_model_inputs` name `sm141064.ngspice` by source
+   digest `6edba54d…` and `sm141064_mim.ngspice` by `b7918b5a…`, as in Amendment 3 item 6. The
+   client was klt 0.10.0, the same as the runner. The first submit of each request returned; no
+   attempt was refused for capacity.

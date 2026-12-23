@@ -1,0 +1,15 @@
+{
+  "esd_core_rail": {
+    "binding_corner": "ss/novdd/125C",
+    "binding_supply": "",
+    "measurement": "v_peak",
+    "points": 15,
+    "points_failing": 0,
+    "request": "esd_core_rail",
+    "row": "esd_core_rail",
+    "target": "<= 4 V",
+    "unit": "V",
+    "verdict": "pass",
+    "worst": 3.49173
+  }
+}
