@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Extract the supply-rail resistance of the ring cells from the drawn GDS (issue #253).
+
+    layout/rail_resistance.sh                 # table, from the committed stream
+    layout/rail_resistance.sh --out nets.json # also write the networks sim/rail-clamp-routed uses
+    layout/rail_resistance.sh --gds FILE      # another stream
+    layout/rail_resistance.sh --selftest      # the solver against shapes with a known answer
+
+(the wrapper supplies the pinned klayout, numpy and scipy). Two numbers per rail:
+
+edge to edge   left Metal5 edge to right Metal5 edge (corner: right edge to top edge), all stubs
+               of the net tied at each edge, which is how abutting cells meet
+rail to clamp  both Metal5 edges tied, to the middle of every clamp FET finger, fingers tied
+
+Method: a two-dimensional sheet solve. The metal of one net is cut into rectangles along its own
+edges, no longer than --step on a side; neighbours on a layer are joined by their sheet
+resistance and layers by one resistor per via cut. Eliminating the interior nodes gives the exact
+DC resistance between the ports of that mesh. The table uses the PDK's nominal values at 25 C.
+Contacts, diffusion and the substrate are not included. This is not a current-capacity or
+electromigration check.
+
+With --out each supply pad also gets the network the bench needs, at the PDK's typical, high and
+low values: ports `a` and `b` (the two edges), `cNN` (clamp row NN, fingers tied) and `t` (the
+trigger inverter's supply pins) on the two rails, and `p`, `n` (inverter drains) and `cNN` (clamp
+gate contacts of row NN) on the gate net.
+"""
+import argparse
+import hashlib
+import json
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import klayout.db as pya
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import splu
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LAYERS = {"M1": (34, 0), "V1": (35, 0), "M2": (36, 0), "V2": (38, 0), "M3": (42, 0),
+          "V3": (40, 0), "M4": (46, 0), "V4": (41, 0), "M5": (81, 0)}
+LABELS = {"M2": (36, 10), "M3": (42, 10), "M4": (46, 10), "M5": (81, 10)}
+M1_LABEL = (34, 10)
+METALS = ("M1", "M2", "M3", "M4", "M5")
+CUTS = (("M1", "V1", "M2"), ("M2", "V2", "M3"), ("M3", "V3", "M4"), ("M4", "V4", "M5"))
+# Metal1-4 and Metal5 in ohm per square, one via cut in ohm. Sheet values: rsh_rm1..4 and
+# rsh_tm11k in the res_typical / res_ss / res_ff sections of the pinned sm141064.ngspice. Cuts:
+# magic/gf180mcuD.tech, nominal and high; its low value is 0, so `low` keeps the nominal cut.
+VALUES = {"typical": (0.09, 0.04, 4.5), "high": (0.102, 0.049, 15.0), "low": (0.078, 0.031, 4.5)}
+RAILS = ("DVSS", "DVDD", "VSS", "VDD")
+CELLS = ("gpio", "dvdd_pad", "dvss_pad", "core_pad", "corner")
+# FETs of each supply pad's clamp: label -> (L, fingers, finger width), as in design/*.spice.
+# The label sits at the origin gen_ring.py passes to mos(), so the finger columns follow from
+# its constants: source on the even columns, drain on the odd ones.
+IO = {"supply": "DVDD", "ground": "DVSS", "gate": "gio", "clamp": ("XMN_clampio", 0.8, 10, 10.0),
+      "pfet": ("XMP_iio", 0.55, 1, 10.0), "nfet": ("XMN_iio", 0.7, 1, 20.0)}
+CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco", "clamp": ("XMN_clampco", 0.8, 10, 10.0),
+        "pfet": ("XMP_ico", 0.28, 10, 5.0), "nfet": ("XMN_ico", 0.28, 14, 5.0)}
+CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
+SD = 0.62
+MERGE = 0.05       # grid lines closer than this are one line, um
+
+
+# --- sheet solver ---------------------------------------------------------------
+class Mesh:
+    """`metal`: name -> [(x0, y0, x1, y1)] um, `cuts`: name -> [(x, y)] um, of one net."""
+
+    def __init__(self, metal, cuts, step):
+        self.x = self.lines([v for b in metal.values() for r in b for v in (r[0], r[2])], step)
+        self.y = self.lines([v for b in metal.values() for r in b for v in (r[1], r[3])], step)
+        dx, dy = np.diff(self.x), np.diff(self.y)
+        cx, cy = self.x[:-1] + dx / 2, self.y[:-1] + dy / 2
+        self.dx, self.dy = dx, dy
+        self.id, self.n = {}, 0
+        self.edges = {"low": [], "top": [], "via": []}      # (i, j, conductance * ohm)
+        for m, boxes in metal.items():
+            on = np.zeros((len(dx), len(dy)), bool)
+            for x0, y0, x1, y1 in boxes:
+                i0, i1 = np.searchsorted(cx, (x0, x1))
+                j0, j1 = np.searchsorted(cy, (y0, y1))
+                on[i0:i1, j0:j1] = True
+            ids = np.full(on.shape, -1)
+            ids[on] = np.arange(self.n, self.n + on.sum())
+            self.n += int(on.sum())
+            self.id[m] = ids
+            kind = "top" if m == "M5" else "low"
+            i, j = np.nonzero(on[:-1] & on[1:])
+            self.edges[kind].append((ids[i, j], ids[i + 1, j], dy[j] / ((dx[i] + dx[i + 1]) / 2)))
+            i, j = np.nonzero(on[:, :-1] & on[:, 1:])
+            self.edges[kind].append((ids[i, j], ids[i, j + 1], dx[i] / ((dy[j] + dy[j + 1]) / 2)))
+        for lo, cut, hi in CUTS:
+            if cuts.get(cut):
+                a, b = (self.at(m, cuts[cut]) for m in (lo, hi))
+                self.edges["via"].append((a, b, np.ones(len(a))))
+
+    @staticmethod
+    def lines(values, step):
+        out = []
+        for v in sorted(set(values)):
+            if out and v - out[-1] < MERGE:
+                continue
+            if out:
+                k = int(np.ceil((v - out[-1]) / step - 1e-9))
+                out.extend(out[-1] + (v - out[-1]) * np.arange(1, k) / k)
+            out.append(v)
+        return np.array(out)
+
+    def at(self, metal, points):
+        """Node of `metal` under each point."""
+        p = np.array(points)
+        i = np.clip(np.searchsorted(self.x, p[:, 0], side="right") - 1, 0, len(self.dx) - 1)
+        j = np.clip(np.searchsorted(self.y, p[:, 1], side="right") - 1, 0, len(self.dy) - 1)
+        ids = self.id[metal][i, j]
+        assert (ids >= 0).all(), "no %s under %s" % (metal, p[ids < 0][:3])
+        return ids
+
+    def network(self, ports, values):
+        """Conductance matrix between ports. A port is ("points", metal, [(x, y)]), which ties the
+        nodes there, or ("side", metal, "left"/"right"/"top"), the metal's end on that side."""
+        low, top, cut = VALUES[values]
+        ohm = {"low": low, "top": top, "via": cut}
+        name = list(ports)
+        node = np.arange(self.n) + len(name)
+        rows = []
+        for k, p in enumerate(name):
+            kind, metal, where = ports[p]
+            if kind == "points":
+                node[self.at(metal, where)] = k
+        for kind, parts in self.edges.items():
+            rows += [(node[a], node[b], g / ohm[kind]) for a, b, g in parts]
+        for k, p in enumerate(name):
+            kind, metal, where = ports[p]
+            if kind == "side":
+                ids = self.id[metal]
+                line, along, d = {"left": (ids[0], self.dy, self.dx[0]), "right": (ids[-1], self.dy, self.dx[-1]),
+                                  "top": (ids[:, -1], self.dx, self.dy[-1])}[where]
+                on = line >= 0
+                assert on.any(), "%s has no metal on the %s side" % (p, where)
+                g = along[on] / (d / 2) / ohm["top" if metal == "M5" else "low"]
+                rows.append((np.full(on.sum(), k), node[line[on]], g))
+        a, b, g = (np.concatenate(c) for c in zip(*rows))
+        keep = a != b
+        a, b, g = a[keep], b[keep], g[keep]
+        size = len(name) + self.n
+        lap = coo_matrix((np.concatenate((g, g, -g, -g)),
+                          (np.concatenate((a, b, a, b)), np.concatenate((a, b, b, a)))), (size, size)).tocsc()
+        live = np.flatnonzero(lap.diagonal() > 0)            # nodes tied into a port are empty
+        inner = live[live >= len(name)]
+        port = np.arange(len(name))
+        lii, lip = lap[inner][:, inner], lap[inner][:, port].toarray()
+        lu = splu(lii, permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options={"SymmetricMode": True})
+        return name, lap[port][:, port].toarray() - lip.T @ lu.solve(lip)
+
+
+def between(name, g, one, two):
+    """Resistance between two groups of ports, each tied; the other ports float."""
+    ties = [one, two] + [[p] for p in name if p not in one and p not in two]
+    t = np.array([[1.0 if p in grp else 0.0 for grp in ties] for p in name])
+    m = t.T @ g @ t
+    if len(ties) > 2:
+        m = m[:2, :2] - m[:2, 2:] @ np.linalg.solve(m[2:, 2:], m[2:, :2])
+    return float(-1.0 / m[0, 1])
+
+
+def resistors(name, g):
+    """The network as [port, port, ohm]; links above 1 Gohm are left out."""
+    n = len(name)
+    return [[*sorted((name[i], name[j])), float(-1.0 / g[i, j])]
+            for i in range(n) for j in range(i + 1, n) if g[i, j] < -1e-9]
+
+
+# --- the ring's cells -----------------------------------------------------------
+def net_shapes(lay, cell):
+    """net name -> {layer: merged Region} of the drawn metal, named by the Metal2-5 labels."""
+    l2n = pya.LayoutToNetlist(pya.RecursiveShapeIterator(lay, cell, []))
+    reg = {k: l2n.make_layer(lay.layer(*v), k) for k, v in LAYERS.items()}
+    for m in METALS:
+        l2n.connect(reg[m])
+    for lo, cut, hi in CUTS:
+        l2n.connect(reg[lo], reg[cut])
+        l2n.connect(reg[cut], reg[hi])
+    for k, v in LABELS.items():
+        l2n.connect(reg[k], l2n.make_text_layer(lay.layer(*v), "t" + k))
+    l2n.extract_netlist()
+    nets = {}
+    for net in l2n.netlist().circuit_by_name(cell.name).each_net():
+        if net.name:
+            assert net.name not in nets, "%s: %s is open" % (cell.name, net.name)
+            nets[net.name] = {k: l2n.shapes_of_net(net, reg[k], True).merged() for k in LAYERS}
+    return nets
+
+
+def mesh_of(shapes, dbu, step):
+    metal, cuts = {}, {}
+    for k, region in shapes.items():
+        if k in METALS:
+            parts = [p.bbox() for p in region.decompose_trapezoids_to_region().each()]
+            assert sum(b.area() for b in parts) == region.area(), "%s is not rectilinear" % k
+            metal[k] = [(b.left * dbu, b.bottom * dbu, b.right * dbu, b.top * dbu) for b in parts]
+        else:
+            cuts[k] = [(p.bbox().center().x * dbu, p.bbox().center().y * dbu) for p in region.each()]
+    return Mesh(metal, cuts, step)
+
+
+def device_rows(lay, cell, fet):
+    """Device origins of one FET, grouped into rows, bottom first."""
+    rows = {}
+    for s in cell.shapes(lay.layer(*M1_LABEL)).each():
+        if s.is_text() and s.text.string == fet[0]:
+            rows.setdefault(s.text.y, []).append((s.text.x * lay.dbu, s.text.y * lay.dbu))
+    assert rows, "%s: no %s label" % (cell.name, fet[0])
+    return [sorted(rows[y]) for y in sorted(rows)]
+
+
+def fingers(lay, cell, fet, drain):
+    """Per device row: the mid-finger points of the drain (or source) columns."""
+    _, length, nf, wf = fet
+    return [[(x + i * (length + SD) + SD / 2, y + 0.4 + wf / 2) for x, y in row for i in range(1 if drain else 0, nf + 1, 2)]
+            for row in device_rows(lay, cell, fet)]
+
+
+def gate_contacts(lay, cell, fet):
+    _, length, _, wf = fet
+    return [[(x + SD + min(length, 1.0) / 2, y + 0.4 + wf + 0.6) for x, y in row] for row in device_rows(lay, cell, fet)]
+
+
+def solve_cell(job):
+    gds, cname, step, sets = job
+    lay = pya.Layout()
+    lay.read(gds)
+    cell = lay.cell(cname)
+    shapes = net_shapes(lay, cell)
+    pad = CLAMP.get(cname)
+    rec = {"rails": {}}
+    side = "top" if cname == "corner" else "left"
+    for rail in RAILS:
+        mesh = mesh_of(shapes[rail], lay.dbu, step)
+        ends = {"a": ("side", "M5", side), "b": ("side", "M5", "right")}
+        # no clamp ports here: a port ties its fingers, which would shorten the way across
+        row = {"edge_to_edge_ohm": {v: between(*mesh.network(ends, v), ["a"], ["b"]) for v in sets}}
+        if pad and rail in (pad["supply"], pad["ground"]):
+            hot = rail == pad["supply"]
+            taps = fingers(lay, cell, pad["clamp"], hot)
+            names = ["c%02d" % k for k in range(len(taps))]
+            ports = dict(ends, **{n: ("points", "M1", p) for n, p in zip(names, taps)})
+            inverter = fingers(lay, cell, pad["pfet" if hot else "nfet"], False)
+            ports["t"] = ("points", "M1", [p for r in inverter for p in r])
+            nets = {v: mesh.network(ports, v) for v in sets}
+            row["rail_to_clamp_ohm"] = {v: between(*nets[v], ["a", "b"], names) for v in sets}
+            rec.setdefault("nets", {})[rail] = {v: resistors(*nets[v]) for v in sets}
+        rec["rails"][rail] = row
+    if pad:
+        taps = gate_contacts(lay, cell, pad["clamp"])
+        ports = {"c%02d" % k: ("points", "M1", p) for k, p in enumerate(taps)}
+        for n, fet in (("p", "pfet"), ("n", "nfet")):
+            ports[n] = ("points", "M1", [p for r in fingers(lay, cell, pad[fet], True) for p in r])
+        mesh = mesh_of(shapes[pad["gate"]], lay.dbu, step)
+        rec["nets"][pad["gate"]] = {v: resistors(*mesh.network(ports, v)) for v in sets}
+        rec["rows"] = len(taps)
+    return rec
+
+
+def geometry(lay, cname):
+    """Digest of a cell's metal, so that two cells drawn alike are solved once."""
+    h = hashlib.sha256()
+    for v in list(LAYERS.values()) + [M1_LABEL]:
+        h.update(repr(sorted(str(s) for s in lay.cell(cname).shapes(lay.layer(*v)).each())).encode())
+    return h.hexdigest()
+
+
+def selftest():
+    """Shapes with a closed-form answer."""
+    ends = {"a": ("side", "M5", "left"), "b": ("side", "M5", "right")}
+    def r(metal, cuts=None, ports=ends, step=0.5):
+        return between(*Mesh(metal, cuts or {}, step).network(ports, "typical"), ["a"], ["b"])
+    square = 0.04
+    cases = [
+        ("strip, 5 squares", r({"M5": [(0, 0, 75, 15)]}), 5 * square, 1e-6),
+        ("two abutting strips are one", r({"M5": [(0, 0, 75, 15), (0, 15, 75, 30)]}), 2.5 * square, 1e-6),
+        # a right-angle bend counts 0.5587 squares
+        ("bend", r({"M5": [(0, 0, 20, 10), (10, 0, 20, 20)]}, step=0.1,
+                   ports={"a": ends["a"], "b": ("side", "M5", "top")}), 2.5587 * square, 2e-3),
+        # bars one cut wide, so the current is one-dimensional up to the cut and after it
+        ("Metal5 bar, one cut, Metal4 bar",
+         r({"M5": [(0, 0, 10, 0.26)], "M4": [(9, 0, 20, 0.26)]}, {"V4": [(9.625, 0.13)]},
+           {"a": ends["a"], "b": ("side", "M4", "right")}, step=0.26),
+         9.625 / 0.26 * square + 4.5 + 10.375 / 0.26 * 0.09, 1e-6),
+    ]
+    bad = 0
+    for name, got, want, tol in cases:
+        ok = abs(got / want - 1) <= tol
+        bad += not ok
+        print("%-4s %-34s %.5f ohm, expected %.5f" % ("ok" if ok else "FAIL", name, got, want))
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="supply-rail resistance of the ring cells")
+    ap.add_argument("--gds", default=os.path.join(HERE, "gf180_io_ring.gds"))
+    ap.add_argument("--out")
+    ap.add_argument("--step", type=float, default=1.0, help="longest mesh rectangle, um")
+    ap.add_argument("--cells", nargs="+", default=CELLS)
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    lay = pya.Layout()
+    lay.read(args.gds)
+    sets = tuple(VALUES) if args.out else ("typical",)
+    twin, first = {}, {}
+    for c in args.cells:
+        twin[c] = first.setdefault(geometry(lay, c), c)
+    todo = sorted(set(twin.values()))
+    with ProcessPoolExecutor(2) as pool:
+        solved = dict(zip(todo, pool.map(solve_cell, [(args.gds, c, args.step, sets) for c in todo])))
+    print("%-9s %-5s %14s %16s" % ("cell", "rail", "edge to edge", "rail to clamp"))
+    for c in args.cells:
+        for rail, row in solved[twin[c]]["rails"].items():
+            clamp = row.get("rail_to_clamp_ohm")
+            print("%-9s %-5s %10.3f ohm %s" % (c, rail, row["edge_to_edge_ohm"]["typical"],
+                                               "%12.3f ohm" % clamp["typical"] if clamp else "%12s" % "-"))
+    if args.out:
+        with open(args.gds, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        doc = {"gds": os.path.basename(args.gds), "sha256": digest, "step_um": args.step,
+               "values": {k: dict(zip(("metal1_4_ohm_sq", "metal5_ohm_sq", "via_ohm"), v)) for k, v in VALUES.items()},
+               "cells": {c: solved[twin[c]] for c in args.cells}}
+        with open(args.out, "w") as f:
+            json.dump(doc, f, indent=1)
+            f.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

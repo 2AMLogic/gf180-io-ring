@@ -11,7 +11,7 @@ current capacity.
 
 - `manifests/evidence/item11/erc-spec.json`: the `klt erc` spec.
 - `manifests/evidence/item11/io_ring.json`: `klt erc layout/gf180_io_ring.gds
-  <spec> --top io_ring --deck gf180mcu --format json` (klt 0.8.0). Regenerate with
+  <spec> --top io_ring --deck gf180mcu --format json` (klt 0.8.0, KLayout 0.30.12). Regenerate with
   `manifests/evidence/item11/run.sh`; it passes `klt erc --check`. Its
   `provenance.input.content_hash` equals `manifests/evidence/item2.json`.
 - Item 4's `io_ring` LVS report (`manifests/evidence/item4/io_ring.json`), the
@@ -78,7 +78,10 @@ tie covers rests on the spec, not on a marker layer alone:
 3. **Antenna:** `coverage.scope` is `antenna` with every entry `skipped` (reason
    `missing_antenna_pdk`; `--pdk` has no gf180mcu table). `klt erc` exits `4` and
    `status` is `not_checked` for that reason only; `klt signoff` does not make it
-   block this item. No antenna claim is made.
+   block this item. No antenna claim is made. The ungraded ratios (metal area to gate
+   area, summed up to Metal5) rose with the wide rail metal of issue #253, on the gates tied
+   to the two ground rails only: the largest went from 331 to 2343 on `DVSS` and from 263 to
+   1405 on `VSS`. The largest on any other net is 287, as before.
 4. **Not a current or voltage claim:** no IR-drop, EM or rail-width verdict.
 5. **Item 4 prerequisite:** the LVS half uses `power_connectivity.status`
    `unchecked` (SPICE reference), which is sufficient for the analog column.

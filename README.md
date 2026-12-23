@@ -14,7 +14,9 @@ corner verification (5), Monte Carlo (6), testbenches (9), repo hygiene (10) and
 corner, fillers), with the DRC, LVS and ERC evidence under `manifests/evidence/`.
 
 The core clamp peaked at 3.881 V across 15 simulated corners against the 4.0 V budget
-in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md).
+in [DR-0008](spec/decisions/0008-core-rail-clamp-budget.md). With the resistance of the drawn
+metal included it reaches 4.134 V at one of the 15 corners, over that budget; the `DVDD` clamp
+stays within its 6 V ([record](sim/rail-clamp-routed/records/20261223T073115Z/record.md)).
 [DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
 coupling on the basis of the shared substrate. The cross-domain path has no simulation.
 
