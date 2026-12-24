@@ -1,0 +1,5906 @@
+{
+  "schema_version": 2,
+  "status": "pass",
+  "layout": {
+    "path": "layout/gf180_io_ring.gds",
+    "scope": "repo"
+  },
+  "netlist": {
+    "path": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.spice",
+    "scope": "repo"
+  },
+  "reference_netlist": {
+    "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+    "scope": "repo"
+  },
+  "reference_netlist_sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+  "extraction": {
+    "deck": "gf180mcu",
+    "netlist_adaptation": null,
+    "device_count": 96,
+    "net_count": 33,
+    "netlist_sha256": "3596d268a10cbc402a3632b70e183860424799d9729822a4cf4724cf9728df76",
+    "model": {
+      "capacitance": "net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
+      "coupling": "vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
+      "resistance": "single lumped series resistance per net, distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star",
+      "frequency": "quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior"
+    },
+    "critical_nets": [],
+    "distributed_rc": false,
+    "mom_rlc_override": null,
+    "label_layers": null,
+    "device_models": null,
+    "device_classes": [
+      "nfet",
+      "pfet",
+      "bjt",
+      "cap_mim_2f0_m4m5_noshield",
+      "cap_nmos_03v3",
+      "cap_nmos_03v3_dn",
+      "cap_pmos_03v3",
+      "cap_pmos_03v3_dn",
+      "cap_nmos_06v0",
+      "cap_nmos_06v0_dn",
+      "cap_pmos_06v0",
+      "cap_pmos_06v0_dn",
+      "cap_nmos_03v3_b",
+      "cap_pmos_03v3_b",
+      "cap_nmos_06v0_b",
+      "cap_pmos_06v0_b",
+      "resistor",
+      "diode_nd2ps_06v0",
+      "diode_pd2nw_06v0"
+    ],
+    "unsupported_devices": [],
+    "rename_declared_pins": false,
+    "tie_declared_pins": true,
+    "pdk": {
+      "variant": "gf180mcuD",
+      "root": {
+        "path": null,
+        "scope": "external"
+      },
+      "version": "open_pdks c6d73a35f524070e85faff4a6a9eef49553ebc2b"
+    },
+    "substrate_dc_tie": {
+      "resistance_ohm": 1000000000000.0,
+      "mode": "shunt",
+      "nets": [
+        {
+          "net": "vsubs",
+          "device": "Rvsubs_dctie"
+        }
+      ],
+      "node_scope": "global",
+      "reference_node": "0"
+    },
+    "parasitic_integrity": {
+      "short_threshold_ohm": 1.0,
+      "cap_tolerance": {
+        "absolute_ff": 1e-06,
+        "relative": 1e-09
+      },
+      "max_detail_items": 20,
+      "nets_checked": 33,
+      "nets_with_findings": 0,
+      "open_nets": 0,
+      "island_components": 0,
+      "orphan_nodes": 0,
+      "suspicious_resistors": 0,
+      "short_candidates": 0,
+      "capacitance_mismatches": 0,
+      "nets": [
+        {
+          "net": "A",
+          "net_id": 9,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 16.356099,
+              "computed_ff": 16.356099,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "Ab",
+          "net_id": 10,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.43922,
+              "computed_ff": 9.43922,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "DVDD",
+          "net_id": 3,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 248.783252,
+              "computed_ff": 248.783252,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "DVSS",
+          "net_id": 87,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 281.769729,
+              "computed_ff": 281.769729,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "IE",
+          "net_id": 70,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.112025,
+              "computed_ff": 9.112025,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "IEb",
+          "net_id": 64,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 8.716434,
+              "computed_ff": 8.716434,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "OE",
+          "net_id": 12,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 16.955845,
+              "computed_ff": 16.955845,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "OEb",
+          "net_id": 14,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.859206,
+              "computed_ff": 9.859206,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PAD",
+          "net_id": 1,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 172.814756,
+              "computed_ff": 172.814756,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PD",
+          "net_id": 19,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 18.519027,
+              "computed_ff": 18.519027,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PDb",
+          "net_id": 21,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 10.225467,
+              "computed_ff": 10.225467,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PU",
+          "net_id": 16,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 17.90462,
+              "computed_ff": 17.90462,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "PUb",
+          "net_id": 17,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.984872,
+              "computed_ff": 9.984872,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "VDD",
+          "net_id": 62,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 51.97022,
+              "computed_ff": 51.97022,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "Y",
+          "net_id": 79,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.982709,
+              "computed_ff": 9.982709,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "a_s",
+          "net_id": 11,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 10.38066,
+              "computed_ff": 10.38066,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "a_sb",
+          "net_id": 38,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.279645,
+              "computed_ff": 3.279645,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "dm",
+          "net_id": 63,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 1.40496,
+              "computed_ff": 1.40496,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "ng",
+          "net_id": 4,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 13.250834,
+              "computed_ff": 13.250834,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "nn",
+          "net_id": 23,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 2.728618,
+              "computed_ff": 2.728618,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "oe_s",
+          "net_id": 15,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 7.913638,
+              "computed_ff": 7.913638,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "oe_sb",
+          "net_id": 13,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 8.717296,
+              "computed_ff": 8.717296,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pd_s",
+          "net_id": 22,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 7.366736,
+              "computed_ff": 7.366736,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pd_sb",
+          "net_id": 20,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.169303,
+              "computed_ff": 3.169303,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pg",
+          "net_id": 6,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 18.788827,
+              "computed_ff": 18.788827,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pu_s",
+          "net_id": 18,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.558425,
+              "computed_ff": 3.558425,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "pu_sb",
+          "net_id": 39,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 6.110358,
+              "computed_ff": 6.110358,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "sa",
+          "net_id": 61,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 3.400552,
+              "computed_ff": 3.400552,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "sb",
+          "net_id": 43,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 12.221041,
+              "computed_ff": 12.221041,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "sn",
+          "net_id": 40,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 6.225742,
+              "computed_ff": 6.225742,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "xp",
+          "net_id": 44,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 2.441804,
+              "computed_ff": 2.441804,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "yb",
+          "net_id": 78,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 2.790969,
+              "computed_ff": 2.790969,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        },
+        {
+          "net": "ynor",
+          "net_id": 65,
+          "rc_model": "lumped",
+          "integrity": {
+            "open": {
+              "status": "not_applicable",
+              "reason": "lumped model: terminal legs attach to the hub by construction; no distributed segments to check connectivity over",
+              "disconnected_count": 0,
+              "disconnected_terminals": [],
+              "details_truncated": false
+            },
+            "islands": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "orphan_nodes": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "suspicious_resistors": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "short_candidates": {
+              "count": 0,
+              "details": [],
+              "details_truncated": false,
+              "reason": null
+            },
+            "capacitance": {
+              "status": "pass",
+              "declared_ff": 9.775239,
+              "computed_ff": 9.775239,
+              "delta_ff": 0.0,
+              "reason": null,
+              "tolerance": {
+                "absolute_ff": 1e-06,
+                "relative": 1e-09
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tops": null,
+  "body_bias": {
+    "status": "biased",
+    "unbiased_device_count": 0,
+    "unbiased_nets": [],
+    "unbiased_pmos_body_nets": []
+  },
+  "measurement": {
+    "mode": "testbench",
+    "command": null,
+    "timeout_s": null,
+    "sides": null
+  },
+  "testbenches": [
+    {
+      "request": {
+        "path": "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.json",
+        "scope": "repo"
+      },
+      "request_sha256": "sha256:fa2e6fe7bcb007cf5701fcc9292d6da8d6d205051ff4d8244969669c661a4fd6",
+      "netlist": {
+        "path": "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.sp",
+        "scope": "repo"
+      },
+      "netlist_sha256": "sha256:6a11f5519e23521997d9b40bee30608a78b8ea7526584be60b3575051ef06584",
+      "schematic_netlist": {
+        "path": "sim/gpio-pex/records/20261223T142540Z/requests/gpio.spice",
+        "scope": "repo"
+      },
+      "schematic_netlist_sha256": "sha256:b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc",
+      "corner_count": 15,
+      "measurement_names": [
+        "t_rise_d0v0",
+        "t_fall_d0v0",
+        "t_rise_d0v1",
+        "t_fall_d0v1",
+        "t_rise_d0v2",
+        "t_fall_d0v2",
+        "t_rise_d1v0",
+        "t_fall_d1v0",
+        "t_rise_d1v1",
+        "t_fall_d1v1",
+        "t_rise_d1v2",
+        "t_fall_d1v2",
+        "t_rise_d2v0",
+        "t_fall_d2v0",
+        "t_rise_d2v1",
+        "t_fall_d2v1",
+        "t_rise_d2v2",
+        "t_fall_d2v2"
+      ],
+      "sides": {
+        "schematic": {
+          "environment": {
+            "engine": "ngspice",
+            "engine_version": "47",
+            "ngspice_binary": "/usr/local/bin/ngspice",
+            "engine_host": "worker",
+            "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+            "remote": {
+              "provider": "aws-batch-fleet",
+              "job_id": "klt-sim-dd3654d8e972",
+              "image_profile": "sim",
+              "region": "us-east-1",
+              "instance_id": "i-0d4957c23da8468f3",
+              "instance_type": "m6i.4xlarge",
+              "availability_zone": "us-east-1d",
+              "ami_id": "ami-001472b34c8e75632",
+              "lifecycle": "spot",
+              "spot": true,
+              "state": "done",
+              "exit_code": "0",
+              "concurrency": "1",
+              "physical_cores": "8",
+              "elapsed_seconds": 20,
+              "client_submitted_at": "2026-12-23T14:54:43.131325Z",
+              "client_launched_at": "2026-12-23T14:55:31.842176Z",
+              "client_status_terminal_at": "2026-12-23T14:56:03.762898Z",
+              "client_collected_at": "2026-12-23T14:56:04.568245Z",
+              "runner_netlist_closure": [
+                {
+                  "sha256": "0304a42709460b126a5f7c8351b3851368fe8ba0a8ec20b5a79cf1983b1e1f95"
+                },
+                {
+                  "sha256": "b4a17eb01449cf08a62913a12152157c6d3c011be96e197479d48e1d01c6cadc"
+                }
+              ],
+              "netlist_closure_verified_by": "worker",
+              "runner_klt_version": "0.10.0",
+              "client_klt_version": "0.10.0",
+              "runner_compatibility": "match",
+              "runner_request_features": {
+                "required": [
+                  "options.stage_model_inputs"
+                ],
+                "missing": [],
+                "status": "supported"
+              },
+              "worker_environment": {
+                "capture": "ok",
+                "simulator": {
+                  "requested_binary": "ngspice",
+                  "binary_source": "PATH",
+                  "selected_path": "/usr/local/bin/ngspice",
+                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                  "version_probe": "ok",
+                  "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+                },
+                "pdk": {
+                  "variant": "gf180mcuD",
+                  "root": "/opt/pdk",
+                  "stamp_scheme": "sources-sha256",
+                  "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+                  "stamp_text": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+                  "models_staged": true,
+                  "stamp_scope": "image",
+                  "install": null,
+                  "store_layout": "flat"
+                },
+                "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+                "omp_num_threads": null,
+                "image_manifest": null,
+                "model_inputs": [
+                  {
+                    "name": "sm141064.ngspice",
+                    "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                  },
+                  {
+                    "name": "sm141064_mim.ngspice",
+                    "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                  }
+                ],
+                "diagnostics": [],
+                "pdk_stamp_comparison": {
+                  "basis": "staged_model_inputs",
+                  "client_stamp": {
+                    "variant": "gf180mcuD",
+                    "stamp_scheme": "sources-sha256",
+                    "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67"
+                  },
+                  "status": "match"
+                },
+                "ngspice_init": {
+                  "source": "thread_pin",
+                  "lines": [
+                    "set num_threads=1"
+                  ],
+                  "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+                },
+                "threads_per_worker": 1,
+                "engine_build_comparison": {
+                  "status": "mismatch",
+                  "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+                  "digest": "mismatch"
+                }
+              },
+              "runner_model_inputs": [
+                {
+                  "name": "sm141064.ngspice",
+                  "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                },
+                {
+                  "name": "sm141064_mim.ngspice",
+                  "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                }
+              ],
+              "runner_models_lib_sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957",
+              "runner_corner_section_libs": null,
+              "runner_osdi_preload": null,
+              "job_ceiling": {
+                "basis": "conservative_serial_bound",
+                "unit_count": 15,
+                "job_unit_count": 15,
+                "per_unit_timeout_s": 600,
+                "overhead_s": 120.0,
+                "job_bound_s": 9120.0,
+                "max_job_seconds": 3600.0,
+                "max_job_seconds_source": "fleet_config",
+                "exceeds_ceiling": true,
+                "check": "warn",
+                "max_units_per_job": 5,
+                "recommended_hosts": 3,
+                "warning": "batch job bound 9120s (options.timeout_s 600s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling",
+                "image_profile": "sim"
+              },
+              "models_lib_comparison": {
+                "status": "not_comparable",
+                "reason": "models_staged"
+              }
+            }
+          },
+          "corners": [
+            {
+              "corner_id": "typical/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            }
+          ]
+        },
+        "extracted": {
+          "environment": {
+            "engine": "ngspice",
+            "engine_version": "47",
+            "ngspice_binary": "/usr/local/bin/ngspice",
+            "engine_host": "worker",
+            "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+            "remote": {
+              "provider": "aws-batch-fleet",
+              "job_id": "klt-sim-589933a5098f",
+              "image_profile": "sim",
+              "region": "us-east-1",
+              "instance_id": "i-033ac150a6e70412f",
+              "instance_type": "m6i.4xlarge",
+              "availability_zone": "us-east-1c",
+              "ami_id": "ami-001472b34c8e75632",
+              "lifecycle": "spot",
+              "spot": true,
+              "state": "done",
+              "exit_code": "0",
+              "concurrency": "1",
+              "physical_cores": "8",
+              "elapsed_seconds": 29,
+              "client_submitted_at": "2026-12-23T14:56:05.740431Z",
+              "client_launched_at": "2026-12-23T14:56:49.822515Z",
+              "client_status_terminal_at": "2026-12-23T14:57:52.072178Z",
+              "client_collected_at": "2026-12-23T14:57:52.904105Z",
+              "runner_netlist_closure": [
+                {
+                  "sha256": "4bf145b9aab23682ebc77e950e60ef19c7ebffdf8e168c37174e6d76511ccd8c"
+                },
+                {
+                  "sha256": "3662286fffe186c3e0adfa4e7b42c6f8d7292df594e127b6d0a20c28210033f7"
+                }
+              ],
+              "netlist_closure_verified_by": "worker",
+              "runner_klt_version": "0.10.0",
+              "client_klt_version": "0.10.0",
+              "runner_compatibility": "match",
+              "runner_request_features": {
+                "required": [
+                  "options.stage_model_inputs"
+                ],
+                "missing": [],
+                "status": "supported"
+              },
+              "worker_environment": {
+                "capture": "ok",
+                "simulator": {
+                  "requested_binary": "ngspice",
+                  "binary_source": "PATH",
+                  "selected_path": "/usr/local/bin/ngspice",
+                  "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+                  "version_probe": "ok",
+                  "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+                },
+                "pdk": {
+                  "variant": "gf180mcuD",
+                  "root": "/opt/pdk",
+                  "stamp_scheme": "sources-sha256",
+                  "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+                  "stamp_text": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+                  "models_staged": true,
+                  "stamp_scope": "image",
+                  "install": null,
+                  "store_layout": "flat"
+                },
+                "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+                "omp_num_threads": null,
+                "image_manifest": null,
+                "model_inputs": [
+                  {
+                    "name": "sm141064.ngspice",
+                    "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                  },
+                  {
+                    "name": "sm141064_mim.ngspice",
+                    "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                  }
+                ],
+                "diagnostics": [],
+                "pdk_stamp_comparison": {
+                  "basis": "staged_model_inputs",
+                  "client_stamp": {
+                    "variant": "gf180mcuD",
+                    "stamp_scheme": "sources-sha256",
+                    "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67"
+                  },
+                  "status": "match"
+                },
+                "ngspice_init": {
+                  "source": "thread_pin",
+                  "lines": [
+                    "set num_threads=1"
+                  ],
+                  "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+                },
+                "threads_per_worker": 1,
+                "engine_build_comparison": {
+                  "status": "mismatch",
+                  "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+                  "digest": "mismatch"
+                }
+              },
+              "runner_model_inputs": [
+                {
+                  "name": "sm141064.ngspice",
+                  "sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957"
+                },
+                {
+                  "name": "sm141064_mim.ngspice",
+                  "sha256": "b7918b5ad4f4dad0ce5cb2fc08114e25b10ff5f9f827754334bb0bdfe2a89767"
+                }
+              ],
+              "runner_models_lib_sha256": "9e2f6679897eb8d8e65773d3b52536de2e6ce53d22293b881729ddc84d6b1957",
+              "runner_corner_section_libs": null,
+              "runner_osdi_preload": null,
+              "job_ceiling": {
+                "basis": "conservative_serial_bound",
+                "unit_count": 15,
+                "job_unit_count": 15,
+                "per_unit_timeout_s": 600,
+                "overhead_s": 120.0,
+                "job_bound_s": 9120.0,
+                "max_job_seconds": 3600.0,
+                "max_job_seconds_source": "fleet_config",
+                "exceeds_ceiling": true,
+                "check": "warn",
+                "max_units_per_job": 5,
+                "recommended_hosts": 3,
+                "warning": "batch job bound 9120s (options.timeout_s 600s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling",
+                "image_profile": "sim"
+              },
+              "models_lib_comparison": {
+                "status": "not_comparable",
+                "reason": "models_staged"
+              }
+            }
+          },
+          "corners": [
+            {
+              "corner_id": "typical/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "typical/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ff/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "ss/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "fs/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/-40C",
+              "status": "pass",
+              "diagnostics": [
+                {
+                  "severity": "info",
+                  "code": "dc_homotopy_recovery",
+                  "recovered_via": "dynamic_gmin_stepping",
+                  "message": "DC operating point recovered via dynamic gmin stepping"
+                }
+              ],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/25C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            },
+            {
+              "corner_id": "sf/novdd/125C",
+              "status": "pass",
+              "diagnostics": [],
+              "produced_value": true
+            }
+          ]
+        }
+      },
+      "nothing_simulated_corners": []
+    }
+  ],
+  "corner_count": 15,
+  "delta": [
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.25554e-09,
+      "extracted_value": 3.31692e-09,
+      "delta_pct": 1.885,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.34976e-09,
+      "extracted_value": 3.43293e-09,
+      "delta_pct": 2.483,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.2555e-09,
+      "extracted_value": 3.31692e-09,
+      "delta_pct": 1.887,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.34939e-09,
+      "extracted_value": 3.43281e-09,
+      "delta_pct": 2.491,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.25543e-09,
+      "extracted_value": 3.31692e-09,
+      "delta_pct": 1.889,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.34968e-09,
+      "extracted_value": 3.43284e-09,
+      "delta_pct": 2.483,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.90204e-09,
+      "extracted_value": 2.95776e-09,
+      "delta_pct": 1.92,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.0611e-09,
+      "extracted_value": 3.13669e-09,
+      "delta_pct": 2.469,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.90203e-09,
+      "extracted_value": 2.95782e-09,
+      "delta_pct": 1.922,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.06098e-09,
+      "extracted_value": 3.13656e-09,
+      "delta_pct": 2.469,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.902e-09,
+      "extracted_value": 2.95781e-09,
+      "delta_pct": 1.923,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 3.06109e-09,
+      "extracted_value": 3.13626e-09,
+      "delta_pct": 2.456,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.64484e-09,
+      "extracted_value": 2.69593e-09,
+      "delta_pct": 1.932,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.8473e-09,
+      "extracted_value": 2.91705e-09,
+      "delta_pct": 2.45,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.64483e-09,
+      "extracted_value": 2.69592e-09,
+      "delta_pct": 1.932,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.84747e-09,
+      "extracted_value": 2.91699e-09,
+      "delta_pct": 2.441,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.64483e-09,
+      "extracted_value": 2.69591e-09,
+      "delta_pct": 1.931,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "typical/novdd/-40C",
+      "schematic_value": 2.84707e-09,
+      "extracted_value": 2.91681e-09,
+      "delta_pct": 2.45,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.95323e-09,
+      "extracted_value": 4.02807e-09,
+      "delta_pct": 1.893,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.89982e-09,
+      "extracted_value": 4.00017e-09,
+      "delta_pct": 2.573,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.95315e-09,
+      "extracted_value": 4.02807e-09,
+      "delta_pct": 1.895,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.89944e-09,
+      "extracted_value": 4.00012e-09,
+      "delta_pct": 2.582,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.95314e-09,
+      "extracted_value": 4.02808e-09,
+      "delta_pct": 1.896,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.89976e-09,
+      "extracted_value": 4.00029e-09,
+      "delta_pct": 2.578,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.52863e-09,
+      "extracted_value": 3.59595e-09,
+      "delta_pct": 1.908,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.56377e-09,
+      "extracted_value": 3.65458e-09,
+      "delta_pct": 2.548,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.52863e-09,
+      "extracted_value": 3.59603e-09,
+      "delta_pct": 1.91,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.56367e-09,
+      "extracted_value": 3.65448e-09,
+      "delta_pct": 2.548,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.52862e-09,
+      "extracted_value": 3.59603e-09,
+      "delta_pct": 1.91,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.56365e-09,
+      "extracted_value": 3.65444e-09,
+      "delta_pct": 2.548,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.21314e-09,
+      "extracted_value": 3.27528e-09,
+      "delta_pct": 1.934,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.31334e-09,
+      "extracted_value": 3.39685e-09,
+      "delta_pct": 2.52,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.21312e-09,
+      "extracted_value": 3.27522e-09,
+      "delta_pct": 1.933,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.31316e-09,
+      "extracted_value": 3.39671e-09,
+      "delta_pct": 2.522,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.21315e-09,
+      "extracted_value": 3.27521e-09,
+      "delta_pct": 1.931,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "typical/novdd/25C",
+      "schematic_value": 3.31339e-09,
+      "extracted_value": 3.39675e-09,
+      "delta_pct": 2.516,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.93051e-09,
+      "extracted_value": 5.02535e-09,
+      "delta_pct": 1.924,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.82923e-09,
+      "extracted_value": 4.95568e-09,
+      "delta_pct": 2.618,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.9305e-09,
+      "extracted_value": 5.02536e-09,
+      "delta_pct": 1.924,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.82911e-09,
+      "extracted_value": 4.95548e-09,
+      "delta_pct": 2.617,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.93047e-09,
+      "extracted_value": 5.02534e-09,
+      "delta_pct": 1.924,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.82908e-09,
+      "extracted_value": 4.95552e-09,
+      "delta_pct": 2.618,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.41353e-09,
+      "extracted_value": 4.49936e-09,
+      "delta_pct": 1.945,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.42575e-09,
+      "extracted_value": 4.53969e-09,
+      "delta_pct": 2.574,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.41355e-09,
+      "extracted_value": 4.49927e-09,
+      "delta_pct": 1.942,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.4257e-09,
+      "extracted_value": 4.53961e-09,
+      "delta_pct": 2.574,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.41359e-09,
+      "extracted_value": 4.49927e-09,
+      "delta_pct": 1.941,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.42561e-09,
+      "extracted_value": 4.53941e-09,
+      "delta_pct": 2.571,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.01878e-09,
+      "extracted_value": 4.09798e-09,
+      "delta_pct": 1.971,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.12164e-09,
+      "extracted_value": 4.22595e-09,
+      "delta_pct": 2.531,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.01877e-09,
+      "extracted_value": 4.09787e-09,
+      "delta_pct": 1.968,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.12158e-09,
+      "extracted_value": 4.22589e-09,
+      "delta_pct": 2.531,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.01879e-09,
+      "extracted_value": 4.09782e-09,
+      "delta_pct": 1.967,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "typical/novdd/125C",
+      "schematic_value": 4.12161e-09,
+      "extracted_value": 4.22573e-09,
+      "delta_pct": 2.526,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.5877e-09,
+      "extracted_value": 2.63904e-09,
+      "delta_pct": 1.984,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.69508e-09,
+      "extracted_value": 2.76572e-09,
+      "delta_pct": 2.621,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.58773e-09,
+      "extracted_value": 2.63904e-09,
+      "delta_pct": 1.983,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.6955e-09,
+      "extracted_value": 2.7654e-09,
+      "delta_pct": 2.593,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.58778e-09,
+      "extracted_value": 2.63905e-09,
+      "delta_pct": 1.981,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.69541e-09,
+      "extracted_value": 2.76561e-09,
+      "delta_pct": 2.604,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.34709e-09,
+      "extracted_value": 2.39384e-09,
+      "delta_pct": 1.992,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.49228e-09,
+      "extracted_value": 2.55633e-09,
+      "delta_pct": 2.57,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.34709e-09,
+      "extracted_value": 2.39386e-09,
+      "delta_pct": 1.993,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.49207e-09,
+      "extracted_value": 2.5567e-09,
+      "delta_pct": 2.593,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.34711e-09,
+      "extracted_value": 2.39383e-09,
+      "delta_pct": 1.991,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.49191e-09,
+      "extracted_value": 2.55634e-09,
+      "delta_pct": 2.586,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.16751e-09,
+      "extracted_value": 2.21147e-09,
+      "delta_pct": 2.028,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.33956e-09,
+      "extracted_value": 2.39933e-09,
+      "delta_pct": 2.555,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.1675e-09,
+      "extracted_value": 2.21143e-09,
+      "delta_pct": 2.027,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.33945e-09,
+      "extracted_value": 2.39957e-09,
+      "delta_pct": 2.57,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.1675e-09,
+      "extracted_value": 2.21143e-09,
+      "delta_pct": 2.027,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "ff/novdd/-40C",
+      "schematic_value": 2.3393e-09,
+      "extracted_value": 2.39964e-09,
+      "delta_pct": 2.579,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 3.13476e-09,
+      "extracted_value": 3.19651e-09,
+      "delta_pct": 1.97,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 3.15312e-09,
+      "extracted_value": 3.23706e-09,
+      "delta_pct": 2.662,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 3.13475e-09,
+      "extracted_value": 3.19651e-09,
+      "delta_pct": 1.97,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 3.15267e-09,
+      "extracted_value": 3.23728e-09,
+      "delta_pct": 2.684,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 3.13473e-09,
+      "extracted_value": 3.19655e-09,
+      "delta_pct": 1.972,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 3.15299e-09,
+      "extracted_value": 3.23697e-09,
+      "delta_pct": 2.664,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.84178e-09,
+      "extracted_value": 2.89848e-09,
+      "delta_pct": 1.995,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.916e-09,
+      "extracted_value": 2.99323e-09,
+      "delta_pct": 2.648,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.84177e-09,
+      "extracted_value": 2.89852e-09,
+      "delta_pct": 1.997,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.91614e-09,
+      "extracted_value": 2.9931e-09,
+      "delta_pct": 2.639,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.84177e-09,
+      "extracted_value": 2.8985e-09,
+      "delta_pct": 1.996,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.91604e-09,
+      "extracted_value": 2.99291e-09,
+      "delta_pct": 2.636,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.62012e-09,
+      "extracted_value": 2.67299e-09,
+      "delta_pct": 2.018,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.73762e-09,
+      "extracted_value": 2.80916e-09,
+      "delta_pct": 2.613,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.62013e-09,
+      "extracted_value": 2.67297e-09,
+      "delta_pct": 2.017,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.73723e-09,
+      "extracted_value": 2.80911e-09,
+      "delta_pct": 2.626,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.62013e-09,
+      "extracted_value": 2.67297e-09,
+      "delta_pct": 2.017,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "ff/novdd/25C",
+      "schematic_value": 2.73751e-09,
+      "extracted_value": 2.80872e-09,
+      "delta_pct": 2.601,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.90352e-09,
+      "extracted_value": 3.98197e-09,
+      "delta_pct": 2.01,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.92548e-09,
+      "extracted_value": 4.03046e-09,
+      "delta_pct": 2.674,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.90348e-09,
+      "extracted_value": 3.98196e-09,
+      "delta_pct": 2.011,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.92539e-09,
+      "extracted_value": 4.03029e-09,
+      "delta_pct": 2.672,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.90343e-09,
+      "extracted_value": 3.98198e-09,
+      "delta_pct": 2.012,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.92542e-09,
+      "extracted_value": 4.03025e-09,
+      "delta_pct": 2.671,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.54055e-09,
+      "extracted_value": 3.6126e-09,
+      "delta_pct": 2.035,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.64089e-09,
+      "extracted_value": 3.73685e-09,
+      "delta_pct": 2.636,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.54055e-09,
+      "extracted_value": 3.6126e-09,
+      "delta_pct": 2.035,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.64113e-09,
+      "extracted_value": 3.73662e-09,
+      "delta_pct": 2.623,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.54057e-09,
+      "extracted_value": 3.6126e-09,
+      "delta_pct": 2.034,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.64082e-09,
+      "extracted_value": 3.73647e-09,
+      "delta_pct": 2.627,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.25785e-09,
+      "extracted_value": 3.32516e-09,
+      "delta_pct": 2.066,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.42498e-09,
+      "extracted_value": 3.51376e-09,
+      "delta_pct": 2.592,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.25783e-09,
+      "extracted_value": 3.3251e-09,
+      "delta_pct": 2.065,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.42489e-09,
+      "extracted_value": 3.51367e-09,
+      "delta_pct": 2.592,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.25784e-09,
+      "extracted_value": 3.32508e-09,
+      "delta_pct": 2.064,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "ff/novdd/125C",
+      "schematic_value": 3.42488e-09,
+      "extracted_value": 3.51339e-09,
+      "delta_pct": 2.584,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 4.26717e-09,
+      "extracted_value": 4.34403e-09,
+      "delta_pct": 1.801,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 4.34483e-09,
+      "extracted_value": 4.44779e-09,
+      "delta_pct": 2.37,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 4.26721e-09,
+      "extracted_value": 4.34404e-09,
+      "delta_pct": 1.8,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 4.34475e-09,
+      "extracted_value": 4.4476e-09,
+      "delta_pct": 2.367,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 4.26727e-09,
+      "extracted_value": 4.34404e-09,
+      "delta_pct": 1.799,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 4.34443e-09,
+      "extracted_value": 4.4475e-09,
+      "delta_pct": 2.372,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.72807e-09,
+      "extracted_value": 3.79621e-09,
+      "delta_pct": 1.828,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.92217e-09,
+      "extracted_value": 4.01385e-09,
+      "delta_pct": 2.337,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.72807e-09,
+      "extracted_value": 3.79611e-09,
+      "delta_pct": 1.825,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.9221e-09,
+      "extracted_value": 4.01373e-09,
+      "delta_pct": 2.336,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.72807e-09,
+      "extracted_value": 3.79608e-09,
+      "delta_pct": 1.824,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.92203e-09,
+      "extracted_value": 4.01353e-09,
+      "delta_pct": 2.333,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.34487e-09,
+      "extracted_value": 3.4068e-09,
+      "delta_pct": 1.851,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.61419e-09,
+      "extracted_value": 3.69803e-09,
+      "delta_pct": 2.32,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.34486e-09,
+      "extracted_value": 3.40687e-09,
+      "delta_pct": 1.854,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.61415e-09,
+      "extracted_value": 3.69754e-09,
+      "delta_pct": 2.307,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.34487e-09,
+      "extracted_value": 3.40688e-09,
+      "delta_pct": 1.854,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "ss/novdd/-40C",
+      "schematic_value": 3.61418e-09,
+      "extracted_value": 3.69746e-09,
+      "delta_pct": 2.304,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 5.19457e-09,
+      "extracted_value": 5.2886e-09,
+      "delta_pct": 1.81,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 5.00888e-09,
+      "extracted_value": 5.13392e-09,
+      "delta_pct": 2.496,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 5.19461e-09,
+      "extracted_value": 5.2886e-09,
+      "delta_pct": 1.809,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 5.00883e-09,
+      "extracted_value": 5.1338e-09,
+      "delta_pct": 2.495,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 5.19465e-09,
+      "extracted_value": 5.28861e-09,
+      "delta_pct": 1.809,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 5.00869e-09,
+      "extracted_value": 5.1336e-09,
+      "delta_pct": 2.494,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.55289e-09,
+      "extracted_value": 4.63675e-09,
+      "delta_pct": 1.842,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.51887e-09,
+      "extracted_value": 4.63001e-09,
+      "delta_pct": 2.459,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.5529e-09,
+      "extracted_value": 4.63672e-09,
+      "delta_pct": 1.841,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.51882e-09,
+      "extracted_value": 4.62966e-09,
+      "delta_pct": 2.453,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.55297e-09,
+      "extracted_value": 4.63672e-09,
+      "delta_pct": 1.839,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.51864e-09,
+      "extracted_value": 4.62951e-09,
+      "delta_pct": 2.454,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.08777e-09,
+      "extracted_value": 4.16356e-09,
+      "delta_pct": 1.854,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.15892e-09,
+      "extracted_value": 4.25973e-09,
+      "delta_pct": 2.424,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.08774e-09,
+      "extracted_value": 4.16359e-09,
+      "delta_pct": 1.856,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.15895e-09,
+      "extracted_value": 4.25983e-09,
+      "delta_pct": 2.426,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.08776e-09,
+      "extracted_value": 4.16363e-09,
+      "delta_pct": 1.856,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "ss/novdd/25C",
+      "schematic_value": 4.15875e-09,
+      "extracted_value": 4.25967e-09,
+      "delta_pct": 2.427,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 6.48513e-09,
+      "extracted_value": 6.6051e-09,
+      "delta_pct": 1.85,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 6.14608e-09,
+      "extracted_value": 6.30473e-09,
+      "delta_pct": 2.581,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 6.48517e-09,
+      "extracted_value": 6.6051e-09,
+      "delta_pct": 1.849,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 6.14598e-09,
+      "extracted_value": 6.3044e-09,
+      "delta_pct": 2.578,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 6.48517e-09,
+      "extracted_value": 6.60508e-09,
+      "delta_pct": 1.849,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 6.14599e-09,
+      "extracted_value": 6.30413e-09,
+      "delta_pct": 2.573,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.71809e-09,
+      "extracted_value": 5.82526e-09,
+      "delta_pct": 1.874,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.55998e-09,
+      "extracted_value": 5.70082e-09,
+      "delta_pct": 2.533,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.7181e-09,
+      "extracted_value": 5.82529e-09,
+      "delta_pct": 1.875,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.55998e-09,
+      "extracted_value": 5.70042e-09,
+      "delta_pct": 2.526,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.71811e-09,
+      "extracted_value": 5.82529e-09,
+      "delta_pct": 1.874,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.55978e-09,
+      "extracted_value": 5.70033e-09,
+      "delta_pct": 2.528,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.14499e-09,
+      "extracted_value": 5.24235e-09,
+      "delta_pct": 1.892,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.12328e-09,
+      "extracted_value": 5.25068e-09,
+      "delta_pct": 2.487,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.14501e-09,
+      "extracted_value": 5.24235e-09,
+      "delta_pct": 1.892,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.12332e-09,
+      "extracted_value": 5.25045e-09,
+      "delta_pct": 2.481,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.14498e-09,
+      "extracted_value": 5.24234e-09,
+      "delta_pct": 1.892,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "ss/novdd/125C",
+      "schematic_value": 5.12322e-09,
+      "extracted_value": 5.25028e-09,
+      "delta_pct": 2.48,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.84701e-09,
+      "extracted_value": 3.91366e-09,
+      "delta_pct": 1.733,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.92224e-09,
+      "extracted_value": 3.0093e-09,
+      "delta_pct": 2.979,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.84698e-09,
+      "extracted_value": 3.91363e-09,
+      "delta_pct": 1.733,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.92203e-09,
+      "extracted_value": 3.009e-09,
+      "delta_pct": 2.976,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.84691e-09,
+      "extracted_value": 3.91358e-09,
+      "delta_pct": 1.733,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.92223e-09,
+      "extracted_value": 3.00888e-09,
+      "delta_pct": 2.965,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.38524e-09,
+      "extracted_value": 3.44505e-09,
+      "delta_pct": 1.767,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.68809e-09,
+      "extracted_value": 2.76582e-09,
+      "delta_pct": 2.892,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.38525e-09,
+      "extracted_value": 3.44505e-09,
+      "delta_pct": 1.766,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.68786e-09,
+      "extracted_value": 2.76578e-09,
+      "delta_pct": 2.899,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.38523e-09,
+      "extracted_value": 3.44502e-09,
+      "delta_pct": 1.766,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.68793e-09,
+      "extracted_value": 2.76577e-09,
+      "delta_pct": 2.896,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.05407e-09,
+      "extracted_value": 3.10875e-09,
+      "delta_pct": 1.79,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.5133e-09,
+      "extracted_value": 2.58435e-09,
+      "delta_pct": 2.827,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.05402e-09,
+      "extracted_value": 3.10875e-09,
+      "delta_pct": 1.792,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.51289e-09,
+      "extracted_value": 2.58418e-09,
+      "delta_pct": 2.837,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 3.05404e-09,
+      "extracted_value": 3.10875e-09,
+      "delta_pct": 1.791,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "fs/novdd/-40C",
+      "schematic_value": 2.51328e-09,
+      "extracted_value": 2.58443e-09,
+      "delta_pct": 2.831,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 4.67441e-09,
+      "extracted_value": 4.75515e-09,
+      "delta_pct": 1.727,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.42518e-09,
+      "extracted_value": 3.53141e-09,
+      "delta_pct": 3.101,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 4.67442e-09,
+      "extracted_value": 4.75511e-09,
+      "delta_pct": 1.726,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.42504e-09,
+      "extracted_value": 3.53137e-09,
+      "delta_pct": 3.104,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 4.67442e-09,
+      "extracted_value": 4.75506e-09,
+      "delta_pct": 1.725,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.42514e-09,
+      "extracted_value": 3.53114e-09,
+      "delta_pct": 3.095,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 4.12358e-09,
+      "extracted_value": 4.19596e-09,
+      "delta_pct": 1.755,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.15056e-09,
+      "extracted_value": 3.24532e-09,
+      "delta_pct": 3.008,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 4.12357e-09,
+      "extracted_value": 4.19595e-09,
+      "delta_pct": 1.755,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.15034e-09,
+      "extracted_value": 3.24523e-09,
+      "delta_pct": 3.012,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 4.12354e-09,
+      "extracted_value": 4.19591e-09,
+      "delta_pct": 1.755,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.15052e-09,
+      "extracted_value": 3.24496e-09,
+      "delta_pct": 2.998,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.72078e-09,
+      "extracted_value": 3.78718e-09,
+      "delta_pct": 1.785,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 2.94467e-09,
+      "extracted_value": 3.03072e-09,
+      "delta_pct": 2.922,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.72079e-09,
+      "extracted_value": 3.78719e-09,
+      "delta_pct": 1.785,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 2.94434e-09,
+      "extracted_value": 3.03056e-09,
+      "delta_pct": 2.928,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 3.72077e-09,
+      "extracted_value": 3.78718e-09,
+      "delta_pct": 1.785,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "fs/novdd/25C",
+      "schematic_value": 2.94459e-09,
+      "extracted_value": 3.03063e-09,
+      "delta_pct": 2.922,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 5.82441e-09,
+      "extracted_value": 5.92613e-09,
+      "delta_pct": 1.746,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 4.26873e-09,
+      "extracted_value": 4.40324e-09,
+      "delta_pct": 3.151,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 5.82443e-09,
+      "extracted_value": 5.92614e-09,
+      "delta_pct": 1.746,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 4.26859e-09,
+      "extracted_value": 4.40299e-09,
+      "delta_pct": 3.149,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 5.82445e-09,
+      "extracted_value": 5.92615e-09,
+      "delta_pct": 1.746,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 4.26859e-09,
+      "extracted_value": 4.40273e-09,
+      "delta_pct": 3.142,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 5.163e-09,
+      "extracted_value": 5.25436e-09,
+      "delta_pct": 1.77,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 3.93711e-09,
+      "extracted_value": 4.05692e-09,
+      "delta_pct": 3.043,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 5.16302e-09,
+      "extracted_value": 5.25436e-09,
+      "delta_pct": 1.769,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 3.93716e-09,
+      "extracted_value": 4.0567e-09,
+      "delta_pct": 3.036,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 5.16302e-09,
+      "extracted_value": 5.25442e-09,
+      "delta_pct": 1.77,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 3.93712e-09,
+      "extracted_value": 4.05669e-09,
+      "delta_pct": 3.037,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 4.66511e-09,
+      "extracted_value": 4.74942e-09,
+      "delta_pct": 1.807,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 3.68664e-09,
+      "extracted_value": 3.79531e-09,
+      "delta_pct": 2.948,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 4.66509e-09,
+      "extracted_value": 4.7494e-09,
+      "delta_pct": 1.807,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 3.68632e-09,
+      "extracted_value": 3.79508e-09,
+      "delta_pct": 2.95,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 4.66505e-09,
+      "extracted_value": 4.7494e-09,
+      "delta_pct": 1.808,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "fs/novdd/125C",
+      "schematic_value": 3.68649e-09,
+      "extracted_value": 3.79486e-09,
+      "delta_pct": 2.94,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.81228e-09,
+      "extracted_value": 2.87144e-09,
+      "delta_pct": 2.104,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.96943e-09,
+      "extracted_value": 4.05385e-09,
+      "delta_pct": 2.127,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.81229e-09,
+      "extracted_value": 2.87151e-09,
+      "delta_pct": 2.106,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.96949e-09,
+      "extracted_value": 4.05373e-09,
+      "delta_pct": 2.122,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.81234e-09,
+      "extracted_value": 2.87152e-09,
+      "delta_pct": 2.104,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.96932e-09,
+      "extracted_value": 4.05382e-09,
+      "delta_pct": 2.129,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.53576e-09,
+      "extracted_value": 2.58935e-09,
+      "delta_pct": 2.113,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.59908e-09,
+      "extracted_value": 3.67605e-09,
+      "delta_pct": 2.139,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.53578e-09,
+      "extracted_value": 2.5892e-09,
+      "delta_pct": 2.107,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.59892e-09,
+      "extracted_value": 3.67593e-09,
+      "delta_pct": 2.14,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.53578e-09,
+      "extracted_value": 2.58911e-09,
+      "delta_pct": 2.103,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.59922e-09,
+      "extracted_value": 3.67592e-09,
+      "delta_pct": 2.131,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.33082e-09,
+      "extracted_value": 2.38029e-09,
+      "delta_pct": 2.122,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.32772e-09,
+      "extracted_value": 3.39914e-09,
+      "delta_pct": 2.146,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.33082e-09,
+      "extracted_value": 2.38033e-09,
+      "delta_pct": 2.124,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.32779e-09,
+      "extracted_value": 3.39889e-09,
+      "delta_pct": 2.137,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 2.33081e-09,
+      "extracted_value": 2.3803e-09,
+      "delta_pct": 2.123,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "sf/novdd/-40C",
+      "schematic_value": 3.32774e-09,
+      "extracted_value": 3.399e-09,
+      "delta_pct": 2.141,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.41457e-09,
+      "extracted_value": 3.48689e-09,
+      "delta_pct": 2.118,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 4.58097e-09,
+      "extracted_value": 4.68158e-09,
+      "delta_pct": 2.196,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.41457e-09,
+      "extracted_value": 3.48701e-09,
+      "delta_pct": 2.121,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 4.58092e-09,
+      "extracted_value": 4.68146e-09,
+      "delta_pct": 2.195,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.41453e-09,
+      "extracted_value": 3.48703e-09,
+      "delta_pct": 2.123,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 4.58076e-09,
+      "extracted_value": 4.68128e-09,
+      "delta_pct": 2.194,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.07897e-09,
+      "extracted_value": 3.14429e-09,
+      "delta_pct": 2.121,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 4.15261e-09,
+      "extracted_value": 4.24376e-09,
+      "delta_pct": 2.195,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.07896e-09,
+      "extracted_value": 3.14439e-09,
+      "delta_pct": 2.125,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 4.15259e-09,
+      "extracted_value": 4.24348e-09,
+      "delta_pct": 2.189,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.07897e-09,
+      "extracted_value": 3.14448e-09,
+      "delta_pct": 2.128,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 4.15226e-09,
+      "extracted_value": 4.24358e-09,
+      "delta_pct": 2.199,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 2.82593e-09,
+      "extracted_value": 2.88662e-09,
+      "delta_pct": 2.148,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.83648e-09,
+      "extracted_value": 3.92063e-09,
+      "delta_pct": 2.193,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 2.82599e-09,
+      "extracted_value": 2.88662e-09,
+      "delta_pct": 2.145,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.83643e-09,
+      "extracted_value": 3.92072e-09,
+      "delta_pct": 2.197,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 2.82601e-09,
+      "extracted_value": 2.88657e-09,
+      "delta_pct": 2.143,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "sf/novdd/25C",
+      "schematic_value": 3.83623e-09,
+      "extracted_value": 3.92062e-09,
+      "delta_pct": 2.2,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v0",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 4.26465e-09,
+      "extracted_value": 4.35788e-09,
+      "delta_pct": 2.186,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v0",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 5.62671e-09,
+      "extracted_value": 5.75167e-09,
+      "delta_pct": 2.221,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v1",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 4.26465e-09,
+      "extracted_value": 4.35786e-09,
+      "delta_pct": 2.186,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v1",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 5.62665e-09,
+      "extracted_value": 5.75166e-09,
+      "delta_pct": 2.222,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d0v2",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 4.26464e-09,
+      "extracted_value": 4.35785e-09,
+      "delta_pct": 2.186,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d0v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d0v2",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 5.62658e-09,
+      "extracted_value": 5.75142e-09,
+      "delta_pct": 2.219,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v0",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 3.84969e-09,
+      "extracted_value": 3.93437e-09,
+      "delta_pct": 2.2,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v0",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 5.11531e-09,
+      "extracted_value": 5.22869e-09,
+      "delta_pct": 2.216,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v1",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 3.84977e-09,
+      "extracted_value": 3.93425e-09,
+      "delta_pct": 2.194,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v1",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 5.11531e-09,
+      "extracted_value": 5.22855e-09,
+      "delta_pct": 2.214,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d1v2",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 3.84975e-09,
+      "extracted_value": 3.93426e-09,
+      "delta_pct": 2.195,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d1v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d1v2",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 5.11533e-09,
+      "extracted_value": 5.22848e-09,
+      "delta_pct": 2.212,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v0",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 3.52924e-09,
+      "extracted_value": 3.60683e-09,
+      "delta_pct": 2.198,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v0",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v0",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 4.73297e-09,
+      "extracted_value": 4.83756e-09,
+      "delta_pct": 2.21,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v1",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 3.52916e-09,
+      "extracted_value": 3.60657e-09,
+      "delta_pct": 2.193,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v1",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v1",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 4.73293e-09,
+      "extracted_value": 4.83733e-09,
+      "delta_pct": 2.206,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_rise_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_rise_d2v2",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 3.52913e-09,
+      "extracted_value": 3.60651e-09,
+      "delta_pct": 2.193,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    },
+    {
+      "spec_row": "t_fall_d2v2",
+      "testbench": "edges_3v3",
+      "measurement": "t_fall_d2v2",
+      "corner_id": "sf/novdd/125C",
+      "schematic_value": 4.73285e-09,
+      "extracted_value": 4.83722e-09,
+      "delta_pct": 2.205,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass"
+    }
+  ],
+  "coverage": {
+    "testbenches": 1,
+    "delta_rows": 270,
+    "corners_compared": 15,
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "comparison:[0,\"typical/novdd/-40C\",\"t_rise_d0v0\"]",
+      "comparison:[1,\"typical/novdd/-40C\",\"t_fall_d0v0\"]",
+      "comparison:[10,\"typical/novdd/-40C\",\"t_rise_d1v2\"]",
+      "comparison:[100,\"ff/novdd/125C\",\"t_rise_d1v2\"]",
+      "comparison:[101,\"ff/novdd/125C\",\"t_fall_d1v2\"]",
+      "comparison:[102,\"ff/novdd/125C\",\"t_rise_d2v0\"]",
+      "comparison:[103,\"ff/novdd/125C\",\"t_fall_d2v0\"]",
+      "comparison:[104,\"ff/novdd/125C\",\"t_rise_d2v1\"]",
+      "comparison:[105,\"ff/novdd/125C\",\"t_fall_d2v1\"]",
+      "comparison:[106,\"ff/novdd/125C\",\"t_rise_d2v2\"]",
+      "comparison:[107,\"ff/novdd/125C\",\"t_fall_d2v2\"]",
+      "comparison:[108,\"ss/novdd/-40C\",\"t_rise_d0v0\"]",
+      "comparison:[109,\"ss/novdd/-40C\",\"t_fall_d0v0\"]",
+      "comparison:[11,\"typical/novdd/-40C\",\"t_fall_d1v2\"]",
+      "comparison:[110,\"ss/novdd/-40C\",\"t_rise_d0v1\"]",
+      "comparison:[111,\"ss/novdd/-40C\",\"t_fall_d0v1\"]",
+      "comparison:[112,\"ss/novdd/-40C\",\"t_rise_d0v2\"]",
+      "comparison:[113,\"ss/novdd/-40C\",\"t_fall_d0v2\"]",
+      "comparison:[114,\"ss/novdd/-40C\",\"t_rise_d1v0\"]",
+      "comparison:[115,\"ss/novdd/-40C\",\"t_fall_d1v0\"]",
+      "comparison:[116,\"ss/novdd/-40C\",\"t_rise_d1v1\"]",
+      "comparison:[117,\"ss/novdd/-40C\",\"t_fall_d1v1\"]",
+      "comparison:[118,\"ss/novdd/-40C\",\"t_rise_d1v2\"]",
+      "comparison:[119,\"ss/novdd/-40C\",\"t_fall_d1v2\"]",
+      "comparison:[12,\"typical/novdd/-40C\",\"t_rise_d2v0\"]",
+      "comparison:[120,\"ss/novdd/-40C\",\"t_rise_d2v0\"]",
+      "comparison:[121,\"ss/novdd/-40C\",\"t_fall_d2v0\"]",
+      "comparison:[122,\"ss/novdd/-40C\",\"t_rise_d2v1\"]",
+      "comparison:[123,\"ss/novdd/-40C\",\"t_fall_d2v1\"]",
+      "comparison:[124,\"ss/novdd/-40C\",\"t_rise_d2v2\"]",
+      "comparison:[125,\"ss/novdd/-40C\",\"t_fall_d2v2\"]",
+      "comparison:[126,\"ss/novdd/25C\",\"t_rise_d0v0\"]",
+      "comparison:[127,\"ss/novdd/25C\",\"t_fall_d0v0\"]",
+      "comparison:[128,\"ss/novdd/25C\",\"t_rise_d0v1\"]",
+      "comparison:[129,\"ss/novdd/25C\",\"t_fall_d0v1\"]",
+      "comparison:[13,\"typical/novdd/-40C\",\"t_fall_d2v0\"]",
+      "comparison:[130,\"ss/novdd/25C\",\"t_rise_d0v2\"]",
+      "comparison:[131,\"ss/novdd/25C\",\"t_fall_d0v2\"]",
+      "comparison:[132,\"ss/novdd/25C\",\"t_rise_d1v0\"]",
+      "comparison:[133,\"ss/novdd/25C\",\"t_fall_d1v0\"]",
+      "comparison:[134,\"ss/novdd/25C\",\"t_rise_d1v1\"]",
+      "comparison:[135,\"ss/novdd/25C\",\"t_fall_d1v1\"]",
+      "comparison:[136,\"ss/novdd/25C\",\"t_rise_d1v2\"]",
+      "comparison:[137,\"ss/novdd/25C\",\"t_fall_d1v2\"]",
+      "comparison:[138,\"ss/novdd/25C\",\"t_rise_d2v0\"]",
+      "comparison:[139,\"ss/novdd/25C\",\"t_fall_d2v0\"]",
+      "comparison:[14,\"typical/novdd/-40C\",\"t_rise_d2v1\"]",
+      "comparison:[140,\"ss/novdd/25C\",\"t_rise_d2v1\"]",
+      "comparison:[141,\"ss/novdd/25C\",\"t_fall_d2v1\"]",
+      "comparison:[142,\"ss/novdd/25C\",\"t_rise_d2v2\"]",
+      "comparison:[143,\"ss/novdd/25C\",\"t_fall_d2v2\"]",
+      "comparison:[144,\"ss/novdd/125C\",\"t_rise_d0v0\"]",
+      "comparison:[145,\"ss/novdd/125C\",\"t_fall_d0v0\"]",
+      "comparison:[146,\"ss/novdd/125C\",\"t_rise_d0v1\"]",
+      "comparison:[147,\"ss/novdd/125C\",\"t_fall_d0v1\"]",
+      "comparison:[148,\"ss/novdd/125C\",\"t_rise_d0v2\"]",
+      "comparison:[149,\"ss/novdd/125C\",\"t_fall_d0v2\"]",
+      "comparison:[15,\"typical/novdd/-40C\",\"t_fall_d2v1\"]",
+      "comparison:[150,\"ss/novdd/125C\",\"t_rise_d1v0\"]",
+      "comparison:[151,\"ss/novdd/125C\",\"t_fall_d1v0\"]",
+      "comparison:[152,\"ss/novdd/125C\",\"t_rise_d1v1\"]",
+      "comparison:[153,\"ss/novdd/125C\",\"t_fall_d1v1\"]",
+      "comparison:[154,\"ss/novdd/125C\",\"t_rise_d1v2\"]",
+      "comparison:[155,\"ss/novdd/125C\",\"t_fall_d1v2\"]",
+      "comparison:[156,\"ss/novdd/125C\",\"t_rise_d2v0\"]",
+      "comparison:[157,\"ss/novdd/125C\",\"t_fall_d2v0\"]",
+      "comparison:[158,\"ss/novdd/125C\",\"t_rise_d2v1\"]",
+      "comparison:[159,\"ss/novdd/125C\",\"t_fall_d2v1\"]",
+      "comparison:[16,\"typical/novdd/-40C\",\"t_rise_d2v2\"]",
+      "comparison:[160,\"ss/novdd/125C\",\"t_rise_d2v2\"]",
+      "comparison:[161,\"ss/novdd/125C\",\"t_fall_d2v2\"]",
+      "comparison:[162,\"fs/novdd/-40C\",\"t_rise_d0v0\"]",
+      "comparison:[163,\"fs/novdd/-40C\",\"t_fall_d0v0\"]",
+      "comparison:[164,\"fs/novdd/-40C\",\"t_rise_d0v1\"]",
+      "comparison:[165,\"fs/novdd/-40C\",\"t_fall_d0v1\"]",
+      "comparison:[166,\"fs/novdd/-40C\",\"t_rise_d0v2\"]",
+      "comparison:[167,\"fs/novdd/-40C\",\"t_fall_d0v2\"]",
+      "comparison:[168,\"fs/novdd/-40C\",\"t_rise_d1v0\"]",
+      "comparison:[169,\"fs/novdd/-40C\",\"t_fall_d1v0\"]",
+      "comparison:[17,\"typical/novdd/-40C\",\"t_fall_d2v2\"]",
+      "comparison:[170,\"fs/novdd/-40C\",\"t_rise_d1v1\"]",
+      "comparison:[171,\"fs/novdd/-40C\",\"t_fall_d1v1\"]",
+      "comparison:[172,\"fs/novdd/-40C\",\"t_rise_d1v2\"]",
+      "comparison:[173,\"fs/novdd/-40C\",\"t_fall_d1v2\"]",
+      "comparison:[174,\"fs/novdd/-40C\",\"t_rise_d2v0\"]",
+      "comparison:[175,\"fs/novdd/-40C\",\"t_fall_d2v0\"]",
+      "comparison:[176,\"fs/novdd/-40C\",\"t_rise_d2v1\"]",
+      "comparison:[177,\"fs/novdd/-40C\",\"t_fall_d2v1\"]",
+      "comparison:[178,\"fs/novdd/-40C\",\"t_rise_d2v2\"]",
+      "comparison:[179,\"fs/novdd/-40C\",\"t_fall_d2v2\"]",
+      "comparison:[18,\"typical/novdd/25C\",\"t_rise_d0v0\"]",
+      "comparison:[180,\"fs/novdd/25C\",\"t_rise_d0v0\"]",
+      "comparison:[181,\"fs/novdd/25C\",\"t_fall_d0v0\"]",
+      "comparison:[182,\"fs/novdd/25C\",\"t_rise_d0v1\"]",
+      "comparison:[183,\"fs/novdd/25C\",\"t_fall_d0v1\"]",
+      "comparison:[184,\"fs/novdd/25C\",\"t_rise_d0v2\"]",
+      "comparison:[185,\"fs/novdd/25C\",\"t_fall_d0v2\"]",
+      "comparison:[186,\"fs/novdd/25C\",\"t_rise_d1v0\"]",
+      "comparison:[187,\"fs/novdd/25C\",\"t_fall_d1v0\"]",
+      "comparison:[188,\"fs/novdd/25C\",\"t_rise_d1v1\"]",
+      "comparison:[189,\"fs/novdd/25C\",\"t_fall_d1v1\"]",
+      "comparison:[19,\"typical/novdd/25C\",\"t_fall_d0v0\"]",
+      "comparison:[190,\"fs/novdd/25C\",\"t_rise_d1v2\"]",
+      "comparison:[191,\"fs/novdd/25C\",\"t_fall_d1v2\"]",
+      "comparison:[192,\"fs/novdd/25C\",\"t_rise_d2v0\"]",
+      "comparison:[193,\"fs/novdd/25C\",\"t_fall_d2v0\"]",
+      "comparison:[194,\"fs/novdd/25C\",\"t_rise_d2v1\"]",
+      "comparison:[195,\"fs/novdd/25C\",\"t_fall_d2v1\"]",
+      "comparison:[196,\"fs/novdd/25C\",\"t_rise_d2v2\"]",
+      "comparison:[197,\"fs/novdd/25C\",\"t_fall_d2v2\"]",
+      "comparison:[198,\"fs/novdd/125C\",\"t_rise_d0v0\"]",
+      "comparison:[199,\"fs/novdd/125C\",\"t_fall_d0v0\"]",
+      "comparison:[2,\"typical/novdd/-40C\",\"t_rise_d0v1\"]",
+      "comparison:[20,\"typical/novdd/25C\",\"t_rise_d0v1\"]",
+      "comparison:[200,\"fs/novdd/125C\",\"t_rise_d0v1\"]",
+      "comparison:[201,\"fs/novdd/125C\",\"t_fall_d0v1\"]",
+      "comparison:[202,\"fs/novdd/125C\",\"t_rise_d0v2\"]",
+      "comparison:[203,\"fs/novdd/125C\",\"t_fall_d0v2\"]",
+      "comparison:[204,\"fs/novdd/125C\",\"t_rise_d1v0\"]",
+      "comparison:[205,\"fs/novdd/125C\",\"t_fall_d1v0\"]",
+      "comparison:[206,\"fs/novdd/125C\",\"t_rise_d1v1\"]",
+      "comparison:[207,\"fs/novdd/125C\",\"t_fall_d1v1\"]",
+      "comparison:[208,\"fs/novdd/125C\",\"t_rise_d1v2\"]",
+      "comparison:[209,\"fs/novdd/125C\",\"t_fall_d1v2\"]",
+      "comparison:[21,\"typical/novdd/25C\",\"t_fall_d0v1\"]",
+      "comparison:[210,\"fs/novdd/125C\",\"t_rise_d2v0\"]",
+      "comparison:[211,\"fs/novdd/125C\",\"t_fall_d2v0\"]",
+      "comparison:[212,\"fs/novdd/125C\",\"t_rise_d2v1\"]",
+      "comparison:[213,\"fs/novdd/125C\",\"t_fall_d2v1\"]",
+      "comparison:[214,\"fs/novdd/125C\",\"t_rise_d2v2\"]",
+      "comparison:[215,\"fs/novdd/125C\",\"t_fall_d2v2\"]",
+      "comparison:[216,\"sf/novdd/-40C\",\"t_rise_d0v0\"]",
+      "comparison:[217,\"sf/novdd/-40C\",\"t_fall_d0v0\"]",
+      "comparison:[218,\"sf/novdd/-40C\",\"t_rise_d0v1\"]",
+      "comparison:[219,\"sf/novdd/-40C\",\"t_fall_d0v1\"]",
+      "comparison:[22,\"typical/novdd/25C\",\"t_rise_d0v2\"]",
+      "comparison:[220,\"sf/novdd/-40C\",\"t_rise_d0v2\"]",
+      "comparison:[221,\"sf/novdd/-40C\",\"t_fall_d0v2\"]",
+      "comparison:[222,\"sf/novdd/-40C\",\"t_rise_d1v0\"]",
+      "comparison:[223,\"sf/novdd/-40C\",\"t_fall_d1v0\"]",
+      "comparison:[224,\"sf/novdd/-40C\",\"t_rise_d1v1\"]",
+      "comparison:[225,\"sf/novdd/-40C\",\"t_fall_d1v1\"]",
+      "comparison:[226,\"sf/novdd/-40C\",\"t_rise_d1v2\"]",
+      "comparison:[227,\"sf/novdd/-40C\",\"t_fall_d1v2\"]",
+      "comparison:[228,\"sf/novdd/-40C\",\"t_rise_d2v0\"]",
+      "comparison:[229,\"sf/novdd/-40C\",\"t_fall_d2v0\"]",
+      "comparison:[23,\"typical/novdd/25C\",\"t_fall_d0v2\"]",
+      "comparison:[230,\"sf/novdd/-40C\",\"t_rise_d2v1\"]",
+      "comparison:[231,\"sf/novdd/-40C\",\"t_fall_d2v1\"]",
+      "comparison:[232,\"sf/novdd/-40C\",\"t_rise_d2v2\"]",
+      "comparison:[233,\"sf/novdd/-40C\",\"t_fall_d2v2\"]",
+      "comparison:[234,\"sf/novdd/25C\",\"t_rise_d0v0\"]",
+      "comparison:[235,\"sf/novdd/25C\",\"t_fall_d0v0\"]",
+      "comparison:[236,\"sf/novdd/25C\",\"t_rise_d0v1\"]",
+      "comparison:[237,\"sf/novdd/25C\",\"t_fall_d0v1\"]",
+      "comparison:[238,\"sf/novdd/25C\",\"t_rise_d0v2\"]",
+      "comparison:[239,\"sf/novdd/25C\",\"t_fall_d0v2\"]",
+      "comparison:[24,\"typical/novdd/25C\",\"t_rise_d1v0\"]",
+      "comparison:[240,\"sf/novdd/25C\",\"t_rise_d1v0\"]",
+      "comparison:[241,\"sf/novdd/25C\",\"t_fall_d1v0\"]",
+      "comparison:[242,\"sf/novdd/25C\",\"t_rise_d1v1\"]",
+      "comparison:[243,\"sf/novdd/25C\",\"t_fall_d1v1\"]",
+      "comparison:[244,\"sf/novdd/25C\",\"t_rise_d1v2\"]",
+      "comparison:[245,\"sf/novdd/25C\",\"t_fall_d1v2\"]",
+      "comparison:[246,\"sf/novdd/25C\",\"t_rise_d2v0\"]",
+      "comparison:[247,\"sf/novdd/25C\",\"t_fall_d2v0\"]",
+      "comparison:[248,\"sf/novdd/25C\",\"t_rise_d2v1\"]",
+      "comparison:[249,\"sf/novdd/25C\",\"t_fall_d2v1\"]",
+      "comparison:[25,\"typical/novdd/25C\",\"t_fall_d1v0\"]",
+      "comparison:[250,\"sf/novdd/25C\",\"t_rise_d2v2\"]",
+      "comparison:[251,\"sf/novdd/25C\",\"t_fall_d2v2\"]",
+      "comparison:[252,\"sf/novdd/125C\",\"t_rise_d0v0\"]",
+      "comparison:[253,\"sf/novdd/125C\",\"t_fall_d0v0\"]",
+      "comparison:[254,\"sf/novdd/125C\",\"t_rise_d0v1\"]",
+      "comparison:[255,\"sf/novdd/125C\",\"t_fall_d0v1\"]",
+      "comparison:[256,\"sf/novdd/125C\",\"t_rise_d0v2\"]",
+      "comparison:[257,\"sf/novdd/125C\",\"t_fall_d0v2\"]",
+      "comparison:[258,\"sf/novdd/125C\",\"t_rise_d1v0\"]",
+      "comparison:[259,\"sf/novdd/125C\",\"t_fall_d1v0\"]",
+      "comparison:[26,\"typical/novdd/25C\",\"t_rise_d1v1\"]",
+      "comparison:[260,\"sf/novdd/125C\",\"t_rise_d1v1\"]",
+      "comparison:[261,\"sf/novdd/125C\",\"t_fall_d1v1\"]",
+      "comparison:[262,\"sf/novdd/125C\",\"t_rise_d1v2\"]",
+      "comparison:[263,\"sf/novdd/125C\",\"t_fall_d1v2\"]",
+      "comparison:[264,\"sf/novdd/125C\",\"t_rise_d2v0\"]",
+      "comparison:[265,\"sf/novdd/125C\",\"t_fall_d2v0\"]",
+      "comparison:[266,\"sf/novdd/125C\",\"t_rise_d2v1\"]",
+      "comparison:[267,\"sf/novdd/125C\",\"t_fall_d2v1\"]",
+      "comparison:[268,\"sf/novdd/125C\",\"t_rise_d2v2\"]",
+      "comparison:[269,\"sf/novdd/125C\",\"t_fall_d2v2\"]",
+      "comparison:[27,\"typical/novdd/25C\",\"t_fall_d1v1\"]",
+      "comparison:[28,\"typical/novdd/25C\",\"t_rise_d1v2\"]",
+      "comparison:[29,\"typical/novdd/25C\",\"t_fall_d1v2\"]",
+      "comparison:[3,\"typical/novdd/-40C\",\"t_fall_d0v1\"]",
+      "comparison:[30,\"typical/novdd/25C\",\"t_rise_d2v0\"]",
+      "comparison:[31,\"typical/novdd/25C\",\"t_fall_d2v0\"]",
+      "comparison:[32,\"typical/novdd/25C\",\"t_rise_d2v1\"]",
+      "comparison:[33,\"typical/novdd/25C\",\"t_fall_d2v1\"]",
+      "comparison:[34,\"typical/novdd/25C\",\"t_rise_d2v2\"]",
+      "comparison:[35,\"typical/novdd/25C\",\"t_fall_d2v2\"]",
+      "comparison:[36,\"typical/novdd/125C\",\"t_rise_d0v0\"]",
+      "comparison:[37,\"typical/novdd/125C\",\"t_fall_d0v0\"]",
+      "comparison:[38,\"typical/novdd/125C\",\"t_rise_d0v1\"]",
+      "comparison:[39,\"typical/novdd/125C\",\"t_fall_d0v1\"]",
+      "comparison:[4,\"typical/novdd/-40C\",\"t_rise_d0v2\"]",
+      "comparison:[40,\"typical/novdd/125C\",\"t_rise_d0v2\"]",
+      "comparison:[41,\"typical/novdd/125C\",\"t_fall_d0v2\"]",
+      "comparison:[42,\"typical/novdd/125C\",\"t_rise_d1v0\"]",
+      "comparison:[43,\"typical/novdd/125C\",\"t_fall_d1v0\"]",
+      "comparison:[44,\"typical/novdd/125C\",\"t_rise_d1v1\"]",
+      "comparison:[45,\"typical/novdd/125C\",\"t_fall_d1v1\"]",
+      "comparison:[46,\"typical/novdd/125C\",\"t_rise_d1v2\"]",
+      "comparison:[47,\"typical/novdd/125C\",\"t_fall_d1v2\"]",
+      "comparison:[48,\"typical/novdd/125C\",\"t_rise_d2v0\"]",
+      "comparison:[49,\"typical/novdd/125C\",\"t_fall_d2v0\"]",
+      "comparison:[5,\"typical/novdd/-40C\",\"t_fall_d0v2\"]",
+      "comparison:[50,\"typical/novdd/125C\",\"t_rise_d2v1\"]",
+      "comparison:[51,\"typical/novdd/125C\",\"t_fall_d2v1\"]",
+      "comparison:[52,\"typical/novdd/125C\",\"t_rise_d2v2\"]",
+      "comparison:[53,\"typical/novdd/125C\",\"t_fall_d2v2\"]",
+      "comparison:[54,\"ff/novdd/-40C\",\"t_rise_d0v0\"]",
+      "comparison:[55,\"ff/novdd/-40C\",\"t_fall_d0v0\"]",
+      "comparison:[56,\"ff/novdd/-40C\",\"t_rise_d0v1\"]",
+      "comparison:[57,\"ff/novdd/-40C\",\"t_fall_d0v1\"]",
+      "comparison:[58,\"ff/novdd/-40C\",\"t_rise_d0v2\"]",
+      "comparison:[59,\"ff/novdd/-40C\",\"t_fall_d0v2\"]",
+      "comparison:[6,\"typical/novdd/-40C\",\"t_rise_d1v0\"]",
+      "comparison:[60,\"ff/novdd/-40C\",\"t_rise_d1v0\"]",
+      "comparison:[61,\"ff/novdd/-40C\",\"t_fall_d1v0\"]",
+      "comparison:[62,\"ff/novdd/-40C\",\"t_rise_d1v1\"]",
+      "comparison:[63,\"ff/novdd/-40C\",\"t_fall_d1v1\"]",
+      "comparison:[64,\"ff/novdd/-40C\",\"t_rise_d1v2\"]",
+      "comparison:[65,\"ff/novdd/-40C\",\"t_fall_d1v2\"]",
+      "comparison:[66,\"ff/novdd/-40C\",\"t_rise_d2v0\"]",
+      "comparison:[67,\"ff/novdd/-40C\",\"t_fall_d2v0\"]",
+      "comparison:[68,\"ff/novdd/-40C\",\"t_rise_d2v1\"]",
+      "comparison:[69,\"ff/novdd/-40C\",\"t_fall_d2v1\"]",
+      "comparison:[7,\"typical/novdd/-40C\",\"t_fall_d1v0\"]",
+      "comparison:[70,\"ff/novdd/-40C\",\"t_rise_d2v2\"]",
+      "comparison:[71,\"ff/novdd/-40C\",\"t_fall_d2v2\"]",
+      "comparison:[72,\"ff/novdd/25C\",\"t_rise_d0v0\"]",
+      "comparison:[73,\"ff/novdd/25C\",\"t_fall_d0v0\"]",
+      "comparison:[74,\"ff/novdd/25C\",\"t_rise_d0v1\"]",
+      "comparison:[75,\"ff/novdd/25C\",\"t_fall_d0v1\"]",
+      "comparison:[76,\"ff/novdd/25C\",\"t_rise_d0v2\"]",
+      "comparison:[77,\"ff/novdd/25C\",\"t_fall_d0v2\"]",
+      "comparison:[78,\"ff/novdd/25C\",\"t_rise_d1v0\"]",
+      "comparison:[79,\"ff/novdd/25C\",\"t_fall_d1v0\"]",
+      "comparison:[8,\"typical/novdd/-40C\",\"t_rise_d1v1\"]",
+      "comparison:[80,\"ff/novdd/25C\",\"t_rise_d1v1\"]",
+      "comparison:[81,\"ff/novdd/25C\",\"t_fall_d1v1\"]",
+      "comparison:[82,\"ff/novdd/25C\",\"t_rise_d1v2\"]",
+      "comparison:[83,\"ff/novdd/25C\",\"t_fall_d1v2\"]",
+      "comparison:[84,\"ff/novdd/25C\",\"t_rise_d2v0\"]",
+      "comparison:[85,\"ff/novdd/25C\",\"t_fall_d2v0\"]",
+      "comparison:[86,\"ff/novdd/25C\",\"t_rise_d2v1\"]",
+      "comparison:[87,\"ff/novdd/25C\",\"t_fall_d2v1\"]",
+      "comparison:[88,\"ff/novdd/25C\",\"t_rise_d2v2\"]",
+      "comparison:[89,\"ff/novdd/25C\",\"t_fall_d2v2\"]",
+      "comparison:[9,\"typical/novdd/-40C\",\"t_fall_d1v1\"]",
+      "comparison:[90,\"ff/novdd/125C\",\"t_rise_d0v0\"]",
+      "comparison:[91,\"ff/novdd/125C\",\"t_fall_d0v0\"]",
+      "comparison:[92,\"ff/novdd/125C\",\"t_rise_d0v1\"]",
+      "comparison:[93,\"ff/novdd/125C\",\"t_fall_d0v1\"]",
+      "comparison:[94,\"ff/novdd/125C\",\"t_rise_d0v2\"]",
+      "comparison:[95,\"ff/novdd/125C\",\"t_fall_d0v2\"]",
+      "comparison:[96,\"ff/novdd/125C\",\"t_rise_d1v0\"]",
+      "comparison:[97,\"ff/novdd/125C\",\"t_fall_d1v0\"]",
+      "comparison:[98,\"ff/novdd/125C\",\"t_rise_d1v1\"]",
+      "comparison:[99,\"ff/novdd/125C\",\"t_fall_d1v1\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "passed": 270,
+  "failed": 0,
+  "errored": 0,
+  "schematic_failed": 0,
+  "pin_count_mismatch": null,
+  "backend_failure": null,
+  "unfinished": [],
+  "flat_dut_mismatch": null,
+  "pin_order_mismatch": null,
+  "model_mismatch": {
+    "kind": "count_only",
+    "reference_only": [],
+    "extracted_only": [],
+    "counts": {
+      "reference": {
+        "diode_nd2ps_06v0": 1,
+        "diode_pd2nw_06v0": 1,
+        "nfet_03v3": 7,
+        "nfet_06v0": 19,
+        "pfet_03v3": 7,
+        "pfet_06v0": 19
+      },
+      "extracted": {
+        "diode_nd2ps_06v0": 1,
+        "diode_pd2nw_06v0": 1,
+        "nfet_03v3": 7,
+        "nfet_06v0": 30,
+        "pfet_03v3": 7,
+        "pfet_06v0": 50
+      }
+    },
+    "detail": "the reference (schematic) and extracted netlists instantiate the same device models/`.subckt`s and differ only in how many instances of each they carry. The usual cause is finger/multiplier decomposition: the layout draws a device as several fingers while the schematic has one instance (with `nf`/`m`, or none), a difference `klt lvs` has already reconciled. It does not by itself make `delta[]` unrelated, but representation effects (fingering, AS/AD) are folded into `delta[]` alongside the parasitics. See docs/cli/pex.md's `model_mismatch` section"
+  },
+  "instance_params_not_carried": {
+    "diode_nd2ps_06v0": [
+      "area",
+      "m",
+      "pj"
+    ],
+    "diode_pd2nw_06v0": [
+      "area",
+      "m",
+      "pj"
+    ],
+    "nfet_03v3": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "nfet_06v0": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "pfet_03v3": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "pfet_06v0": [
+      "m",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ]
+  },
+  "flatten_schematic": false,
+  "schematic_flatten": null,
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "gf180mcuD",
+      "source": "--pdk-root flag",
+      "version": "open_pdks c6d73a35f524070e85faff4a6a9eef49553ebc2b",
+      "compatibility": {
+        "status": "mismatch",
+        "package": "open_pdks-gf180mcu",
+        "expected": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+      },
+      "install": null,
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:09232d1d451d53937b8796d243788049c5f3b124531b0d089f9e37b1fe1c5ea9",
+      "released": true,
+      "options": {
+        "metal_top": "9K",
+        "mim_cap": "cap_mim_2f0_m4m5_noshield",
+        "parasitic_corner": "nominal",
+        "poly_res": "1k"
+      },
+      "options_explicit": {
+        "metal_top": false,
+        "mim_cap": false,
+        "parasitic_corner": false,
+        "poly_res": false
+      },
+      "options_hash": "sha256:37e7e5ceccfed70a69315452320ddf7b5e64db419f06833c80a71e6236549e07"
+    },
+    "input": {
+      "content_hash": "sha256:6d38fffb4df36d2907f107f27dc0b7e781fc4b52562ee7e71663ce9264cd866c",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  }
+}

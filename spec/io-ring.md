@@ -169,6 +169,7 @@ Fixed and named (DR-0002):
 | Axis | Values |
 |---|---|
 | Process, MOS | `typical`, `ff`, `ss`, `fs`, `sf` (top-level `.lib` sections of `libs.tech/ngspice/sm141064.ngspice` in gf180mcuD: lines 105, 140, 175, 210, 245 at the pinned open_pdks `c6d73a35`, and 105, 137, 169, 201, 233 at `f6eeac7`; names confirmed by `klt pdk corners --pdk gf180mcuD`) |
+| Statistical (Monte Carlo) | `statistical` (line 566 at `c6d73a35`): takes the place of the MOS process section in a Monte Carlo request and cannot be loaded with one (DR-0010) |
 | Process, passives | `res_typical`, `res_ff`, `res_ss`; `diode_typical`, `diode_ff`, `diode_ss`; `moscap_*`; `mimcap_*`; `bjt_*` where used |
 | Temperature | −40 °C, 25 °C, 125 °C |
 | `DVDD` | nominal −10 % / nominal / nominal +10 %: 4.5 / 5.0 / 5.5 V in 5 V mode; 2.97 / 3.3 / 3.63 V in 3.3 V mode |
@@ -182,9 +183,15 @@ devices skew while the benches use typical passive sections. How well the
 modeled thick-oxide spread covers silicon remains unverified. Record this
 limitation and retain the explicit thick-oxide margin (DR-0002 Amendment 1).
 
-**Statistical coverage.** The recorded Monte Carlo campaign samples device
-mismatch at `typical` only. Global (die-to-die) spread is not evaluated at any
-corner (DR-0002 Amendment 1).
+**Statistical coverage.** The recorded Monte Carlo campaign loads the model's
+`statistical` section with both statistics switches on, so each sample draws
+global (die-to-die) spread as well as device mismatch, around the typical
+centre (DR-0010). `statistical` sets the same MOS parameters as a corner
+section and cannot be loaded with one, so the skewed sections are not sampled
+and the five-process sweeps above remain the process bound for the rows graded
+over them. They do not bound pull-up and pull-down, which this spec limits at
+nominal only; the corner sweeps of those rows are characterisation. Mismatch at
+the skewed corners and diffusion sheet-resistance spread are not evaluated.
 
 The foundry Liberty set spans `ff_n40C_5v50`, `ff_125C_5v50`,
 `ss_125C_4v50`, `tt_025C_5v00` `[LIB]`.
@@ -254,7 +261,7 @@ An empty stretch (—) means the consumer has requested no further capability.
 | Disabled-input supply current | ≤ 1 µA total from the tied supply per GPIO | Same | — | Bounds the contribution of all four disabled receivers and their pad circuitry to 4 µA. |
 | Tied supply and ground | One bond pad for `DVDD` and `VDD` at 2.97–3.63 V, one for `DVSS` and `VSS`. Both use the 60 × 60 µm Metal5 landing and pad opening in §Geometry. | Same | — | Only two package pins are available for power and return. |
 | Tied-rail clamp peak | ≤ 4.0 V from pad to pad, measured at the bond landings, and between the rails inside every cell, with two full-size RC-triggered `nfet_03v3` clamps in parallel, one in each power pad, under the unpowered DR-0008 pulse | Same | — | The tied rail supplies 3.3 V devices. The peak must be established with both clamps present. |
-| Pad order and rail continuity | One straight row: PB0, GND, PB1, PB2, supply, PB3/RESET. Match Metal3/4/5 rail stubs at each abutment, with Metal5 rails from edge to edge in every cell and no corners. One `DVSS` stripe in the supply cell may [cross on Metal3 and Metal4](decisions/0009-six-pad-support.md#crossing-in-the-supply-cell) instead. | Same | — | A 450 µm row connects all six cells without inter-row straps. |
+| Pad order and rail continuity | One straight row: PB0, GND, PB1, PB2, supply, PB3/RESET. Tie `DVDD` to `VDD` and `DVSS` to `VSS` in metal in every cell. Match Metal3/4/5 rail stubs at each abutment, with Metal5 rails from edge to edge in every cell and no corners. One `DVSS` stripe in the supply cell may [cross on Metal3 and Metal4](decisions/0009-six-pad-support.md#crossing-in-the-supply-cell) instead. | Same | — | A 450 µm row connects all six cells without inter-row straps. |
 
 For the analog limits set `OE = IE = PU = PD = 0`. Sweep `PAD` both ways
 over the full 0 to `DVDD` range at the DR-0002 process and temperature
@@ -262,14 +269,15 @@ corners, including the diode, resistor and MOS-capacitor skews, with
 `VDD = DVDD` at 2.97, 3.30 and 3.63 V. The pulse check uses the unpowered
 assembly at all 15 process/temperature corners. Apply and return the pulse at the
 bond landings, and include the extracted resistance of the landing connections,
-the routed rails and the metal to each clamp, at the PDK's
+the routed rails, the ties and the metal to each clamp, at the PDK's
 [high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use),
 with each layer scaled to the simulated temperature by its own coefficient.
 In each of these 15 runs, also report each clamp's share of the current at the moment
 of the pad-to-pad peak. The clamp pair's leakage is a separate DC measurement, with the
 tied supply powered at 3.63 V, at `ff`, 125 °C. Neither the share nor the leakage has a
 limit. Self-heating and each clamp's current-carrying margin are
-[not evaluated](decisions/0009-six-pad-support.md#not-evaluated).
+[not evaluated](decisions/0009-six-pad-support.md#not-evaluated). So is the pulse path
+from a GPIO pad, which is assigned to #246.
 The 2 kV HBM value is a design target only.
 
 ## Open questions

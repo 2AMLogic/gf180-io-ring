@@ -117,7 +117,9 @@ requires verification with the consumer's mux and sampling network.
 ## One bondable supply and one bondable ground
 
 Join `DVDD` and `VDD` in metal at the supply landing and `DVSS` and `VSS` in
-metal at the ground landing. This leaves no separate supply pair to couple, the
+metal at the ground landing. Tie the same two pairs in metal
+[in every cell of the row](#rail-resistance-between-the-clamps). This leaves no
+separate supply pair to couple, the
 question [DR-0005](0005-vdd-dvdd-coupling.md) settled for the ring. Operation is
 limited to 3.3 V ±10%. Put **two full-size RC-triggered `nfet_03v3` rail clamps
 in parallel** across these common nets. The supply cell and the ground cell each
@@ -134,7 +136,7 @@ over all five DR-0002 processes and three temperatures. Include the extracted
 resistance of the whole pulse path:
 
 - both connections from landing to rail, with their vias
-- the routed rails between the cells
+- the routed rails between the cells and the ties in each cell
 - the metal and vias from the rails to each clamp
 
 Use the PDK's [high-resistance values](#which-resistance-values-to-use) for all of it,
@@ -214,6 +216,8 @@ supply cell. The existing pad cells have them since #253, from `rails()` in
 | One 15 µm Metal5 stripe | 5 | 0.20 Ω | 0.25 Ω |
 | All `DVSS` stripes of `gpio` together, extracted | | 0.037 Ω | 0.045 Ω |
 | All `DVDD` stripes of `gpio` together, extracted | | 0.040 Ω | 0.049 Ω |
+| All `VSS` stripes of `gpio` together, extracted | | 0.214 Ω | 0.262 Ω |
+| All `VDD` stripes of `gpio` together, extracted | | 0.214 Ω | 0.262 Ω |
 
 The extracted values are from the
 [routed-clamp record](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md).
@@ -228,8 +232,28 @@ Local debug probes show the effect on the clamps. They used one corner, `ss`,
 | 2 Ω | 3.76 V |
 | 48 Ω (rails drawn as before #253) | 34.3 V |
 
-Three cells of extracted `DVDD` stripes come to 0.20 Ω at the high value and 125 °C.
-That is well inside the 0.54 Ω probe.
+**Every cell in the row, including the GPIO from #245, ties `DVDD` to `VDD` and `DVSS` to
+`VSS` in metal.** Both clamps sit between `VDD` and `VSS` (`design/core_pad.spice`), and
+those core rails are much narrower than the `DVDD` and `DVSS` stripes. With ties at the two
+landings only, the current from one clamp to the other stays on the core rails: three cells
+of `VDD` or `VSS` come to about 1.1 Ω at the high value and 125 °C. That lies between the
+0.54 Ω and 2 Ω probes, and the 2 Ω probe leaves only 0.24 V below the limit before the
+landing connections.
+
+With a tie in every cell, each core rail runs in parallel with its wide rail. Over the same
+three cells, at the high value and 125 °C:
+
+| Rail pair | Core rail alone | Wide rail alone | In parallel, ideal ties |
+|---|---|---|---|
+| `VDD` with `DVDD` | 1.08 Ω | 0.20 Ω | 0.17 Ω |
+| `VSS` with `DVSS` | 1.08 Ω | 0.18 to 0.23 Ω | 0.16 to 0.19 Ω |
+
+The `DVSS` range runs from all six stripes to the five that remain on Metal5 if the
+[crossing](#crossing-in-the-supply-cell) carries nothing. These are arithmetic on the
+extracted values, scaled by the Metal5 factor of 1.370. Both pairs are inside the 0.54 Ω
+probe. The ties have their own resistance, which the table and the probes leave out. A
+clamp's current passes through them to reach the wide rail, so size them for the pulse:
+0.1 Ω carrying all 1.33 A drops 133 mV.
 
 These peaks are not recorded results, and no deck or extraction is committed for
 them. They used the 0.6 µm channel and the pinned `sm141064.ngspice`. The same deck gave
@@ -298,8 +322,8 @@ scaling each layer first gave 3.759 V, and that bench's method gave the recorded
 60 µm wide array at the 0.62 µm pitch of `core_pad` holds 96 cuts per row.
 
 The margin has to cover the whole path. The probe at 0.54 Ω per rail leaves 1.10 V below
-the limit, and the two landing connections and the metal to each clamp still have to come
-out of that. Two landing connections of 0.1 Ω each take 0.27 V.
+the limit, and the two landing connections, the ties and the metal to each clamp still have
+to come out of that. Two landing connections of 0.1 Ω each take 0.27 V.
 
 ### Crossing in the supply cell
 
@@ -369,9 +393,15 @@ The consumer has to add the result to the 4 µA allocated to the four GPIOs.
 
 ### Not evaluated
 
-The simulations cited here do not cover the following, and the pulse check in #246 will
-not either:
+The simulations cited here do not cover the following. The pulse check as defined above
+does not cover them either:
 
+- **The pulse path from a GPIO pad.** The 15 runs inject at the supply landing and return
+  at the ground landing. A pulse entering at a GPIO pad takes a longer path: with the pad
+  positive to ground, through its upper diode to `DVDD`, along the rails and ties to the
+  clamps, and back to the ground landing. That adds the diode and more metal, so the pad
+  voltage is higher than in the path checked. **Assigned to #246.** It stays not evaluated
+  until a result is committed there.
 - **Self-heating.** One clamp carrying the whole pulse dissipates about 5 W for 100 ns
   (DR-0003, Amendment 2, item 3), and the simulation does not model the heating. This
   assembly uses that clamp twice. Each carries only part of the pulse, but the real peak
@@ -403,11 +433,14 @@ and its ESD rows are still proposed. This record compares with them as follows:
 | Parallel clamp legs share the current within ±25%, or ±40% as fallback, with rail resistance included (ESD.9) | Departure. The split is reported but is not a pass criterion. The ±40% fallback is the reporting threshold. See below. |
 | A series resistor and a local clamp at the receiver gate, with the diode pair and supply clamp alone as fallback (ESD.3) | The origin's fallback, as in this repo's [ESD network](../io-ring.md#esd-network), where a secondary stage is a stretch. |
 
-Rail resistance is no reason to depart from ESD.9, because ESD.9 already includes it.
-The reason is what this simulation can judge. It gives the rail voltage for any split, and
-the voltage has a limit, so the voltage is the pass criterion: 4.0 V at the landings and in
-every cell. One clamp alone took the whole 1.33 A at 3.757 V in the record with its drawn
-metal. That record has no bond landing, so it does not show the same for this assembly.
+Rail resistance is no reason to depart from ESD.9, because ESD.9 already includes it. Nor
+is the split hidden from simulation: it is reported in all 15 runs. It is report-only
+because ESD.9 is still proposed at the origin, its band a design target, and this repo does
+not ratify a row ahead of the origin. If the origin ratifies it, it comes here as a new
+decision. Until then the pass criterion is the rail voltage, under the DR-0008 budget: 4.0 V
+at the landings and in every cell. One clamp alone took the whole 1.33 A at 3.757 V in the
+record with its drawn metal. That record has no bond landing, so it does not show the same
+for this assembly.
 
 **A peak within 4.0 V does not show that an uneven split is safe for the clamps.** The clamp
 that carries more current also absorbs more of the pulse energy, and the simulation models
@@ -457,16 +490,16 @@ for it. Every row that lists item 7 commits that report and states two of its fi
 `extraction.model`, which says what the parasitic model covers, and `body_bias`, which
 says whether every device body had a proper bias.
 
-| Row | Evidence | T1 items | Issue |
-|---|---|---|---|
-| Analog GPIO | The schematic with the disabled receiver above. In analog mode, `Y` low and the current rows below. In digital mode, the existing 3.3 V GPIO rows for drive, edges, thresholds, hysteresis and pulls. | 1, 5, 9 | #245 |
-| Analog path resistance | Magnitude of ΔV(`AIN`)/ΔI(load) across the pad range, at each supply and corner. On the extracted cell, between [two separate points](#post-layout-check-of-the-analog-path). | 5, 7, 9 | #245, then #250 on the extracted cell (item 7) |
-| Added pad capacitance | Admittance at `PAD` at 1 MHz with `AIN` unloaded, from the extracted cell with its landing and `AIN` route. | 5, 7, 9 | #250 |
-| Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 9 | #245 |
-| Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | #245 |
-| Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | #246 |
-| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak). | 5, 7, 9 | #246 |
-| Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | #246 |
+| Row | Evidence | T1 items | Item 6 (statistical) | Issue |
+|---|---|---|---|---|
+| Analog GPIO | The schematic with the disabled receiver above. In analog mode, `Y` low and the current rows below. In digital mode, the existing 3.3 V GPIO rows for drive, edges, thresholds, hysteresis and pulls. | 1, 5, 6, 9 | Applies to the digital-mode thresholds, hysteresis, `VOL`/`VOH` and pulls, as [sampled for the ring](../../sim/mc/README.md), on the new cell. Not to the analog-mode functions. | #245 |
+| Analog path resistance | Magnitude of ΔV(`AIN`)/ΔI(load) across the pad range, at each supply and corner. On the extracted cell, between [two separate points](#post-layout-check-of-the-analog-path). | 5, 7, 9 | Does not apply. A one-sided parasitic bound, held over corners and extraction. | #245, then #250 on the extracted cell (item 7) |
+| Added pad capacitance | Admittance at `PAD` at 1 MHz with `AIN` unloaded, from the extracted cell with its landing and `AIN` route. | 5, 7, 9 | Does not apply. A one-sided parasitic bound, held over corners and extraction, as for the ring's capacitance rows. | #250 |
+| Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 6, 9 | Applies. The limit is an ADC accuracy allocation. Monte Carlo is combined with the corner sweep, and the diode leakage stays bounded by the corner skews. | #245 |
+| Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | Does not apply. A one-sided supply-current bound, held over corners. | #245 |
+| Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | Does not apply. A connectivity check. | #246 |
+| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak). | 5, 7, 9 | Does not apply. A stress bound held over corners, as for the ring's clamp rows. Mismatch between the two clamps is not sampled. | #246 |
+| Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | Does not apply. A layout check. | #246 |
 
 ### Post-layout check of the analog path
 
