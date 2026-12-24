@@ -11,6 +11,7 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #299**: fix(sim): re-seed the bi_t bad-load control with a load that has no operating point
 - **PR #297**: feat(sim): add the post-layout column to the characterization report
 - **PR #296**: fix(sim): count bi_t and esd_clamp controls only on seeded failure
 - **Issue #21** (closed): T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring
