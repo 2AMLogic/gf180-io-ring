@@ -9,6 +9,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #302**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-23
 
 - **PR #299**: fix(sim): re-seed the bi_t bad-load control with a load that has no operating point
