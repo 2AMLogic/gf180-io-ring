@@ -72,7 +72,7 @@ that rule or a gf180 equivalent, and this amendment does not decide it (tracked 
 range. Appended 2026-12-25: [DR-0012](0012-model-validity-limit-on-simulated-esd.md) (Proposed)
 records that search and recommends declining the rule for now, because no gf180mcu model validity
 voltage range is published for any device in this deck; it tabulates the foundry's measured sweeps
-beside them and takes no per-device reading of this record.
+beside them and takes no model-range reading of this record.
 
 | | `DVDD` pulsed, `VDD` return | `VDD` pulsed, `DVDD` return |
 |---|---|---|

@@ -10,6 +10,12 @@ in the upstream model repository, is not called a validity range by any
 document; turning it into one would be this repository's interpretation where
 the origin's operator had a foundry page. That is left to the ruling.
 
+**What does exist, and the ruling should see it.** GlobalFoundries' published
+design manual and electrical parameters specification state *reliability* and
+*process* voltage limits for these devices. They are DC or wafer-test figures,
+not model validity ranges and not pulse ratings. Some recorded and probed peaks
+exceed them ("The foundry's published voltage limits", below).
+
 The record moves no limit: no deck, no manifest row, no spec row. No cell gains
 an ESD claim from it. Numbering: `main` holds DR-0001 to DR-0011 and no open PR
 takes 0012 (checked 2026-12-25).
@@ -71,7 +77,14 @@ reads are of 2026-12-25.
 | same file, header lines 89–91 | same | The only voltage limit stated in the file: the MIM capacitors are "usable for Volt <=6V across capacitor" (`cap_mim_1f5fF`, `cap_mim_2f0fF`) and <=20 V (`cap_mim_1f0fF`) | Relevance to a FET, diode or moscap; no clamps here use a MIM cap |
 | `libs.tech/ngspice/smbb000149.ngspice` | same revision; sha256 `14451e92…` | The 10 V LDNMOS/LDPMOS card ("0.18um MCU 10V high voltage process"). Not used by any deck here | A range for a 5/6 V device |
 | the whole installed variant: 897 files under `libs.tech` and `libs.ref` with `.gds` and `.mag` excluded, searched for absolute maximum, validity, withstand, reliability, breakdown, damage, operating and maximum voltage | same revision | The KLayout device generators' parameter help ("Operating Voltage [3.3V, 5V, 6V]" for FETs, "[3.3V, 5V/6V]" for diodes) and the `ldpmos.drc` comments about metal reliability | A `docs/` directory, a datasheet, any rating. `SOURCES` holds the revision line only |
+| `google/gf180mcu-pdk` at `de3240d7529a6970437ac3344820aaae7839f215`, `docs/physical_verification/design_manual`, chapter 14.1 "Chip Operating Conditions" | the foundry's design manual as published; the repository calls itself an "experimental preview" | Maximum DC voltages across the gate oxide, a 10 % supply tolerance and a drain and gate voltage ceiling (next but one section) | A model validity range, or any figure for an ESD pulse |
+| same repository, `docs/analog/spice/elec_specs` | "Electrical Parameters Specification For 0.18um 3.3v/6v" | Wafer-test limits: BVDSS, BVDSF, oxide and junction breakdown, maximum operating voltage of the MIM capacitors | A model validity range, a diode forward limit, a current rating |
+| same repository, `docs/analog/model_parameters` | "Model Reference Guide"; cites the specification as YI-141-EP059 | MOS extraction from DC I–V at −40, 25 and 125 °C "under zero and different biases"; geometry ranges per model; diode temperatures | The bias voltages of that extraction, or a voltage range for any model. Several "limitations" sections read "To be added" |
 | upstream `fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pr` at `faef89e8c1b392733c32820a7b12e3a3847cc18c`, the commit `nodeinfo.json` records as the installed primitive library | whole tree searched with the same keywords | `docs/` holds `code-of-conduct.rst` and `contributing.rst` only. `models/ngspice/README.md` describes the files and says `smbb000149.ngspice` is the "High voltage devices model card" | A device document. The same generator help strings as above, nothing more |
+
+YI-141-SM064 Revision 9, the document the model header names and the natural
+place for a validity statement, was looked for in the two public repositories
+above and not found there. No other place was searched for it.
 
 The simulation cannot supply the missing fact either: with `igcmod = 0` the
 models have no gate-oxide failure, and snapback is not in them (DR-0003
@@ -91,13 +104,13 @@ its README as the "clean data and sweeps used for simulation"). It says what
 was measured and swept. No document says the compact models are valid over it,
 and a sweep's end is not a statement about where a model stops being accurate.
 
-| Device model | Where it is pulsed here | Validity voltage range | Measured sweep in the upstream data (typical, `ff`, `ss`; −40, 25, 125 °C) |
+| Device model | Where it is pulsed here | Validity voltage range | Measured sweep in the upstream data, with its corners and temperatures |
 |---|---|---|---|
-| `nfet_06v0` | `dvdd_pad` clamp and inverter, `gpio` driver, pulls and receiver | **unknown** | VDS 0 to 6.6 V, VGS 0 to 6.0 V, VBS −3.0 to 0 V; W 0.3, 1, 5, 10 µm; L 0.6, 0.7, 1, 5, 10 µm |
-| `pfet_06v0` | `dvdd_pad` trigger resistor and inverter, `gpio` driver, pulls and receiver | **unknown** | VDS 0 to −6.6 V, VGS 0 to −6.0 V, VBS 0 to 3.0 V; W 0.3, 1, 5, 10 µm; L 0.5, 0.55, 1, 5, 10 µm |
-| `nfet_03v3`, `pfet_03v3` | `core_pad` clamp, inverter and trigger resistor; `gpio` core-side devices | **unknown** (DR-0011 item 2) | VDS 0 to ±3.3 V, VGS 0 to ±3.3 V, VBS ∓3.3 to 0 V; W 0.22, 0.5, 1, 5, 10 µm; L 0.28, 0.5, 1, 5, 10 µm |
-| `diode_nd2ps_06v0`, `diode_pd2nw_06v0` | `gpio` pad clamps `D_dn`, `D_up`; `sim/esd_clamp` | **unknown** | V from −12.13 V to +1.13 V in 0.13 V steps, areas 50 and 100 µm², −40, 25, 125, 175 °C. Forward current at the top of the sweep, typical/25 °C, 100 µm²: 22.5 mA (`nd2ps`) and 27.9 mA (`pd2nw`) |
-| `cap_nmos_06v0`, `cap_nmos_03v3` | trigger capacitors `XC_tio`, `XC_tco` | **unknown** | C–V only: Vj −6.6 to 6.0 V (`cap_nmos_06v0`) and −3.3 to 3.3 V (`cap_nmos_03v3`), 0.1 V steps, all three `moscap_*` sections |
+| `nfet_06v0` | `dvdd_pad` clamp and inverter, `gpio` driver, pulls and receiver | **unknown** | VDS 0 to 6.6 V, VGS 0 to 6.0 V, VBS −3.0 to 0 V; W 0.3, 1, 5, 10 µm; L 0.6, 0.7, 1, 5, 10 µm; **typical only**; −40, 25, 125 °C |
+| `pfet_06v0` | `dvdd_pad` trigger resistor and inverter, `gpio` driver, pulls and receiver | **unknown** | VDS 0 to −6.6 V, VGS 0 to −6.0 V, VBS 0 to 3.0 V; W 0.3, 1, 5, 10 µm; L 0.5, 0.55, 1, 5, 10 µm; **typical only**; −40, 25, 125 °C |
+| `nfet_03v3`, `pfet_03v3` | `core_pad` clamp, inverter and trigger resistor; `gpio` core-side devices | **unknown** (DR-0011 item 2) | VDS 0 to ±3.3 V, VGS 0 to ±3.3 V, VBS ∓3.3 to 0 V; W 0.22, 0.5, 1, 5, 10 µm; L 0.28, 0.5, 1, 5, 10 µm; **typical only**; −40, 25, 125 °C |
+| `diode_nd2ps_06v0`, `diode_pd2nw_06v0` | `gpio` pad clamps `D_dn`, `D_up`; `sim/esd_clamp` | **unknown** | V from −12.13 V to +1.13 V in 0.13 V steps, areas 50 and 100 µm², typical, `ff`, `ss`; −40, 25, 125, 175 °C. Forward current at the top of the sweep, typical/25 °C, 100 µm²: 22.5 mA (`nd2ps`) and 27.9 mA (`pd2nw`) |
+| `cap_nmos_06v0`, `cap_nmos_03v3` | trigger capacitors `XC_tio`, `XC_tco` | **unknown** | C–V only: Vj −6.6 to 6.0 V (`cap_nmos_06v0`) and −3.3 to 3.3 V (`cap_nmos_03v3`), 0.1 V steps, all three `moscap_*` sections; −40, 25, 175 °C |
 
 Three things in that column matter for any reading taken from it. The measured
 MOS geometries do not include the rail clamps (W 100 µm at L 0.8 µm and
@@ -143,7 +156,7 @@ not a corner grid and they re-grade nothing.
   `eef58ab8742d42e8…`; the post-processing script `9916231801ccddfe…`.
 
 Every body in `dvdd_pad.spice` and `core_pad.spice` is tied to its device's
-source rail, so VBS is 0 V on all ten FETs and VDB equals VDS.
+source rail, so VBS is 0 V on all eight FETs and VDB equals VDS.
 
 `esd_rail`, the `DVDD` clamp, `*_06v0` devices. Volts, signed, over 0–130 ns.
 
@@ -182,9 +195,12 @@ does not hold everywhere:
   (`20261223T101227Z`) and at 3.757 V with the drawn metal, against a measured
   VDS sweep to 3.3 V. At the slow, hot corners the clamp drain is 0.19 V, and
   0.46 V with the metal, above the top of the measured sweep.
-- **Pad diodes at the HBM current.** `esd_pad` reads 1.046 to 1.149 V and
-  1.216 to 1.283 V forward, at or beyond the +1.13 V top of the measured
-  forward sweep, and the diode's share of the 1.33 A is not recorded. In
+- **Pad diodes at the HBM current.** `esd_pad` reads 1.046 to 1.149 V
+  (`vf_up_hbm`) and 1.216 to 1.283 V (`vf_dn_hbm`) forward. Every `vf_dn_hbm`
+  row is beyond the +1.13 V top of the measured forward sweep; of the
+  `vf_up_hbm` rows only the five at −40 °C are, and the 25 and 125 °C rows
+  (1.046 to 1.114 V) are inside it. The diode's share of the 1.33 A is not
+  recorded. In
   `sim/pad-clamp-routed`, where one 178 µm² diode carries the whole current,
   the diode alone reads 2.27 to 2.87 V: about 33 times the current density at
   the top of the measured forward sweep.
@@ -199,13 +215,50 @@ None of that is a failure, and none is a rating. It says where the compact
 models extrapolate beyond the foundry's measured data. "Inside the sweep" is
 not "valid", and "outside" is not "breakdown": no document says either.
 
+## The foundry's published voltage limits
+
+Read at `google/gf180mcu-pdk` `de3240d7`. Neither source is a model validity
+range, and neither states a figure for an ESD pulse.
+
+| Source | 3.3 V devices | 5/6 V devices |
+|---|---|---|
+| Design manual 14.1.4.2, maximum DC voltage "between the gate and any other FET node" | 3.63 V | "6.5V/6V for 5V/6V process thick gate" |
+| Design manual 14.1.2, supply overshoot tolerance and drain and gate ceiling: 10 % over nominal or maximum operating voltage | 3.63 V | 5.5 or 6.6 V, for 5 V or 6 V |
+| Specification, oxide breakdown `BVox`, smallest magnitude | 7 V | 12 V |
+| Specification, `BVDSS` minimum (NMOS / PMOS magnitude) | 7 / 6.5 V | 8.5 / 8.5 V |
+| Specification, `BVDSF` minimum (NMOS / PMOS magnitude) | 6.5 / 6.5 V | 8.5 / 8.5 V |
+
+The manual lets the gate voltage exceed the DC figure periodically, by an
+amount that depends on the duty cycle and TDDB lifetime, and gives no number.
+The breakdown figures are wafer-test limits on stated geometries (for `BVDSS`,
+L 0.28 µm and 0.7 µm / 0.55 µm), shorter than either rail clamp.
+
+Set beside the recorded and probed peaks, as context only:
+
+- **Unpowered `DVDD`** (up to 5.475 V): below the thick-oxide DC figures.
+- **Unpowered core:** the recorded corners (up to 3.492 V) are below 3.63 V.
+  With the drawn metal the peak is 3.757 V, 0.13 V above it. `XMP_rco` has its
+  gate on `VSS` and its source on `VDD`, so that is its gate-source voltage.
+- **Powered `DVDD`** (8.66 V, report-only): above both thick-oxide DC figures,
+  and above the 8.5 V `BVDSS` minimum.
+- **Powered core `VDD`** (7.90 V, host probe of DR-0011): above the 3.63 V DC
+  figure, the 7 V oxide breakdown minimum and the 7 V NMOS `BVDSS` minimum.
+  The trigger resistors have the rail across their gate oxide.
+
+A pulse of about 100 ns is not DC, so an excursion here is neither a failure
+nor evidence of damage. It does mean DR-0011 item 2(b)'s "for lack of a
+source", and any reading of DR-0006 that assumes no foundry figure exists,
+should be revisited: figures exist, though none is stated for a pulse. This
+record edits neither.
+
 ## Decision items
 
 ### 1. Adopt the origin's ESD.7 as written: the PDK model validity ranges as the only limit?
 
 - **(a) Adopt.** Rejected, and not available. The rule is made of a published
-  validity range; gf180mcu publishes none, at the pinned model revision, in the
-  installed variant or in the upstream model repository at its pinned commit.
+  validity range; none was found for gf180mcu, at the pinned model revision, in
+  the installed variant, in the upstream model repository at its pinned commit
+  or in the published documentation.
   Adopting the rule without the range would either import sky130's numbers,
   which are another process's model ranges, or write a range here. DR-0011
   item 2(b) says of the same move that "a range written for this PDK would be
@@ -235,11 +288,24 @@ not "valid", and "outside" is not "breakdown": no document says either.
   row outside, which is true of the extrapolation and changes nothing any
   bench here can do; and the models carry no breakdown, so a reading inside
   the sweep would still say nothing about survival. In the origin the
-  operator adopted a rule with a foundry statement behind it. Here the
+  operator adopted a rule with a foundry statement behind it. And the FET data
+  was measured at the typical corner alone, while this repository grades every
+  analog result over 15 PVT corners: a fit domain taken from it would be a
+  typical-corner domain applied to `ff` and `ss` results. Here the
   equivalent choice would be to adopt one with an interpretation behind it.
   That is the operator's to make, not the Builder's, and if it is made the
   next section says what it would require.
 - **(d) Do not adapt.** (Recommended, with 1(b).)
+- **(e) The foundry's published reliability and wafer-test figures**, as
+  ceilings on terminal pairs. **Not recommended without an operator ruling.**
+  This is the class of source `sg13g2-io-ring` uses (`main` at `eaaa1ad9`):
+  its ESD.6 holds |VGS| and |VGD| to 3.30 V, with a provisional 4.0 V in the
+  pulse window, and its ESD.7 holds |VDS| to 5.3 V, a published minimum
+  breakdown. gf180mcu has the counterpart, tabulated above. It is not the
+  origin's ESD.7: the DC figures carry no pulse allowance, so a pulse ceiling
+  would have to be chosen here, and the breakdown minima are process-control
+  figures on other geometries, not transient ratings. It is nevertheless a
+  better-sourced bound than 2(c), and the operator should weigh it.
 
 ### 3. With neither adopted nor adapted, what bounds a simulated ESD result?
 
@@ -252,7 +318,8 @@ not "valid", and "outside" is not "breakdown": no document says either.
   assumptions (`REL_*`, `CORE_REL_*`). The powered-deck peaks stay
   report-only (DR-0006; DR-0011, Proposed). No per-device terminal voltage is
   checked, and none is recorded beyond the rail and, in the release decks, the
-  clamp gate.
+  clamp gate. The foundry figures above are not adopted as limits; they are on
+  record so that the budgets are not read as covering them.
 - **(b) Write a bound that is not sourced.** Rejected, for the reasons of
   items 1 and 2 and of DR-0006 item 2 and DR-0011 item 2.
 
@@ -320,9 +387,14 @@ in force now.
   cover. That is a statement about the models' extrapolation. It is not a
   finding about the silicon, and no cell is ESD-rated or qualified by any of
   it.
-- **What reopens this record.** A published gf180mcu model validity or
-  operating-voltage range for these devices, in the PDK or in a foundry
-  document; an operator ruling for 2(c); or the origin ratifying its DR-0004
+- **The published HBM comparison point.** The foundry's own `gf180mcu_fd_io`
+  library documents 2000 V HBM, 200 V MM and 500 V CDM as *targets*
+  (<https://gf180mcu-pdk.readthedocs.io/en/latest/IPs/IO/gf180mcu_fd_io/esd.html>,
+  read 2026-12-25), with no verification stated on that page. This ring's 2 kV
+  HBM is likewise a design target only.
+- **What reopens this record.** A published gf180mcu model validity range for
+  these devices, or a foundry voltage limit stated for a pulse; an operator
+  ruling for 2(c) or 2(e); or the origin ratifying its DR-0004
   or ESD.7. Until one of those, the divergence from the origin stated in
   DR-0005 Amendment 1 stands as stated, with the pointer this record appends
   to it.

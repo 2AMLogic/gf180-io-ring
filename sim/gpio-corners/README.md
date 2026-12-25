@@ -113,7 +113,8 @@ fleet" below): 135 points per row.
   (and the clamp gate in the release decks), not each device's terminal voltages, and no
   gf180mcu model validity voltage range exists to check them against.
   [DR-0012](../../spec/decisions/0012-model-validity-limit-on-simulated-esd.md) (Proposed)
-  records that search, tabulates the foundry's measured sweeps beside it and recommends
+  records that search, tabulates the foundry's measured sweeps and published DC and wafer-test
+  voltage limits (which are not pulse ratings, and which some peaks exceed) and recommends
   declining the origin's ESD.7 equivalent until a citable range or an operator ruling exists.
 - **Declared gaps** (manifest `spec_rows`): none. DR-0008 gives the core `VDD`-`VSS` clamp a 4.0 V peak budget
   (an assumption, not a spec row) and the `esd_core_rail` request checks it; DR-0005 retires the
