@@ -265,6 +265,11 @@ What the table does not say:
   [`manifests/evidence/guard_rings.md`](../manifests/evidence/guard_rings.md)
   (`layout/check_guard_rings.py`) and
   [item 11](../manifests/evidence/item11.md), each with its own limits.
+- **A tap-distance pass can under-report.** klt's `0.8.0` deck records that
+  the `comp.tap_distance.*` rules select *whole* active polygons with no part in
+  reach of a tap (its approximation D1, as in the PDK's runset). A long active
+  with one end near a tap therefore passes, so a clean result does not show
+  that every point of the active is within the distance.
 - `latchup_mk` appears in none of the report's coverage lists, so the report is
   not evidence either way for it.
 - Pad size and pad spacing rules are not public.

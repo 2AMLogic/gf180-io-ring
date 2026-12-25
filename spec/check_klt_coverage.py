@@ -11,12 +11,14 @@ unmodeled COMP, Nwell, poly or LVPWELL rule (`PL.9` as well as `PL.1_MV`).
 Contact, metal and via rules are outside the table. A family such as
 `DF.*_MV` (17 rules) stands for unmodeled `*_MV` rules and must count them.
 A report with `voltage_domain_warnings` must have them cited by the spec.
-The klt version and deck hash quoted above the table must be the report's. The
+The klt version and deck hash quoted above the table must be the report's, and
+the report's input hash must be that of the committed layout/gf180_io_ring.gds. The
 DRM ids in parentheses are not checked: the report does not carry the mapping.
 The rail-continuity row must quote the committed `klt erc` report (T1 item 11).
 CI runs this through sim/characterization/selftest.py. Needs python3 only.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -26,6 +28,7 @@ REPO = Path(__file__).resolve().parent.parent
 SPEC = REPO / "spec" / "io-ring.md"
 REPORT = REPO / "manifests" / "evidence" / "item3" / "io_ring.json"
 ERC = REPO / "manifests" / "evidence" / "item11" / "io_ring.json"
+GDS = REPO / "layout" / "gf180_io_ring.gds"
 RAIL_ROW = "| `DVDD`/`DVSS`/core rail continuity"
 
 COLUMNS = ("Checked, and passed on this layout",
@@ -73,6 +76,13 @@ def check_source(text, provenance):
     if len(quoted) != 1 or not deck.startswith(quoted[0]):
         errors.append(f"deck hash: the spec does not quote {deck}")
     return errors
+
+
+def check_stream(provenance, gds_hash):
+    """The report must be of the committed layout stream."""
+    if (provenance.get("input") or {}).get("content_hash") != gds_hash:
+        return [f"input hash: the report is not of {GDS.name} ({gds_hash})"]
+    return []
 
 
 def check_rails(text, erc):
@@ -126,7 +136,7 @@ def check(text, coverage):
     return errors
 
 
-def selftest(text, coverage, provenance, erc):
+def selftest(text, coverage, provenance, erc, gds_hash):
     """Mutate a copy of the spec text; each mutation must fail and name it."""
     def refused(old, new, rule):
         if text.count(old) != 1:
@@ -166,6 +176,9 @@ def selftest(text, coverage, provenance, erc):
         grown = dict(coverage,
                      unmodeled_rules=coverage["unmodeled_rules"] + [rule])
         expect(rule, check(text, grown))
+    # A layout stream that changed after the DRC run, or a report naming none.
+    expect("input hash", check_stream(provenance, "sha256:" + "0" * 64))
+    expect("input hash", check_stream(dict(provenance, input=None), gds_hash))
     # A rail row that drops the ERC result, or outlives it.
     refused("`erc_status` `clean`, and", "to be confirmed, and", "rail continuity")
     expect("rail continuity",
@@ -181,15 +194,16 @@ def main():
     report = json.loads(args.report.read_text(encoding="utf-8"))
     coverage, provenance = report["coverage"], report["provenance"]
     erc = json.loads(ERC.read_text(encoding="utf-8"))
+    gds_hash = "sha256:" + hashlib.sha256(GDS.read_bytes()).hexdigest()
     errors = (check(text, coverage) + check_source(text, provenance)
-              + check_rails(text, erc))
+              + check_stream(provenance, gds_hash) + check_rails(text, erc))
     for error in errors:
         print(f"klt coverage: FAIL: {error}", file=sys.stderr)
     if errors:
         return 1
     print("klt coverage: the spec table agrees with the DRC report")
     if args.spec == SPEC and args.report == REPORT:
-        selftest(text, coverage, provenance, erc)
+        selftest(text, coverage, provenance, erc, gds_hash)
         print("klt coverage: negative controls refused as expected")
     return 0
 
