@@ -148,15 +148,24 @@ measured at the two landings, and the largest peak between the rails inside any
 of the six cells. Both must stay within 4.0 V. In each of the 15 pulse runs, also
 report each clamp's share of the current at the moment of the pad-to-pad peak. The
 share has no limit, but #246 has to explain one outside 30% to 70% of the pulse
-([why](#relation-to-the-origins-esd-record)). The 2 kV HBM figure motivating the
+([why](#relation-to-the-origins-esd-record)). Trigger mismatch between the two
+clamps is not sampled in these runs. The 2 kV HBM figure motivating the
 pulse is a design target only. Simulation checks clamp behavior and confers no ESD
 rating.
 
 Size both landing connections for the pulse. Each carries the full 1.33 A, so
 every 0.1 Ω in either one adds 133 mV from pad to pad, however the clamps share
-the current. Do not copy the exit from the `gpio` landing, which is one Via4 cut
-into a 0.4 µm Metal4 wire. That cut alone would drop 6.0 V at the PDK's typical
-4.5 Ω per cut, and 20 V at the high value of 15 Ω.
+the current.
+
+**Copy the way the `gpio` landing is built.** It has Metal3 and Metal4 under all of
+it and, in the 2 µm between the pad opening and its edge, arrays of 744 Via4 and 752
+Via3 cuts (`pad_landing()` in `layout/gen_ring.py`). At the high value the Via4 array
+is 0.02 Ω, or 27 mV at 1.33 A. The extracted way from the landing to each clamp
+diode, with its metal and vias, is
+[0.122 to 0.137 Ω typical and 0.215 to 0.234 Ω high](../../layout/README.md#pad-clamp-resistance)
+at 25 °C, so up to 0.31 V at 1.33 A. At 125 °C that is about 0.41 V, by arithmetic.
+That way ends at the diodes. The power cells need one to a rail, which has its own
+length, so copying the construction does not show that it meets a resistance.
 
 One alternative is to retain the two 4800 µm I/O clamps from `dvdd_pad` and
 `dvss_pad`. Their sizing was verified against a 6 V budget, itself an
@@ -167,6 +176,15 @@ metal](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md)
 and [3.492 V without it](../../sim/gpio-corners/records/20261223T101227Z/record.md).
 That clamp and the landing fit in one 350 µm cell: the landing in `gpio` ends at
 y = 62 µm, and everything drawn in `core_pad` starts at y = 70 µm.
+
+**The 3.757 V record and its extraction are of an earlier layout stream**
+(`f0d018ea…`). The committed stream was extracted again with
+`layout/rail_resistance.sh`; no pulse was re-simulated. As
+[`layout/README.md`](../../layout/README.md#rail-resistance) says, no entry of the
+`core_pad` network, which holds that clamp, differs by more than 2%. Some are
+slightly higher, by up to 1%. The rails of `gpio` also differ, which that file does
+not say: `DVDD` is 12% lower and `DVSS` 2% lower, and `VSS` and `VDD` are unchanged
+at the digits shown.
 
 **#246 uses this clamp with its 0.6 µm channel**, the length since #265
 ([DR-0003, Amendment 5](0003-rail-clamp-devices.md)). At 0.8 µm the same clamp reached
@@ -220,7 +238,10 @@ supply cell. The existing pad cells have them since #253, from `rails()` in
 | All `VDD` stripes of `gpio` together, extracted | | 0.214 Ω | 0.262 Ω |
 
 The extracted values are from the
-[routed-clamp record](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md).
+[routed-clamp record](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md),
+which is of the [earlier stream](#one-bondable-supply-and-one-bondable-ground). On the
+committed stream `gpio` gives 0.035 Ω typical and 0.043 Ω high on `DVDD`, and 0.036 Ω
+and 0.045 Ω on `DVSS`.
 
 Local debug probes show the effect on the clamps. They used one corner, `ss`,
 125 °C, with a lumped resistor in each rail:
@@ -278,12 +299,15 @@ high resistance can meet any transistor corner. This is stricter than
 
 **`hrhc` is the chosen test condition. It is not shown to bound `hrlc`**, the PDK's other
 high-resistance corner. The two have the same resistances and differ only in metal
-capacitance, which can move the peak either way. On the clamp gate, extra capacitance
+capacitance, which is lower at `hrlc`. **Checking at `hrhc` only is expected to be the
+optimistic side for capacitance: less of it should raise the peak.** The two nodes that
+matter pull opposite ways, and `tco` is much the stronger. On the clamp gate, extra capacitance
 slows turn-on. On the trigger's sense node (`tco` in `design/core_pad.spice`), it keeps
 the inverter driving that gate for longer. In a local debug probe of one clamp without
 metal, at `ss`, 125 °C, 1 pF added to the gate raised the peak by 3 mV, and 1 pF added to
 `tco` lowered it by 0.12 V. We picked 1 pF for the probe. The wiring capacitance of these
-nodes has not been extracted.
+nodes has not been extracted, so the size of the effect at `hrlc` is unknown. The
+direction assumes the two nodes change by similar amounts.
 
 The choice between the two matters only for the
 [`klt pex` run](#post-layout-check-of-the-clamp-peak), because networks extracted as in
@@ -414,7 +438,7 @@ does not cover them either:
   0.6 µm channel makes this gap matter more (DR-0003, Amendment 5).
 - **Current density** and electromigration in the metal and the via cuts.
 - **The peak at `hrlc`.** The check uses [`hrhc` only](#which-resistance-values-to-use), so
-  the effect of lower metal capacitance on the peak stays unknown.
+  lower metal capacitance, which is expected to raise the peak, is not quantified.
 - **Substrate resistance.** Metal networks extracted as in `sim/rail-clamp-routed` also
   leave out contacts and diffusion.
 
@@ -448,6 +472,11 @@ neither self-heating nor failure current. Each clamp's current-carrying margin
 [stays open](#not-evaluated), which is why #246 reports the split. We read ±40% as each
 clamp carrying 30% to 70% of the pulse. #246 has to explain a split outside that range, but
 the range is not a limit.
+
+**Trigger mismatch is not sampled.** The 15 runs are deterministic and use two identical
+clamp and trigger instances, so the split comes only from the asymmetry of the rails and
+of the cells' positions. ESD.9 calls uneven sharing the usual early failure in a wide
+clamp. A split inside 30% to 70% here says nothing about what mismatch would add.
 
 The origin leaves its clamp device and sizing (gate G5) and its trigger time constant
 (gate G6) open. It lists clamp devices and time constants as specific to each PDK.
