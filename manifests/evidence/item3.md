@@ -112,13 +112,12 @@ Comp.
 
 ## Gaps against `spec/io-ring.md` §klt coverage
 
-The spec table was read at klt `0.7.1.dev1743`. At klt `0.8.0` the deck's
+The spec table now follows this report (issue #307; `spec/check_klt_coverage.py`
+holds the two together). At klt `0.8.0` the deck's
 `coverage.rules_checked` includes `dualgate.ongrid.1`, `dualgate.space.1`,
 `dualgate.width.1` and `esd.area.1`, `esd.holes_area.1`, `esd.overlap.comp.1`,
 `esd.separation.nplus.1`, `esd.separation.pplus.1`, `esd.space.1`,
-`esd.width.1`, so the spec's "Dualgate: only ongrid" and "ESD implant: no" rows
-are out of date for those rules. The ratified spec is not edited here; a
-decision record is the route if it should change. Still unchecked
+`esd.width.1`. Still unchecked
 by klt's deck (`coverage.unmodeled_rules` and `rules_skipped`; the PDK's runset has rules for several
 of these, see above):
 

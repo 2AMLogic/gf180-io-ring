@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Check the klt rule table of spec/io-ring.md against the committed DRC report.
+
+    python3 -I spec/check_klt_coverage.py            # committed files, then negative controls
+    python3 -I spec/check_klt_coverage.py --spec F   # check a scratch copy only
+
+Every backticked name in the table's three rule columns must be in the matching
+list of the report's `coverage`. In the other direction, every ESD, Dualgate,
+5/6 V and guard-ring rule of those lists must be in the table. A family such as
+`DF.*_MV` (17 rules) stands for unmodeled `*_MV` rules and must count them.
+CI runs this through sim/characterization/selftest.py. Needs python3 only.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SPEC = REPO / "spec" / "io-ring.md"
+REPORT = REPO / "manifests" / "evidence" / "item3" / "io_ring.json"
+
+COLUMNS = ("Checked, and passed on this layout",
+           "In the deck, not applicable to this layout",
+           "Not modeled by the deck (**gap**)")
+LISTS = ("coverage.rules_checked", "coverage.inapplicable",
+         "coverage.unmodeled_rules")
+# Rules the table must list: deck ids for the first two, DRM names for the last.
+DECK_SCOPE = re.compile(r"^(esd|dualgate)\.|\.mv\.|\.tap_distance\.|guard_ring")
+DRM_SCOPE = re.compile(r"^(ESD|GR|DV)\.|_MV$")
+NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
+
+
+def table_cells(text):
+    """Return, per rule column, the (name, family count) pairs of the table."""
+    lines = iter(text.splitlines())
+    for line in lines:
+        if all(c in line for c in COLUMNS):
+            break
+    else:
+        sys.exit("klt coverage: FAIL: rule table not found")
+    header = [c.strip() for c in line.strip("|").split("|")]
+    index = [header.index(c) for c in COLUMNS]
+    next(lines)  # separator
+    cells = [[], [], []]
+    for line in lines:
+        if not line.startswith("|"):
+            break
+        row = line.strip("|").split("|")
+        if len(row) != len(header):
+            sys.exit(f"klt coverage: FAIL: malformed table row: {line}")
+        for column, i in enumerate(index):
+            cells[column] += NAME.findall(row[i])
+    return cells
+
+
+def check(text, coverage):
+    """Return the disagreements between the spec text and the report."""
+    reported = [set(coverage["rules_checked"]),
+                {r["id"] for r in coverage["inapplicable"]},
+                set(coverage["unmodeled_rules"])]
+    errors = []
+    for column, cells in enumerate(table_cells(text)):
+        listed = set()
+        for name, count in cells:
+            if "*" not in name:
+                listed.add(name)
+                if name not in reported[column]:
+                    errors.append(f"{name}: in column '{COLUMNS[column]}' but "
+                                  f"not in {LISTS[column]}")
+                continue
+            pattern = re.compile(re.escape(name).replace(r"\*", ".*"))
+            family = {r for r in reported[column] if pattern.fullmatch(r)}
+            listed |= family
+            if column != 2 or not name.endswith("_MV") or not count:
+                errors.append(f"{name}: only a counted unmodeled *_MV family "
+                              "may use a wildcard")
+            elif int(count) != len(family):
+                errors.append(f"{name}: table counts {count}, {LISTS[column]} "
+                              f"has {len(family)}")
+        scope = DRM_SCOPE if column == 2 else DECK_SCOPE
+        for rule in sorted(reported[column] - listed):
+            if scope.search(rule):
+                errors.append(f"{rule}: in {LISTS[column]} but not in column "
+                              f"'{COLUMNS[column]}'")
+    return errors
+
+
+def selftest(text, coverage):
+    """Mutate a copy of the spec text; each mutation must fail and name it."""
+    def refused(old, new, rule):
+        assert text.count(old) == 1, old
+        errors = check(text.replace(old, new), coverage)
+        assert any(e.startswith(rule + ":") for e in errors), (rule, errors)
+
+    # An unmodeled rule claimed as checked.
+    refused("`esd.width.1` (ESD.1)", "`ESD.3a`, `esd.width.1` (ESD.1)",
+            "ESD.3a")
+    # An unmodeled rule dropped from the table.
+    refused("`ESD.6`, ", "", "ESD.6")
+    refused("`GR.3`, ", "", "GR.3")
+    refused("`DV.6`, ", "", "DV.6")
+    # A wrong family count, and a dropped family.
+    refused("`DF.*_MV` (17 rules)", "`DF.*_MV` (16 rules)", "DF.*_MV")
+    refused("`LPW.*_MV` (3 rules)", "", "LPW.1_MV")
+    # A rule that did not apply claimed as passed.
+    refused("`pad.ongrid.1`",
+            "`pad.ongrid.1`, `comp.separation.guard_ring_mk.1`",
+            "comp.separation.guard_ring_mk.1")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--spec", type=Path, default=SPEC)
+    parser.add_argument("--report", type=Path, default=REPORT)
+    args = parser.parse_args()
+    text = args.spec.read_text(encoding="utf-8")
+    coverage = json.loads(args.report.read_text(encoding="utf-8"))["coverage"]
+    errors = check(text, coverage)
+    for error in errors:
+        print(f"klt coverage: FAIL: {error}", file=sys.stderr)
+    if errors:
+        return 1
+    print("klt coverage: the spec table agrees with the DRC report")
+    if args.spec == SPEC and args.report == REPORT:
+        selftest(text, coverage)
+        print("klt coverage: negative controls refused as expected")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

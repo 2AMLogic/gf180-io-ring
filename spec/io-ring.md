@@ -202,29 +202,55 @@ against them.
 
 ## klt coverage (answer to open question a)
 
-Source: `klt deck rules --deck gf180mcu` (94 rules) and `klt deck info`
-(device classes `nfet, pfet, bjt, cap_mim_2f0_m4m5_noshield, resistor,
-diode_nd2ps_06v0, diode_pd2nw_06v0`), `klt` `0.7.1.dev1743+g7ee09483b748`. The
-official rule decks are `[ESDRB]`.
+Source of the rule table: the committed DRC report of `layout/gf180_io_ring.gds`,
+top cell `io_ring`,
+[`manifests/evidence/item3/io_ring.json`](../manifests/evidence/item3/io_ring.json):
+`klt` `0.8.0`, `--deck gf180mcu`, deck hash `sha256:0eb6df1b…`, status `clean`.
+The columns are the report's `coverage.rules_checked`,
+`coverage.inapplicable` and `coverage.unmodeled_rules`.
+`spec/check_klt_coverage.py` fails when the table and the report disagree. The
+first two columns use deck rule ids, with the DRM rule in parentheses (from
+`klt deck rules --deck gf180mcu` `provenance.rule_id`); the last uses DRM names,
+as the report does. A rule under "passed" passed on this layout against klt's
+deck only. The official rule decks are `[ESDRB]`.
 
-| Rule area | Checked by klt's gf180mcu deck? | Gap |
+| Rule area | Checked, and passed on this layout | In the deck, not applicable to this layout | Not modeled by the deck (**gap**) |
+|---|---|---|---|
+| 5/6 V COMP width and spacing | `comp.width.mv.1` (DF.1a_MV, 0.3 µm), `comp.space.mv.1` (DF.3a_MV, 0.36 µm) | — | — |
+| Dualgate layer rules | `dualgate.width.1` (DV.5), `dualgate.space.1` (DV.2), `dualgate.ongrid.1` (grid) | — | `DV.1`, `DV.3`, `DV.6`, `DV.7`, `DV.8`, `DV.9` |
+| Other 5/6 V COMP, Nwell, poly and LVPWELL rules | — | — | `DF.*_MV` (17 rules), `NW.*_MV` (7 rules), `PL.*_MV` (8 rules), `LPW.*_MV` (3 rules) |
+| ESD implant | `esd.width.1` (ESD.1), `esd.space.1` (ESD.2), `esd.overlap.comp.1` (ESD.4b), `esd.area.1` (ESD.5a), `esd.holes_area.1` (ESD.5b), `esd.separation.nplus.1` and `esd.separation.pplus.1` (ESD.8) | — | `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7`, `ESD.9`, `ESD.10`, `ESD.pl` |
+| Guard-ring marker | — | `comp.separation.guard_ring_mk.1`, `nwell.separation.guard_ring_mk.1`, `poly2.separation.guard_ring_mk.1`, `metal1.separation.guard_ring_mk.1`, `metal2.separation.guard_ring_mk.1`, `metal3.separation.guard_ring_mk.1`, `metal4.separation.guard_ring_mk.1`, `metal5.separation.guard_ring_mk.1`, `metaltop.separation.guard_ring_mk.1` (all GR.2) | `GR.1`, `GR.3`, `GR.4`, `GR.6`, `GR.11` |
+| Latch-up: tap distance, 3.3 V devices | `comp.tap_distance.nwell.lv.1`, `comp.tap_distance.psub.lv.1` (20 µm) | — | — |
+| Latch-up: tap distance, 5/6 V devices | `comp.tap_distance.nwell.mv.1` (DF.13_MV), `comp.tap_distance.psub.mv.1` (DF.14_MV), 15 µm in the deck | — | — |
+| Pad opening | `pad.enclosing.metal5.1` (2.0 µm), `pad.ongrid.1` | — | — |
+
+What the table does not say:
+
+- **No guard-ring rule has passed.** The only `GR.*` rules in the deck are the
+  GR.2 separations, and the layout draws no `GUARD_RING_MK` shape for them to
+  test.
+- `latchup_mk` appears in none of the report's coverage lists, so the report is
+  not evidence either way for it.
+- Pad size and pad spacing rules are not public.
+- The report's other unmodeled rules (contact, metal and via) are outside this
+  table.
+
+Outside the DRC report:
+
+| Area | Checked by klt? | Gap |
 |---|---|---|
-| 5/6 V COMP width and spacing (`comp.width.mv.1` 0.3 µm, `comp.space.mv.1` 0.36 µm) | yes | — |
-| Dualgate layer rules (enclosure, spacing, overlap), 5/6 V poly and implant rules | no (only `dualgate.ongrid.1`) | **gap** |
-| ESD implant `ESD.1`–`ESD.10`, `ESD.pl` | no | **gap** |
-| Guard-ring marker rules `GR.1`–`GR.11` | no | **gap** |
-| Latch-up: tap distance for 3.3 V logic (`comp.tap_distance.nwell.lv.1`, `comp.tap_distance.psub.lv.1`, 20 µm) | yes | — |
-| Latch-up: tap distance for 5/6 V devices, LVPWELL rules, `latchup_mk` | no | **gap** |
-| Pad opening: metal5 enclosure of pad (`pad.enclosing.metal5.1`, 2.0 µm), grid | yes | pad size / spacing: not public |
-| Diode device recognition (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`) in extraction/LVS | yes | — |
+| Diode device recognition (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`) in extraction/LVS | yes (`klt deck info`, `[KLT]`) | — |
 | `DVDD`/`DVSS`/core rail continuity through abutting cells | rule decks: no; `klt` has generic `ring-check`, `tap-distance`, `components` commands | to be confirmed with ring ERC in the ring-assembly issue |
 
-Generic tool gaps to file at `2AMLogic/klayout-tools` (each described as a
+Generic tool gaps filed at `2AMLogic/klayout-tools` (each described as a
 tool gap, without design detail):
 
-1. DRC deck lacks Dualgate/5-6 V rule coverage beyond COMP width and spacing: [klayout-tools#3791](https://github.com/2AMLogic/klayout-tools/issues/3791).
-2. DRC deck lacks the ESD implant rule set (`ESD.*`) and guard-ring marker rules (`GR.*`): [#3792](https://github.com/2AMLogic/klayout-tools/issues/3792).
-3. Latch-up tap distance covers only 3.3 V devices: [#3793](https://github.com/2AMLogic/klayout-tools/issues/3793).
+1. **Closed, partly covered.** Dualgate/5-6 V rule coverage beyond COMP width and spacing: [klayout-tools#3791](https://github.com/2AMLogic/klayout-tools/issues/3791).
+2. **Closed, partly covered.** ESD implant rules (`ESD.*`) and guard-ring marker rules (`GR.*`): [#3792](https://github.com/2AMLogic/klayout-tools/issues/3792).
+3. **Closed.** Latch-up tap distance for 5/6 V devices: [#3793](https://github.com/2AMLogic/klayout-tools/issues/3793).
+   What items 1 and 2 leave unmodeled is filed as
+   [#11142](https://github.com/2AMLogic/klayout-tools/issues/11142).
 4. **Partly closed.** A corner report should show which MOS flavours move at each
    corner ([#3794](https://github.com/2AMLogic/klayout-tools/issues/3794)).
    `klt pdk corners --format json` now lists `03v3`, `06v0` and `06v0_nvt` separately.
@@ -235,11 +261,9 @@ tool gap, without design detail):
    corner and hides the split:
    [#10686](https://github.com/2AMLogic/klayout-tools/issues/10686).
 
-These were checked by running `klt deck`/`klt pdk` queries (single-unit, no
-layout, no simulation) and were filed on 2026-10-17 as linked above; #5663 and
-#10686 were filed later. Not run: a
-`klt drc` pass on a drawn layout, since no layout exists yet; the coverage above is
-from the deck's rule list, not from a layout run.
+Items 1–4 were found by `klt deck`/`klt pdk` queries, before a layout existed,
+and filed on 2026-10-17; #5663, #10686 and #11142 were filed later. The rule
+table above comes from the layout run it names.
 
 ## Six-pad assembly (Proposed)
 

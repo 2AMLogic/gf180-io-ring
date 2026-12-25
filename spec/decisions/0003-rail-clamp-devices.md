@@ -303,3 +303,20 @@ answers Amendment 4 item 5 for the core `VDD`↔`VSS` clamp and retires its miss
    digest `6edba54d…` and `sm141064_mim.ngspice` by `b7918b5a…`, as in Amendment 3 item 6. The
    client was klt 0.10.0, the same as the runner. The first submit of each request returned; no
    attempt was refused for capacity.
+
+## Note (issue #307): klt deck coverage has moved since the text above
+
+Context says the gf180mcu deck has no ESD-implant rules and no 5/6 V latch-up tap rules, and
+Amendment 3 item 5 says the pad-side latch-up and guard-ring rules stay a klt gap. Those
+statements are kept as written. klayout-tools#3792 and #3793 are now closed, and the committed
+DRC report `manifests/evidence/item3/io_ring.json` (klt 0.8.0, `clean`) shows:
+
+- **Checked and passed:** `ESD.1`, `ESD.2`, `ESD.4b`, `ESD.5a`, `ESD.5b`, `ESD.8`, and the 5/6 V
+  tap distance (`comp.tap_distance.*.mv.1`, 15 µm in the deck).
+- **In the deck, not applicable:** the `GR.2` guard-ring marker separations. The layout has no
+  `GUARD_RING_MK` shape, so no guard-ring rule has passed.
+- **Still unmodeled:** `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7`, `ESD.9`, `ESD.10`,
+  `ESD.pl`, `GR.1`, `GR.3`, `GR.4`, `GR.6`, `GR.11`.
+
+`spec/io-ring.md` §klt coverage has the full table. This note changes no decision: a clean
+deck run is still not evidence of latch-up immunity or of ESD robustness.
