@@ -228,6 +228,14 @@ both at the digits shown.
   net label sits on two conductors, and every net of `design/<cell>.spice` has a
   conductor (34, 6, 6, 6 and 4 nets). It is a label-based geometric check, not
   LVS: a device placed with the wrong terminal would pass it.
+- `klayout -b -r layout/check_guard_rings.py`: every transistor copy and clamp
+  diode of `gpio`, `dvdd_pad`, `dvss_pad` and `core_pad` lies inside a tap ring
+  of the matching type whose COMP, implant and Metal1 are closed, on the net of
+  its bulk terminal (`VSS`/`VDD` for the core-domain devices, not
+  `DVSS`/`DVDD`). `check_guard_rings_controls.py` cuts and mistypes rings in a
+  scratch copy and expects it to fail. It does not check the foundry's `GR.*`
+  rules. Record and limits: `manifests/evidence/guard_rings.md`. Re-run both
+  after any change to the stream.
 - `klt components` (Metal2–5, Via2–4, 0.8.0) on `io_ring`: `DVSS`, `DVDD`, `VSS`
   and `VDD` are each one ring-wide component across all abutments and corners.
 - `klt cells layout/gf180_io_ring.gds`: `io_ring` instantiates `core_pad`,
