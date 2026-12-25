@@ -1,24 +1,16 @@
 # DR-0012: A model-validity limit on a simulated ESD result — whether to adopt the origin's ESD.7
 
-**Status: Proposed.** The decision is the operator's, as for DR-0006 and DR-0011.
-The record states one verdict, **decline**, as its recommendation: this
-repository does not adopt an equivalent of the origin's ESD.7 now, because the
-thing ESD.7 is made of — a model validity voltage range the PDK publishes — does
-not exist for gf180mcu in any citable source read for this record. The one
-candidate that could replace it, the foundry's measured characterisation sweeps
-in the upstream model repository, is not called a validity range by any
-document; turning it into one would be this repository's interpretation where
-the origin's operator had a foundry page. That is left to the ruling.
+**Status: Proposed.** The recommended verdict is **decline** (1(b), 2(d), 3(a)).
+The gf180mcu sources searched below give no model-validity voltage interval
+for the devices in these decks. Two alternatives have sources. The measured
+characterisation sweeps could support comparisons with individual voltage
+axes (2(c)). The design manual and electrical specification give DC reliability
+and wafer-test figures (2(e)). Using either to set a pulse criterion requires
+an operator ruling. [Issue #325](https://github.com/2AMLogic/gf180-io-ring/issues/325)
+tracks that choice.
 
-**What does exist, and the ruling should see it.** GlobalFoundries' published
-design manual and electrical parameters specification state *reliability* and
-*process* voltage limits for these devices. They are DC or wafer-test figures,
-not model validity ranges and not pulse ratings. Some recorded and probed peaks
-exceed them ("The foundry's published voltage limits", below).
-
-The record moves no limit: no deck, no manifest row, no spec row. No cell gains
-an ESD claim from it. Numbering: `main` holds DR-0001 to DR-0011 and no open PR
-takes 0012 (checked 2026-12-25).
+The existing rail-peak and forward-drop budgets remain design assumptions.
+This proposal adds no limit, changes no signoff result and confers no ESD rating.
 
 ## Context
 
@@ -60,8 +52,8 @@ Read from `2AMLogic/sky130-io-ring` `main` at `54ae6aaae71e6cf45b412952d98814d6b
 
 So the rule this repo is asked to adopt or decline has two parts: a *form*
 (signed terminal-pair intervals per device, excursion reported, nothing else
-limited) and a *source* (a published validity range). This record finds that
-the source is the part gf180mcu lacks.
+limited) and a *source* (a published validity range). The gf180mcu sources searched
+below do not supply that interval.
 
 ## What was looked for
 
@@ -97,12 +89,10 @@ not one it judges.
 model file read states one. Nothing in the table is carried over from sky130
 or set here.
 
-The last column is a different thing and is not a validity range: the foundry's
-measured characterisation data that ships in the upstream model repository at
-the commit above (`models/180MCU_SPICE_DATA_clean/gf180mcu_data`, described in
-its README as the "clean data and sweeps used for simulation"). It says what
-was measured and swept. No document says the compact models are valid over it,
-and a sweep's end is not a statement about where a model stops being accurate.
+The last column gives the endpoints of each voltage axis in the foundry's
+measurements. Each sweep specifies the other biases, geometry, process
+section and temperature. Taking the endpoints independently discards those
+conditions. [Pinned sweep files](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pr/tree/faef89e8c1b392733c32820a7b12e3a3847cc18c/models/180MCU_SPICE_DATA_clean/gf180mcu_data)
 
 | Device model | Where it is pulsed here | Validity voltage range | Measured sweep in the upstream data, with its corners and temperatures |
 |---|---|---|---|
@@ -112,15 +102,12 @@ and a sweep's end is not a statement about where a model stops being accurate.
 | `diode_nd2ps_06v0`, `diode_pd2nw_06v0` | `gpio` pad clamps `D_dn`, `D_up`; `sim/esd_clamp` | **unknown** | V from −12.13 V to +1.13 V in 0.13 V steps, areas 50 and 100 µm², typical, `ff`, `ss`; −40, 25, 125, 175 °C. Forward current at the top of the sweep, typical/25 °C, 100 µm²: 22.5 mA (`nd2ps`) and 27.9 mA (`pd2nw`) |
 | `cap_nmos_06v0`, `cap_nmos_03v3` | trigger capacitors `XC_tio`, `XC_tco` | **unknown** | C–V only: Vj −6.6 to 6.0 V (`cap_nmos_06v0`) and −3.3 to 3.3 V (`cap_nmos_03v3`), 0.1 V steps, all three `moscap_*` sections; −40, 25, 175 °C |
 
-Three things in that column matter for any reading taken from it. The measured
-MOS geometries do not include the rail clamps (W 100 µm at L 0.8 µm and
-0.6 µm) or the trigger resistors (W 1 µm at L 20 µm). The measured forward
-diode sweep stops at +1.13 V and about 0.23 mA per square micrometre (22.5 mA
-per 100 µm²), where the pad clamp carries 1.33 A in 178 µm². And the FET
-body junctions are inside the FET models (`diomod = 1`), not `.LIB dio`
-cards: the measured FET sweeps bias them in reverse only (VBS −3.0 to 0 V on
-the 6 V NMOS, with the drain at or above the body), so no measured
-forward-bias sweep of a FET junction was read.
+The MOS I–V datasets omit the clamp lengths (0.8 µm I/O, 0.6 µm core) and
+the 20 µm trigger resistors. The MOSCAP C–V datasets use 1 or 50 µm on each
+side. Neither the 40 × 40 µm nor the 30 × 30 µm trigger capacitor was measured.
+The MOS body junctions belong to the FET model (`diomod = 1`). The MOS I–V
+sweeps hold the junctions at zero or reverse bias. The separate diode I–V
+files characterise the two pad-diode models.
 
 ## The unpowered decks at one corner
 
@@ -163,7 +150,6 @@ source rail, so VBS is 0 V on all eight FETs and VDB equals VDS.
 | Instance | Role | VDS | VGS | VGD |
 |---|---|---|---|---|
 | `XMP_rio` W 1 µm, L 20 µm | trigger resistor, `pfet_06v0` | −3.650 to +0.758 | −4.437 to 0 | −0.911 to 0 |
-| `XC_tio` 40 × 40 µm | trigger capacitor, `cap_nmos_06v0` | 0 to +0.911 | — | — |
 | `XMP_iio` 10 × 10 µm, L 0.55 µm | inverter `pfet_06v0` | −3.354 to +0.852 | −3.650 to +0.758 | −3.068 to +0.071 |
 | `XMN_iio` 20 µm, L 0.7 µm | inverter `nfet_06v0` | 0 to +3.884 | 0 to +0.911 | −3.068 to +0.071 |
 | `XMN_clampio` 48 × 100 µm, L 0.8 µm | clamp `nfet_06v0` | 0 to +4.437 | 0 to +3.884 | −3.354 to +0.852 |
@@ -173,100 +159,119 @@ source rail, so VBS is 0 V on all eight FETs and VDB equals VDS.
 | Instance | Role | VDS | VGS | VGD |
 |---|---|---|---|---|
 | `XMP_rco` W 1 µm, L 20 µm | trigger resistor, `pfet_03v3` | −2.045 to +0.661 | −2.899 to +0.037 | −0.994 to 0 |
-| `XC_tco` 30 × 30 µm | trigger capacitor, `cap_nmos_03v3` | 0 to +0.994 | — | — |
 | `XMP_ico` 8 × 50 µm, L 0.28 µm | inverter `pfet_03v3` | −2.052 to +0.773 | −2.045 to +0.661 | −1.728 to +0.271 |
 | `XMN_ico` 4 × 70 µm, L 0.28 µm | inverter `nfet_03v3` | 0 to +2.666 | 0 to +0.994 | −1.728 to +0.271 |
 | `XMN_clampco` 56 × 100 µm, L 0.6 µm | clamp `nfet_03v3` | −0.037 to +2.899 | 0 to +2.666 | −2.052 to +0.773 |
 
-The sense node (`tio` 0.911 V, `tco` 0.994 V) and the clamp gate (3.884 V,
-2.666 V) are not kept by either record; the unpowered decks record the rail
-peak alone.
+**Signed endpoint check at typical/25 °C.** At the precision shown, four
+PMOS drains rise above their sources, crossing the 0 V end of their VDS
+sweeps. The maxima are +0.758 V (`XMP_rio`), +0.852 V (`XMP_iio`),
++0.661 V (`XMP_rco`) and +0.773 V (`XMP_ico`). Three PMOS gate-source
+voltages also cross zero, reaching +0.758 V (`XMP_iio`), +0.037 V
+(`XMP_rco`) and +0.661 V (`XMP_ico`). The core NMOS clamp crosses
+the other way, to −0.037 V VDS. The other VDS and VGS extrema in the two
+tables stay between their signed endpoints. None crosses the high-magnitude
+end. VGD and VDB have no independently swept interval in the cited MOS data.
 
-**Read against the measured sweeps, as context and as nothing else.** At this
-corner every terminal pair of both clamps is inside the foundry's measured
-VDS and VGS sweep for its device. Over the recorded 15 corners the picture
-does not hold everywhere:
+For the capacitors the measured axis is **Vj**, terminal 1 minus terminal 2.
+The probe gives 0 to +0.911 V on `XC_tio` (`tio − DVSS`) and 0 to +0.994 V
+on `XC_tco` (`tco − VSS`). Both fall between the respective C–V endpoints.
 
-- **`DVDD` clamp, unpowered.** The rail peaks at 3.774 to 5.390 V
-  (`20261028T182957Z`) and at 5.475 V with the drawn metal
-  (`sim/rail-clamp-routed`), against a measured VDS sweep to 6.6 V. The clamp
-  gate at other corners is not recorded.
-- **Core clamp, unpowered.** The rail peaks at 2.615 to 3.492 V
-  (`20261223T101227Z`) and at 3.757 V with the drawn metal, against a measured
-  VDS sweep to 3.3 V. At the slow, hot corners the clamp drain is 0.19 V, and
-  0.46 V with the metal, above the top of the measured sweep.
-- **Pad diodes at the HBM current.** `esd_pad` reads 1.046 to 1.149 V
-  (`vf_up_hbm`) and 1.216 to 1.283 V (`vf_dn_hbm`) forward. Every `vf_dn_hbm`
-  row is beyond the +1.13 V top of the measured forward sweep; of the
-  `vf_up_hbm` rows only the five at −40 °C are, and the 25 and 125 °C rows
-  (1.046 to 1.114 V) are inside it. The diode's share of the 1.33 A is not
-  recorded. In
-  `sim/pad-clamp-routed`, where one 178 µm² diode carries the whole current,
-  the diode alone reads 2.27 to 2.87 V: about 33 times the current density at
-  the top of the measured forward sweep.
-- **Powered decks.** DR-0006's and DR-0011's host probes put the clamp drain
-  at 8.66 V (`DVDD`) and 7.90 V (core `VDD`), both report-only.
-- **Cross path (DR-0005 Amendment 1).** The driven `DVDD` rises to 5.41 V,
-  inside the measured VDS sweep. The return clamp's drain junction carries 90
-  to 99.7 % of the pulse forward, at 0.84 to 1.04 V, a bias no measured FET
-  sweep read for this record covers.
+**What the archived measurements establish**
 
-None of that is a failure, and none is a rating. It says where the compact
-models extrapolate beyond the foundry's measured data. "Inside the sweep" is
-not "valid", and "outside" is not "breakdown": no document says either.
+- **Unpowered schematic rails.** In `esd_rail` and `esd_core_rail` the
+  clamp drain is the injection rail and the source is grounded. The 15
+  recorded maxima span 3.774–5.390 V on `DVDD` (`20261028T182957Z`) and
+  2.615–3.492 V on core `VDD` (`20261223T101227Z`). All `DVDD` maxima
+  are below +6.6 V. At 125 °C, `ss` (3.49173 V) and `sf` (3.38392 V)
+  exceed +3.3 V. These records save the maximum and the value at 110 ns.
+  They cannot establish the minimum or the gate trajectory at each corner.
+- **Unpowered routed rails.** In `dvdd_single` and `core_single`, the largest
+  injection-terminal peaks are 5.4746 V and 3.7571 V, both at `ss`/125 °C.
+  Resistance separates these terminals from the trigger and the individual
+  clamp rows. The archived peaks alone give no local device excursion.
+  [Routed record](../../sim/rail-clamp-routed/records/20261223T101014Z/record.md)
+- **Pad diodes under DC injection.** In the schematic `esd_pad` record
+  (`20261028T182957Z`), the upper diode's forward voltage is 1.046–1.149 V.
+  Five of its 15 values exceed +1.13 V, all at −40 °C. The typical/25 °C
+  value is 1.113216 V. All 15 lower-diode values (1.216–1.283 V) exceed
+  +1.13 V. The source drives 1.33 A through the *whole cell*. The archive
+  gives no individual diode current from which to calculate current density.
+- **Isolated diode current density.** In `pad_clamp` one 178 µm² diode
+  carries the full 1.33 A (7.47 mA/µm²). At +1.13 V and typical/25 °C the
+  foundry's 100 µm² samples carried 22.5022 mA (`nd2ps`) and 27.9346 mA
+  (`pd2nw`). The simulated density is **33.2×** and **26.7×** those
+  respective endpoint densities. The record's `vf_*_ideal` controls measure
+  the diode alone, about 2.27–2.87 V. Its routed `vf_*_hbm` also includes
+  the landing and tap drops. [Routed pad record](../../sim/pad-clamp-routed/records/20261223T121439Z/record.md)
+- **Powered schematic rails.** At typical/25 °C, DR-0006 reports 8.66 V
+  on `DVDD` and DR-0011 reports 7.90 V on core `VDD`. With the schematic
+  clamp source grounded, these peaks exceed the corresponding positive VDS
+  endpoints. Both peaks are report-only.
+- **Cross path.** DR-0005 Amendment 1 records up to 5.41 V from the driven
+  `DVDD` to the common ground. The return clamp's drain junction is forward
+  biased by about 0.84–1.04 V. At 110 ns it carries 90.4–99.7 % of the pulse
+  across the two directions. The MOS sweeps cited above omit that forward bias.
 
 ## The foundry's published voltage limits
 
-Read at `google/gf180mcu-pdk` `de3240d7`. Neither source is a model validity
-range, and neither states a figure for an ESD pulse.
+Design manual 14.1 gives DC gate-node and supply limits. Section 14.1.2 also
+gives a 10 % ceiling above the maximum operating voltage for the high-voltage
+drain and gate. The manual ties periodic
+gate overvoltage to duty cycle and TDDB lifetime, without giving a limit for
+this pulse. The electrical specification gives wafer-test values for specific
+process options. It lists the gate option for BVox without a test W/L. In the
+table, voltages are magnitudes and W/L is in µm.
+[Design manual §14.1](https://github.com/google/gf180mcu-pdk/blob/de3240d7529a6970437ac3344820aaae7839f215/docs/physical_verification/design_manual/drm_14_1.rst) · [Pinned electrical specification tables](https://github.com/google/gf180mcu-pdk/tree/de3240d7529a6970437ac3344820aaae7839f215/docs/analog/spice/elec_specs/tables_clear)
 
-| Source | 3.3 V devices | 5/6 V devices |
-|---|---|---|
-| Design manual 14.1.4.2, maximum DC voltage "between the gate and any other FET node" | 3.63 V | "6.5V/6V for 5V/6V process thick gate" |
-| Design manual 14.1.2, supply overshoot tolerance and drain and gate ceiling: 10 % over nominal or maximum operating voltage | 3.63 V | 5.5 or 6.6 V, for 5 V or 6 V |
-| Specification, oxide breakdown `BVox`, smallest magnitude | 7 V | 12 V |
-| Specification, `BVDSS` minimum (NMOS / PMOS magnitude) | 7 / 6.5 V | 8.5 / 8.5 V |
-| Specification, `BVDSF` minimum (NMOS / PMOS magnitude) | 6.5 / 6.5 V | 8.5 / 8.5 V |
+| Reference (V) | 3.3 V option | 5 V option | 6 V option |
+|---|---|---|---|
+| §14.1.4.2 maximum DC gate-to-any-other-node voltage | 3.63 | 6.5 | 6.0 |
+| §14.1.2 supply overshoot, 10 % over nominal | 3.63 | 5.5 | 6.6 |
+| General specification, oxide breakdown `BVox`, smallest magnitude | 7 (3.3 V gate) | No 5 V gate row | 12 (6 V gate) |
+| Transistor tables, `BVDSS`, NMOS / PMOS | 7 / 6.5, both 10/0.28 | 8.5 / 8.5, 10/0.6 and 10/0.5 | 8.5 / 8.5, 10/0.7 and 10/0.55 |
+| Transistor tables, `BVDSF`, NMOS / PMOS | 6.5 / 6.5, both 210/0.28 | No row | 8.5 / 8.5, both 200/0.36 |
 
-The manual lets the gate voltage exceed the DC figure periodically, by an
-amount that depends on the duty cycle and TDDB lifetime, and gives no number.
-The breakdown figures are wafer-test limits on stated geometries (for `BVDSS`,
-L 0.28 µm and 0.7 µm / 0.55 µm), shorter than either rail clamp.
+In the schematic unpowered core deck, the trigger PMOS source and gate
+connect directly to `VDD` and ground. Its gate-source magnitude at the
+highest positive rail peak is 3.492 V. In the routed core deck the same
+terminals are `Xpad.VDD_t` and `Xpad.VSS_t`. A separate **host replay**
+of `core_single` at `ss`/125 °C (ngspice 47, archived request and input
+model digests) gives the following maxima over 130 ns. Only the first
+quantity is a peak saved in the corner record.
 
-Set beside the recorded and probed peaks, as context only:
+| Quantity | Maximum (V) | Comparison |
+|---|---:|---|
+| Injection terminal, `v(vdd)` | 3.75710 | Archived `v_peak` = 3.7571 V |
+| Trigger PMOS, magnitude of `VSS_t − VDD_t` | 3.60086 | Below the 3.63 V DC gate reference |
+| Clamp VDS, `VDD_cNN − VSS_cNN`, maximum over 14 rows | 3.60091 | 0.301 V above the +3.3 V measured VDS endpoint |
 
-- **Unpowered `DVDD`** (up to 5.475 V): below the thick-oxide DC figures.
-- **Unpowered core:** the recorded corners (up to 3.492 V) are below 3.63 V.
-  With the drawn metal the peak is 3.757 V, 0.13 V above it. `XMP_rco` has its
-  gate on `VSS` and its source on `VDD`, so that is its gate-source voltage.
-- **Powered `DVDD`** (8.66 V, report-only): above both thick-oxide DC figures,
-  and above the 8.5 V `BVDSS` minimum.
-- **Powered core `VDD`** (7.90 V, host probe of DR-0011): above the 3.63 V DC
-  figure, the 7 V oxide breakdown minimum and the 7 V NMOS `BVDSS` minimum.
-  The trigger resistors have the rail across their gate oxide.
+To replay the signed MOS extrema, the whole-cell diode example and the
+routed comparison, run the following from the repository root with ngspice
+47. The check verifies the model files against the archived digests, performs
+four local simulations and checks the six readings to within 1 mV. These are
+regression checks on the examples in this proposal. [Replay script](../../sim/check_dr0012.py)
 
-A pulse of about 100 ns is not DC, so an excursion here is neither a failure
-nor evidence of damage. It does mean DR-0011 item 2(b)'s "for lack of a
-source", and any reading of DR-0006 that assumes no foundry figure exists,
-should be revisited: figures exist, though none is stated for a pulse. This
-record edits neither.
+```sh
+python3 -I sim/check_dr0012.py /path/to/gf180mcuD/libs.tech/ngspice
+```
+
+The powered schematic trigger PMOS devices have the rail between gate and
+source. Their typical peaks (8.66 V I/O, 7.90 V core) exceed the respective
+DC gate references. The grounded-source clamps also exceed the respective
+NMOS `BVDSS` wafer-test minima at those peaks. These source comparisons
+supply context for DR-0006 and DR-0011. Neither document cited in the table
+gives a breakdown or survival criterion for a 100 ns pulse on these cells.
 
 ## Decision items
 
 ### 1. Adopt the origin's ESD.7 as written: the PDK model validity ranges as the only limit?
 
-- **(a) Adopt.** Rejected, and not available. The rule is made of a published
-  validity range; none was found for gf180mcu, at the pinned model revision, in
-  the installed variant, in the upstream model repository at its pinned commit
-  or in the published documentation.
-  Adopting the rule without the range would either import sky130's numbers,
-  which are another process's model ranges, or write a range here. DR-0011
-  item 2(b) says of the same move that "a range written for this PDK would be
-  invented".
-- **(b) Decline to adopt it now.** (Recommended.) Not because the origin's rule
-  is wrong for the origin, but because its source has no counterpart here. This
-  is the verdict of this record: **decline**. It leaves the question open to
-  reopen when a citable range appears (Consequences).
+- **(a) Adopt.** The prerequisite is a published model-validity interval for
+  each device. The pinned model files, installed variant and upstream sources
+  listed above yielded none. Sky130's intervals belong to that process.
+- **(b) Decline to adopt it now (recommended).** Revisit when a citable
+  gf180mcu interval becomes available.
 
 ### 2. Adapt it: keep the form and replace the source?
 
@@ -275,37 +280,25 @@ record edits neither.
   statement. DR-0008 already declines the 3.3 V label as a bound (it is below
   the 3.63 V supply corner), and DR-0003 Amendment 1 item 3 keeps 6.0 V an
   assumption, not a spec row.
-- **(b) The `bv` fit parameters, 11 V and 10.5 V.** Rejected. They fit reverse
-  breakdown and say nothing about the forward or operating range, which is
-  where every ESD current in this ring flows. `design/README.md` and DR-0006
-  already read them so.
-- **(c) The foundry's measured characterisation sweeps.** **Not recommended
-  without an operator ruling.** It is the only candidate with a citable
-  revision, and the table above gives it. Against it: no document calls it a
-  validity range; the measured geometries do not include the clamps or the
-  trigger resistors, so a voltage reading from it would be about a sweep
-  taken on other geometries; for the diodes it would mark every HBM-current
-  row outside, which is true of the extrapolation and changes nothing any
-  bench here can do; and the models carry no breakdown, so a reading inside
-  the sweep would still say nothing about survival. In the origin the
-  operator adopted a rule with a foundry statement behind it. And the FET data
-  was measured at the typical corner alone, while this repository grades every
-  analog result over 15 PVT corners: a fit domain taken from it would be a
-  typical-corner domain applied to `ff` and `ss` results. Here the
-  equivalent choice would be to adopt one with an interpretation behind it.
-  That is the operator's to make, not the Builder's, and if it is made the
-  next section says what it would require.
-- **(d) Do not adapt.** (Recommended, with 1(b).)
-- **(e) The foundry's published reliability and wafer-test figures**, as
-  ceilings on terminal pairs. **Not recommended without an operator ruling.**
-  This is the class of source `sg13g2-io-ring` uses (`main` at `eaaa1ad9`):
-  its ESD.6 holds |VGS| and |VGD| to 3.30 V, with a provisional 4.0 V in the
-  pulse window, and its ESD.7 holds |VDS| to 5.3 V, a published minimum
-  breakdown. gf180mcu has the counterpart, tabulated above. It is not the
-  origin's ESD.7: the DC figures carry no pulse allowance, so a pulse ceiling
-  would have to be chosen here, and the breakdown minima are process-control
-  figures on other geometries, not transient ratings. It is nevertheless a
-  better-sourced bound than 2(c), and the operator should weigh it.
+- **(b) The `bv` fit parameters, 11 V and 10.5 V.** Rejected. They describe
+  reverse breakdown. They give no forward voltage or current interval for the
+  forward-biased pad diode in either injection direction.
+- **(c) Compare signed terminal voltages with the measured sweep endpoints.**
+  The sweep files provide traceable voltage axes. They cover selected bias
+  combinations, geometries and corners. A voltage between the endpoints
+  can accompany an unmeasured bias combination or an unknown current density.
+  The comparison below would report those quantities separately.
+- **(d) Do not adapt (recommended).** Retain the declared bench budgets and
+  their existing meanings under 3(a).
+- **(e) Use the foundry's DC reliability and wafer-test figures.** The
+  `sg13g2-io-ring` proposals (`main` at `eaaa1ad9`) take this approach.
+  ESD.6 uses a 3.30 V gate differential with a provisional 4.0 V pulse-window
+  value. ESD.7 uses 5.3 V across drain and source from a published breakdown
+  minimum. The gf180mcu figures above distinguish 3.3, 5 and 6 V process
+  options. To make them ceilings, the operator would have to specify which
+  terminal pairs, test geometries and pulse duration or duty cycle each
+  criterion covers, and how to treat a missing reference. The sources give
+  no transient ceiling for these cells.
 
 ### 3. With neither adopted nor adapted, what bounds a simulated ESD result?
 
@@ -316,77 +309,81 @@ record edits neither.
   a headroom ratio, DR-0008), and the 3.0 V forward drop at 1.33 A
   (`VF_BUDGET`; `design/README.md`). The release assessments stay bench
   assumptions (`REL_*`, `CORE_REL_*`). The powered-deck peaks stay
-  report-only (DR-0006; DR-0011, Proposed). No per-device terminal voltage is
-  checked, and none is recorded beyond the rail and, in the release decks, the
-  clamp gate. The foundry figures above are not adopted as limits; they are on
-  record so that the budgets are not read as covering them.
+  report-only (DR-0006 and proposed DR-0011). The rail and clamp-gate
+  measurements serve those benches. They do not constitute a per-device
+  model-validity check.
 - **(b) Write a bound that is not sourced.** Rejected, for the reasons of
   items 1 and 2 and of DR-0006 item 2 and DR-0011 item 2.
 
-## If the operator rules for 2(c): what an adapted rule would be
+## If the operator chooses 2(c)
 
-Written so the ruling can be acted on without a second record of this kind.
-Each item is part of the recommendation only if 2(c) is chosen; none of it is
-in force now.
+**Comparison.** For each device report the minimum and maximum of each signed
+voltage, its axis endpoints and units. For MOS I–V, compare VDS, VGS and VBS.
+Record VGD and VDB as `no independent sweep`. For a junction diode compare
+anode minus cathode. Report diode current density separately when the branch
+current and area are known. For a MOS capacitor compare Vj, terminal 1 minus
+terminal 2, to its model's C–V sweep.
 
-1. **Rule.** Throughout every simulated ESD pulse, each MOS keeps each signed
-   terminal pair (VDS, VGS, VGD; VBS and VDB where the body is not the source)
-   inside the measured sweep of its model, and each junction diode keeps its
-   signed voltage inside the measured sweep of its model. The reference is the
-   upstream data at the commit named above, re-pinned when `sim/toolchain.json`
-   moves. A row is reported `within fit domain` or `outside fit domain`. The
-   word is *fit domain*, not *model validity*: no document states validity.
-   Whether an excursion is report-only or fails the row is the ruling's to say.
-2. **What each deck must record.** The signed extreme, over the whole window,
-   of every pair of every device the pulse reaches.
-   - `esd_rail`, `esd_rail_release`, `dvdd_single`, `dvdd_pair`: the sense
-     node `v(xrail.tio)`, which no deck keeps. `v(dvdd)` is kept; the clamp
-     gate `v(xrail.gio)` is kept by the release decks only.
-   - `esd_core_rail`, `esd_core_rail_release`, `core_single`: `v(xcore.tco)`,
-     and `v(xcore.gco)` in the unpowered deck.
-   - `esd_pad` (`sim/gpio-corners`, `sim/gpio-pex`) and `pad_clamp`: the
-     diode voltage is `vf_*` itself. In `gpio.spice` eight FETs have a
-     terminal on `PAD`: the driver and the two pulls, with `PAD` on a drain,
-     and the receiver's four input devices (`XMN_st1`, `XMN_st2`, `XMP_st1`,
-     `XMP_st2`), with `PAD` on their gate, so their VGS is ±`vf_*` and their
-     drains are internal nodes that can move. The other 44 FETs have no
-     terminal on `PAD`. A complete reading of this deck therefore needs the
-     vectors too, and the diode's own share of the forced current would have
-     to be recorded for a current reading.
-   - `sim/esd_clamp`: forward voltage per forced current, already recorded.
-   - `esd_cross_domain` (DR-0005 Amendment 1): the deck keeps the voltage
-     between the supplies, each supply against ground, and branch currents at
-     the peak and at 110 ns. It keeps neither clamp's sense node nor gate.
-     Its return clamp's drain junction is forward-biased by about 0.84 to
-     1.04 V and carries 90 to 99.7 % of the pulse. That junction belongs to
-     the FET model (`diomod = 1`), not to a `.LIB dio` card.
-3. **How to form the pairs.** Save the node vectors, or keep plain `v(node)`
-   `.meas` cards, and form the differences afterwards. `.meas … par('…')`
-   cards change ngspice's timestep sequence and moved the recorded peak by up
-   to 1.04 mV here; the differences of node extremes are not the extremes of
-   the differences, so the vectors, not the extremes, are what the collector
-   needs.
-4. **Existing records are not re-graded.** They are append-only and were made
-   under the budgets they cite. The rule applies to records made after the
-   deck change, and the deck change is a later issue that adds the
-   measurements, the manifest row under a name that is not `ESD.n`, and the
-   `COVERS` entry, in that order.
+Use `between endpoints` when both extrema lie within the inclusive axis
+interval. Report `below minimum` and/or `above maximum` with the signed
+extremum for each crossing. Compare before rounding for display. Separately identify the device model, drawn
+geometry (including fingers and multiplicity), process section, temperature
+and fixed biases of the referenced sweep. Mark missing matches
+`uncharacterized` and missing observations `unmeasured`. These comparisons
+give no joint fit-domain or validity verdict. The operator would decide
+whether a reported crossing affects a future bench result.
+
+For example, a 6 V NMOS at VDS = 6 V, VGS = 6 V, VBS = −3 V is between all
+three endpoints. The referenced drain sweep holds VBS at 0 V and the body-bias
+sweep holds VDS at 0.05 V. Neither measured that combination. A typical/25 °C
+`esd_pad` upper diode at 1.113216 V is between voltage endpoints, with its
+branch-current density unmeasured. [Pinned 6 V NMOS sweeps](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pr/blob/faef89e8c1b392733c32820a7b12e3a3847cc18c/models/180MCU_SPICE_DATA_clean/gf180mcu_data/MOS_iv/nfet_06v0_sweeps_id.csv)
+
+**Acquisition.** Save the local pin voltages at the same timesteps throughout
+a transient, form each difference sample by sample, then take its minimum
+and maximum. For DC, subtract voltages from the same operating point and
+instance at the same forced current, polarity and corner. Independent node
+extrema lose their time ordering. The host probes above also found that adding
+`.meas ... par(...)` cards can perturb the waveform.
+
+| Deck | Nodes and quantities needed |
+|---|---|
+| Schematic `esd_rail` / `esd_rail_release` and `esd_core_rail` / `esd_core_rail_release` | Save the rail and its ground plus `xrail.tio` and `xrail.gio` (I/O), or `xcore.tco` and `xcore.gco` (core). Together these are all local MOS and capacitor terminals of each schematic clamp. |
+| Routed `dvdd_single`, `core_single`, `dvdd_pair` | Both singles use `Xpad`. Sample **both** `Xdvdd` and `Xdvss` in the pair. In each subcircuit use the trigger's `DVDD_t/DVSS_t` or `VDD_t/VSS_t`, its sense node `tio/tco`, and separate inverter drains `gio_p/gio_n` or `gco_p/gco_n`. For every clamp row use that row's drain, gate and source/body (`DVDD_cNN, gio_cNN, DVSS_cNN` or `VDD_cNN, gco_cNN, VSS_cNN`). Both rails and the gate vary along the rows. |
+| Cross-domain `esd_cross_domain` | In each of the `up` and `dn` copies sample both `Xdvdd_pad_*` and `Xcore_pad_*`, their sense and gate nodes, the connected supplies and their moving common ground (`g_up/g_dn`). Form the return NMOS drain-to-body voltage and pair it with that FET's junction current. |
+| Schematic `esd_pad` | For each `Xdut_up_*` and `Xdut_dn_*` operating point, use `PAD − DVDD` for `D_up` and `DVSS − PAD` for `D_dn`, and save each branch current. The eight FETs directly connected to `PAD` include four driver/pull drains and four receiver gates. Use the D/G/S/B pins of each instance, including the internal receiver nodes below. |
+| Extracted `esd_pad` (`sim/gpio-pex`) | Resolve D/G/S/B or anode/cathode in the extracted netlist for that leg. For example, in `20261223T155317Z/pex/esd_pad.spice`, `D$95` sees `DVSS__t35 − PAD__t0` and `D$96` sees `PAD__t1 − DVDD__t0`. Each receiver and driver finger also has local terminals. |
+| Routed `pad_clamp` | For the HBM-current copies use `pad_up_hbm_d − dvdd_up_hbm_tap` and `dvss_dn_hbm_tap − pad_dn_hbm_d`. Use the corresponding `1ma` nodes for low current. The external `vf_*_hbm` includes both resistors. The ideal controls omit them. Each copy forces the stated current through one diode. |
+| Isolated `sim/esd_clamp` | At each forward DC sweep point the diode's anode is `f_*` and its cathode is ground. Use that voltage, forced branch current and the area of that instance. |
+
+The schematic receiver pairs apply at both polarities. Under positive
+injection use the nodes of `Xdut_up_hbm`. Under negative injection use those
+of `Xdut_dn_hbm`. The 1 mA copies follow the same pin order.
+
+| Instance | VGS | VGD | VDS | VBS | VDB |
+|---|---|---|---|---|---|
+| `XMP_st1` | PAD − DVDD | PAD − sa | sa − DVDD | 0 | sa − DVDD |
+| `XMP_st2` | PAD − sa | PAD − sb | sb − sa | DVDD − sa | sb − DVDD |
+| `XMN_st1` | PAD − sn | PAD − sb | sb − sn | DVSS − sn | sb − DVSS |
+| `XMN_st2` | PAD − DVSS | PAD − sn | sn − DVSS | 0 | sn − DVSS |
+
+If the operator chooses this option, a follow-up would instrument the decks
+and specify how to report excursions on future runs. A manifest row would
+need an identifier distinct from the `ESD.n` implant rules and a `COVERS`
+entry. The existing append-only records keep their original grading.
 
 ## Consequences
 
-- Under the ruling, if it follows the recommendations (1(b), 2(d), 3(a)): no
-  equivalent of ESD.7 is adopted; nothing changes in `gen_requests.py`,
-  `spec/io-ring.md`, the manifest or any `records/` directory. The budgets
-  above keep their status as declared assumptions, and no recorded result
-  changes meaning.
-- **What a reader may take from the probes.** The unpowered `DVDD` clamp is
-  inside the foundry's measured VDS sweep at every recorded corner. The
-  unpowered core clamp's slow, hot corners, the pad diodes at the HBM current
-  and both powered decks are beyond the measured sweeps of their devices, and
-  the cross path's return junction sits at a forward bias those sweeps do not
-  cover. That is a statement about the models' extrapolation. It is not a
-  finding about the silicon, and no cell is ESD-rated or qualified by any of
-  it.
+- Under the recommended ruling, the declared rail and forward-drop budgets
+  continue to govern their respective benches. No per-device model interval
+  was found in the sources searched.
+- The typical schematic probes show polarity reversals. The archived rail
+  maxima can establish a high-side excursion where the rail is the device
+  differential. The routed core replay illustrates why a local pair is needed
+  when the rails include metal resistance. In the whole GPIO, the diode
+  voltage can be compared even though branch-current density is unknown.
+  The single-diode topology of `pad_clamp` supports the two density ratios above.
+
 - **The published HBM comparison point.** The foundry's own `gf180mcu_fd_io`
   library documents 2000 V HBM, 200 V MM and 500 V CDM as *targets*
   (<https://gf180mcu-pdk.readthedocs.io/en/latest/IPs/IO/gf180mcu_fd_io/esd.html>,
@@ -398,10 +395,5 @@ in force now.
   or ESD.7. Until one of those, the divergence from the origin stated in
   DR-0005 Amendment 1 stands as stated, with the pointer this record appends
   to it.
-- **Not decided here.** Whether a rail clamp's peak or a diode's forward drop
-  is a *good* number is DR-0003, DR-0006, DR-0008 and DR-0011's business; this
-  record says only that no per-device model range exists to judge it by.
-- **Friction noted.** ngspice's `.meas` `par()` expressions perturb the
-  transient they measure (above). It is recorded here because any deck that
-  records terminal pairs meets it; it is not filed as a tool gap, the tool
-  being upstream ngspice and not klt.
+- DR-0003, DR-0006, DR-0008 and DR-0011 address the design budgets and
+  release criteria. The voltage comparisons here supply no silicon rating.

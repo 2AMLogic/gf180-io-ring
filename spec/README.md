@@ -21,7 +21,7 @@ Decision records:
 - [DR-0009](decisions/0009-six-pad-support.md) (Proposed) covers analog GPIO, tied power pads and a single row of six for a 3.3 V part.
 - [DR-0010](decisions/0010-monte-carlo-global-spread.md): global process spread in the Monte Carlo campaign, and how the campaign combines with the process corners
 - [DR-0011](decisions/0011-powered-core-rail-transient-duty.md) (Proposed): duty and ceiling for a transient on a powered core `VDD` rail, with the clamp gate drive instrumented
-- [DR-0012](decisions/0012-model-validity-limit-on-simulated-esd.md) (Proposed): whether this PDK adopts the origin's ESD.7; no gf180mcu model validity voltage range is published, so the recommended verdict is decline, with the foundry's measured sweeps and published DC reliability and wafer-test limits recorded beside it
+- [DR-0012](decisions/0012-model-validity-limit-on-simulated-esd.md) (Proposed) recommends declining an equivalent of the origin's ESD.7. The gf180mcu sources searched give measured sweeps and DC or wafer-test references, but no model-validity voltage interval for the simulated devices.
 
 Rows marked `pending: sky130-io-ring#2` wait on the origin; when it ratifies, a
 decision record updates them. Spec changes go through a decision record.
