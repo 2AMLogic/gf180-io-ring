@@ -54,8 +54,7 @@ Delivered since the 2026-11-14 edition of this file:
   (#125 to #234), none of which moved a grade.
 
 Gaps the repository states and does not yet plan to close: the cross-domain path has no
-simulation (README); release of the core `VDD`/`VSS` clamp is not evaluated, since it has
-no powered deck (DR-0003 Amendment 3, item 5); and the 5/6 V latch-up and guard-ring
+simulation (README); and the 5/6 V latch-up and guard-ring
 rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
 ## Now
