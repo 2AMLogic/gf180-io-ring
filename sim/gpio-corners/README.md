@@ -109,6 +109,12 @@ fleet" below): 135 points per row.
 - **ESD assumptions, not spec rows**: 1.33 A is 2 kV / 1.5 kohm HBM arithmetic and the 3.0 V
   forward-drop budget is the one recorded in `design/README.md`. The spec states no number
   for either. Turn-on (forward drop at 1 mA) is reported without a limit.
+- **No per-device model range on a simulated ESD result.** The decks record the rail peak
+  (and the clamp gate in the release decks), not each device's terminal voltages, and no
+  gf180mcu model validity voltage range exists to check them against.
+  [DR-0012](../../spec/decisions/0012-model-validity-limit-on-simulated-esd.md) (Proposed)
+  records that search, tabulates the foundry's measured sweeps beside it and recommends
+  declining the origin's ESD.7 equivalent until a citable range or an operator ruling exists.
 - **Declared gaps** (manifest `spec_rows`): none. DR-0008 gives the core `VDD`-`VSS` clamp a 4.0 V peak budget
   (an assumption, not a spec row) and the `esd_core_rail` request checks it; DR-0005 retires the
   `VDD`/`DVDD` coupling as not applicable.
