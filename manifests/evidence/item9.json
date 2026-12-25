@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/gpio-corners/cross_domain.py",
         "passed": true,
-        "content_hash": "sha256:e8f4def729cc1a2a9ee16ae296f2e65d5fa220882009ef94a3229220b8f619ab"
+        "content_hash": "sha256:bcc2259b2c4e722ae029a6967a1445cbb6d4dc6342eb682f7ac5dccdef0cc42b"
       },
       {
         "check": "present",
