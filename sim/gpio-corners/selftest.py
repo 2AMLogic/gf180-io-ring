@@ -114,6 +114,7 @@ cat "$REPLAY/$(basename "${!#}")"
     dry_calls = calls.read_text().splitlines()
     assert dry_calls and all(c.startswith("sim --dry-run ") for c in dry_calls)
     assert any(c.endswith("/esd_rail_release.json") for c in dry_calls)
+    assert any(c.endswith("/esd_core_rail_release.json") for c in dry_calls)
     assert not records.exists()
 
     # Repeated capacity refusals must survive the final successful resume.
@@ -258,6 +259,62 @@ def check_release_grid(root):
     assert proc.returncode and "duplicate measurement v_gate_rel" in proc.stderr, proc.stderr
 
 
+def check_core_release(root):
+    """esd_core_rail_release beside, and without, the DVDD release deck. The core envelope is built
+    from the recorded DVDD one (same 15 corners) with released values set by hand: this pins the
+    collector, not the circuit."""
+    source = HERE / "records/20261221T042931Z"
+    modeldir = root / "models"
+    modeldir.mkdir()
+    (modeldir / "sm141064.ngspice").touch()
+    generated = root / "generated"
+    subprocess.run([sys.executable, "-I", HERE / "gen_requests.py", generated, modeldir,
+                    HERE.parents[1] / "design"], check=True, capture_output=True)
+    released = {"v_gate_rel": 1e-7, "v_vdd_rel": 3.29999, "i_rail_rel": -2e-7,
+                "v_peak_pwr": 7.9, "v_gate_pk_pwr": 1.3}
+
+    record = root / "core-release"
+    shutil.copytree(source, record)
+    shutil.copy(generated / "esd_core_rail_release.json", record / "requests")
+    report = json.loads((record / "klt/esd_rail_release.json").read_text())
+    for corner in report["corners"]:
+        corner["measurements"] = [{"name": n, "value": v} for n, v in released.items()]
+
+    def collect(stems):
+        (record / "requests.list").write_text("".join(f"{s}\n" for s in stems))
+        (record / "klt/esd_core_rail_release.json").write_text(json.dumps(report))
+        proc = subprocess.run([sys.executable, "-I", HERE / "collect.py", record,
+                               HERE.parents[1] / "spec/io-ring.md", record / "meta.txt"],
+                              text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        md = (record / "record.md").read_text()
+        sections = {p.split("`", 2)[1]: p.split("\n## ", 1)[0]
+                    for p in md.split("\n## Release assessment (")[1:]}
+        return md, sections, json.loads((record / "rows.json").read_text())
+
+    md, sections, rows = collect(["esd_rail_release", "esd_core_rail_release"])
+    assert set(sections) == {"esd_rail_release", "esd_core_rail_release"}
+    assert all("15 of 15 corners released" in t for t in sections.values()), sections
+    assert "| DVDD (V) |" in sections["esd_rail_release"] and "| VDD (V) |" in sections["esd_core_rail_release"]
+    assert len(rows) == 10 and {r["request"] for r in rows.values()} == set(sections)
+    assert rows["esd_rail_release_peak"]["request"] == "esd_rail_release"
+    assert rows["esd_core_rail_release_peak"]["worst"] == released["v_peak_pwr"]
+    assert all(r["target"] == "report only" for r in rows.values())
+
+    md, sections, rows = collect(["esd_core_rail_release"])
+    assert set(sections) == {"esd_core_rail_release"} and len(rows) == 5
+    assert "NOT MEASURED" not in md and "design/core_pad.spice" not in md.split("## Grid")[1].split("## ")[0]
+
+    # Each rule alone must fail a corner: a held gate, a sagging rail, a standing current.
+    for name, value in (("v_gate_rel", 3.3), ("v_vdd_rel", 2.26), ("i_rail_rel", 0.0208)):
+        saved = deepcopy(report)
+        next(m for m in report["corners"][0]["measurements"] if m["name"] == name)["value"] = value
+        _, sections, _ = collect(["esd_core_rail_release"])
+        assert "14 of 15 corners released" in sections["esd_core_rail_release"], name
+        assert "**NO**" in sections["esd_core_rail_release"], name
+        report = saved
+
+
 def check_cross_domain(root):
     """The controls edit only the return-side clamp FET line, and the recorded record collects again."""
     sys.path.insert(0, str(HERE))
@@ -355,6 +412,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         check(Path(tmp))
         check_release_grid(Path(tmp))
+        check_core_release(Path(tmp))
         check_staged_models(Path(tmp))
         check_cross_domain(Path(tmp))
     print("gpio-corners selftest passed")

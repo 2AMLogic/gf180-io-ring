@@ -53,8 +53,9 @@ Delivered since the 2026-11-14 edition of this file:
 - A run of single-definition refactors and collector fixes in `sim/` and `layout/`
   (#125 to #234), none of which moved a grade.
 
-Gaps the repository states and does not yet plan to close: release of the core `VDD`/`VSS` clamp is not evaluated, since it has
-no powered deck (DR-0003 Amendment 3, item 5); and the 5/6 V latch-up and guard-ring
+Gaps the repository states and does not yet plan to close: the cross-domain path is narrowed, not closed
+(DR-0005 Amendment 1 simulates two supply pads only, with no pad-to-pad metal or substrate resistance, no
+well diodes and no GPIO cells, so the GPIO-to-core path is unsimulated); and the 5/6 V latch-up and guard-ring
 rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
 ## Now

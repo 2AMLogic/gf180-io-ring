@@ -130,11 +130,38 @@ def netlist(header, variant, designdir, amps):
 
 
 def single_rail(supply):
-    """corner -> peak voltage of `supply` in the single-rail record it is compared with."""
+    """corner -> peak voltage of `supply` in the single-rail record it is compared with.
+
+    Empty if that record is not there: the comparison column then reads `-`."""
     record, stem = SINGLE[supply]
-    with open(os.path.join(HERE, "records", record, "results.tsv")) as f:
+    path = os.path.join(HERE, "records", record, "results.tsv")
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
         return {r["corner_id"]: float(r["value"]) for r in csv.DictReader(f, delimiter="\t")
                 if r["request"] == stem and r["measurement"] == "v_peak"}
+
+
+def _volts(value):
+    return "-" if value is None else f"{value:.3f}"
+
+
+def control_table(points, stems):
+    """record.md lines comparing the voltage between the supplies at T_END, drawn cells and controls."""
+    columns = [(STEM + v, label) for v, label in zip(VARIANTS, ("As drawn", "FET removed", "Junction removed"))
+               if STEM + v in stems]
+    if len(columns) < 2:
+        return []
+    value = {(p["stem"], p["corner"], p["name"]): p["value"] for p in points}
+    corners = sorted({p["corner"] for p in points if p["stem"].startswith(STEM)})
+    md = ["", f"## Negative controls: voltage between the supplies at {T_END} (V)", "",
+          "| Pulsed | Corner | " + " | ".join(label for _, label in columns) + " |",
+          "|" + "---|" * (len(columns) + 2)]
+    for pol, (_, _, dsup, _) in POLS.items():
+        for c in corners:
+            md.append(f"| `{dsup}` | `{c}` | " + " | ".join(
+                _volts(value.get((stem, c, f"v_x_end_{pol}"))) for stem, _ in columns) + " |")
+    return md
 
 
 def section(points, stems, amps=1.33):
@@ -164,12 +191,14 @@ def section(points, stems, amps=1.33):
                    "|---|---|---|---|---|---|---|"]
             for c in sorted(by):
                 v = by[c]
-                md.append(f"| `{c}` | {v[f'v_x_{pol}']:.3f} | {v[f'v_dg_{pol}']:.3f} | {dref[c]:.3f} | "
-                          f"{v[f'v_gr_{pol}']:.3f} | {rref[c]:.3f} | {v[f't_x_{pol}'] * 1e9:.2f} |")
+                md.append(f"| `{c}` | {v[f'v_x_{pol}']:.3f} | {v[f'v_dg_{pol}']:.3f} | {_volts(dref.get(c))} | "
+                          f"{v[f'v_gr_{pol}']:.3f} | {_volts(rref.get(c))} | {v[f't_x_{pol}'] * 1e9:.2f} |")
             for tag, when in (("", "at the peak of the voltage between the supplies"),
                               ("end_", f"at {T_END}, the end of the full-current plateau")):
-                md += ["", f"Currents {when}, in mA. `other` = injected minus the three listed "
-                       "return-side branches: every other device and all displacement (capacitive) "
+                listed = "the one listed return-side branch" if variant == "_noclamp" else \
+                    "the three listed return-side branches"
+                md += ["", f"Currents {when}, in mA. `other` = injected minus {listed}"
+                       ": every other device and all displacement (capacitive) "
                        "current, not separated.", "",
                        "| Corner | Injected | Driven channel | Driven junction | Return channel | "
                        "Return junction | Return trigger PFET junction | Other | Return junction share |",
@@ -199,4 +228,4 @@ def section(points, stems, amps=1.33):
                "",
                "No limit applies to this path; these are reported values of simulated behaviour, "
                "not an ESD rating."]
-    return md
+    return control_table(points, stems) + md

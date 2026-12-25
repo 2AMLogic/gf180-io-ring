@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 21/21 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 19/19 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 21,
-    "passed_count": 21,
+    "check_count": 19,
+    "passed_count": 19,
     "checks": [
       {
         "check": "present",
@@ -36,13 +36,6 @@
       {
         "check": "present",
         "role": "testbench",
-        "path": "sim/gpio-bi_t/cdl2ngspice.py",
-        "passed": true,
-        "content_hash": "sha256:d00b3f747e73f7356677f090e9b5b6350c1ba23c5be500c458c449abd4549cba"
-      },
-      {
-        "check": "present",
-        "role": "testbench",
         "path": "sim/gpio-bi_t/collect.py",
         "passed": true,
         "content_hash": "sha256:7b31a6303dd68570aeac423c171bd79995e7857500167b69428a9dedcab39ffb"
@@ -59,7 +52,7 @@
         "role": "testbench",
         "path": "sim/gpio-bi_t/run.sh",
         "passed": true,
-        "content_hash": "sha256:63a5ad6cb921cd5a8353f51f5fbab1eefa1ad3757135b035a30a4b2c682c370f"
+        "content_hash": "sha256:6b544ec6587c625530211ffe1dec8069d255392e433dc1bf7fc19f6c32ef793b"
       },
       {
         "check": "present",
@@ -73,28 +66,21 @@
         "role": "testbench",
         "path": "sim/gpio-corners/collect.py",
         "passed": true,
-        "content_hash": "sha256:f654b28f4e48e070dffb173839e57554cb5ac998f52d5574e93603a1742132e3"
-      },
-      {
-        "check": "present",
-        "role": "testbench",
-        "path": "sim/gpio-corners/cross_domain.py",
-        "passed": true,
-        "content_hash": "sha256:55e85c25579290e2c0382d7fd6b617b72d28781d860a9b1d2f62880d425013e5"
+        "content_hash": "sha256:0cdf8d6a967698fde1865084213ac5e0027b365d5710a546fabc4dfb8951331e"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/gpio-corners/gen_requests.py",
         "passed": true,
-        "content_hash": "sha256:a9263f7eafa7aaf58b30986fa5657ab24d71130f7b0e44aa7b091b201c4a935a"
+        "content_hash": "sha256:6f4cc977361388b6bc31815ebd75906b51c0b5b698d0cb2de02650355b220aed"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/gpio-corners/run.sh",
         "passed": true,
-        "content_hash": "sha256:02d0db5d08930505772046af30b894a4c231fe4b1a04994ebbd38f4abc925390"
+        "content_hash": "sha256:65d1a057138564ee50aa73ef5bec815e8b90783c8bc36d768563fc4657d32a11"
       },
       {
         "check": "present",
@@ -179,7 +165,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:657c3e64d7efbff504bb3cb68d19273fd63ef73f276ca24e16ea3f34ddf5ff19"
+      "content_hash": "sha256:b6c9108e897de9c892051adca9d7bba54d230a881d22804741bf7fe4d869a3fe"
     }
   }
 }

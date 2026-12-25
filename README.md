@@ -146,7 +146,7 @@ dispatch worker the multi-corner grids go to the batch fleet.
 sim/smoke/run.sh                      # model smoke bench; --bad-model-path is its negative control
 sim/esd_clamp/run.sh                  # pad-clamp diode sizing; --bad-model-path is its negative control
 sim/gpio-bi_t/run.sh                  # foundry bi_t vs targets; --dry-run validates without simulating
-sim/gpio-corners/run.sh               # item 5: 22 requests -> `klt sim` batch fleet
+sim/gpio-corners/run.sh               # item 5: 23 requests -> `klt sim` batch fleet
 sim/gpio-corners/run.sh --dry-run     # generate and validate every request; no simulation
 sim/gpio-corners/run.sh --probe       # local, ONE corner per deck: debug only
 sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `klt sim --backend batch`
