@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 19/19 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 20/20 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 19,
-    "passed_count": 19,
+    "check_count": 20,
+    "passed_count": 20,
     "checks": [
       {
         "check": "present",
@@ -66,21 +66,28 @@
         "role": "testbench",
         "path": "sim/gpio-corners/collect.py",
         "passed": true,
-        "content_hash": "sha256:0cdf8d6a967698fde1865084213ac5e0027b365d5710a546fabc4dfb8951331e"
+        "content_hash": "sha256:104dd6e46e2c50af8f8ea5f0d6d0b350d5626ba16412e6b309c3198355cbc4b5"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/gpio-corners/cross_domain.py",
+        "passed": true,
+        "content_hash": "sha256:bcc2259b2c4e722ae029a6967a1445cbb6d4dc6342eb682f7ac5dccdef0cc42b"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/gpio-corners/gen_requests.py",
         "passed": true,
-        "content_hash": "sha256:6f4cc977361388b6bc31815ebd75906b51c0b5b698d0cb2de02650355b220aed"
+        "content_hash": "sha256:8d182714569a538811e46782423dd4e3c4b24436f5b0f3358325ec2d13df0d21"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/gpio-corners/run.sh",
         "passed": true,
-        "content_hash": "sha256:65d1a057138564ee50aa73ef5bec815e8b90783c8bc36d768563fc4657d32a11"
+        "content_hash": "sha256:4cb48a05ce6471828c36ff6d2f1f67bb9307e030bbef7d10052b0c97fb0f13ed"
       },
       {
         "check": "present",
@@ -165,7 +172,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b6c9108e897de9c892051adca9d7bba54d230a881d22804741bf7fe4d869a3fe"
+      "content_hash": "sha256:75419c00b02c4ae9c7238c4bfe69338fb50b995d84baca3bf5e6d41c18b0881c"
     }
   }
 }

@@ -25,6 +25,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from gpio_common import DVDD, VDD_CORE, finite, fmt, limitation, load  # noqa: E402
+sys.path.insert(1, os.path.dirname(os.path.realpath(__file__)))
+import cross_domain  # noqa: E402
 
 # measurement base name -> (row id prefix, label, unit)
 ROWS = {
@@ -60,6 +62,8 @@ ROWS = {
 ROWS_BY_STEM = {
     ("esd_core_rail", "v_peak"): ("esd_core_rail", "core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse", "V"),
 }
+for _v in cross_domain.VARIANTS:
+    ROWS_BY_STEM.update(cross_domain.rows(cross_domain.STEM + _v))
 # The core rail's release deck (issue #304). Same measurement names as esd_rail_release except the
 # rail's own, but their own row ids: a record holding both decks must not merge or overwrite them.
 ROWS_BY_STEM.update({("esd_core_rail_release", base): row for base, row in {
@@ -313,7 +317,8 @@ def main():
     has_core = "esd_core_rail" in stems
     has_rel = "esd_rail_release" in stems
     has_core_rel = "esd_core_rail_release" in stems
-    has_rail_deck = has_rail or has_core or has_rel or has_core_rel
+    has_cross = any(x.startswith(cross_domain.STEM) for x in stems)
+    has_rail_deck = has_rail or has_core or has_rel or has_core_rel or has_cross
     has_pad = "esd_pad" in stems
     has_supply_grid = any(not x.startswith("esd_") and not x.endswith("_nominal") for x in stems)
     has_nominal = any(x.endswith("_nominal") for x in stems)
@@ -351,7 +356,9 @@ def main():
                  "one point per corner. ")
     if has_rail_deck:
         decks = "rail-clamp" if has_pad else "`esd_*`"
-        grid += f"The {decks} requests are single-instance decks with one point per corner. "
+        grid += (f"The {decks} requests are single-instance decks with one point per corner. " if not has_cross
+                 else "Each `esd_cross_domain*` deck holds two independent two-pad instances, one per "
+                      "polarity, with one point per corner. ")
     if has_supply_grid:
         grid += "Pins not named by a deck are 0; core-side inputs swing 0..`VDD`. "
     if not probe:
@@ -377,19 +384,27 @@ def main():
     for stem in stems:
         if stem in RELEASE:
             md += release_section(points, stem)
+    md += cross_domain.section(points, stems)
+    md += cross_domain.local_controls(rec, points, stems)
     md += ["", "## Reading the rows", "",
+           *when(has_supply_grid,
            "- **Input thresholds.** VIL/VIH use the receiver convention: Vt- >= 0.3*`DVDD` and "
            "Vt+ <= 0.7*`DVDD`, read from a slow PAD ramp up then down at the point where `Y` crosses "
            "`VDD`/2. The spec text does not state a convention; the raw Vt+/Vt- are in results.tsv.",
+           ),
+           *when(has_supply_grid or has_nominal,
            "- **Pull resistance** is a nominal-point row: the `*_nominal` requests (typical, 25 C, nominal "
            "`DVDD`) carry the 25-100 kohm limit; the full-grid `pullup_*`/`pulldown_*` requests are "
            "report-only context.",
+           ),
+           *when(has_pad,
            "- **ESD pad clamps.** The cell is unpowered (every rail at 0 V) and a current source forces "
            "1.33 A (2 kV / 1.5 kohm, the HBM arithmetic of design/README.md) into PAD towards `DVDD` "
            "(`diode_pd2nw_06v0`) and out of PAD from `DVSS` (`diode_nd2ps_06v0`). The spec states no "
            "forward-drop number; the 3.0 V budget is the assumption recorded in design/README.md "
            "(half the 6.0 V device class) and is not a spec row. Turn-on voltage at 1 mA is reported "
            "(`vf_*_1ma`, results.tsv), without a limit.",
+           ),
            *when(has_rail,
            "- **ESD rail clamp (simulated transient).** The `DVDD` pad cell (RC-triggered `nfet_06v0`, "
            "DR-0003 as amended; 48 x 100 um via `m=48`, trigger-inverter `pfet` 10 x 10 um via `m=10`, since one wider instance does not bin on the fleet) is unpowered; a "
@@ -403,7 +418,7 @@ def main():
            "peak limit is the DR-0008 budget: an assumption and not a spec row. Simulated clamp "
            "behaviour only: nothing here is an ESD rating.",
            ),
-           *when(not has_core and not has_core_rel,
+           *when(not has_core and not has_core_rel and not has_cross,
            "- **Core rail clamp: NOT MEASURED in this record.** The request list of this run has no "
            "`esd_core_rail` deck, so the core `VDD`-`VSS` clamp (`design/core_pad.spice`) has no "
            "simulated row here and no core-rail peak is reported or implied; the record that carries "
@@ -420,8 +435,10 @@ def main():
            "current row is the whole rail's current, clamp plus trigger. Simulated clamp behaviour only: "
            "nothing here is an ESD rating.",
            ),
+           *when(not has_cross,
            "- **No cross-domain structure simulated.** The `VDD`/`DVDD` coupling is the subject of "
            "DR-0005: no dedicated cross-domain structure is drawn, so nothing is simulated for it here.",
+           ),
            *when(has_rel,
            "- **ESD rail clamp release, rail powered (`esd_rail_release`).** The same pad cell and the "
            "same 1.33 A / 10 ns-rise pulse as `esd_rail`, but `DVDD` is held at its nominal 5 V through "

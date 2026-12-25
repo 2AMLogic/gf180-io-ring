@@ -53,8 +53,9 @@ Delivered since the 2026-11-14 edition of this file:
 - A run of single-definition refactors and collector fixes in `sim/` and `layout/`
   (#125 to #234), none of which moved a grade.
 
-Gaps the repository states and does not yet plan to close: the cross-domain path has no
-simulation (README); and the 5/6 V latch-up and guard-ring
+Gaps the repository states and does not yet plan to close: the cross-domain path is narrowed, not closed
+(DR-0005 Amendment 1 simulates two supply pads only, with no pad-to-pad metal or substrate resistance, no
+well diodes and no GPIO cells, so the GPIO-to-core path is unsimulated); and the 5/6 V latch-up and guard-ring
 rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
 ## Now
@@ -137,8 +138,7 @@ In dependency order, each unblocked by the one before it:
    position reads "no shuttle seat, no silicon". Once T1 closes, is a shuttle seat an
    intended next step for this block, or does the block stop at T1?
 2. Every open item waits on the #61 batch proof. Until the fleet can run it, should new work
-   be proposed on the gaps the repository states but does not track (a simulation of the
-   cross-domain path, a powered deck for core `VDD`/`VSS` clamp release), or should the
+   be proposed on the gaps the repository states but does not track (a powered deck for core `VDD`/`VSS` clamp release), or should the
    block hold until item 7 lands?
 3. Should the klt pins be brought to one version before item-7 evidence is cited, or do
    the item 3, 4 and 11 records stay at the 0.8.0 they were generated with?
