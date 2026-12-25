@@ -153,8 +153,18 @@ origin, `pending: sky130-io-ring#2`.)
 |---|---|---|---|
 | Guard rings | every pad-side NMOS driver and clamp enclosed by a non-broken P+ substrate tap ring tied to `DVSS`; every PMOS by an N+ well-tap ring tied to `DVDD` | rings on the driver devices only | double rings on the output stage |
 | Tap spacing, 3.3 V logic | ≤ 20 µm to a tap (deck rule `comp.tap_distance.*.lv.1`) | same | — |
-| Tap spacing, 5/6 V devices | stricter-of the foundry DRM and 20 µm until the DRM value is obtained; **not** taken from the open PDK, which does not publish it | 20 µm | — |
+| Tap spacing, 5/6 V devices | stricter-of the foundry DRM and 20 µm until the DRM value is obtained (see the note below the table) | 20 µm | — |
 | Guard-ring marker layers | `latchup_mk` / `GUARD_RING_MK` rules `GR.1`–`GR.11` where used | not used | used |
+
+**5/6 V tap spacing: this row is not yet re-derived.** The open PDK publishes
+15 µm (`DF.13_MV`, `DF.14_MV` in
+`gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/comp.rb`, open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`). klt's deck checks the same limit
+and the committed layout passes it (§klt coverage). The 20 µm in this row is
+above that maximum, so meeting the row alone does not meet the rule. Re-deriving
+its Target and Fallback against 15 µm needs a decision record and is deferred to
+[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322). No `GR.*` rule of
+the guard-ring rows has passed (§klt coverage).
 
 Rationale. The foundry's own GR rules (12 µm minimum metal width, 16 µm minimum
 PCOMP width, 10 µm space to the prime die) `[ESDRB]` are written for the
@@ -319,5 +329,8 @@ The 2 kV HBM value is a design target only.
 - **(c) `gf180-tmds-tx` clamp for a general-purpose pad**: answered in DR-0001.
 - Rail-clamp device choice and the `VDD`/`DVDD` cross-domain coupling: deferred to
   the ESD design issue; each gets a decision record.
-- 5/6 V latch-up tap distance and guard-ring dimensions: DRM values not in the open
-  PDK; obtain before the layout issue relies on them.
+- 5/6 V latch-up tap distance: the open PDK's runset has 15 µm (§Latch-up and
+  guard rings); re-deriving the row is
+  [#322](https://github.com/2AMLogic/gf180-io-ring/issues/322).
+- Guard-ring dimensions: DRM values not in the open PDK; obtain before the layout
+  relies on them.

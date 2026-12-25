@@ -11,6 +11,8 @@ unmodeled COMP, Nwell, poly or LVPWELL rule (`PL.9` as well as `PL.1_MV`).
 Contact, metal and via rules are outside the table. A family such as
 `DF.*_MV` (17 rules) stands for unmodeled `*_MV` rules and must count them.
 A report with `voltage_domain_warnings` must have them cited by the spec.
+The klt version and deck hash quoted above the table must be the report's. The
+DRM ids in parentheses are not checked: the report does not carry the mapping.
 CI runs this through sim/characterization/selftest.py. Needs python3 only.
 """
 import argparse
@@ -29,8 +31,8 @@ COLUMNS = ("Checked, and passed on this layout",
 LISTS = ("coverage.rules_checked", "coverage.inapplicable",
          "coverage.unmodeled_rules")
 # Rules the table must list: deck ids for the first two, DRM names for the last.
-DECK_SCOPE = re.compile(r"^(esd|dualgate)\.|\.mv\.|\.tap_distance\.|guard_ring")
-DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW)\.|_MV$")
+DECK_SCOPE = re.compile(r"^(esd|dualgate)\.|\.mv\.|\.tap_distance\.|guard_ring|latchup")
+DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW)\.|_MV$|latchup")
 NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
 
 
@@ -55,6 +57,19 @@ def table_cells(text):
         for column, i in enumerate(index):
             cells[column] += NAME.findall(row[i])
     return cells
+
+
+def check_source(text, provenance):
+    """The version and deck hash quoted above the table must be the report's."""
+    errors = []
+    version = f"`klt` `{provenance['klt_version']}`"
+    if version not in text:
+        errors.append(f"klt_version: the spec does not say {version}")
+    quoted = re.findall(r"deck hash `(sha256:[0-9a-f]+)…`", text)
+    deck = provenance["deck"]["content_hash"]
+    if len(quoted) != 1 or not deck.startswith(quoted[0]):
+        errors.append(f"deck hash: the spec does not quote {deck}")
+    return errors
 
 
 def check(text, coverage):
@@ -92,11 +107,12 @@ def check(text, coverage):
     return errors
 
 
-def selftest(text, coverage):
+def selftest(text, coverage, provenance):
     """Mutate a copy of the spec text; each mutation must fail and name it."""
     def refused(old, new, rule):
         assert text.count(old) == 1, old
-        errors = check(text.replace(old, new), coverage)
+        mutated = text.replace(old, new)
+        errors = check(mutated, coverage) + check_source(mutated, provenance)
         assert any(e.startswith(rule + ":") for e in errors), (rule, errors)
 
     # An unmodeled rule claimed as checked.
@@ -117,7 +133,10 @@ def selftest(text, coverage):
     refused("`coverage.voltage_domain_warnings`", "the report",
             "coverage.voltage_domain_warnings")
     # A rule without the _MV suffix that the report starts listing as unmodeled.
-    for rule in ("PL.9", "NW.2b_LV"):
+    # A quoted klt version or deck hash that is not the report's.
+    refused("`klt` `0.8.0`,", "`klt` `0.7.0`,", "klt_version")
+    refused("`sha256:0eb6df1b…`", "`sha256:00000000…`", "deck hash")
+    for rule in ("PL.9", "NW.2b_LV", "latchup_mk"):
         grown = dict(coverage,
                      unmodeled_rules=coverage["unmodeled_rules"] + [rule])
         errors = check(text, grown)
@@ -130,15 +149,16 @@ def main():
     parser.add_argument("--report", type=Path, default=REPORT)
     args = parser.parse_args()
     text = args.spec.read_text(encoding="utf-8")
-    coverage = json.loads(args.report.read_text(encoding="utf-8"))["coverage"]
-    errors = check(text, coverage)
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    coverage, provenance = report["coverage"], report["provenance"]
+    errors = check(text, coverage) + check_source(text, provenance)
     for error in errors:
         print(f"klt coverage: FAIL: {error}", file=sys.stderr)
     if errors:
         return 1
     print("klt coverage: the spec table agrees with the DRC report")
     if args.spec == SPEC and args.report == REPORT:
-        selftest(text, coverage)
+        selftest(text, coverage, provenance)
         print("klt coverage: negative controls refused as expected")
     return 0
 

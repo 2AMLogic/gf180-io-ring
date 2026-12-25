@@ -151,8 +151,9 @@ router leaves sub-minimum gaps between shapes of one net, so each wired cell clo
 gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and `gpio` and the
 supply pads on Metal3 and Metal4 as well.
 
-Tap spacing for 5/6 V devices: the DRM value is not in the open PDK; the spec's
-20 µm stand-in applies and is not checked here.
+Tap spacing for 5/6 V devices: the open PDK's runset has 15 µm (`DF.13_MV`,
+`DF.14_MV`), and klt's deck checks it in the DRC report (`spec/io-ring.md`, klt
+coverage). The spec row still carries a 20 µm stand-in (#322).
 
 ## Rail resistance
 
