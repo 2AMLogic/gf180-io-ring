@@ -67,7 +67,7 @@ other. No limit is specified for this path, so these are reported values, not a 
 
 This differs from the origin. `sky130-io-ring` ESD.7 (operator ruling 2026-12-22) makes the PDK
 model validity ranges the only limit on a simulated ESD result. This repository has not adopted
-that rule or a gf180 equivalent, and this amendment does not decide it: the voltages here (up to
+that rule or a gf180 equivalent, and this amendment does not decide it (tracked in #325): the voltages here (up to
 6.17 V between the supplies, 5.41 V from `DVDD` to ground) have not been checked against any model
 range.
 
@@ -82,17 +82,31 @@ range.
   carries the pulse to the common ground, and the return clamp FET's drain junction carries most of
   it into the return supply. The rest of the return current is that FET's channel. At 110 ns every
   other branch together is at most 0.01 mA.
-- **The voltages are the robust result; the split between branches is not.** The share is among
-  the elements these netlists contain. They have no n-well-to-substrate diode, and this polarity
-  forward-biases the return supply's n-wells by about 1 V, so a real structure could divide the
-  current differently. The junction-removed control shows another modeled diode taking over while
-  the voltage moves only about 1 V.
-- **Not so at the early voltage spike.** With `DVDD` pulsed at 10 of 15 corners, and with `VDD`
-  pulsed at 4, the voltage between the supplies peaks at 1.5 ns, as the trigger turns on with about
-  66 mA injected. With `DVDD` pulsed the return clamp's *channel* carries much of it there: the
-  junction share at those corners is 0 to 54 % (68 % or more with `VDD` pulsed). At the voltage
-  peak of every corner, the current not in the listed branches is at most 12.9 mA (declared
-  tolerance 26.6 mA).
+- **What the voltages are robust to, and what they are not.** Between the drawn cells and the two
+  controls, the return current moves to other modeled elements and the voltage between the supplies
+  moves by about 1.1 to 1.4 V. That comparison is ONE corner, run locally with unstaged models (below);
+  it is not a 15-corner result. It is not a statement that the voltages are accurate. They have **not
+  been checked against any model validity range**. The record keeps no per-device terminal voltages,
+  so a per-device model-range reading cannot be taken from it.
+- **One model limit, checked by a probe (not evidence).** The EE review of this amendment read the
+  return junction's 1.2 to 1.33 A as about 13 times the card's `ijthsfwd` = 0.1 A, above which BSIM4
+  (`diomod` = 1) linearises the diode. ngspice applies that limit per multiplier instance, and the
+  clamps are `m` = 56 and `m` = 48, so each instance carries at most 28 mA. Probe (ngspice-47, pinned
+  model revision, `typical`, 27 C, `nfet_03v3` with the drawn W/L and junction geometry): `m` = 56
+  at 1.33 A and `m` = 1 at 1.33/56 A both give 0.946 V; `m` = 1 at 1.33 A gives 1.309 V. So the drop
+  is not in that linearised region. That says nothing about the foundry's fit range.
+- **The split between branches is model-structure-dependent.** The share is among the elements these
+  netlists contain. They have no n-well-to-substrate diode, and this polarity forward-biases the
+  return supply's n-wells by about 1 V, so a real structure could divide the current differently.
+- **The early voltage spike is not fully accounted for.** With `DVDD` pulsed at 10 of 15 corners, and
+  with `VDD` pulsed at 4, the voltage between the supplies peaks at 1.5 ns, as the trigger turns on
+  with about 66 mA injected. At those 14 corner-polarity points the current not in the listed branches
+  is up to 17.4 % (`DVDD` pulsed) and 19.4 % (`VDD` pulsed) of the current then injected, against a
+  declared tolerance of 2 % of that current: **the accounting does not close there**, the record gives
+  no junction share for them, and the remainder is not separated. In the listed branches, with `DVDD`
+  pulsed the return clamp's *channel* carries 42 to 71 mA and its junction 0.01 to 36 mA; with `VDD`
+  pulsed the junction carries 45 to 72 mA and the channel 7 to 30 mA. At the other 16 points the
+  voltage peaks during full current and the remainder is within tolerance.
 - **Negative controls, ONE corner only** (typical, 25 C; run locally with klt
   0.10.12.dev16, models not staged per job, so not strictly comparable with the batch rows; the
   fleet had no capacity for the 15-corner submits, including on a second attempt). Voltage between the supplies at 110 ns:

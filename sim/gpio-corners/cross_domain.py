@@ -18,7 +18,7 @@ import re
 STEM = "esd_cross_domain"
 VARIANTS = ("", "_noclamp", "_nojunction")
 T_END = "110n"  # last full-current instant of the pulse (1 ns delay + 10 ns rise + 100 ns width)
-TOL_FRAC = 0.02  # accounting tolerance: unlisted current, as a fraction of the pulse amplitude
+TOL_FRAC = 0.02  # accounting tolerance: unlisted current, as a fraction of the current injected at that instant
 # NOT zero: with area and perimeter both exactly 0 ngspice's BSIM4 substitutes a default junction
 # saturation current, and the "removed" junction then conducts more than the drawn one.
 NO_JUNCTION = {"ad": "1e-20", "as": "1e-20", "pd": "1e-12", "ps": "1e-12"}
@@ -193,7 +193,7 @@ def local_controls(rec, points, stems):
     return md
 
 
-def section(points, stems, amps=1.33):
+def section(points, stems):
     """record.md lines for every cross-domain request of a record."""
     md = []
     for stem in [s for s in stems if s.startswith(STEM)]:
@@ -228,24 +228,33 @@ def section(points, stems, amps=1.33):
                     "the three listed return-side branches"
                 md += ["", f"Currents {when}, in mA. `other` = injected minus {listed}"
                        ": every other device and all displacement (capacitive) "
-                       "current, not separated.", "",
+                       "current, not separated (negative: the listed branches sum to more than the injected "
+                       f"current). The accounting tolerance is {TOL_FRAC:.0%} of the current injected at that "
+                       "instant; the return junction share is given only where the accounting is within it "
+                       "and the junction current does not exceed the injected current.", "",
                        "| Corner | Injected | Driven channel | Driven junction | Return channel | "
-                       "Return junction | Return trigger PFET junction | Other | Return junction share |",
-                       "|---|---|---|---|---|---|---|---|---|"]
-                worst = 0.0
+                       "Return junction | Return trigger PFET junction | Other | Other / injected | Within "
+                       "tolerance | Return junction share |",
+                       "|---|---|---|---|---|---|---|---|---|---|---|"]
+                worst, outside = 0.0, []
                 for c in sorted(by):
                     v = by[c]
                     cur = [v.get(f"{b}_{tag}{pol}") for b, _ in CURRENTS]
                     inj = cur[0]
                     other = inj - sum(x for x in cur[3:] if x is not None)
-                    worst = max(worst, abs(other))
-                    share = "-" if cur[4] is None else f"{100 * cur[4] / inj:.1f} %"
+                    ratio = abs(other) / inj
+                    worst = max(worst, ratio)
+                    within = ratio <= TOL_FRAC
+                    if not within:
+                        outside.append(c)
+                    share = f"{100 * cur[4] / inj:.1f} %" if within and cur[4] is not None and cur[4] <= inj else "-"
                     md.append(f"| `{c}` | " + " | ".join("-" if x is None else f"{x * 1e3:.2f}"
-                              for x in cur + [other]) + f" | {share} |")
-                tol = TOL_FRAC * amps
-                md += ["", f"Largest |other|: {worst * 1e3:.2f} mA; the declared accounting tolerance is "
-                       f"{tol * 1e3:.1f} mA ({TOL_FRAC:.0%} of the {amps} A pulse): "
-                       f"**{'within' if worst <= tol else 'NOT within'}** it."]
+                              for x in cur + [other]) +
+                              f" | {100 * ratio:.1f} % | {'yes' if within else '**no**'} | {share} |")
+                verdict = f"**NOT accounted for** at {len(outside)} of {len(by)} corners (marked `no`)" \
+                    if outside else f"accounted for at all {len(by)} corners"
+                md += ["", f"Largest |other| / injected: {100 * worst:.1f} %; within the {TOL_FRAC:.0%} "
+                       f"tolerance the injected current is {verdict}."]
             md.append("")
     if md:
         md += ["### Left out of these decks", "",

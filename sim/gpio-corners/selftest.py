@@ -336,6 +336,23 @@ def check_cross_domain(root):
                 for key, value in cross_domain.NO_JUNCTION.items():
                     assert f" {key}={value} " in card, (cell, key, card)
 
+    # a share is given only where the accounting closes and the junction does not exceed the injection
+    def shares(rch, rj):
+        cur = {"i_inj": 1.0, "i_dch": 1.0, "i_dj": 0.0, "i_rch": rch, "i_rj": rj, "i_rpj": 0.0}
+        values = {f"{b}_{tag}{pol}": v for tag in ("", "end_") for pol in cross_domain.POLS
+                  for b, v in cur.items()}
+        values.update({f"{b}_{pol}": 1.0 for pol in cross_domain.POLS
+                       for b in ("v_x", "v_dg", "v_gr", "t_x")})
+        points = [{"stem": cross_domain.STEM, "corner": "c", "name": n, "value": v}
+                  for n, v in values.items()]
+        md = cross_domain.section(points, [cross_domain.STEM])
+        return {tuple(cell.strip() for cell in line.split("|")[-4:-1])
+                for line in md if line.startswith("| `c` | 1000.00 |")}
+
+    assert shares(0.1, 0.9) == {("0.0 %", "yes", "90.0 %")}
+    assert shares(0.1, 0.8) == {("10.0 %", "**no**", "-")}
+    assert shares(-0.01, 1.01) == {("0.0 %", "yes", "-")}
+
     record = root / "cross"
     shutil.copytree(HERE / "records/20261225T131144Z", record)
     before = (record / "record.md").read_text()

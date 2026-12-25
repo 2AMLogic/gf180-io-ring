@@ -94,49 +94,49 @@ Voltages are peaks over the window, in V. Single-rail peaks: `DVDD` from `esd_ra
 | `typical/novdd/125C` | 5.500 | 4.659 | 4.657 | 0.841 | 3.272 | 11.00 |
 | `typical/novdd/25C` | 5.272 | 4.435 | 4.437 | 0.954 | 2.899 | 1.50 |
 
-Currents at the peak of the voltage between the supplies, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated.
+Currents at the peak of the voltage between the supplies, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated (negative: the listed branches sum to more than the injected current). The accounting tolerance is 2% of the current injected at that instant; the return junction share is given only where the accounting is within it and the junction current does not exceed the injected current.
 
-| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Return junction share |
-|---|---|---|---|---|---|---|---|---|
-| `ff/novdd/-40C` | 66.53 | 68.24 | -0.00 | 69.84 | 0.01 | 0.00 | -3.32 | 0.0 % |
-| `ff/novdd/125C` | 1329.97 | 1328.08 | -0.00 | 70.69 | 1262.18 | 0.00 | -2.90 | 94.9 % |
-| `ff/novdd/25C` | 66.50 | 63.56 | -0.00 | 66.44 | 2.44 | 0.00 | -2.39 | 3.7 % |
-| `fs/novdd/-40C` | 66.49 | 61.82 | -0.00 | 70.44 | 0.03 | 0.00 | -3.97 | 0.0 % |
-| `fs/novdd/125C` | 1329.97 | 1328.04 | -0.00 | 66.10 | 1267.25 | 0.00 | -3.38 | 95.3 % |
-| `fs/novdd/25C` | 66.47 | 57.75 | -0.00 | 65.52 | 4.10 | 0.00 | -3.16 | 6.2 % |
-| `sf/novdd/-40C` | 66.45 | 48.40 | -0.00 | 63.14 | 9.10 | 0.00 | -5.78 | 13.7 % |
-| `sf/novdd/125C` | 1329.98 | 1327.15 | -0.00 | 36.49 | 1299.35 | 0.01 | -5.87 | 97.7 % |
-| `sf/novdd/25C` | 66.43 | 44.67 | -0.00 | 46.51 | 29.88 | 0.00 | -9.96 | 45.0 % |
-| `ss/novdd/-40C` | 66.42 | 41.16 | -0.00 | 57.29 | 16.34 | 0.00 | -7.22 | 24.6 % |
-| `ss/novdd/125C` | 1329.99 | 1326.08 | -0.00 | 33.14 | 1302.87 | 0.01 | -6.03 | 98.0 % |
-| `ss/novdd/25C` | 66.40 | 37.97 | -0.00 | 42.08 | 35.87 | 0.00 | -11.55 | 54.0 % |
-| `typical/novdd/-40C` | 66.48 | 55.73 | -0.00 | 71.08 | 0.34 | 0.00 | -4.94 | 0.5 % |
-| `typical/novdd/125C` | 1329.98 | 1327.83 | -0.00 | 50.87 | 1283.82 | 0.00 | -4.72 | 96.5 % |
-| `typical/novdd/25C` | 66.45 | 51.87 | -0.00 | 58.50 | 13.87 | 0.00 | -5.92 | 20.9 % |
+| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Other / injected | Within tolerance | Return junction share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ff/novdd/-40C` | 66.53 | 68.24 | -0.00 | 69.84 | 0.01 | 0.00 | -3.32 | 5.0 % | **no** | - |
+| `ff/novdd/125C` | 1329.97 | 1328.08 | -0.00 | 70.69 | 1262.18 | 0.00 | -2.90 | 0.2 % | yes | 94.9 % |
+| `ff/novdd/25C` | 66.50 | 63.56 | -0.00 | 66.44 | 2.44 | 0.00 | -2.39 | 3.6 % | **no** | - |
+| `fs/novdd/-40C` | 66.49 | 61.82 | -0.00 | 70.44 | 0.03 | 0.00 | -3.97 | 6.0 % | **no** | - |
+| `fs/novdd/125C` | 1329.97 | 1328.04 | -0.00 | 66.10 | 1267.25 | 0.00 | -3.38 | 0.3 % | yes | 95.3 % |
+| `fs/novdd/25C` | 66.47 | 57.75 | -0.00 | 65.52 | 4.10 | 0.00 | -3.16 | 4.8 % | **no** | - |
+| `sf/novdd/-40C` | 66.45 | 48.40 | -0.00 | 63.14 | 9.10 | 0.00 | -5.78 | 8.7 % | **no** | - |
+| `sf/novdd/125C` | 1329.98 | 1327.15 | -0.00 | 36.49 | 1299.35 | 0.01 | -5.87 | 0.4 % | yes | 97.7 % |
+| `sf/novdd/25C` | 66.43 | 44.67 | -0.00 | 46.51 | 29.88 | 0.00 | -9.96 | 15.0 % | **no** | - |
+| `ss/novdd/-40C` | 66.42 | 41.16 | -0.00 | 57.29 | 16.34 | 0.00 | -7.22 | 10.9 % | **no** | - |
+| `ss/novdd/125C` | 1329.99 | 1326.08 | -0.00 | 33.14 | 1302.87 | 0.01 | -6.03 | 0.5 % | yes | 98.0 % |
+| `ss/novdd/25C` | 66.40 | 37.97 | -0.00 | 42.08 | 35.87 | 0.00 | -11.55 | 17.4 % | **no** | - |
+| `typical/novdd/-40C` | 66.48 | 55.73 | -0.00 | 71.08 | 0.34 | 0.00 | -4.94 | 7.4 % | **no** | - |
+| `typical/novdd/125C` | 1329.98 | 1327.83 | -0.00 | 50.87 | 1283.82 | 0.00 | -4.72 | 0.4 % | yes | 96.5 % |
+| `typical/novdd/25C` | 66.45 | 51.87 | -0.00 | 58.50 | 13.87 | 0.00 | -5.92 | 8.9 % | **no** | - |
 
-Largest |other|: 11.55 mA; the declared accounting tolerance is 26.6 mA (2% of the 1.33 A pulse): **within** it.
+Largest |other| / injected: 17.4 %; within the 2% tolerance the injected current is **NOT accounted for** at 10 of 15 corners (marked `no`).
 
-Currents at 110n, the end of the full-current plateau, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated.
+Currents at 110n, the end of the full-current plateau, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated (negative: the listed branches sum to more than the injected current). The accounting tolerance is 2% of the current injected at that instant; the return junction share is given only where the accounting is within it and the junction current does not exceed the injected current.
 
-| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Return junction share |
-|---|---|---|---|---|---|---|---|---|
-| `ff/novdd/-40C` | 1330.00 | 1329.77 | -0.00 | 127.76 | 1202.24 | 0.00 | -0.00 | 90.4 % |
-| `ff/novdd/125C` | 1330.00 | 1329.61 | -0.00 | 64.80 | 1265.20 | 0.00 | -0.00 | 95.1 % |
-| `ff/novdd/25C` | 1330.00 | 1329.70 | -0.00 | 101.81 | 1228.19 | 0.00 | 0.00 | 92.3 % |
-| `fs/novdd/-40C` | 1330.00 | 1329.87 | -0.00 | 119.28 | 1210.72 | 0.00 | 0.00 | 91.0 % |
-| `fs/novdd/125C` | 1330.00 | 1329.70 | -0.00 | 62.89 | 1267.11 | 0.00 | 0.00 | 95.3 % |
-| `fs/novdd/25C` | 1330.00 | 1329.80 | -0.00 | 95.28 | 1234.72 | 0.00 | 0.00 | 92.8 % |
-| `sf/novdd/-40C` | 1330.00 | 1329.86 | -0.00 | 70.45 | 1259.55 | 0.00 | 0.00 | 94.7 % |
-| `sf/novdd/125C` | 1330.00 | 1329.53 | -0.00 | 25.85 | 1304.15 | 0.00 | 0.00 | 98.1 % |
-| `sf/novdd/25C` | 1330.00 | 1329.77 | -0.00 | 54.79 | 1275.21 | 0.00 | -0.00 | 95.9 % |
-| `ss/novdd/-40C` | 1330.00 | 1329.83 | -0.00 | 63.29 | 1266.71 | 0.00 | -0.00 | 95.2 % |
-| `ss/novdd/125C` | 1330.00 | 1329.34 | -0.00 | 24.34 | 1305.66 | 0.00 | -0.00 | 98.2 % |
-| `ss/novdd/25C` | 1330.00 | 1329.71 | -0.00 | 50.17 | 1279.83 | 0.00 | -0.00 | 96.2 % |
-| `typical/novdd/-40C` | 1330.00 | 1329.90 | -0.00 | 93.99 | 1236.01 | 0.00 | -0.00 | 92.9 % |
-| `typical/novdd/125C` | 1330.00 | 1329.72 | -0.00 | 43.83 | 1286.17 | 0.00 | 0.00 | 96.7 % |
-| `typical/novdd/25C` | 1330.00 | 1329.84 | -0.00 | 74.68 | 1255.32 | 0.00 | -0.00 | 94.4 % |
+| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Other / injected | Within tolerance | Return junction share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ff/novdd/-40C` | 1330.00 | 1329.77 | -0.00 | 127.76 | 1202.24 | 0.00 | -0.00 | 0.0 % | yes | 90.4 % |
+| `ff/novdd/125C` | 1330.00 | 1329.61 | -0.00 | 64.80 | 1265.20 | 0.00 | -0.00 | 0.0 % | yes | 95.1 % |
+| `ff/novdd/25C` | 1330.00 | 1329.70 | -0.00 | 101.81 | 1228.19 | 0.00 | 0.00 | 0.0 % | yes | 92.3 % |
+| `fs/novdd/-40C` | 1330.00 | 1329.87 | -0.00 | 119.28 | 1210.72 | 0.00 | 0.00 | 0.0 % | yes | 91.0 % |
+| `fs/novdd/125C` | 1330.00 | 1329.70 | -0.00 | 62.89 | 1267.11 | 0.00 | 0.00 | 0.0 % | yes | 95.3 % |
+| `fs/novdd/25C` | 1330.00 | 1329.80 | -0.00 | 95.28 | 1234.72 | 0.00 | 0.00 | 0.0 % | yes | 92.8 % |
+| `sf/novdd/-40C` | 1330.00 | 1329.86 | -0.00 | 70.45 | 1259.55 | 0.00 | 0.00 | 0.0 % | yes | 94.7 % |
+| `sf/novdd/125C` | 1330.00 | 1329.53 | -0.00 | 25.85 | 1304.15 | 0.00 | 0.00 | 0.0 % | yes | 98.1 % |
+| `sf/novdd/25C` | 1330.00 | 1329.77 | -0.00 | 54.79 | 1275.21 | 0.00 | -0.00 | 0.0 % | yes | 95.9 % |
+| `ss/novdd/-40C` | 1330.00 | 1329.83 | -0.00 | 63.29 | 1266.71 | 0.00 | -0.00 | 0.0 % | yes | 95.2 % |
+| `ss/novdd/125C` | 1330.00 | 1329.34 | -0.00 | 24.34 | 1305.66 | 0.00 | -0.00 | 0.0 % | yes | 98.2 % |
+| `ss/novdd/25C` | 1330.00 | 1329.71 | -0.00 | 50.17 | 1279.83 | 0.00 | -0.00 | 0.0 % | yes | 96.2 % |
+| `typical/novdd/-40C` | 1330.00 | 1329.90 | -0.00 | 93.99 | 1236.01 | 0.00 | -0.00 | 0.0 % | yes | 92.9 % |
+| `typical/novdd/125C` | 1330.00 | 1329.72 | -0.00 | 43.83 | 1286.17 | 0.00 | 0.00 | 0.0 % | yes | 96.7 % |
+| `typical/novdd/25C` | 1330.00 | 1329.84 | -0.00 | 74.68 | 1255.32 | 0.00 | -0.00 | 0.0 % | yes | 94.4 % |
 
-Largest |other|: 0.00 mA; the declared accounting tolerance is 26.6 mA (2% of the 1.33 A pulse): **within** it.
+Largest |other| / injected: 0.0 %; within the 2% tolerance the injected current is accounted for at all 15 corners.
 
 ### `VDD` pulsed, `DVDD` return
 
@@ -160,49 +160,49 @@ Voltages are peaks over the window, in V. Single-rail peaks: `VDD` from `esd_cor
 | `typical/novdd/125C` | 4.138 | 3.273 | 3.272 | 0.865 | 4.657 | 111.00 |
 | `typical/novdd/25C` | 3.874 | 2.902 | 2.899 | 0.973 | 4.437 | 111.00 |
 
-Currents at the peak of the voltage between the supplies, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated.
+Currents at the peak of the voltage between the supplies, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated (negative: the listed branches sum to more than the injected current). The accounting tolerance is 2% of the current injected at that instant; the return junction share is given only where the accounting is within it and the junction current does not exceed the injected current.
 
-| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Return junction share |
-|---|---|---|---|---|---|---|---|---|
-| `ff/novdd/-40C` | 1330.00 | 1314.00 | -0.00 | 37.05 | 1292.95 | 0.00 | -0.00 | 97.2 % |
-| `ff/novdd/125C` | 1330.00 | 1309.24 | -0.00 | 23.07 | 1306.93 | 0.00 | -0.01 | 98.3 % |
-| `ff/novdd/25C` | 1330.00 | 1311.78 | -0.00 | 29.56 | 1300.45 | 0.00 | -0.01 | 97.8 % |
-| `fs/novdd/-40C` | 66.45 | 24.62 | -0.00 | 29.76 | 44.84 | 0.00 | -8.15 | 67.5 % |
-| `fs/novdd/125C` | 1330.00 | 1312.67 | -0.00 | 19.19 | 1310.82 | 0.00 | -0.01 | 98.6 % |
-| `fs/novdd/25C` | 66.44 | 22.08 | -0.00 | 23.64 | 53.08 | 0.00 | -10.27 | 79.9 % |
-| `sf/novdd/-40C` | 1330.00 | 1322.80 | -0.00 | 9.66 | 1320.36 | 0.00 | -0.02 | 99.3 % |
-| `sf/novdd/125C` | 1330.00 | 1317.72 | -0.00 | 5.42 | 1324.59 | 0.00 | -0.01 | 99.6 % |
-| `sf/novdd/25C` | 1330.00 | 1320.48 | -0.00 | 8.01 | 1322.00 | 0.00 | -0.02 | 99.4 % |
-| `ss/novdd/-40C` | 66.45 | 13.65 | -0.00 | 6.85 | 72.34 | 0.00 | -12.75 | 108.9 % |
-| `ss/novdd/125C` | 1329.99 | 1319.67 | -0.00 | 5.35 | 1329.59 | 0.01 | -4.96 | 100.0 % |
-| `ss/novdd/25C` | 1330.00 | 1322.80 | -0.00 | 6.41 | 1333.85 | 0.00 | -10.26 | 100.3 % |
-| `typical/novdd/-40C` | 66.47 | 23.79 | -0.00 | 17.32 | 62.02 | 0.00 | -12.87 | 93.3 % |
-| `typical/novdd/125C` | 1330.00 | 1315.55 | -0.00 | 10.59 | 1319.41 | 0.00 | -0.01 | 99.2 % |
-| `typical/novdd/25C` | 1330.00 | 1318.30 | -0.00 | 14.72 | 1315.29 | 0.00 | -0.02 | 98.9 % |
+| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Other / injected | Within tolerance | Return junction share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ff/novdd/-40C` | 1330.00 | 1314.00 | -0.00 | 37.05 | 1292.95 | 0.00 | -0.00 | 0.0 % | yes | 97.2 % |
+| `ff/novdd/125C` | 1330.00 | 1309.24 | -0.00 | 23.07 | 1306.93 | 0.00 | -0.01 | 0.0 % | yes | 98.3 % |
+| `ff/novdd/25C` | 1330.00 | 1311.78 | -0.00 | 29.56 | 1300.45 | 0.00 | -0.01 | 0.0 % | yes | 97.8 % |
+| `fs/novdd/-40C` | 66.45 | 24.62 | -0.00 | 29.76 | 44.84 | 0.00 | -8.15 | 12.3 % | **no** | - |
+| `fs/novdd/125C` | 1330.00 | 1312.67 | -0.00 | 19.19 | 1310.82 | 0.00 | -0.01 | 0.0 % | yes | 98.6 % |
+| `fs/novdd/25C` | 66.44 | 22.08 | -0.00 | 23.64 | 53.08 | 0.00 | -10.27 | 15.5 % | **no** | - |
+| `sf/novdd/-40C` | 1330.00 | 1322.80 | -0.00 | 9.66 | 1320.36 | 0.00 | -0.02 | 0.0 % | yes | 99.3 % |
+| `sf/novdd/125C` | 1330.00 | 1317.72 | -0.00 | 5.42 | 1324.59 | 0.00 | -0.01 | 0.0 % | yes | 99.6 % |
+| `sf/novdd/25C` | 1330.00 | 1320.48 | -0.00 | 8.01 | 1322.00 | 0.00 | -0.02 | 0.0 % | yes | 99.4 % |
+| `ss/novdd/-40C` | 66.45 | 13.65 | -0.00 | 6.85 | 72.34 | 0.00 | -12.75 | 19.2 % | **no** | - |
+| `ss/novdd/125C` | 1329.99 | 1319.67 | -0.00 | 5.35 | 1329.59 | 0.01 | -4.96 | 0.4 % | yes | 100.0 % |
+| `ss/novdd/25C` | 1330.00 | 1322.80 | -0.00 | 6.41 | 1333.85 | 0.00 | -10.26 | 0.8 % | yes | - |
+| `typical/novdd/-40C` | 66.47 | 23.79 | -0.00 | 17.32 | 62.02 | 0.00 | -12.87 | 19.4 % | **no** | - |
+| `typical/novdd/125C` | 1330.00 | 1315.55 | -0.00 | 10.59 | 1319.41 | 0.00 | -0.01 | 0.0 % | yes | 99.2 % |
+| `typical/novdd/25C` | 1330.00 | 1318.30 | -0.00 | 14.72 | 1315.29 | 0.00 | -0.02 | 0.0 % | yes | 98.9 % |
 
-Largest |other|: 12.87 mA; the declared accounting tolerance is 26.6 mA (2% of the 1.33 A pulse): **within** it.
+Largest |other| / injected: 19.4 %; within the 2% tolerance the injected current is **NOT accounted for** at 4 of 15 corners (marked `no`).
 
-Currents at 110n, the end of the full-current plateau, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated.
+Currents at 110n, the end of the full-current plateau, in mA. `other` = injected minus the three listed return-side branches: every other device and all displacement (capacitive) current, not separated (negative: the listed branches sum to more than the injected current). The accounting tolerance is 2% of the current injected at that instant; the return junction share is given only where the accounting is within it and the junction current does not exceed the injected current.
 
-| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Return junction share |
-|---|---|---|---|---|---|---|---|---|
-| `ff/novdd/-40C` | 1330.00 | 1314.04 | -0.00 | 37.05 | 1292.95 | 0.00 | -0.00 | 97.2 % |
-| `ff/novdd/125C` | 1330.00 | 1309.27 | -0.00 | 23.07 | 1306.93 | 0.00 | 0.00 | 98.3 % |
-| `ff/novdd/25C` | 1330.00 | 1311.81 | -0.00 | 29.56 | 1300.43 | 0.00 | 0.01 | 97.8 % |
-| `fs/novdd/-40C` | 1330.00 | 1317.65 | -0.00 | 31.50 | 1298.50 | 0.00 | 0.00 | 97.6 % |
-| `fs/novdd/125C` | 1330.00 | 1312.69 | -0.00 | 19.19 | 1310.81 | 0.00 | -0.00 | 98.6 % |
-| `fs/novdd/25C` | 1330.00 | 1315.41 | -0.00 | 25.07 | 1304.93 | 0.00 | 0.00 | 98.1 % |
-| `sf/novdd/-40C` | 1330.00 | 1322.83 | -0.00 | 9.66 | 1320.34 | 0.00 | 0.00 | 99.3 % |
-| `sf/novdd/125C` | 1330.00 | 1317.74 | -0.00 | 5.42 | 1324.57 | 0.00 | 0.00 | 99.6 % |
-| `sf/novdd/25C` | 1330.00 | 1320.51 | -0.00 | 8.01 | 1321.98 | 0.00 | 0.01 | 99.4 % |
-| `ss/novdd/-40C` | 1330.00 | 1325.29 | -0.00 | 7.49 | 1322.51 | 0.00 | 0.00 | 99.4 % |
-| `ss/novdd/125C` | 1330.00 | 1320.16 | -0.00 | 4.22 | 1325.78 | 0.00 | -0.00 | 99.7 % |
-| `ss/novdd/25C` | 1330.00 | 1323.07 | -0.00 | 6.37 | 1323.63 | 0.00 | 0.00 | 99.5 % |
-| `typical/novdd/-40C` | 1330.00 | 1320.68 | -0.00 | 18.52 | 1311.48 | 0.00 | -0.00 | 98.6 % |
-| `typical/novdd/125C` | 1330.00 | 1315.57 | -0.00 | 10.60 | 1319.40 | 0.00 | 0.00 | 99.2 % |
-| `typical/novdd/25C` | 1330.00 | 1318.32 | -0.00 | 14.72 | 1315.28 | 0.00 | -0.00 | 98.9 % |
+| Corner | Injected | Driven channel | Driven junction | Return channel | Return junction | Return trigger PFET junction | Other | Other / injected | Within tolerance | Return junction share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ff/novdd/-40C` | 1330.00 | 1314.04 | -0.00 | 37.05 | 1292.95 | 0.00 | -0.00 | 0.0 % | yes | 97.2 % |
+| `ff/novdd/125C` | 1330.00 | 1309.27 | -0.00 | 23.07 | 1306.93 | 0.00 | 0.00 | 0.0 % | yes | 98.3 % |
+| `ff/novdd/25C` | 1330.00 | 1311.81 | -0.00 | 29.56 | 1300.43 | 0.00 | 0.01 | 0.0 % | yes | 97.8 % |
+| `fs/novdd/-40C` | 1330.00 | 1317.65 | -0.00 | 31.50 | 1298.50 | 0.00 | 0.00 | 0.0 % | yes | 97.6 % |
+| `fs/novdd/125C` | 1330.00 | 1312.69 | -0.00 | 19.19 | 1310.81 | 0.00 | -0.00 | 0.0 % | yes | 98.6 % |
+| `fs/novdd/25C` | 1330.00 | 1315.41 | -0.00 | 25.07 | 1304.93 | 0.00 | 0.00 | 0.0 % | yes | 98.1 % |
+| `sf/novdd/-40C` | 1330.00 | 1322.83 | -0.00 | 9.66 | 1320.34 | 0.00 | 0.00 | 0.0 % | yes | 99.3 % |
+| `sf/novdd/125C` | 1330.00 | 1317.74 | -0.00 | 5.42 | 1324.57 | 0.00 | 0.00 | 0.0 % | yes | 99.6 % |
+| `sf/novdd/25C` | 1330.00 | 1320.51 | -0.00 | 8.01 | 1321.98 | 0.00 | 0.01 | 0.0 % | yes | 99.4 % |
+| `ss/novdd/-40C` | 1330.00 | 1325.29 | -0.00 | 7.49 | 1322.51 | 0.00 | 0.00 | 0.0 % | yes | 99.4 % |
+| `ss/novdd/125C` | 1330.00 | 1320.16 | -0.00 | 4.22 | 1325.78 | 0.00 | -0.00 | 0.0 % | yes | 99.7 % |
+| `ss/novdd/25C` | 1330.00 | 1323.07 | -0.00 | 6.37 | 1323.63 | 0.00 | 0.00 | 0.0 % | yes | 99.5 % |
+| `typical/novdd/-40C` | 1330.00 | 1320.68 | -0.00 | 18.52 | 1311.48 | 0.00 | -0.00 | 0.0 % | yes | 98.6 % |
+| `typical/novdd/125C` | 1330.00 | 1315.57 | -0.00 | 10.60 | 1319.40 | 0.00 | 0.00 | 0.0 % | yes | 99.2 % |
+| `typical/novdd/25C` | 1330.00 | 1318.32 | -0.00 | 14.72 | 1315.28 | 0.00 | -0.00 | 0.0 % | yes | 98.9 % |
 
-Largest |other|: 0.01 mA; the declared accounting tolerance is 26.6 mA (2% of the 1.33 A pulse): **within** it.
+Largest |other| / injected: 0.0 %; within the 2% tolerance the injected current is accounted for at all 15 corners.
 
 ### Left out of these decks
 
