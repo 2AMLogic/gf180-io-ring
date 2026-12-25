@@ -385,6 +385,7 @@ def main():
         if stem in RELEASE:
             md += release_section(points, stem)
     md += cross_domain.section(points, stems)
+    md += cross_domain.local_controls(rec, points, stems)
     md += ["", "## Reading the rows", "",
            *when(has_supply_grid,
            "- **Input thresholds.** VIL/VIH use the receiver convention: Vt- >= 0.3*`DVDD` and "

@@ -65,6 +65,12 @@ Evidence: [`record.md`](../../sim/gpio-corners/records/20261225T131144Z/record.m
 grounds joined and floating; the `esd_rail` pulse (1.33 A, 10 ns rise) from one supply into the
 other. No limit is specified for this path, so these are reported values, not a pass or a rating.
 
+This differs from the origin. `sky130-io-ring` ESD.7 (operator ruling 2026-12-22) makes the PDK
+model validity ranges the only limit on a simulated ESD result. This repository has not adopted
+that rule or a gf180 equivalent, and this amendment does not decide it: the voltages here (up to
+6.17 V between the supplies, 5.41 V from `DVDD` to ground) have not been checked against any model
+range.
+
 | | `DVDD` pulsed, `VDD` return | `VDD` pulsed, `DVDD` return |
 |---|---|---|
 | Between the supplies, peak, over the corners | 4.57 to 6.17 V | 3.58 to 4.36 V |
@@ -72,18 +78,24 @@ other. No limit is specified for this path, so these are reported values, not a 
 | Driven supply above ground, against its single-rail record | within 0.03 V | within 0.01 V |
 | Return clamp FET **junction** share at 110 ns (full 1.33 A) | 90.4 to 98.2 % | 97.2 to 99.7 % |
 
-- **The path described above is the one that conducts at full current.** The driven clamp's channel
+- **In these netlists, the path described above conducts at full current.** The driven clamp's channel
   carries the pulse to the common ground, and the return clamp FET's drain junction carries most of
   it into the return supply. The rest of the return current is that FET's channel. At 110 ns every
   other branch together is at most 0.01 mA.
+- **The voltages are the robust result; the split between branches is not.** The share is among
+  the elements these netlists contain. They have no n-well-to-substrate diode, and this polarity
+  forward-biases the return supply's n-wells by about 1 V, so a real structure could divide the
+  current differently. The junction-removed control shows another modeled diode taking over while
+  the voltage moves only about 1 V.
 - **Not so at the early voltage spike.** With `DVDD` pulsed at 10 of 15 corners, and with `VDD`
   pulsed at 4, the voltage between the supplies peaks at 1.5 ns, as the trigger turns on with about
   66 mA injected. With `DVDD` pulsed the return clamp's *channel* carries much of it there: the
   junction share at those corners is 0 to 54 % (68 % or more with `VDD` pulsed). At the voltage
   peak of every corner, the current not in the listed branches is at most 12.9 mA (declared
   tolerance 26.6 mA).
-- **Negative controls, ONE corner only** (typical, 25 C, local; the fleet refused the 15-corner
-  submits for capacity). Voltage between the supplies at 110 ns:
+- **Negative controls, ONE corner only** (typical, 25 C; run locally with klt
+  0.10.12.dev16, models not staged per job, so not strictly comparable with the batch rows; the
+  fleet had no capacity for the 15-corner submits, including on a second attempt). Voltage between the supplies at 110 ns:
 
   | Return-side clamp FET | `DVDD` pulsed | `VDD` pulsed |
   |---|---|---|

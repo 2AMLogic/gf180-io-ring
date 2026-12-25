@@ -11,6 +11,7 @@ RETURN-side cell only: its clamp FET removed, or that FET's ad/as/pd/ps made van
 (which removes its drain/source junction current and junction capacitance; see NO_JUNCTION).
 """
 import csv
+import json
 import os
 import re
 
@@ -161,6 +162,34 @@ def control_table(points, stems):
         for c in corners:
             md.append(f"| `{dsup}` | `{c}` | " + " | ".join(
                 _volts(value.get((stem, c, f"v_x_end_{pol}"))) for stem, _ in columns) + " |")
+    return md
+
+
+def local_controls(rec, points, stems):
+    """record.md lines for one-corner local control runs kept under `<rec>/controls-local/`."""
+    found = {}
+    for variant in VARIANTS[1:]:
+        path = os.path.join(rec, "controls-local", STEM + variant + ".report.json")
+        if STEM + variant not in stems and os.path.exists(path):
+            with open(path) as f:
+                corner = json.load(f)["corners"][0]
+            found[variant] = (corner["corner_id"], {m["name"]: m["value"] for m in corner["measurements"]})
+    if STEM not in stems or len(found) != 2:
+        return []
+    (corner, noclamp), (other, nojunction) = found["_noclamp"], found["_nojunction"]
+    assert corner == other, (corner, other)
+    drawn = {p["name"]: p["value"] for p in points if p["stem"] == STEM and p["corner"] == corner}
+    md = ["", "## Negative controls: ONE corner only, run locally", "",
+          f"Voltage between the supplies at {T_END}, in V, at `{corner}`. These are **not** a 15-corner "
+          "result: the fleet refused both control submits (`batch_no_capacity`). They were run with "
+          "`klt sim --backend local` (klt 0.10.12.dev16+g9ff9a5764e1a, ngspice-47, models not staged "
+          "per job), so they are not strictly comparable with the batch rows. The `As drawn` column is "
+          "this record's batch result at the same corner. Artifacts: `controls-local/`; history: "
+          "`NOTE.md` and `superseded/`.", "",
+          "| Pulsed | As drawn | FET removed | Junction removed |", "|---|---|---|---|"]
+    for pol, (_, _, dsup, _) in POLS.items():
+        name = f"v_x_end_{pol}"
+        md.append(f"| `{dsup}` | {drawn[name]:.3f} | {noclamp[name]:.3f} | {nojunction[name]:.3f} |")
     return md
 
 

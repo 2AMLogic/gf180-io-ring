@@ -35,7 +35,7 @@ The budget stands; the decision is #275.
 [DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
 coupling on the basis of the shared substrate. Simulated with the two supply pads alone, a 1.33 A
 pulse between the supplies puts at most 6.17 V (`DVDD` pulsed) and 4.36 V (`VDD` pulsed) across them
-over 15 corners, without pad-to-pad metal or substrate resistance; no limit is specified for it
+over 15 corners, without pad-to-pad metal or substrate resistance, well diodes or GPIO cells; no limit is specified for it
 ([record](sim/gpio-corners/records/20261225T131144Z/record.md), DR-0005 Amendment 1).
 
 Post-layout, the item-5 GPIO suite re-run by `klt pex` on the netlist extracted from the ring

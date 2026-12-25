@@ -213,11 +213,17 @@ Largest |other|: 0.01 mA; the declared accounting tolerance is 26.6 mA (2% of th
 
 No limit applies to this path; these are reported values of simulated behaviour, not an ESD rating.
 
+## Negative controls: ONE corner only, run locally
+
+Voltage between the supplies at 110n, in V, at `typical/novdd/25C`. These are **not** a 15-corner result: the fleet refused both control submits (`batch_no_capacity`). They were run with `klt sim --backend local` (klt 0.10.12.dev16+g9ff9a5764e1a, ngspice-47, models not staged per job), so they are not strictly comparable with the batch rows. The `As drawn` column is this record's batch result at the same corner. Artifacts: `controls-local/`; history: `NOTE.md` and `superseded/`.
+
+| Pulsed | As drawn | FET removed | Junction removed |
+|---|---|---|---|
+| `DVDD` | 4.851 | 5.982 | 5.948 |
+| `VDD` | 3.873 | 5.163 | 5.277 |
+
 ## Reading the rows
 
-- **Input thresholds.** VIL/VIH use the receiver convention: Vt- >= 0.3*`DVDD` and Vt+ <= 0.7*`DVDD`, read from a slow PAD ramp up then down at the point where `Y` crosses `VDD`/2. The spec text does not state a convention; the raw Vt+/Vt- are in results.tsv.
-- **Pull resistance** is a nominal-point row: the `*_nominal` requests (typical, 25 C, nominal `DVDD`) carry the 25-100 kohm limit; the full-grid `pullup_*`/`pulldown_*` requests are report-only context.
-- **ESD pad clamps.** The cell is unpowered (every rail at 0 V) and a current source forces 1.33 A (2 kV / 1.5 kohm, the HBM arithmetic of design/README.md) into PAD towards `DVDD` (`diode_pd2nw_06v0`) and out of PAD from `DVSS` (`diode_nd2ps_06v0`). The spec states no forward-drop number; the 3.0 V budget is the assumption recorded in design/README.md (half the 6.0 V device class) and is not a spec row. Turn-on voltage at 1 mA is reported (`vf_*_1ma`, results.tsv), without a limit.
 
 ## Open questions for a decision record
 

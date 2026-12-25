@@ -14,3 +14,8 @@ digests as submitted, and the two refused requests, are under `superseded/refuse
 not a 15-corner result. To run them over the grid:
 
     sim/gpio-corners/run.sh --only esd_cross_domain_noclamp,esd_cross_domain_nojunction
+
+A second attempt at about 19:33 UTC (all three requests, into a new record, commit `d3277cf`) was
+stopped by hand after about 15 minutes. The first request (`esd_cross_domain`) was refused with
+`batch_no_capacity` when its 600 s capacity wait ran out; the second was still waiting and the third
+was not submitted. It produced no results. The refusal log is under `superseded/second-attempt/`.
