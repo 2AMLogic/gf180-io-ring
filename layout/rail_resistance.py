@@ -74,10 +74,11 @@ CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco",
         "clamp": "XMN_clampco", "pfet": "XMP_ico", "nfet": "XMN_ico"}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
 # The pad clamps of gpio, as gen_ring.py CLAMPS draws them: rail of the diode's tap ring, the
-# diode's 10 x 17.8 um, the outer extent of the tap ring 1.5 um around it. drawn_clamps() checks
-# them against the stream.
-PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 16.0, 85.8), (3.5, 65.5, 18.5, 88.3)),
-                       ("DVDD", (46.0, 68.0, 56.0, 85.8), (43.5, 65.5, 58.5, 88.3))]}
+# diode's 17.8 x 17.8 um (DR-0011), the outer extent of the tap ring 1.5 um around it.
+# drawn_clamps() checks them against the stream.
+PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 23.8, 85.8), (3.5, 65.5, 26.3, 88.3)),
+                       ("DVDD", (46.0, 68.0, 63.8, 85.8), (43.5, 65.5, 66.3, 88.3))]}
+PAD_DIODE = {"DVSS": "D_dn", "DVDD": "D_up"}    # the diode behind each rail's tap ring
 LANDING = (32.5, 27.0, 42.5, 37.0)    # the middle 10 x 10 um of the landing, where the current enters
 SD = 0.62
 DESIGN = os.path.join(os.path.dirname(HERE), "design")
@@ -284,14 +285,28 @@ def points(region, dbu, step):
     return out
 
 
-def drawn_clamps(lay, cell, clamps):
-    """Fail unless each diode and each tap ring of `clamps` is drawn in `cell` where it says."""
+def diode_area(name, design=DESIGN):
+    """(width, length) in um of the diode card `name` of design/gpio.spice, from its `area='w * l '`.
+    klt lvs does not compare a diode's area, so this is what ties the drawn diode to the netlist."""
+    with open(os.path.join(design, "gpio.spice")) as f:
+        found = [re.match(r"^%s \S+ \S+ \S+ area='([0-9.]+)u \* ([0-9.]+)u ' pj=" % re.escape(name), ln)
+                 for ln in f.read().replace("\n+", " ").splitlines() if ln.split()[:1] == [name]]
+    assert len(found) == 1 and found[0], "%s.spice: expected one diode %s with area='w * l', found %d" % (
+        "gpio", name, len(found))
+    return float(found[0].group(1)), float(found[0].group(2))
+
+
+def drawn_clamps(lay, cell, clamps, areas):
+    """Fail unless each diode and each tap ring of `clamps` is drawn in `cell` where it says, and each
+    diode has the width and length `areas` gives for its rail (the netlist's)."""
     def boxes(layer):
         return [tuple(round(v * lay.dbu, 3) for v in (b.left, b.bottom, b.right, b.top))
                 for b in (s.bbox() for s in cell.shapes(lay.layer(*layer)).each())]
     marks, comp = boxes(DIODE_MK), boxes(COMP)
     for rail, diode, (x0, y0, x1, y1) in clamps:
         assert diode in marks, "%s: no clamp diode at %s" % (rail, diode)
+        assert (round(diode[2] - diode[0], 3), round(diode[3] - diode[1], 3)) == areas[rail], \
+            "%s: diode drawn %s um, %s in gpio.spice" % (rail, (round(diode[2] - diode[0], 3), round(diode[3] - diode[1], 3)), areas[rail])
         # the ring's bottom and top bars run its full width
         assert any((b[0], b[1], b[2]) == (x0, y0, x1) for b in comp) \
             and any((b[0], b[2], b[3]) == (x0, x1, y1) for b in comp), "%s: no tap ring at %s" % (rail, (x0, y0, x1, y1))
@@ -357,7 +372,7 @@ def solve_cell(job):
         rec["nets"][pad["gate"]] = {v: resistors(*mesh.network(ports, v)) for v in sets}
         rec["rows"] = len(taps)
     if cname in PAD_CLAMPS:
-        drawn_clamps(lay, cell, PAD_CLAMPS[cname])
+        drawn_clamps(lay, cell, PAD_CLAMPS[cname], {r: diode_area(d) for r, d in PAD_DIODE.items()})
         rec["pad_clamp"] = pad_clamp(lay, shapes, PAD_CLAMPS[cname], step, sets)
     return rec
 
@@ -406,6 +421,38 @@ def netlist_selftest():
         assert prm in lines["pfet"], prm
         gap = lines["pfet"].replace(prm, "")
         out.append(("missing %s refused" % prm.split("=")[0], refused(good.replace(lines["pfet"], gap))))
+
+    # the pad clamp diode: its area is read from the netlist as width and length, and a drawn
+    # diode of another size is refused (klt lvs does not compare a diode's area)
+    def diode(text):
+        with tempfile.TemporaryDirectory() as design:
+            with open(os.path.join(design, "gpio.spice"), "w") as f:
+                f.write(text)
+            return diode_area("D_up", design)
+    card = "D_up PAD DVDD diode_pd2nw_06v0 area='17.8u * 17.8u ' pj='2*17.8u + 2*17.8u ' m=1\n"
+    for name, text, want in (("diode area read as width and length", card, (17.8, 17.8)),
+                             ("diode area not written as width times length refused",
+                              card.replace("area='17.8u * 17.8u '", "area=3.16e-10"), None),
+                             ("missing diode refused", card.replace("D_up", "D_x"), None)):
+        try:
+            ok = diode(text) == want
+        except AssertionError:
+            ok = want is None
+        out.append((name, ok))
+    lay, cell = pya.Layout(), None
+    cell = lay.create_cell("gpio")
+    cell.shapes(lay.layer(*DIODE_MK)).insert(pya.Box(0, 0, 10000, 17800))
+    for b in ((-1500, -1500, 11500, -500), (-1500, 18300, 11500, 19300)):
+        cell.shapes(lay.layer(*COMP)).insert(pya.Box(*b))
+    clamp = [("DVSS", (0.0, 0.0, 10.0, 17.8), (-1.5, -1.5, 11.5, 19.3))]
+    for name, area, want in (("drawn diode of the netlist's size accepted", (10.0, 17.8), True),
+                             ("drawn diode of another size than the netlist's refused", (17.8, 17.8), False)):
+        try:
+            drawn_clamps(lay, cell, clamp, {"DVSS": area})
+            ok = True
+        except AssertionError:
+            ok = False
+        out.append((name, ok == want))
     return out
 
 

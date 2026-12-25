@@ -184,6 +184,16 @@ switch that produced the larger one.
 
 ## Results
 
+**Rerun outstanding (#275).** The record below predates the 17.8 × 17.8 µm clamp diodes of
+[DR-0011](../../spec/decisions/0011-pad-clamp-diode-size.md). It does not describe the current
+`design/gpio.spice`, so the signoff manifest does not cite it and T1 item 6 is unmet until a rerun
+on that netlist is complete.
+
+`records/20261223T192602Z/` is that rerun, **incomplete and cited by nothing**: it holds only some of
+the 43 reports and has no `record.txt`, yield or table. Finish it with `--resume`; its requests name
+the pinned PDK under `/tmp/pdk284.Ob4s`, which must be installed there first. Do not submit more than
+about 8 requests at once: 36 in flight exhausted the fleet's vCPU budget with launches still pending.
+
 Record `records/20261223T105502Z/` (committed, append-only; `meta.txt` has the pins). Design under
 test: `design/gpio.spice` at repo commit `6be166e`, the same netlist as the first campaign;
 `gpio.spice.nominal` in the record is the exact netlist. `klt sim` client 0.10.9 on the batch

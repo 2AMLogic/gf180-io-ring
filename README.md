@@ -8,8 +8,10 @@ open-source xschem + ngspice flow.
 
 **Status: all ring cells drawn and clean under klt's DRC deck; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
-grades all 11 tier-1 items `met` and reports `tier: T1`: design sources (1), layout (2), DRC (3),
-LVS (4), corner verification (5), Monte Carlo (6), post-layout verification (7), the characterization
+grades 10 of 11 tier-1 items `met`, so the block does not currently report `tier: T1`. Monte Carlo (6) is
+unmet: its last complete campaign predates the current clamp diodes and is not cited
+([`sim/mc/README.md`](sim/mc/README.md)). Met: design sources (1), layout (2), DRC (3),
+LVS (4), corner verification (5), post-layout verification (7), the characterization
 report (8), testbenches (9), repo hygiene (10) and structural power delivery (11).
 The per-row figures behind items 5 to 7 are in one place,
 [`sim/characterization/report.md`](sim/characterization/report.md).
@@ -26,12 +28,16 @@ resistance of the drawn metal included
 one corner with the metal included, over that budget, which sent the length back for decision
 ([DR-0003](spec/decisions/0003-rail-clamp-devices.md), Amendment 5). The `DVDD` clamp stays
 within its 6 V.
-The GPIO pad clamps are drawn in wide metal: 0.12 to 0.14 Ω from the landing to a clamp diode
-and 0.05 to 0.06 Ω from its tap ring to the rail. With that metal in series and the whole 1.33 A
-in one diode, the drop at the landing is over the 3 V budget at 5 of the 15 corners on the way
-to `DVDD` (at most 3.44 V) and at 3 on the way from `DVSS` (at most 3.21 V); the diodes alone
-drop at most 2.87 V and 2.73 V ([record](sim/pad-clamp-routed/records/20261223T121439Z/record.md)).
-The budget stands; the decision is #275.
+The GPIO pad clamps are drawn in wide metal: 0.08 to 0.09 Ω from the landing to a clamp diode
+and 0.06 Ω from its tap ring to the rail. Both clamp diodes are 17.8 × 17.8 µm
+([DR-0011](spec/decisions/0011-pad-clamp-diode-size.md)). With that metal in series and the whole
+1.33 A in one diode, the drop at the landing is at most 2.47 V on the way to `DVDD` and 2.38 V on
+the way from `DVSS` over the 15 corners, inside the 3 V budget at every one of them; the diodes
+alone drop at most 2.02 V and 2.01 V
+([record](sim/pad-clamp-routed/records/20261223T144313Z/record.md)). With 178 µm² diodes the same
+check reached 3.44 V and 3.21 V, over the budget at 5 and at 3 corners
+([record](sim/pad-clamp-routed/records/20261223T121439Z/record.md)), which sent the size back for
+decision. The 3 V budget stands and covers the whole way from the landing to the rail.
 [DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
 coupling on the basis of the shared substrate. The cross-domain path has no simulation.
 

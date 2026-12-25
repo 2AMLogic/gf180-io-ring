@@ -276,36 +276,43 @@ def envelope_cases(mod):
                             f"{env['kind']} {env['t1_item']} {env['status']}")
         findings = env["derivation"]["related_records"]
         if [f["row"] for f in findings] != ["esd_pad_clamp"] or findings[0]["issue"] != 275 \
-                or findings[0]["points_over"] != 8:
+                or findings[0]["points_over"] != 0 or findings[0]["status"] != "pass":
             problems.append(f"the envelope's related records are {findings}, expected the "
-                            "pad-clamp routed-metal record tracked in #275, 8 points over")
+                            "pad-clamp routed-metal record tracked in #275, within budget")
     if problems:
         print("FAIL [post-layout column]: " + "; ".join(problems))
         return False
     print(f"ok [post-layout column]: 19 rows carry a value, {without} do not; envelope pass "
           f"({env['summary']})")
 
-    routed = report["related_records"][0]["source"]
-
-    def within_budget(env):
-        """The same record with every drop inside the budget, as a re-run on a larger
-        diode would write it."""
-        return dict(env, status="pass", measurements=[
-            dict(m, status="pass", worst_case=dict(m["worst_case"], value=2.9))
-            for m in env["measurements"]], corners=[
-            dict(c, measurements=[dict(m, value=2.5) for m in c["measurements"]])
-            for c in env["corners"]])
-    report, env = build_with(mod, {routed: within_budget})
     md = mod.render_md(report, mod.load_collect(REPO).fmt)
-    rec = env["derivation"]["related_records"][0]
-    if rec["points_over"] != 0 or env["status"] != "pass" \
-            or "## Related records the cited evidence does not show" not in md \
+    if "## Related records the cited evidence does not show" not in md \
             or "#275" in md or "open finding" in md:
-        print(f"FAIL [related record within budget]: {rec['points_over']} points over, "
-              f"envelope {env['status']}; the report must still name the record but no "
-              "longer call it an open finding")
+        print("FAIL [related record within budget]: the report must still name the record but not "
+              "call it an open finding")
         return False
     print("ok [related record within budget]: named as a related record, not an open finding")
+
+    routed = report["related_records"][0]["source"]
+
+    def over_budget(env):
+        """The same record with every drop outside the budget, as a run on a smaller
+        diode would write it."""
+        return dict(env, status="fail", measurements=[
+            dict(m, status="fail", worst_case=dict(m["worst_case"], value=3.4))
+            for m in env["measurements"]], corners=[
+            dict(c, measurements=[dict(m, value=3.4) for m in c["measurements"]])
+            for c in env["corners"]])
+    report, env = build_with(mod, {routed: over_budget})
+    md = mod.render_md(report, mod.load_collect(REPO).fmt)
+    rec = env["derivation"]["related_records"][0]
+    if rec["points_over"] != rec["points"] or not rec["points"] or env["status"] != "pass" \
+            or "## Open findings the cited evidence does not show" not in md \
+            or "#275" not in md or "open finding" not in md:
+        print(f"FAIL [related record over budget]: {rec['points_over']} of {rec['points']} points "
+              f"over, envelope {env['status']}; the report must name the record as an open finding")
+        return False
+    print("ok [related record over budget]: named as an open finding")
 
     for label, status in (("post-layout fail", "fail"), ("post-layout error", "error")):
         report, env = build_with(mod, {PEX_PAD: leg_status(status)})
