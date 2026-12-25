@@ -153,7 +153,7 @@ supply pads on Metal3 and Metal4 as well.
 
 Tap spacing for 5/6 V devices: the open PDK's runset has 15 µm (`DF.13_MV`,
 `DF.14_MV`), and klt's deck checks it in the DRC report (`spec/io-ring.md`, klt
-coverage). The spec row still carries a 20 µm stand-in (#322).
+coverage). The spec row, still carrying a 20 µm stand-in, is `pending` (#322).
 
 ## Rail resistance
 
