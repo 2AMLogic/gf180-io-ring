@@ -16,6 +16,7 @@
     "sim/gpio-bi_t/run.sh",
     "sim/gpio-corners/gen_requests.py",
     "sim/gpio-corners/collect.py",
+    "sim/gpio-corners/cross_domain.py",
     "sim/gpio-corners/cite.py",
     "sim/gpio-corners/run.sh",
     "sim/mc/gen_requests.py",

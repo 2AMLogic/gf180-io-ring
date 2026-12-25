@@ -53,8 +53,7 @@ Delivered since the 2026-11-14 edition of this file:
 - A run of single-definition refactors and collector fixes in `sim/` and `layout/`
   (#125 to #234), none of which moved a grade.
 
-Gaps the repository states and does not yet plan to close: the cross-domain path has no
-simulation (README); release of the core `VDD`/`VSS` clamp is not evaluated, since it has
+Gaps the repository states and does not yet plan to close: release of the core `VDD`/`VSS` clamp is not evaluated, since it has
 no powered deck (DR-0003 Amendment 3, item 5); and the 5/6 V latch-up and guard-ring
 rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
 
@@ -138,8 +137,7 @@ In dependency order, each unblocked by the one before it:
    position reads "no shuttle seat, no silicon". Once T1 closes, is a shuttle seat an
    intended next step for this block, or does the block stop at T1?
 2. Every open item waits on the #61 batch proof. Until the fleet can run it, should new work
-   be proposed on the gaps the repository states but does not track (a simulation of the
-   cross-domain path, a powered deck for core `VDD`/`VSS` clamp release), or should the
+   be proposed on the gaps the repository states but does not track (a powered deck for core `VDD`/`VSS` clamp release), or should the
    block hold until item 7 lands?
 3. Should the klt pins be brought to one version before item-7 evidence is cited, or do
    the item 3, 4 and 11 records stay at the 0.8.0 they were generated with?

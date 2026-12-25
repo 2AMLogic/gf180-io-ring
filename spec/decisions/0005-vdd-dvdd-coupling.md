@@ -54,3 +54,46 @@ a path the two existing clamps and the common substrate already provide.
 - The decision depends on the shared substrate confirmed in DR-0004 (#40).
   Isolating the grounds would require revisiting this decision.
 - No rating or qualification is claimed.
+
+## Amendment 1 (issue #305): the cross path, simulated
+
+Appended; the decision and the text above are left as written. The decision does not change.
+This replaces only the statement under Consequences that the path is not simulated.
+
+Evidence: [`record.md`](../../sim/gpio-corners/records/20261225T131144Z/record.md)
+(`esd_cross_domain`, 15 PVT corners, batch fleet). A `dvdd_pad` and a `core_pad`, unpowered,
+grounds joined and floating; the `esd_rail` pulse (1.33 A, 10 ns rise) from one supply into the
+other. No limit is specified for this path, so these are reported values, not a pass or a rating.
+
+| | `DVDD` pulsed, `VDD` return | `VDD` pulsed, `DVDD` return |
+|---|---|---|
+| Between the supplies, peak, over the corners | 4.57 to 6.17 V | 3.58 to 4.36 V |
+| Return supply below ground | 0.84 to 1.02 V | 0.86 to 1.04 V |
+| Driven supply above ground, against its single-rail record | within 0.03 V | within 0.01 V |
+| Return clamp FET **junction** share at 110 ns (full 1.33 A) | 90.4 to 98.2 % | 97.2 to 99.7 % |
+
+- **The path described above is the one that conducts at full current.** The driven clamp's channel
+  carries the pulse to the common ground, and the return clamp FET's drain junction carries most of
+  it into the return supply. The rest of the return current is that FET's channel. At 110 ns every
+  other branch together is at most 0.01 mA.
+- **Not so at the early voltage spike.** With `DVDD` pulsed at 10 of 15 corners, and with `VDD`
+  pulsed at 4, the voltage between the supplies peaks at 1.5 ns, as the trigger turns on with about
+  66 mA injected. With `DVDD` pulsed the return clamp's *channel* carries much of it there: the
+  junction share at those corners is 0 to 54 % (68 % or more with `VDD` pulsed). At the voltage
+  peak of every corner, the current not in the listed branches is at most 12.9 mA (declared
+  tolerance 26.6 mA).
+- **Negative controls, ONE corner only** (typical, 25 C, local; the fleet refused the 15-corner
+  submits for capacity). Voltage between the supplies at 110 ns:
+
+  | Return-side clamp FET | `DVDD` pulsed | `VDD` pulsed |
+  |---|---|---|
+  | as drawn | 4.85 V | 3.87 V |
+  | removed | 5.98 V | 5.16 V |
+  | drain/source junctions removed, channel kept | 5.95 V | 5.28 V |
+
+  Without the junction, the trigger inverter `pfet`'s drain-to-n-well diode takes most of the
+  current (0.97 and 1.22 A) and the channel the rest.
+
+Not in these decks, so not in these numbers: metal and substrate resistance between the pads (which
+would add to the voltage), n-well-to-substrate diodes (the netlists have none), and the GPIO cells
+and other pads of a ring, which also sit on `DVDD` and `VDD`. No rating or qualification is claimed.

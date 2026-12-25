@@ -258,6 +258,37 @@ def check_release_grid(root):
     assert proc.returncode and "duplicate measurement v_gate_rel" in proc.stderr, proc.stderr
 
 
+def check_cross_domain(root):
+    """The controls edit only the return-side clamp FET line, and the recorded record collects again."""
+    sys.path.insert(0, str(HERE))
+    import cross_domain
+
+    for cell, fet in cross_domain.CLAMP.items():
+        text = (HERE.parents[1] / "design" / f"{cell}.spice").read_text()
+        lines = text.splitlines()
+        start = next(i for i, l in enumerate(lines) if l.startswith(fet + " "))
+        rest = lines[:start] + lines[start + 2:]  # the card and its one continuation line
+        for variant in cross_domain.VARIANTS[1:]:
+            name, scratch = cross_domain.scratch_cell(text, cell, variant)
+            got = scratch.replace(f".subckt {name} ", f".subckt {cell} ").splitlines()
+            if variant == "_noclamp":
+                assert got == rest, cell
+            else:
+                assert got[:start] + got[start + 2:] == rest, cell
+                card = " ".join(got[start:start + 2])
+                for key, value in cross_domain.NO_JUNCTION.items():
+                    assert f" {key}={value} " in card, (cell, key, card)
+
+    record = root / "cross"
+    shutil.copytree(HERE / "records/20261225T131144Z", record)
+    before = (record / "record.md").read_text()
+    proc = subprocess.run([sys.executable, "-I", HERE / "collect.py", record,
+                           HERE.parents[1] / "spec/io-ring.md", record / "meta.txt"],
+                          text=True, capture_output=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    assert (record / "record.md").read_text() == before
+
+
 def check_staged_models(root):
     rec = root / "staged"
     lib = "/pdk/volare/gf180mcu/versions/rev/gf180mcuD/libs.tech/ngspice/sm141064.ngspice"
@@ -325,4 +356,5 @@ if __name__ == "__main__":
         check(Path(tmp))
         check_release_grid(Path(tmp))
         check_staged_models(Path(tmp))
+        check_cross_domain(Path(tmp))
     print("gpio-corners selftest passed")

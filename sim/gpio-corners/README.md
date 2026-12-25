@@ -8,8 +8,9 @@ spec row is relaxed.
 
 ## Cold start
 
-    sim/gpio-corners/run.sh                    # 22 requests -> `klt sim` batch fleet
+    sim/gpio-corners/run.sh                    # 25 requests -> `klt sim` batch fleet
     sim/gpio-corners/run.sh --only esd_rail_release   # one request into a new record
+    sim/gpio-corners/run.sh --only esd_cross_domain,esd_cross_domain_noclamp,esd_cross_domain_nojunction
     sim/gpio-corners/run.sh --dry-run          # generate and validate every request; no simulation
     sim/gpio-corners/run.sh --resume RECORD    # finish an interrupted run; a finished record is left as it is
     sim/gpio-corners/run.sh --probe            # local, ONE corner per deck (typical, 25 C): debug only
@@ -23,8 +24,8 @@ fails, a batch submit fails (there is **no local fallback**), or any corner has 
 errored or non-finite measurement. A row that misses its target does not fail the run: it is
 the result, and the request's envelope reads `fail`, which keeps item 5 unmet.
 
-`--only STEM` accepts one exact request name (for example `esd_rail_release`). It writes
-the selected request, netlist and design includes into a new record. The runner accepts
+`--only STEM[,STEM...]` accepts exact request names (for example `esd_rail_release`). It writes
+the selected requests, netlists and design includes into a new record. The runner accepts
 one mode per invocation. If a new run or probe collides with an existing UTC timestamp,
 it exits before writing to that record.
 
@@ -93,6 +94,8 @@ fleet" below): 135 points per row.
 | `esd_rail` | tran, 130 ns | `DVDD`-`DVSS` rail clamp **unpowered**: peak `DVDD` under the pulse |
 | `esd_core_rail` | tran, 130 ns | peak `VDD` of the unpowered core rail clamp against the 4.0 V budget |
 | `esd_rail_release` | tran, 5 us | the same clamp with the rail **powered**: release after the pulse, report only, with a per-corner release assessment |
+| `esd_cross_domain` | tran, 130 ns | the same pulse from `DVDD` into `VDD` and the reverse, through both unpowered rail clamps, report only |
+| `esd_cross_domain_noclamp`, `..._nojunction` | tran, 130 ns | negative controls on scratch copies of the return-side cell: clamp FET removed, or its drain/source junctions removed |
 
 ## Conventions and limits
 
@@ -107,7 +110,14 @@ fleet" below): 135 points per row.
   for either. Turn-on (forward drop at 1 mA) is reported without a limit.
 - **Declared gaps** (manifest `spec_rows`): none. DR-0008 gives the core `VDD`-`VSS` clamp a 4.0 V peak budget
   (an assumption, not a spec row) and the `esd_core_rail` request checks it; DR-0005 retires the
-  `VDD`/`DVDD` coupling as not applicable (argued from the merged substrate, not simulated).
+  `VDD`/`DVDD` coupling as not applicable.
+  The 15-corner record is [20261225T131144Z](records/20261225T131144Z/record.md); its two controls
+  were run at one corner only ([note](records/20261225T131144Z/NOTE.md)).
+- **Cross-supply path** (`cross_domain.py`, DR-0005 Amendment 1). `record.md` gives, per polarity and
+  corner, the voltage between the supplies and of each supply to ground, and the currents of both clamp
+  FETs split into channel and drain junction. It carries no limit. To remove a junction the control
+  sets `ad`/`as` to 1e-20 m2 and `pd`/`ps` to 1e-12 m, **not** 0: at exactly zero area and perimeter
+  ngspice substitutes a default saturation current and the junction conducts more, not less.
 - **Core rail clamp.** `esd_core_rail`: the same 1.33 A / 10 ns-rise pulse into `VDD` of
   `core_pad.spice`, peak `VDD` against 4.0 V, at the 15 corners. The clamp is 56 x 100 um via `m=56` with
   a 0.6 um channel, and the trigger inverter `pfet` 8 x 50 um, `nfet` 4 x 70 um (DR-0003 Amendments 2
