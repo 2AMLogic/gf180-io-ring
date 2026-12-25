@@ -20,6 +20,7 @@ Decision records:
 - [DR-0008](decisions/0008-core-rail-clamp-budget.md): 4.0 V peak budget for the unpowered core rail clamp
 - [DR-0009](decisions/0009-six-pad-support.md) (Proposed) covers analog GPIO, tied power pads and a single row of six for a 3.3 V part.
 - [DR-0010](decisions/0010-monte-carlo-global-spread.md): global process spread in the Monte Carlo campaign, and how the campaign combines with the process corners
+- [DR-0011](decisions/0011-powered-core-rail-transient-duty.md) (Proposed): duty and ceiling for a transient on a powered core `VDD` rail, with the clamp gate drive instrumented
 
 Rows marked `pending: sky130-io-ring#2` wait on the origin; when it ratifies, a
 decision record updates them. Spec changes go through a decision record.
