@@ -156,23 +156,20 @@ origin, `pending: sky130-io-ring#2`.)
 | Tap spacing, 5/6 V devices (`pending: #322`) | stricter-of the foundry DRM and 20 µm until the DRM value is obtained, to a contacted tap diffusion wired to its well or substrate net (see the note below the table) | 20 µm | — |
 | Guard-ring marker layers | `latchup_mk` / `GUARD_RING_MK` rules `GR.1`–`GR.11` where used | not used | used |
 
-**5/6 V tap spacing: this row is `pending`, not ratified.** The open PDK
-publishes a 15 µm maximum (`DF.13_MV`, `DF.14_MV` in
+**5/6 V tap spacing.** The open PDK publishes a 15 µm maximum for both
+Nwell and substrate taps (`DF.13_MV`, `DF.14_MV` in
 `gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/comp.rb`, open_pdks
-`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`). klt's deck checks the same limit
-and the committed layout passes it (§klt coverage). The 20 µm in this row, in
-both Target and Fallback, is above that maximum and is **withdrawn as a design
-limit**: meeting it does not meet the rule, so no Fallback looser than 15 µm is
-available, and 15 µm is the limit to design to. The Target's "until the DRM
-value is obtained" is overtaken by the same figure. The cells are not rewritten
-here because [#307](https://github.com/2AMLogic/gf180-io-ring/issues/307), a
-coverage correction, changes no value;
-[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322) re-derives them by
-decision record. That is why this differs for now from `sky130-io-ring` LU.2,
-which withdrew its looser numbers in the table itself. The deck rule reads no Contact or Metal
-layer, so its pass does not show that a tap is contacted or wired to its net,
-as the row requires. No `GR.*` rule of the guard-ring rows has passed (§klt
-coverage).
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`). Use 15 µm as the ceiling for
+these two distances. The **20 µm stand-in is withdrawn** from both Target and
+Fallback as a design limit. [#307](https://github.com/2AMLogic/gf180-io-ring/issues/307)
+corrects the coverage table. The row is pending a decision record in
+[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322) to reconcile both
+cells with the published maximum.
+
+The committed layout passes both klt distance checks (§klt coverage). The
+checks read no Contact or Metal layer, so each tap's contact and connection
+to its net need separate verification. The report gives no coverage for
+`latchup_mk`, and no `GR.*` rule has passed.
 
 Rationale. The foundry's own GR rules (12 µm minimum metal width, 16 µm minimum
 PCOMP width, 10 µm space to the prime die) `[ESDRB]` are written for the
@@ -274,7 +271,9 @@ What the table does not say:
   the `comp.tap_distance.*` rules select *whole* active polygons with no part in
   reach of a tap (its approximation D1, as in the PDK's runset). A long active
   with one end near a tap therefore passes, so a clean result does not show
-  that every point of the active is within the distance.
+  that every point of the active is within the distance. The voltage selectors
+  also leave a gap (D3). Active touching only `v5_xtor` falls outside both
+  the 3.3 V and 5/6 V tap checks.
 - `latchup_mk` appears in none of the report's coverage lists, so the report is
   not evidence either way for it.
 - Pad size and pad spacing rules are not public.

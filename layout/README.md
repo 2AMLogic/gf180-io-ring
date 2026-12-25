@@ -154,7 +154,8 @@ supply pads on Metal3 and Metal4 as well.
 Tap spacing for 5/6 V devices: the open PDK's runset has 15 µm (`DF.13_MV`,
 `DF.14_MV`), and klt's deck checks it in the DRC report (`spec/io-ring.md`, klt
 coverage). That check selects whole active polygons, so a long active with one end near a tap
-passes (klt's approximation D1). The spec row, still carrying a 20 µm stand-in, is `pending` (#322).
+passes (klt's approximation D1). The spec withdraws the 20 µm stand-in as a design limit
+and marks the row `pending: #322`.
 
 ## Rail resistance
 
