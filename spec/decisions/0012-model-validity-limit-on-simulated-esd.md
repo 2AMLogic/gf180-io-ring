@@ -23,8 +23,9 @@ DR-0004, "Adopted limit"). This repository simulates ESD pulses and has no rule
 saying whether a simulated device voltage is inside what the models can be
 trusted for. DR-0011 item 2(b) already recommends against adopting a range for
 the powered core rail "for lack of a source"; it is Proposed and covered the
-3.3 V devices only. DR-0005 Amendment 1 (open PR #320, not on `main`) states the
-divergence and defers the question here.
+3.3 V devices only. DR-0005 Amendment 1 (PR #320, merged 2026-12-25) states
+the divergence and defers the question here; this record appends a pointer
+to that amendment and changes nothing else in it.
 
 **Name collision.** In this repo `ESD.1`–`ESD.10` are gf180 DRC implant rules
 (`spec/io-ring.md`, klt coverage). Any limit this record ever leads to needs a
@@ -98,11 +99,15 @@ and a sweep's end is not a statement about where a model stops being accurate.
 | `diode_nd2ps_06v0`, `diode_pd2nw_06v0` | `gpio` pad clamps `D_dn`, `D_up`; `sim/esd_clamp` | **unknown** | V from −12.13 V to +1.13 V in 0.13 V steps, areas 50 and 100 µm², −40, 25, 125, 175 °C. Forward current at the top of the sweep, typical/25 °C, 100 µm²: 22.5 mA (`nd2ps`) and 27.9 mA (`pd2nw`) |
 | `cap_nmos_06v0`, `cap_nmos_03v3` | trigger capacitors `XC_tio`, `XC_tco` | **unknown** | C–V only: Vj −6.6 to 6.0 V (`cap_nmos_06v0`) and −3.3 to 3.3 V (`cap_nmos_03v3`), 0.1 V steps, all three `moscap_*` sections |
 
-Two things in that column matter for any reading taken from it. The measured
+Three things in that column matter for any reading taken from it. The measured
 MOS geometries do not include the rail clamps (W 100 µm at L 0.8 µm and
-0.6 µm) or the trigger resistors (W 1 µm at L 20 µm). And the measured forward
+0.6 µm) or the trigger resistors (W 1 µm at L 20 µm). The measured forward
 diode sweep stops at +1.13 V and about 0.23 mA per square micrometre (22.5 mA
-per 100 µm²), where the pad clamp carries 1.33 A in 178 µm².
+per 100 µm²), where the pad clamp carries 1.33 A in 178 µm². And the FET
+body junctions are inside the FET models (`diomod = 1`), not `.LIB dio`
+cards: the measured FET sweeps bias them in reverse only (VBS −3.0 to 0 V on
+the 6 V NMOS, with the drain at or above the body), so no measured
+forward-bias sweep of a FET junction was read.
 
 ## The unpowered decks at one corner
 
@@ -185,6 +190,10 @@ does not hold everywhere:
   the top of the measured forward sweep.
 - **Powered decks.** DR-0006's and DR-0011's host probes put the clamp drain
   at 8.66 V (`DVDD`) and 7.90 V (core `VDD`), both report-only.
+- **Cross path (DR-0005 Amendment 1).** The driven `DVDD` rises to 5.41 V,
+  inside the measured VDS sweep. The return clamp's drain junction carries 90
+  to 99.7 % of the pulse forward, at 0.84 to 1.04 V, a bias no measured FET
+  sweep read for this record covers.
 
 None of that is a failure, and none is a rating. It says where the compact
 models extrapolate beyond the foundry's measured data. "Inside the sweep" is
@@ -278,10 +287,12 @@ in force now.
      vectors too, and the diode's own share of the forced current would have
      to be recorded for a current reading.
    - `sim/esd_clamp`: forward voltage per forced current, already recorded.
-   - `esd_cross_domain` (PR #320, not on `main`): the return clamp's drain
-     junction is forward-biased by about 0.84 to 1.04 V and carries most of the
-     pulse. That junction belongs to the FET model (`diomod = 1`), not to a
-     `.LIB dio` card; its reverse voltage is VDB, which equals VDS here.
+   - `esd_cross_domain` (DR-0005 Amendment 1): the deck keeps the voltage
+     between the supplies, each supply against ground, and branch currents at
+     the peak and at 110 ns. It keeps neither clamp's sense node nor gate.
+     Its return clamp's drain junction is forward-biased by about 0.84 to
+     1.04 V and carries 90 to 99.7 % of the pulse. That junction belongs to
+     the FET model (`diomod = 1`), not to a `.LIB dio` card.
 3. **How to form the pairs.** Save the node vectors, or keep plain `v(node)`
    `.meas` cards, and form the differences afterwards. `.meas … par('…')`
    cards change ngspice's timestep sequence and moved the recorded peak by up
@@ -303,15 +314,18 @@ in force now.
   changes meaning.
 - **What a reader may take from the probes.** The unpowered `DVDD` clamp is
   inside the foundry's measured VDS sweep at every recorded corner. The
-  unpowered core clamp's slow, hot corners, the pad diodes at the HBM current,
-  and both powered decks are beyond the measured sweeps of their devices. That
-  is a statement about the models' extrapolation. It is not a finding about
-  the silicon, and no cell is ESD-rated or qualified by any of it.
+  unpowered core clamp's slow, hot corners, the pad diodes at the HBM current
+  and both powered decks are beyond the measured sweeps of their devices, and
+  the cross path's return junction sits at a forward bias those sweeps do not
+  cover. That is a statement about the models' extrapolation. It is not a
+  finding about the silicon, and no cell is ESD-rated or qualified by any of
+  it.
 - **What reopens this record.** A published gf180mcu model validity or
   operating-voltage range for these devices, in the PDK or in a foundry
   document; an operator ruling for 2(c); or the origin ratifying its DR-0004
   or ESD.7. Until one of those, the divergence from the origin stated in
-  DR-0005 Amendment 1 stands as stated.
+  DR-0005 Amendment 1 stands as stated, with the pointer this record appends
+  to it.
 - **Not decided here.** Whether a rail clamp's peak or a diode's forward drop
   is a *good* number is DR-0003, DR-0006, DR-0008 and DR-0011's business; this
   record says only that no per-device model range exists to judge it by.
