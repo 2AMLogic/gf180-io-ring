@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 20/20 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 19/19 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 20,
-    "passed_count": 20,
+    "check_count": 19,
+    "passed_count": 19,
     "checks": [
       {
         "check": "present",
@@ -36,13 +36,6 @@
       {
         "check": "present",
         "role": "testbench",
-        "path": "sim/gpio-bi_t/cdl2ngspice.py",
-        "passed": true,
-        "content_hash": "sha256:d00b3f747e73f7356677f090e9b5b6350c1ba23c5be500c458c449abd4549cba"
-      },
-      {
-        "check": "present",
-        "role": "testbench",
         "path": "sim/gpio-bi_t/collect.py",
         "passed": true,
         "content_hash": "sha256:7b31a6303dd68570aeac423c171bd79995e7857500167b69428a9dedcab39ffb"
@@ -59,7 +52,7 @@
         "role": "testbench",
         "path": "sim/gpio-bi_t/run.sh",
         "passed": true,
-        "content_hash": "sha256:63a5ad6cb921cd5a8353f51f5fbab1eefa1ad3757135b035a30a4b2c682c370f"
+        "content_hash": "sha256:6b544ec6587c625530211ffe1dec8069d255392e433dc1bf7fc19f6c32ef793b"
       },
       {
         "check": "present",
@@ -172,7 +165,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:e09dc1112f977fccdf841f10ea7fbe87aefc67591938feffe25d9c8b682f2091"
+      "content_hash": "sha256:b6c9108e897de9c892051adca9d7bba54d230a881d22804741bf7fe4d869a3fe"
     }
   }
 }

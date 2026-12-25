@@ -8,13 +8,13 @@ not results for this block**, and carry no ESD claim.
 
     sim/gpio-bi_t/run.sh                          # full grid on the batch fleet
     sim/gpio-bi_t/run.sh --resume records/<stamp>  # finish an interrupted run; a finished record is left as it is
-    sim/gpio-bi_t/run.sh --dry-run                # translate, generate, validate; no simulation
+    sim/gpio-bi_t/run.sh --dry-run                # extract, generate, validate; no simulation
     sim/gpio-bi_t/run.sh --negative bad-include   # negative control, one local corner: 1 = failed as it must,
                          # also: bad-model-path | bad-load | bad-measure     3 = did not fail, 2 = void (see below)
 
 A passing run exits 0 and writes `records/<UTC stamp>/` (append-only: never edit or delete
-one). It exits non-zero if the env check fails (`sim/check_env.sh`), the cell translation
-does not match the PDK's own spice netlist, a batch submit fails (there is **no local
+one). It exits non-zero if the env check fails (`sim/check_env.sh`), the cell is not found
+in the PDK's spice netlist, a batch submit fails (there is **no local
 fallback**), or any PVT point has a missing, failed or non-finite measurement.
 
 `origin.txt` holds the time, the repo commit and the PDK pin the requests were prepared under, and
@@ -68,10 +68,11 @@ hundred decades from that boundary and from the limit of a double.
 
 ## What runs
 
-- `cdl2ngspice.py` — translates `gf180mcu_fd_io__bi_t` out of the pinned PDK's CDL
-  (`M`→`X`, `$[model]`→`model`, `$W/$L`→`r_width/r_length`, `l/w`→`c_length/c_width`) and
-  checks all 210 devices against the PDK's `spice/gf180mcu_fd_io.spice` (same cell,
-  already in ngspice form), so the translation is verified rather than trusted.
+- `run.sh` extracts `gf180mcu_fd_io__bi_t` from the ngspice netlist the pinned PDK ships
+  (`libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice`) into `bi_t.sp`. The PDK's CDL is
+  not read, so a difference between the foundry's two netlists is not checked here. Records
+  made before issue #264 say their netlist was translated from the CDL by `cdl2ngspice.py`,
+  which is in git history.
 - `gen_requests.py` — 8 decks × 2 modes × 3 `DVDD` = 48 `klt sim` requests, each
   5 process × 3 temperature = 15 corners: 720 PVT points. With `KLT_SIM_BACKEND=batch` a
   multi-corner request goes to the Spot fleet; the models are shipped with the job
