@@ -22,7 +22,7 @@ measured silicon.** HBM 2 kV is a design target only (see §ESD evidence).
 | `[MODEL]` | `libs.tech/ngspice/sm141064.ngspice` and `design.ngspice`, same PDK |
 | `[ESDRB]` | `libs.tech/klayout/tech/drc/rule_decks/esd.rb`, `guard_ring.rb` |
 | `[TMDS]` | `2AMLogic/gf180-tmds-tx` @ `9a55961`, `spec/pad-ring-esd-survey.md`, DR-0010/0011/0013 |
-| `[KLT]` | `klt 0.7.1.dev1743+g7ee09483b748`, `klt deck info/rules --deck gf180mcu`, deck hash `sha256:612a48b4…49d1e7` (unreleased dev build) |
+| `[KLT]` | `klt 0.7.1.dev1743+g7ee09483b748`, `klt deck info/rules --deck gf180mcu`, deck hash `sha256:612a48b4…49d1e7` (unreleased dev build). This is the source of deck queries, not of the DRC report behind §klt coverage's rule table, which names its own version |
 
 The open PDK ships **no I/O datasheet**: `[LIB]` carries timing, capacitance
 and power tables only (no VOL/VOH/IOH/IOL/VIL/VIH). Electrical targets below are
@@ -92,7 +92,7 @@ Loads are lumped capacitances, not package models.
 | Pad-opening rule coverage | pad-opening size, pad spacing: foundry DRM only | — | — | the open deck's only pad-layer rules are enclosure and grid `[KLT]`; the rest is not publicly checkable |
 | `DVDD`/`DVSS` rails | Metal3, Metal4 and Metal5 stubs 1 µm wide at both cell edges (x = 0–1 and 74–75 µm), 7 or 15 µm tall, `DVDD` spanning y = 118–341 µm and `DVSS` y = 70–348.4 µm | same | — | `[LEF]` bi_t |
 | Core `VDD`/`VSS` rails | Metal3/4/5, 1 µm × 7 µm stubs at both edges: `VSS` at y = 246–253 and 318–325 µm, `VDD` at y = 254–261 and 310–317 µm | same | — | `[LEF]` bi_t |
-| Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity; checked by ring ERC |
+| Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity; checked by ring ERC ([item 11](../manifests/evidence/item11.md)) |
 
 Notes for readers of `[TMDS]`:
 
@@ -255,6 +255,13 @@ What the table does not say:
 - **No guard-ring rule has passed.** The only `GR.*` rules in the deck are the
   GR.2 separations, and the layout draws no `GUARD_RING_MK` shape for them to
   test.
+- **A tap-distance pass says nothing about the tap's connection.** The
+  `comp.tap_distance.*` rules read no Contact or Metal layer, so they measure
+  the distance to tap diffusion, contacted and tied to a rail or not. The tie
+  evidence is separate:
+  [`manifests/evidence/guard_rings.md`](../manifests/evidence/guard_rings.md)
+  (`layout/check_guard_rings.py`) and
+  [item 11](../manifests/evidence/item11.md), each with its own limits.
 - `latchup_mk` appears in none of the report's coverage lists, so the report is
   not evidence either way for it.
 - Pad size and pad spacing rules are not public.
@@ -266,7 +273,7 @@ Outside the DRC report:
 | Area | Checked by klt? | Gap |
 |---|---|---|
 | Diode device recognition (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`) in extraction/LVS | yes (`klt deck info`, `[KLT]`) | — |
-| `DVDD`/`DVSS`/core rail continuity through abutting cells | rule decks: no; `klt` has generic `ring-check`, `tap-distance`, `components` commands | to be confirmed with ring ERC in the ring-assembly issue |
+| `DVDD`/`DVSS`/core rail continuity through abutting cells | DRC deck: no. `klt erc` `0.8.0` on the assembled ring: `erc_status` `clean`, and `DVDD`, `DVSS`, `VDD`, `VSS` are each one Metal3-5 island with no unlabelled Metal3-5 conductor ([item 11](../manifests/evidence/item11.md), [report](../manifests/evidence/item11/io_ring.json)) | `klt ring-check` has not been run. The substrate join of `DVSS` and `VSS` is outside the ERC model (item 11 §DVSS and VSS) |
 
 Generic tool gaps filed at `2AMLogic/klayout-tools` (each described as a
 tool gap, without design detail):

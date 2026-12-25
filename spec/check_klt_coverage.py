@@ -13,6 +13,7 @@ Contact, metal and via rules are outside the table. A family such as
 A report with `voltage_domain_warnings` must have them cited by the spec.
 The klt version and deck hash quoted above the table must be the report's. The
 DRM ids in parentheses are not checked: the report does not carry the mapping.
+The rail-continuity row must quote the committed `klt erc` report (T1 item 11).
 CI runs this through sim/characterization/selftest.py. Needs python3 only.
 """
 import argparse
@@ -24,6 +25,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SPEC = REPO / "spec" / "io-ring.md"
 REPORT = REPO / "manifests" / "evidence" / "item3" / "io_ring.json"
+ERC = REPO / "manifests" / "evidence" / "item11" / "io_ring.json"
+RAIL_ROW = "| `DVDD`/`DVSS`/core rail continuity"
 
 COLUMNS = ("Checked, and passed on this layout",
            "In the deck, not applicable to this layout",
@@ -72,6 +75,22 @@ def check_source(text, provenance):
     return errors
 
 
+def check_rails(text, erc):
+    """The rail-continuity row must quote the committed ERC result."""
+    rows = [l for l in text.splitlines() if l.startswith(RAIL_ROW)]
+    if len(rows) != 1:
+        return ["rail continuity: expected one table row"]
+    supplies = {n["name"] for n in erc["nets"]
+                if n["matched_islands"] == n["expected_islands"] == 1
+                and not n["unlabelled_islands"]}
+    if erc["erc_status"] != "clean" or supplies != {"DVDD", "DVSS", "VDD", "VSS"}:
+        return ["rail continuity: the ERC report no longer supports the row"]
+    quoted = (f"`klt erc` `{erc['provenance']['klt_version']}`",
+              "`erc_status` `clean`", "item11/io_ring.json")
+    return [f"rail continuity: the row does not say {q}"
+            for q in quoted if q not in rows[0]]
+
+
 def check(text, coverage):
     """Return the disagreements between the spec text and the report."""
     reported = [set(coverage["rules_checked"]),
@@ -107,13 +126,20 @@ def check(text, coverage):
     return errors
 
 
-def selftest(text, coverage, provenance):
+def selftest(text, coverage, provenance, erc):
     """Mutate a copy of the spec text; each mutation must fail and name it."""
     def refused(old, new, rule):
-        assert text.count(old) == 1, old
+        if text.count(old) != 1:
+            raise SystemExit(f"klt coverage: FAIL: control text not unique: {old}")
         mutated = text.replace(old, new)
-        errors = check(mutated, coverage) + check_source(mutated, provenance)
-        assert any(e.startswith(rule + ":") for e in errors), (rule, errors)
+        errors = (check(mutated, coverage) + check_source(mutated, provenance)
+                  + check_rails(mutated, erc))
+        expect(rule, errors)
+
+    def expect(rule, errors):
+        # Not `assert`: python3 -O would skip the negative controls.
+        if not any(e.startswith(rule + ":") for e in errors):
+            raise SystemExit(f"klt coverage: FAIL: control {rule}: {errors}")
 
     # An unmodeled rule claimed as checked.
     refused("`esd.width.1` (ESD.1)", "`ESD.3a`, `esd.width.1` (ESD.1)",
@@ -139,8 +165,11 @@ def selftest(text, coverage, provenance):
     for rule in ("PL.9", "NW.2b_LV", "latchup_mk"):
         grown = dict(coverage,
                      unmodeled_rules=coverage["unmodeled_rules"] + [rule])
-        errors = check(text, grown)
-        assert any(e.startswith(rule + ":") for e in errors), (rule, errors)
+        expect(rule, check(text, grown))
+    # A rail row that drops the ERC result, or outlives it.
+    refused("`erc_status` `clean`, and", "to be confirmed, and", "rail continuity")
+    expect("rail continuity",
+           check_rails(text, dict(erc, erc_status="violations")))
 
 
 def main():
@@ -151,14 +180,16 @@ def main():
     text = args.spec.read_text(encoding="utf-8")
     report = json.loads(args.report.read_text(encoding="utf-8"))
     coverage, provenance = report["coverage"], report["provenance"]
-    errors = check(text, coverage) + check_source(text, provenance)
+    erc = json.loads(ERC.read_text(encoding="utf-8"))
+    errors = (check(text, coverage) + check_source(text, provenance)
+              + check_rails(text, erc))
     for error in errors:
         print(f"klt coverage: FAIL: {error}", file=sys.stderr)
     if errors:
         return 1
     print("klt coverage: the spec table agrees with the DRC report")
     if args.spec == SPEC and args.report == REPORT:
-        selftest(text, coverage, provenance)
+        selftest(text, coverage, provenance, erc)
         print("klt coverage: negative controls refused as expected")
     return 0
 
