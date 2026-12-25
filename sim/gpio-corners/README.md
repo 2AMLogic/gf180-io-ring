@@ -8,7 +8,7 @@ spec row is relaxed.
 
 ## Cold start
 
-    sim/gpio-corners/run.sh                    # 22 requests -> `klt sim` batch fleet
+    sim/gpio-corners/run.sh                    # 23 requests -> `klt sim` batch fleet
     sim/gpio-corners/run.sh --only esd_rail_release   # one request into a new record
     sim/gpio-corners/run.sh --dry-run          # generate and validate every request; no simulation
     sim/gpio-corners/run.sh --resume RECORD    # finish an interrupted run; a finished record is left as it is
@@ -93,6 +93,7 @@ fleet" below): 135 points per row.
 | `esd_rail` | tran, 130 ns | `DVDD`-`DVSS` rail clamp **unpowered**: peak `DVDD` under the pulse |
 | `esd_core_rail` | tran, 130 ns | peak `VDD` of the unpowered core rail clamp against the 4.0 V budget |
 | `esd_rail_release` | tran, 5 us | the same clamp with the rail **powered**: release after the pulse, report only, with a per-corner release assessment |
+| `esd_core_rail_release` | tran, 5 us | the core clamp with `VDD` **powered** at 3.3 V: the same, report only, with its own release assessment |
 
 ## Conventions and limits
 
@@ -158,6 +159,13 @@ fleet" below): 135 points per row.
   release assessment, not a ratified limit; `record.md` lists what a release criterion would
   have to state as an open question for a decision record. DR-0003 Amendment 3 is the
   decision-record entry.
+- **Core rail clamp release, rail powered** (`esd_core_rail_release`). The same question for
+  `core_pad`: `VDD` held at 3.3 V through 50 ohm, the same pulse and window, `DVDD` at 0 V (the
+  cell has no device on it), report only. The release rules are the `DVDD` ones scaled to 3.3 V
+  (`CORE_REL_*`: gate under 0.33 V, `VDD` within 1 %, rail current under 66 uA).
+  **The 15-corner record is [20261225T114522Z](records/20261225T114522Z/record.md)**: 15 of 15
+  corners released. The powered peak over the grid is 7.60-8.10 V on a 3.3 V rail, reported
+  without a limit and covered by no ratified duty or ceiling (DR-0003 Amendment 6).
 
 ## Client and fleet
 

@@ -303,3 +303,65 @@ answers Amendment 4 item 5 for the core `VDD`↔`VSS` clamp and retires its miss
    digest `6edba54d…` and `sm141064_mim.ngspice` by `b7918b5a…`, as in Amendment 3 item 6. The
    client was klt 0.10.0, the same as the runner. The first submit of each request returned; no
    attempt was refused for capacity.
+
+## Amendment 6 (issue #304): core `VDD`↔`VSS` clamp release after the pulse, rail powered
+
+Appended; decision items 1–4 and Amendments 1–5 are left as written. Evidence:
+`sim/gpio-corners/records/20261225T114522Z/` (`esd_core_rail_release`, 15 PVT corners, batch
+fleet: Spot job `klt-sim-7429421fd966`, runner klt 0.10.0, ngspice-47). This retires the
+**Not evaluated** of Amendment 3 item 5(a) and Amendment 5 item 7 for release after the pulse
+on a powered core rail.
+
+1. **The bench.** `esd_core_rail_release` drives `core_pad` (clamp channel 0.6 µm,
+   Amendment 5) with the same 1.33 A / 10 ns-rise pulse as `esd_core_rail`, but with `VDD`
+   held at 3.3 V through a 50 Ω series resistance, over a 5 µs window; the rows are read at
+   4.5 µs. `DVDD` stays at 0 V: no device of the cell connects to it. The series resistance and
+   the window are declared bench assumptions (`gen_requests.py`), not spec rows. The netlist
+   has no drawn metal.
+2. **What counts as released.** As in Amendment 3 item 2, the spec states no criterion, the
+   request carries no limit and nothing here changes `spec/io-ring.md`. Each corner is assessed
+   against the same three rules scaled to 3.3 V (`collect.py`, `CORE_REL_*`): clamp gate below
+   0.33 V, `VDD` within 0.033 V (1 %) of 3.3 V, and rail current below 66 µA (the leakage of
+   Amendment 5 item 6 is 0.306 µA). All three must hold. A scratch copy of the cell with the
+   clamp gate held at 3.3 V, run at typical/25 °C on the host and read by the same code, is
+   assessed **not released** (`VDD` 2.26 V, 20.8 mA). It is a check of the bench, not a record.
+3. **Outcome per corner (simulated clamp behaviour, not a rating).** 15 of 15 released.
+
+   | Corner | Gate at 4.5 µs (µV) | `VDD` at 4.5 µs (V) | Rail current at 4.5 µs (µA) | Outcome |
+   |---|---|---|---|---|
+   | typical / −40 °C | 0.114 | 3.29999 | 0.190 | released |
+   | typical / 25 °C | 0.132 | 3.29999 | 0.175 | released |
+   | typical / 125 °C | 0.172 | 3.29999 | 0.181 | released |
+   | `ff` / −40 °C | 0.111 | 3.29999 | 0.202 | released |
+   | `ff` / 25 °C | 0.128 | 3.29999 | 0.192 | released |
+   | `ff` / 125 °C | 0.336 | 3.29998 | 0.450 | released |
+   | `ss` / −40 °C | 0.116 | 3.29999 | 0.174 | released |
+   | `ss` / 25 °C | 0.134 | 3.29999 | 0.155 | released |
+   | `ss` / 125 °C | 0.166 | 3.29999 | 0.134 | released |
+   | `fs` / −40 °C | 0.108 | 3.29999 | 0.186 | released |
+   | `fs` / 25 °C | 0.122 | 3.29999 | 0.169 | released |
+   | `fs` / 125 °C | 0.148 | 3.29999 | 0.285 | released |
+   | `sf` / −40 °C | 0.122 | 3.29999 | 0.195 | released |
+   | `sf` / 25 °C | 0.141 | 3.29999 | 0.181 | released |
+   | `sf` / 125 °C | 0.274 | 3.29999 | 0.178 | released |
+
+   The currents are at the solver's noise floor (the reading moves with `gmin` in a host probe),
+   so they show a released clamp and are not a leakage measurement.
+4. **Peak on the powered rail: context only, and high.** With the rail up, `VDD` peaks at
+   7.60 V (`ff`/−40 °C) to 8.10 V (`ss`/125 °C) and the clamp gate at 1.11–1.63 V. The
+   unpowered netlist peaks at no more than 3.49 V (Amendment 5 item 4). Both rows are reported
+   without a limit: the spec has no powered-state stress row, DR-0008's 4.0 V budget is read
+   on the unpowered deck, and DR-0006 ruled on the `DVDD` rail. This is not a pass. The powered
+   peak is far above the 3.3 V class of the devices on this rail, and no record here says what
+   they tolerate. Why the clamp turns on less from a powered start was not instrumented.
+5. **What this does not show.** (a) A current back at its quiescent level is evidence that the
+   clamp released, not proof that no parasitic structure latched (#3793). (b) The rows are read
+   at one time: release had happened by 4.5 µs, not when it happened. (c) Snapback is not in
+   the models. (d) The drawn metal is not in this netlist. No cell is ESD-rated or qualified.
+6. **Provenance.** The staged models are the pinned revision's (`c6d73a35`): the envelope names
+   `sm141064.ngspice` by source digest `6edba54d…` and `sm141064_mim.ngspice` by `b7918b5a…`;
+   `pdk_stamp_comparison` is `match`. ngspice reported `nonconvergence` warnings at
+   typical/−40 °C and `ss`/125 °C and recovered by homotopy; all 15 corners ran with finite
+   measurements. The record's `superseded/` keeps nine earlier attempts: one cut off by the
+   submitting session's time limit, one launch refused for unreadable instance credentials and
+   seven refused for fleet capacity (`batch_no_capacity`).
