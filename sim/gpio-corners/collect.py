@@ -60,6 +60,20 @@ ROWS = {
 ROWS_BY_STEM = {
     ("esd_core_rail", "v_peak"): ("esd_core_rail", "core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse", "V"),
 }
+# The core rail's release deck (issue #304). Same measurement names as esd_rail_release except the
+# rail's own, but their own row ids: a record holding both decks must not merge or overwrite them.
+ROWS_BY_STEM.update({("esd_core_rail_release", base): row for base, row in {
+    "v_gate_rel": ("esd_core_rail_release_gate", "core rail clamp gate at the end of the window, rail "
+                   "powered (released = back to 0 V)", "V"),
+    "v_vdd_rel": ("esd_core_rail_release_vdd", "VDD at the end of the window, rail powered "
+                  "(recovered = back to the supply less the series-R drop)", "V"),
+    "i_rail_rel": ("esd_core_rail_release_irail", "supply current into VDD at the end of the window "
+                   "(clamp + trigger; a latched clamp would hold this high)", "A"),
+    "v_peak_pwr": ("esd_core_rail_release_peak", "peak VDD under the same pulse with the rail "
+                   "powered (context for the release rows; NOT esd_core_rail's 4.0 V budget row)", "V"),
+    "v_gate_pk_pwr": ("esd_core_rail_release_gate_peak", "peak core rail clamp gate with the rail "
+                      "powered (how hard the RC trigger drives it from a powered start)", "V"),
+}.items()})
 # Report-only context measurements (no limit, listed in results.tsv and the record)
 CONTEXT = {"voh", "vf_up_1ma", "vf_dn_1ma", "v_end"}
 KEY = re.compile(r"^(?P<base>.+?)(_d(?P<i>\d)v(?P<j>\d))?$")
@@ -75,22 +89,80 @@ REL_SUPPLY = 5.0     # V: the esd_rail_release deck's supply (gen_requests.py, M
 REL_GATE_MAX = 0.5   # V: 10 % of the nominal supply as a bench convention for a low gate
 REL_DVDD_TOL = 0.05  # V: the recovered rail within 1 % of the supply
 REL_IRAIL_MAX = 100e-6  # A: the rail current under 100 uA (quiescent is about 0.3 uA)
+# The same rules for the esd_core_rail_release deck, scaled to its 3.3 V supply. The current bound
+# keeps the ratio to what the 50 ohm resistor allows a held-on clamp (66 mA here), and is far above
+# the clamp leakage DR-0003 Amendment 5 item 6 records (0.306 uA at ff / 125 C / 3.63 V).
+CORE_REL_SUPPLY = 3.3     # V: the deck's supply (gpio_common.VDD_CORE nominal)
+CORE_REL_GATE_MAX = 0.33  # V: 10 % of the supply
+CORE_REL_VDD_TOL = 0.033  # V: 1 % of the supply
+CORE_REL_IRAIL_MAX = 66e-6  # A
+# release request -> (rail name, its end-of-window measurement, supply, gate max, rail tolerance, current max)
+RELEASE = {
+    "esd_rail_release": ("DVDD", "v_dvdd_rel", REL_SUPPLY, REL_GATE_MAX, REL_DVDD_TOL, REL_IRAIL_MAX),
+    "esd_core_rail_release": ("VDD", "v_vdd_rel", CORE_REL_SUPPLY, CORE_REL_GATE_MAX, CORE_REL_VDD_TOL,
+                              CORE_REL_IRAIL_MAX),
+}
 
 
-def release_assessment(points):
-    """Per-corner (corner, gate V, DVDD V, rail current A, released) of the esd_rail_release rows."""
+def release_assessment(points, stem):
+    """Per-corner (corner, gate V, rail V, rail current A, released) of one release request's rows."""
+    _, rail_meas, supply_v, gate_max, rail_tol, irail_max = RELEASE[stem]
     by_corner = {}
     for p in points:
-        if p["stem"].startswith("esd_rail_release"):
+        if p["stem"] == stem:
             by_corner.setdefault(p["corner"], {})[p["base"]] = p["value"]
     out = []
     for corner in sorted(by_corner):
         v = by_corner[corner]
-        gate, dvdd, irail = v.get("v_gate_rel"), v.get("v_dvdd_rel"), v.get("i_rail_rel")
-        ok = (all(finite(x) for x in (gate, dvdd, irail)) and gate < REL_GATE_MAX
-              and abs(dvdd - REL_SUPPLY) <= REL_DVDD_TOL and abs(irail) < REL_IRAIL_MAX)
-        out.append((corner, gate, dvdd, irail, ok))
+        gate, rail, irail = v.get("v_gate_rel"), v.get(rail_meas), v.get("i_rail_rel")
+        ok = (all(finite(x) for x in (gate, rail, irail)) and gate < gate_max
+              and abs(rail - supply_v) <= rail_tol and abs(irail) < irail_max)
+        out.append((corner, gate, rail, irail, ok))
     return out
+
+
+def release_section(points, stem):
+    """The record.md lines of one release request: its assumptions, per-corner table and count."""
+    rail, rail_meas, supply_v, gate_max, rail_tol, irail_max = RELEASE[stem]
+    rel = release_assessment(points, stem)
+    n_ok = sum(1 for r in rel if r[4])
+    if stem == "esd_rail_release":
+        why = ("A clamp held on after the pulse presents its on-resistance (ohms) to a 5 V / 50 ohm "
+               "supply: `DVDD` collapses toward 0 V, the supply current sits near the 100 mA the series "
+               "resistor allows, and its gate is not back at 0 V. The released state is microvolts, "
+               "microamps and a rail within microvolts of the supply, so the choice of these numbers "
+               "is not load-bearing (`collect.py`, `REL_*`).")
+        t_meas, quiescent = "`T_REL_MEAS`", "quiescent is about 0.3 uA"
+    else:
+        why = ("A clamp held on after the pulse presents its on-resistance (ohms) to a 3.3 V / 50 ohm "
+               "supply: `VDD` collapses toward 0 V, the supply current sits near the 66 mA the series "
+               "resistor allows, and its gate is not back at 0 V. These are the `DVDD` deck's rules "
+               "scaled to 3.3 V (`collect.py`, `CORE_REL_*`).")
+        t_meas = "`T_CORE_REL_MEAS`"
+        quiescent = ("DR-0003 Amendment 5 item 6 records 0.306 uA of clamp leakage at ff/125 C/3.63 V; "
+                     "readings below about 1 uA here are at the solver's noise floor")
+    md = ["", f"## Release assessment (`{stem}`)", "",
+          "**Declared bench assumptions, not spec rows, and not request limits**: the request "
+          "carries none, so `klt` grades nothing here, and this is a simulated release assessment, "
+          "not a ratified limit. The spec states no release criterion; these three numbers say "
+          "what \"released\" means so that each corner gets an outcome instead of a bare number. " + why, "",
+          f"- clamp gate `v_gate_rel` < {gate_max} V (10 % of the nominal supply). "
+          "This bench convention checks that the gate has returned near ground. Release also "
+          "requires rail recovery and low current.",
+          f"- `{rail}` `{rail_meas}` within {rail_tol} V (1 %) of the {supply_v:g} V supply",
+          f"- rail current `i_rail_rel` under {irail_max * 1e6:g} uA ({quiescent})", "",
+          f"| Corner | Gate (V) | {rail} (V) | Rail current (A) | Released |",
+          "|---|---|---|---|---|"]
+    for corner, gate, volts, irail, ok in rel:
+        g = f"{gate:.4g}" if finite(gate) else "n/a"
+        d = f"{volts:.5f}" if finite(volts) else "n/a"
+        i = f"{irail:.4g}" if finite(irail) else "n/a"
+        md.append(f"| `{corner}` | {g} | {d} | {i} | {'yes' if ok else '**NO**'} |")
+    md += ["", f"**{n_ok} of {len(rel)} corners released** under these assumptions, read at "
+           f"`gen_requests.py`'s {t_meas}. Simulated clamp behaviour: a rail current back at its "
+           "quiescent value is evidence that the clamp released, not proof that no parasitic "
+           "structure latched (see the latch-up note below)."]
+    return md
 
 
 def measurement_row(stem, base):
@@ -197,7 +269,7 @@ def main():
     # one row per (stem, base); worst over every corner and supply pair
     rows = {}
     for p in points:
-        if p["base"] not in ROWS:
+        if p["base"] not in ROWS and (p["stem"], p["base"]) not in ROWS_BY_STEM:
             continue
         rows.setdefault((p["stem"], p["base"]), []).append(p)
     out_rows, md_rows = {}, []
@@ -239,8 +311,9 @@ def main():
     # what this record's request list actually simulated (a --resume keeps the original list)
     has_rail = "esd_rail" in stems
     has_core = "esd_core_rail" in stems
-    has_rel = any(x.startswith("esd_rail_release") for x in stems)
-    has_rail_deck = has_rail or has_core or has_rel
+    has_rel = "esd_rail_release" in stems
+    has_core_rel = "esd_core_rail_release" in stems
+    has_rail_deck = has_rail or has_core or has_rel or has_core_rel
     has_pad = "esd_pad" in stems
     has_supply_grid = any(not x.startswith("esd_") and not x.endswith("_nominal") for x in stems)
     has_nominal = any(x.endswith("_nominal") for x in stems)
@@ -301,35 +374,9 @@ def main():
           "|---|---|---|---|---|---|---|---|---|"]
     for r in md_rows:
         md.append("| " + " | ".join(r) + " |")
-    if has_rel:
-        rel = release_assessment(points)
-        n_ok = sum(1 for r in rel if r[4])
-        md += ["", "## Release assessment (`esd_rail_release`)", "",
-               "**Declared bench assumptions, not spec rows, and not request limits**: the request "
-               "carries none, so `klt` grades nothing here, and this is a simulated release assessment, "
-               "not a ratified limit. The spec states no release criterion; these three numbers say "
-               "what \"released\" means so that each corner gets an outcome instead of a bare number. "
-               "A clamp held on after the pulse presents its on-resistance (ohms) to a 5 V / 50 ohm "
-               "supply: `DVDD` collapses toward 0 V, the supply current sits near the 100 mA the series "
-               "resistor allows, and its gate is not back at 0 V. The released state is microvolts, "
-               "microamps and a rail within microvolts of the supply, so the choice of these numbers "
-               "is not load-bearing (`collect.py`, `REL_*`).", "",
-               f"- clamp gate `v_gate_rel` < {REL_GATE_MAX} V (10 % of the nominal supply). "
-               "This bench convention checks that the gate has returned near ground. Release also "
-               "requires rail recovery and low current.",
-               f"- `DVDD` `v_dvdd_rel` within {REL_DVDD_TOL} V (1 %) of the {REL_SUPPLY:g} V supply",
-               f"- rail current `i_rail_rel` under {REL_IRAIL_MAX * 1e6:g} uA (quiescent is about 0.3 uA)", "",
-               "| Corner | Gate (V) | DVDD (V) | Rail current (A) | Released |",
-               "|---|---|---|---|---|"]
-        for corner, gate, dvdd, irail, ok in rel:
-            g = f"{gate:.4g}" if finite(gate) else "n/a"
-            d = f"{dvdd:.5f}" if finite(dvdd) else "n/a"
-            i = f"{irail:.4g}" if finite(irail) else "n/a"
-            md.append(f"| `{corner}` | {g} | {d} | {i} | {'yes' if ok else '**NO**'} |")
-        md += ["", f"**{n_ok} of {len(rel)} corners released** under these assumptions, read at "
-               "`gen_requests.py`'s `T_REL_MEAS`. Simulated clamp behaviour: a rail current back at its "
-               "quiescent value is evidence that the clamp released, not proof that no parasitic "
-               "structure latched (see the latch-up note below)."]
+    for stem in stems:
+        if stem in RELEASE:
+            md += release_section(points, stem)
     md += ["", "## Reading the rows", "",
            "- **Input thresholds.** VIL/VIH use the receiver convention: Vt- >= 0.3*`DVDD` and "
            "Vt+ <= 0.7*`DVDD`, read from a slow PAD ramp up then down at the point where `Y` crosses "
@@ -356,11 +403,22 @@ def main():
            "peak limit is the DR-0008 budget: an assumption and not a spec row. Simulated clamp "
            "behaviour only: nothing here is an ESD rating.",
            ),
-           *when(not has_core,
+           *when(not has_core and not has_core_rel,
            "- **Core rail clamp: NOT MEASURED in this record.** The request list of this run has no "
            "`esd_core_rail` deck, so the core `VDD`-`VSS` clamp (`design/core_pad.spice`) has no "
            "simulated row here and no core-rail peak is reported or implied; the record that carries "
            "`esd_core_rail` is the one that measures it.",
+           ),
+           *when(has_core_rel,
+           "- **ESD core rail clamp release, rail powered (`esd_core_rail_release`).** The core-supply pad "
+           "cell and the same 1.33 A / 10 ns-rise pulse as `esd_core_rail`, but `VDD` is held at 3.3 V "
+           "through a 50 ohm series resistance (`DVDD`, which no device of the cell uses, stays at 0 V) "
+           "and the window runs to 5 us, read at 4.5 us. **Every row is report-only and carries no "
+           "limit**: the spec states no release criterion, and `esd_core_rail`'s 4.0 V budget (DR-0008) "
+           "is for the *unpowered* deck, so this request neither checks nor replaces it. The series "
+           "resistance and the window length are declared bench assumptions (`gen_requests.py`). The "
+           "current row is the whole rail's current, clamp plus trigger. Simulated clamp behaviour only: "
+           "nothing here is an ESD rating.",
            ),
            "- **No cross-domain structure simulated.** The `VDD`/`DVDD` coupling is the subject of "
            "DR-0005: no dedicated cross-domain structure is drawn, so nothing is simulated for it here.",
@@ -383,6 +441,12 @@ def main():
            "", "## Open questions for a decision record", "",
            "These are questions this bench raises and cannot answer. None is a limit, none is written "
            "into `spec/`, and nothing below was relaxed to make a row pass.", "",
+           *when(has_core_rel,
+           "- **What may `VDD` reach when a pulse arrives on a powered core rail?** The spec's stress rows "
+           "are unpowered handling events and DR-0006 ruled on the powered `DVDD` rail; "
+           "`esd_core_rail_release_peak` is reported without a limit and is not a pass or a failure. "
+           "No release criterion is ratified for the core clamp either.",
+           ),
            *when(has_rel,
            "- **What counts as release?** `spec/io-ring.md` gives no criterion for the rail clamp after "
            "the pulse: no gate-voltage ceiling, no recovery tolerance on `DVDD`, no quiescent-current "

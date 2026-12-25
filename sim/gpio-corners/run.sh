@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify the drawn GPIO cell (design/gpio.spice) against the ratified spec rows over the PVT set.
-#   sim/gpio-corners/run.sh             cold start: 22 requests -> `klt sim` batch fleet; writes records/<UTC stamp>/
+#   sim/gpio-corners/run.sh             cold start: 23 requests -> `klt sim` batch fleet; writes records/<UTC stamp>/
 #   sim/gpio-corners/run.sh --only STEM  submit just one request (e.g. esd_rail_release) into a new record
 #   sim/gpio-corners/run.sh --dry-run   generate and `klt sim --dry-run` each request; no simulation
 #   sim/gpio-corners/run.sh --resume RECORD_DIR   finish an interrupted run; a finished record is left as it is

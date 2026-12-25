@@ -227,6 +227,21 @@ deck only. The official rule decks are `[ESDRB]`.
 
 What the table does not say:
 
+- **Inside Dualgate, a clean run can apply 3.3 V limits.** The report's
+  `coverage.voltage_domain_warnings` says that, apart from the Dualgate (`55/0`)
+  and 5/6 V rules klt models, every other deck rule applies its 3.3 V threshold
+  inside the 5/6 V domain (e.g. DF.6 0.24 µm where 5/6 V needs 0.40 µm, PL.5a/5b
+  0.10 µm where it needs 0.30 µm). A pass of those rules says nothing about the
+  5/6 V limit: an earlier stream that klt called clean had 3,924 `PL.5a_MV` and
+  3,924 `PL.5b_MV` violations under the PDK's runset.
+- **"Gap" means a gap in klt's deck only.** The PDK's own KLayout runset checks
+  some of these rules. [`manifests/evidence/item3.md`](../manifests/evidence/item3.md)
+  §The PDK's own runset records one run of it, outside the DRC claim and CI, where
+  for example `ESD.3b`, `ESD.7`, `DV.8` and `PL.5a_MV`/`PL.5b_MV` went to 0 after
+  layout fixes. That section also gives the run's limits.
+- **The report's unmodeled list is not complete.** `PL.9` and `NW.2b_LV`, for
+  example, are in the PDK's runset and in none of the report's coverage lists
+  (same section).
 - **No guard-ring rule has passed.** The only `GR.*` rules in the deck are the
   GR.2 separations, and the layout draws no `GUARD_RING_MK` shape for them to
   test.

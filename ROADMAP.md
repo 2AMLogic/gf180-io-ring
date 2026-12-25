@@ -54,11 +54,10 @@ Delivered since the 2026-11-14 edition of this file:
   (#125 to #234), none of which moved a grade.
 
 Gaps the repository states and does not yet plan to close: the cross-domain path has no
-simulation (README); release of the core `VDD`/`VSS` clamp is not evaluated, since it has
-no powered deck (DR-0003 Amendment 3, item 5); and klt's deck checks the ESD, Dualgate and
-5/6 V rules only in part. The 5/6 V tap distance and some ESD and Dualgate rules pass, no
-guard-ring rule applies to the layout, and the rest are unmodeled (`spec/io-ring.md`, klt
-coverage).
+simulation (README); and klt's deck checks the ESD, Dualgate and 5/6 V rules only in part.
+The 5/6 V tap distance and some ESD and Dualgate rules pass, no guard-ring rule applies to
+the layout, and the rest are unmodeled. Inside Dualgate, rules without a 5/6 V form in the
+deck apply 3.3 V limits (`spec/io-ring.md`, klt coverage).
 
 ## Now
 

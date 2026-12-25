@@ -6,8 +6,11 @@
 
 Every backticked name in the table's three rule columns must be in the matching
 list of the report's `coverage`. In the other direction, every ESD, Dualgate,
-5/6 V and guard-ring rule of those lists must be in the table. A family such as
+5/6 V and guard-ring rule of those lists must be in the table, as must every
+unmodeled COMP, Nwell, poly or LVPWELL rule (`PL.9` as well as `PL.1_MV`).
+Contact, metal and via rules are outside the table. A family such as
 `DF.*_MV` (17 rules) stands for unmodeled `*_MV` rules and must count them.
+A report with `voltage_domain_warnings` must have them cited by the spec.
 CI runs this through sim/characterization/selftest.py. Needs python3 only.
 """
 import argparse
@@ -27,7 +30,7 @@ LISTS = ("coverage.rules_checked", "coverage.inapplicable",
          "coverage.unmodeled_rules")
 # Rules the table must list: deck ids for the first two, DRM names for the last.
 DECK_SCOPE = re.compile(r"^(esd|dualgate)\.|\.mv\.|\.tap_distance\.|guard_ring")
-DRM_SCOPE = re.compile(r"^(ESD|GR|DV)\.|_MV$")
+DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW)\.|_MV$")
 NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
 
 
@@ -60,6 +63,9 @@ def check(text, coverage):
                 {r["id"] for r in coverage["inapplicable"]},
                 set(coverage["unmodeled_rules"])]
     errors = []
+    warned = "coverage.voltage_domain_warnings"
+    if coverage["voltage_domain_warnings"] and f"`{warned}`" not in text:
+        errors.append(f"{warned}: in the report but not cited by the spec")
     for column, cells in enumerate(table_cells(text)):
         listed = set()
         for name, count in cells:
@@ -107,6 +113,15 @@ def selftest(text, coverage):
     refused("`pad.ongrid.1`",
             "`pad.ongrid.1`, `comp.separation.guard_ring_mk.1`",
             "comp.separation.guard_ring_mk.1")
+    # The report's voltage-domain warning dropped from the spec.
+    refused("`coverage.voltage_domain_warnings`", "the report",
+            "coverage.voltage_domain_warnings")
+    # A rule without the _MV suffix that the report starts listing as unmodeled.
+    for rule in ("PL.9", "NW.2b_LV"):
+        grown = dict(coverage,
+                     unmodeled_rules=coverage["unmodeled_rules"] + [rule])
+        errors = check(text, grown)
+        assert any(e.startswith(rule + ":") for e in errors), (rule, errors)
 
 
 def main():

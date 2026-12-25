@@ -3,7 +3,7 @@
 
     python3 -I sim/pad-clamp-routed/selftest.py
 
-The sandbox runs the production run.sh, gen_requests.py and collect.py with doubles for klt, git,
+The sandbox runs the production run.sh, ../routed_run.sh, gen_requests.py and collect.py with doubles for klt, git,
 date, ngspice and the extractor. klt replays the committed report. Pinned here:
 
 - a resume of a finished record changes no byte of it and submits nothing;
@@ -40,7 +40,7 @@ def build(root):
     bench.mkdir(parents=True)
     for name in ("run.sh", "gen_requests.py", "collect.py"):
         (bench / name).symlink_to(HERE / name)
-    for name in ("gpio-corners", "rail-clamp-routed", "gpio_common.py", "check_env.sh"):
+    for name in ("gpio-corners", "rail-clamp-routed", "gpio_common.py", "check_env.sh", "routed_run.sh"):
         (sim / name).symlink_to(HERE.parent / name)
     (root / "design").symlink_to(HERE.parents[1] / "design")
     (sim / "pdk.json").write_text(json.dumps({"variant": "gf180mcuD"}))
