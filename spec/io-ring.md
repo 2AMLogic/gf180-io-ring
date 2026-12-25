@@ -161,10 +161,15 @@ publishes a 15 µm maximum (`DF.13_MV`, `DF.14_MV` in
 `gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/comp.rb`, open_pdks
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`). klt's deck checks the same limit
 and the committed layout passes it (§klt coverage). The 20 µm in this row, in
-both Target and Fallback, is above that maximum: do not design to it, since
-meeting it does not meet the rule. The values are left unedited here;
-[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322) re-derives them
-against 15 µm by decision record. The deck rule reads no Contact or Metal
+both Target and Fallback, is above that maximum and is **withdrawn as a design
+limit**: meeting it does not meet the rule, so no Fallback looser than 15 µm is
+available, and 15 µm is the limit to design to. The Target's "until the DRM
+value is obtained" is overtaken by the same figure. The cells are not rewritten
+here because [#307](https://github.com/2AMLogic/gf180-io-ring/issues/307), a
+coverage correction, changes no value;
+[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322) re-derives them by
+decision record. That is why this differs for now from `sky130-io-ring` LU.2,
+which withdrew its looser numbers in the table itself. The deck rule reads no Contact or Metal
 layer, so its pass does not show that a tap is contacted or wired to its net,
 as the row requires. No `GR.*` rule of the guard-ring rows has passed (§klt
 coverage).

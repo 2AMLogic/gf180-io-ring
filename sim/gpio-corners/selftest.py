@@ -46,7 +46,7 @@ def check(root):
     sim = root / "sim"
     bench = sim / HERE.name
     bench.mkdir(parents=True)
-    for name in ("run.sh", "gen_requests.py", "collect.py", "staged_models.py"):
+    for name in ("run.sh", "gen_requests.py", "collect.py", "staged_models.py", "cross_domain.py"):
         (bench / name).symlink_to(HERE / name)
     (sim / "gpio_common.py").symlink_to(HERE.parent / "gpio_common.py")
     for name in ("design", "spec"):
@@ -315,6 +315,54 @@ def check_core_release(root):
         report = saved
 
 
+def check_cross_domain(root):
+    """The controls edit only the return-side clamp FET line, and the recorded record collects again."""
+    sys.path.insert(0, str(HERE))
+    import cross_domain
+
+    for cell, fet in cross_domain.CLAMP.items():
+        text = (HERE.parents[1] / "design" / f"{cell}.spice").read_text()
+        lines = text.splitlines()
+        start = next(i for i, l in enumerate(lines) if l.startswith(fet + " "))
+        rest = lines[:start] + lines[start + 2:]  # the card and its one continuation line
+        for variant in cross_domain.VARIANTS[1:]:
+            name, scratch = cross_domain.scratch_cell(text, cell, variant)
+            got = scratch.replace(f".subckt {name} ", f".subckt {cell} ").splitlines()
+            if variant == "_noclamp":
+                assert got == rest, cell
+            else:
+                assert got[:start] + got[start + 2:] == rest, cell
+                card = " ".join(got[start:start + 2])
+                for key, value in cross_domain.NO_JUNCTION.items():
+                    assert f" {key}={value} " in card, (cell, key, card)
+
+    # a share is given only where the accounting closes and the junction does not exceed the injection
+    def shares(rch, rj):
+        cur = {"i_inj": 1.0, "i_dch": 1.0, "i_dj": 0.0, "i_rch": rch, "i_rj": rj, "i_rpj": 0.0}
+        values = {f"{b}_{tag}{pol}": v for tag in ("", "end_") for pol in cross_domain.POLS
+                  for b, v in cur.items()}
+        values.update({f"{b}_{pol}": 1.0 for pol in cross_domain.POLS
+                       for b in ("v_x", "v_dg", "v_gr", "t_x")})
+        points = [{"stem": cross_domain.STEM, "corner": "c", "name": n, "value": v}
+                  for n, v in values.items()]
+        md = cross_domain.section(points, [cross_domain.STEM])
+        return {tuple(cell.strip() for cell in line.split("|")[-4:-1])
+                for line in md if line.startswith("| `c` | 1000.00 |")}
+
+    assert shares(0.1, 0.9) == {("0.0 %", "yes", "90.0 %")}
+    assert shares(0.1, 0.8) == {("10.0 %", "**no**", "-")}
+    assert shares(-0.01, 1.01) == {("0.0 %", "yes", "-")}
+
+    record = root / "cross"
+    shutil.copytree(HERE / "records/20261225T131144Z", record)
+    before = (record / "record.md").read_text()
+    proc = subprocess.run([sys.executable, "-I", HERE / "collect.py", record,
+                           HERE.parents[1] / "spec/io-ring.md", record / "meta.txt"],
+                          text=True, capture_output=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    assert (record / "record.md").read_text() == before
+
+
 def check_staged_models(root):
     rec = root / "staged"
     lib = "/pdk/volare/gf180mcu/versions/rev/gf180mcuD/libs.tech/ngspice/sm141064.ngspice"
@@ -383,4 +431,5 @@ if __name__ == "__main__":
         check_release_grid(Path(tmp))
         check_core_release(Path(tmp))
         check_staged_models(Path(tmp))
+        check_cross_domain(Path(tmp))
     print("gpio-corners selftest passed")

@@ -383,7 +383,11 @@ DRC report `manifests/evidence/item3/io_ring.json` (klt 0.8.0, `clean`) shows:
 The rejection of GGNMOS under Alternatives considered rested on the deck being unable to check
 the ESD implant rules. That now holds only in part: the six `ESD.*` rules checked above are
 geometric, and `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7` and `ESD.pl` (with `ESD.9` and
-`ESD.10`) remain unmodeled. The alternative is not re-evaluated here.
+`ESD.10`) remain unmodeled. The remainder keeps the ground standing as far as klt goes:
+`ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7` and `ESD.pl` are the rules that place the implant
+against diffusion and gate and set the gate length, which a GGNMOS depends on. The open PDK's own
+runset (`rule_decks/esd.rb`) does carry them. Whether that makes GGNMOS "checkable" is not
+decided here; the alternative is not re-evaluated, and #326 tracks it.
 
 `spec/io-ring.md` §klt coverage has the full table. This note does not change the clamp device
 choice, and a clean deck run is still not evidence of latch-up immunity or of ESD robustness. The

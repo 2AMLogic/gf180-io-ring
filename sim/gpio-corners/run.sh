@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verify the drawn GPIO cell (design/gpio.spice) against the ratified spec rows over the PVT set.
-#   sim/gpio-corners/run.sh             cold start: 23 requests -> `klt sim` batch fleet; writes records/<UTC stamp>/
-#   sim/gpio-corners/run.sh --only STEM  submit just one request (e.g. esd_rail_release) into a new record
+#   sim/gpio-corners/run.sh             cold start: 26 requests -> `klt sim` batch fleet; writes records/<UTC stamp>/
+#   sim/gpio-corners/run.sh --only STEM[,STEM...]  submit just these requests (e.g. esd_rail_release) into a new record
 #   sim/gpio-corners/run.sh --dry-run   generate and `klt sim --dry-run` each request; no simulation
 #   sim/gpio-corners/run.sh --resume RECORD_DIR   finish an interrupted run; a finished record is left as it is
 #   sim/gpio-corners/run.sh --probe     local single-corner debug probe of every deck (typical, 25 C);
@@ -27,7 +27,7 @@ KLT_CLIENT="${KLT_CLIENT:-uvx --from klayout-tools==0.10.0 klt}"
 # call that stages the pinned models; the include is then staged like any other external file.
 NO_PDK_ROOT=(env -u PDK_ROOT)
 usage() {
-  echo "usage: run.sh [--only STEM | --dry-run | --probe | --resume RECORD_DIR]" >&2
+  echo "usage: run.sh [--only STEM[,STEM...] | --dry-run | --probe | --resume RECORD_DIR]" >&2
   exit 2
 }
 ONLY=""
@@ -36,7 +36,7 @@ case "$#:${1:-}" in
   1:--dry-run) MODE=dry ;;
   1:--probe) MODE=probe ;;
   2:--only)
-    [[ "$2" =~ ^[a-z0-9_]+$ ]] || usage
+    [[ "$2" =~ ^[a-z0-9_]+(,[a-z0-9_]+)*$ ]] || usage
     MODE=run
     ONLY="$2" ;;
   2:--resume)
@@ -76,7 +76,10 @@ else
   python3 -I "$HERE/gen_requests.py" "$STAGING/requests" "$PDK_MODELDIR" "$REPO/design" "${extra[@]}" > "$STAGING/requests.list" \
     || { echo "gpio-corners: FAIL: request generation" >&2; exit 1; }
   if [ -n "$ONLY" ]; then
-    grep -Fxq -- "$ONLY" "$STAGING/requests.list" || { echo "gpio-corners: no request named $ONLY" >&2; exit 2; }
+    IFS=, read -ra STEMS <<< "$ONLY"
+    for stem in "${STEMS[@]}"; do
+      grep -Fxq -- "$stem" "$STAGING/requests.list" || { echo "gpio-corners: no request named $stem" >&2; exit 2; }
+    done
   fi
   OUT="$STAGING"
   if [ "$MODE" != dry ]; then
@@ -85,10 +88,13 @@ else
     OUT="$HERE/records/$STAMP"
     mkdir -p "$HERE/records" && mkdir "$OUT" || exit 1
     if [ -n "$ONLY" ]; then
-      # Keep the selected deck and its design includes.
+      # Keep the selected decks and their design includes.
       mkdir "$OUT/requests" &&
-        mv -- "$STAGING/requests/$ONLY.json" "$STAGING/requests/$ONLY.sp" "$STAGING/requests/"*.spice "$OUT/requests/" &&
-        printf '%s\n' "$ONLY" > "$OUT/requests.list" || exit 1
+        mv -- "$STAGING/requests/"*.spice "$OUT/requests/" &&
+        printf '%s\n' "${STEMS[@]}" > "$OUT/requests.list" || exit 1
+      for stem in "${STEMS[@]}"; do
+        mv -- "$STAGING/requests/$stem.json" "$STAGING/requests/$stem.sp" "$OUT/requests/" || exit 1
+      done
     else
       mv -- "$STAGING/requests" "$STAGING/requests.list" "$OUT/" || exit 1
     fi
@@ -165,11 +171,11 @@ while read -r stem; do
 done < "$OUT/requests.list"
 
 # DUT list from the requests this record actually holds (a --resume keeps the original requests.list):
-# esd_core_rail -> core_pad, esd_rail* -> dvdd_pad, every other deck -> gpio.
+# esd_core_rail -> core_pad, esd_rail* -> dvdd_pad, esd_cross_domain* -> both, every other deck -> gpio.
 DUTS=""
-grep -qvE '^esd_(core_)?rail' "$OUT/requests.list" && DUTS="\`design/gpio.spice\`"
-grep -qE '^esd_rail' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/dvdd_pad.spice\`"
-grep -qE '^esd_core_rail' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/core_pad.spice\`"
+grep -qvE '^esd_((core_)?rail|cross_domain)' "$OUT/requests.list" && DUTS="\`design/gpio.spice\`"
+grep -qE '^esd_(rail|cross_domain)' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/dvdd_pad.spice\`"
+grep -qE '^esd_(core_rail|cross_domain)' "$OUT/requests.list" && DUTS="${DUTS:+$DUTS, }\`design/core_pad.spice\`"
 MODELS="$(python3 -I "$HERE/staged_models.py" "$OUT")" || { echo "gpio-corners: FAIL: staged model provenance" >&2; exit 1; }
 { echo "- date (UTC): $STAMP"
   echo "- open_pdks revision (pinned, sim/toolchain.json): \`$OPEN_PDKS\`, variant \`$VARIANT\`"
