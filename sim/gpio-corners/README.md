@@ -166,6 +166,10 @@ fleet" below): 135 points per row.
   **The 15-corner record is [20261225T114522Z](records/20261225T114522Z/record.md)**: 15 of 15
   corners released. The powered peak over the grid is 7.60-8.10 V on a 3.3 V rail, reported
   without a limit and covered by no ratified duty or ceiling (DR-0003 Amendment 6).
+  [DR-0011](../../spec/decisions/0011-powered-core-rail-transient-duty.md) (Proposed) is
+  the record for that question, awaiting the operator's ruling: its host probes show the
+  clamp gate driven at roughly half its unpowered voltage from a powered start, with about
+  30 % of the pulse carried by the clamp's modelled impact-ionisation current.
 
 ## Client and fleet
 
