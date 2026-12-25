@@ -9,6 +9,13 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #312**: layout: check closed guard rings in the committed GDS
+- **PR #310**: sim: share one runner between the rail-clamp-routed and pad-clamp-routed benches
+- **Issue #306** (closed): Check that every pad-side driver and clamp sits inside a closed guard ring in the committed GDS
+- **Issue #308** (closed): Share one runner between the rail-clamp-routed and pad-clamp-routed benches
+
 ### 2026-12-24
 
 - **PR #302**: chore(loom): resync installed Loom to v0.20.176
