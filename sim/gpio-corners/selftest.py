@@ -46,7 +46,7 @@ def check(root):
     sim = root / "sim"
     bench = sim / HERE.name
     bench.mkdir(parents=True)
-    for name in ("run.sh", "gen_requests.py", "collect.py", "staged_models.py"):
+    for name in ("run.sh", "gen_requests.py", "collect.py", "staged_models.py", "cross_domain.py"):
         (bench / name).symlink_to(HERE / name)
     (sim / "gpio_common.py").symlink_to(HERE.parent / "gpio_common.py")
     for name in ("design", "spec"):

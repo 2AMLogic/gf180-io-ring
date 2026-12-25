@@ -25,6 +25,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from gpio_common import DVDD, VDD_CORE, finite, fmt, limitation, load  # noqa: E402
+sys.path.insert(1, os.path.dirname(os.path.realpath(__file__)))
+import cross_domain  # noqa: E402
 
 # measurement base name -> (row id prefix, label, unit)
 ROWS = {
@@ -60,6 +62,8 @@ ROWS = {
 ROWS_BY_STEM = {
     ("esd_core_rail", "v_peak"): ("esd_core_rail", "core VDD-VSS rail clamp, peak VDD under a 1.33 A / 10 ns-rise pulse", "V"),
 }
+for _v in cross_domain.VARIANTS:
+    ROWS_BY_STEM.update(cross_domain.rows(cross_domain.STEM + _v))
 # Report-only context measurements (no limit, listed in results.tsv and the record)
 CONTEXT = {"voh", "vf_up_1ma", "vf_dn_1ma", "v_end"}
 KEY = re.compile(r"^(?P<base>.+?)(_d(?P<i>\d)v(?P<j>\d))?$")
@@ -197,7 +201,7 @@ def main():
     # one row per (stem, base); worst over every corner and supply pair
     rows = {}
     for p in points:
-        if p["base"] not in ROWS:
+        if p["base"] not in ROWS and (p["stem"], p["base"]) not in ROWS_BY_STEM:
             continue
         rows.setdefault((p["stem"], p["base"]), []).append(p)
     out_rows, md_rows = {}, []
@@ -240,7 +244,8 @@ def main():
     has_rail = "esd_rail" in stems
     has_core = "esd_core_rail" in stems
     has_rel = any(x.startswith("esd_rail_release") for x in stems)
-    has_rail_deck = has_rail or has_core or has_rel
+    has_cross = any(x.startswith(cross_domain.STEM) for x in stems)
+    has_rail_deck = has_rail or has_core or has_rel or has_cross
     has_pad = "esd_pad" in stems
     has_supply_grid = any(not x.startswith("esd_") and not x.endswith("_nominal") for x in stems)
     has_nominal = any(x.endswith("_nominal") for x in stems)
@@ -278,7 +283,9 @@ def main():
                  "one point per corner. ")
     if has_rail_deck:
         decks = "rail-clamp" if has_pad else "`esd_*`"
-        grid += f"The {decks} requests are single-instance decks with one point per corner. "
+        grid += (f"The {decks} requests are single-instance decks with one point per corner. " if not has_cross
+                 else "Each `esd_cross_domain*` deck holds two independent two-pad instances, one per "
+                      "polarity, with one point per corner. ")
     if has_supply_grid:
         grid += "Pins not named by a deck are 0; core-side inputs swing 0..`VDD`. "
     if not probe:
@@ -330,6 +337,7 @@ def main():
                "`gen_requests.py`'s `T_REL_MEAS`. Simulated clamp behaviour: a rail current back at its "
                "quiescent value is evidence that the clamp released, not proof that no parasitic "
                "structure latched (see the latch-up note below)."]
+    md += cross_domain.section(points, stems)
     md += ["", "## Reading the rows", "",
            "- **Input thresholds.** VIL/VIH use the receiver convention: Vt- >= 0.3*`DVDD` and "
            "Vt+ <= 0.7*`DVDD`, read from a slow PAD ramp up then down at the point where `Y` crosses "
@@ -356,14 +364,16 @@ def main():
            "peak limit is the DR-0008 budget: an assumption and not a spec row. Simulated clamp "
            "behaviour only: nothing here is an ESD rating.",
            ),
-           *when(not has_core,
+           *when(not has_core and not has_cross,
            "- **Core rail clamp: NOT MEASURED in this record.** The request list of this run has no "
            "`esd_core_rail` deck, so the core `VDD`-`VSS` clamp (`design/core_pad.spice`) has no "
            "simulated row here and no core-rail peak is reported or implied; the record that carries "
            "`esd_core_rail` is the one that measures it.",
            ),
+           *when(not has_cross,
            "- **No cross-domain structure simulated.** The `VDD`/`DVDD` coupling is the subject of "
            "DR-0005: no dedicated cross-domain structure is drawn, so nothing is simulated for it here.",
+           ),
            *when(has_rel,
            "- **ESD rail clamp release, rail powered (`esd_rail_release`).** The same pad cell and the "
            "same 1.33 A / 10 ns-rise pulse as `esd_rail`, but `DVDD` is held at its nominal 5 V through "

@@ -28,6 +28,8 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(1, os.path.dirname(os.path.realpath(__file__)))
+import cross_domain  # noqa: E402
 from gpio_common import (C_PAD_MAX, DVDD, EDGE_MAX, HYST_MIN, ILOAD, R_PULL, TEMPS,  # noqa: E402
                          VDD_CORE, VOH_DROP_MAX, VOL_MAX, VT_MINUS_FRAC_MIN,
                          VT_PLUS_FRAC_MAX, process_axis, request, write)
@@ -330,6 +332,17 @@ def main():
     write(out, "esd_rail_release", text,
           request("esd_rail_release.sp", modeldir, analysis, meas, cor, 1800))
     names.append("esd_rail_release")
+    # The VDD/DVDD cross-supply path of DR-0005 and its two negative controls (issue #305).
+    for variant in cross_domain.VARIANTS:
+        stem = cross_domain.STEM + variant
+        head = header(stem, "-", "VDD/DVDD cross-supply current pulse through both rail clamps",
+                      modeldir, ("dvdd_pad.spice", "core_pad.spice"))
+        text, analysis, meas, scratch = cross_domain.netlist(head, variant, designdir, I_HBM)
+        for name, cell in scratch.items():
+            with open(os.path.join(out, name), "w") as f:
+                f.write(cell)
+        write(out, stem, text, request(stem + ".sp", modeldir, analysis, meas, cor, 900))
+        names.append(stem)
     if not probe:
         for deck in ("pullup", "pulldown"):
             for mode in MODES:
