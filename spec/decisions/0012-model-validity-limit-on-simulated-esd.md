@@ -1,13 +1,15 @@
 # DR-0012: A model-validity limit on a simulated ESD result — whether to adopt the origin's ESD.7
 
-**Status: Proposed.** The recommended verdict is **decline** (1(b), 2(d), 3(a)).
+**Status: Proposed.** On 2026-12-26, **decline** (1(b), 2(d), 3(a)) was
+auto-selected under `--yolo` with 86% confidence. This selection was not an
+operator ruling. [Decision on #325](https://github.com/2AMLogic/gf180-io-ring/issues/325#issuecomment-8084038540)
+
 The gf180mcu sources searched below give no model-validity voltage interval
 for the devices in these decks. Two alternatives have sources. The measured
 characterisation sweeps could support comparisons with individual voltage
 axes (2(c)). The design manual and electrical specification give DC reliability
 and wafer-test figures (2(e)). Using either to set a pulse criterion requires
-an operator ruling. [Issue #325](https://github.com/2AMLogic/gf180-io-ring/issues/325)
-tracks that choice.
+an operator ruling.
 
 The existing rail-peak and forward-drop budgets remain design assumptions.
 This proposal adds no limit, changes no signoff result and confers no ESD rating.
@@ -374,7 +376,7 @@ entry. The existing append-only records keep their original grading.
 
 ## Consequences
 
-- Under the recommended ruling, the declared rail and forward-drop budgets
+- Under option 3(a), the declared rail and forward-drop budgets
   continue to govern their respective benches. No per-device model interval
   was found in the sources searched.
 - The typical schematic probes show polarity reversals. The archived rail
