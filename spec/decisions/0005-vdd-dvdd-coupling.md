@@ -126,3 +126,7 @@ record's model-range question open.
 Not in these decks, so not in these numbers: metal and substrate resistance between the pads (which
 would add to the voltage), n-well-to-substrate diodes (the netlists have none), and the GPIO cells
 and other pads of a ring, which also sit on `DVDD` and `VDD`. No rating or qualification is claimed.
+
+On 2026-12-26, #325 recorded the automated selection to decline a gf180mcu equivalent of
+ESD.7 for now. [DR-0012](0012-model-validity-limit-on-simulated-esd.md) remains Proposed.
+The cross-domain peaks above remain report-only.
