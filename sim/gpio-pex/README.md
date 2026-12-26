@@ -57,6 +57,11 @@ deck carrying the `.include gpio.spice` card is kept; the `dvdd_pad` rail clamps
 `esd_rail_release`) are removed, so spec row `esd_rail_clamp` has no post-layout row and `io_ring`
 is not extracted. The pin-order check stays strict for every selected deck.
 
+Which requests make up the grid, and which spec rows their delta rows measure, is declared once,
+in `grid.py`: `collect.py` tabulates the measurements it lists and `cite.py` cites the reports it
+names, so neither can move without the other. `selftest.py` checks the definition against the
+generated requests and the committed item-7 citations.
+
 The client default is klt 0.10.0 (`run.sh`), the runner image's version. `--tie-declared-pins`
 binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The generator writes the design
 cell with its `.subckt gpio` header in extracted pin order and wires each `Xdut` in that order;

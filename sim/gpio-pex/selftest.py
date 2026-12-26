@@ -3,7 +3,7 @@
 
     python3 -I sim/gpio-pex/selftest.py
 
-Eight cases against a temporary fixture model directory (a design.ngspice with
+Nine cases against a temporary fixture model directory (a design.ngspice with
 one .param card) and the real design/ cells -- no PDK, no ngspice, nothing
 written into the repository:
 
@@ -22,7 +22,12 @@ written into the repository:
      (one subcircuit, no Xcore), and matches design/gpio.spice line for line after the header;
   6. the header rewrite leaves every byte outside the header untouched -- a blank line after it
      survives and CRLF line endings are kept;
-  7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten.
+  7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten;
+  8. the one request-to-row definition (grid.py, read by collect.py and cite.py) is the grid the
+     generator wrote: its requests are the printed names, every measurement it tabulates under a
+     request is one that request declares, every limited measurement a request declares is
+     tabulated, every row it cites is an item-5 spec row, and its citations, in order and row
+     for row, are those the manifest commits for item 7.
 
 Then run.sh --resume against a fake klt client in a scratch tree (a fake PDK store and fake
 ngspice, date and klt on PATH; still no simulation): a cold start whose every launch is refused
@@ -170,12 +175,60 @@ def case_header(out):
     return ok("header", "extracted-order declaration, no wrapper, body identical to the design")
 
 
-def case_bytes(tmp):
-    """write_header_copy preserves bytes outside the header; refuses a continued header."""
+def load(name, path):
+    """A gpio-pex script imported by path, as `python3 -I` runs it: no package around it."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("pex_gen", PEX)
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def case_mapping(out, names):
+    """grid.py -- the one request-to-row definition collect.py tabulates and cite.py cites -- is the
+    grid the generator wrote, request for request and measurement for measurement."""
+    grid = load("pex_grid", os.path.join(HERE, "grid.py"))
+    collect = load("pex_collect", os.path.join(HERE, "collect.py"))
+    item5 = load("gpio_corners_cite", os.path.join(SIM, "gpio-corners", "cite.py"))
+    problems = []
+    if sorted(grid.REQUESTS) != sorted(names):
+        drift = sorted(set(grid.REQUESTS) ^ set(names))
+        problems.append(f"its requests and the generator's differ by {drift}")
+    for stem, (_, rows) in grid.REQUESTS.items():
+        try:
+            declared = {collect.KEY.match(m["name"])["base"]: m.get("limits")
+                        for m in json.load(open(os.path.join(out, stem + ".json")))["measurements"]}
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            problems.append(f"{stem}: request unreadable: {e}")
+            continue
+        tabulated = {base for _, base in rows}
+        if tabulated - set(declared):
+            problems.append(f"{stem}: tabulates {sorted(tabulated - set(declared))}, which the request "
+                            "does not declare")
+        limited = {base for base, lim in declared.items() if lim}
+        if limited - tabulated:
+            problems.append(f"{stem}: declares {sorted(limited - tabulated)} with a limit, which no row "
+                            "of the record would explain")
+    cited = {r for rows in grid.COVERS.values() for r in rows}
+    item5_rows = {r for rows in item5.COVERS.values() for r in rows}
+    if cited - item5_rows:
+        problems.append(f"it cites {sorted(cited - item5_rows)}, which are not item-5 spec rows")
+    with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
+        committed = [(os.path.basename(c["file"])[:-5], c["rows"])
+                     for c in json.load(f).get("evidence", {}).get("7") or []]
+    if committed != list(grid.COVERS.items()):
+        problems.append("its citations, in order and row for row, are not the item-7 citations committed in "
+                        "manifests/gf180-io-ring.json (re-cite the grid record)")
+    if problems:
+        return fail("mapping", *problems)
+    return ok("mapping", f"{len(grid.REQUESTS)} requests, {len(grid.MEMBERS)} tabulated measurements and "
+               f"{len(cited)} cited item-5 spec rows: the definition matches the generated grid and the "
+               "committed item-7 citations")
+
+
+def case_bytes(tmp):
+    """write_header_copy preserves bytes outside the header; refuses a continued header."""
+    mod = load("pex_gen", PEX)
     with open(os.path.join(DESIGN, "gpio.spice"), "rb") as f:
         raw = f.read().replace(b"\r\n", b"\n")
     match = re.search(rb"^\.subckt[ \t]+gpio[ \t]+[^\r\n]+", raw, re.I | re.M)
@@ -475,6 +528,8 @@ def main():
 
         out, proc = run_gen(PEX, model)
         if not case_generation("grid", proc, out, 19):
+            return 1
+        if not case_mapping(out, proc.stdout.split()):
             return 1
         out, proc = run_gen(PEX, model, ["--probe"])
         if not case_generation("probe", proc, out, 15):
