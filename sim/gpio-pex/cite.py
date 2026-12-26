@@ -12,8 +12,8 @@ item 7 `met` only when every cited report is `pass`, of kind `pex` and fresh.
 A record is REFUSED, and the manifest left untouched, unless it is a complete grid run that
 passes every check item 7 rests on:
 
-  * all 19 GPIO requests of the suite are present (`requests.list` and one report each), so a
-    `--probe-batch` record -- one corner of one deck -- can never be cited;
+  * all 19 GPIO requests of the suite (`grid.py`) are present (`requests.list` and one report
+    each), so a `--probe-batch` record -- one corner of one deck -- can never be cited;
   * every report is `status: pass`: no failed, errored or unfinished row, and no pin-count,
     pin-order or backend diagnostic;
   * every report's `body_bias` is `biased`, with no unbiased device and no unbiased net;
@@ -32,20 +32,9 @@ import json
 import os
 import sys
 
-MODES = ("5v", "3v3")
-#: request stem -> the item-5 spec rows (sim/gpio-corners/cite.py ids) its delta rows measure
-COVERS = {}
-for m in MODES:
-    COVERS[f"vol_{m}"] = [f"vol_{m}"]
-    COVERS[f"voh_{m}"] = [f"voh_{m}"]
-    COVERS[f"edges_{m}"] = [f"rise_{m}", f"fall_{m}"]
-    COVERS[f"xfer_{m}"] = [f"vil_{m}", f"vih_{m}", f"hyst_{m}"]
-    COVERS[f"cap_{m}"] = [f"cap_{m}"]
-    COVERS[f"pullup_{m}"] = [f"pull_{m}"]
-    COVERS[f"pullup_{m}_nominal"] = [f"pull_{m}"]
-    COVERS[f"pulldown_{m}"] = [f"pull_{m}"]
-    COVERS[f"pulldown_{m}_nominal"] = [f"pull_{m}"]
-COVERS["esd_pad"] = ["esd_pad_clamp"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from grid import COVERS  # noqa: E402
 
 LAYOUT = "layout/gf180_io_ring.gds"
 VARIANT_FILE = "sim/pdk.json"

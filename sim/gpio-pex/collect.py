@@ -9,10 +9,11 @@ results.tsv (every delta row), rows.json (per spec row: the delta over the grid,
 of each leg, and the first-order quantity the extracted R/C predicts) and record.md (the same,
 with each row's delta explained from the extracted R/C).
 
-A grid record holds the 19 requests of the suite. A record made with `run.sh --device-only-leg
---only STEM` (any subset, klt's parasitic-free third leg on every report) is a control record: it
-gets a shorter record.md, and `--control` reads one into the grid record, where each controlled
-row then also states the measured split of its delta into device representation and parasitics.
+A grid record holds the 19 requests of the suite (`grid.py`: the one request-to-row definition,
+shared with cite.py). A record made with `run.sh --device-only-leg --only STEM` (any subset, klt's
+parasitic-free third leg on every report) is a control record: it gets a shorter record.md, and
+`--control` reads one into the grid record, where each controlled row then also states the measured
+split of its delta into device representation and parasitics.
 
 Exit 0 only if every request has a readable report with every declared corner and measurement
 present and finite on BOTH legs and no errored row. A row that misses its limit on the extracted
@@ -33,19 +34,11 @@ SIM = os.path.dirname(HERE)
 REPO = os.path.dirname(SIM)
 sys.path.insert(0, SIM)
 from gpio_common import DVDD, ILOAD, finite, fmt, limitation, load  # noqa: E402
+sys.path.insert(0, HERE)
+from grid import MEMBERS, REQUESTS  # noqa: E402
 
 LAYOUT = "layout/gf180_io_ring.gds"
 RAILS = ("DVSS", "DVDD", "VDD", "VSS")
-#: (spec-row family, supply mode, request stem, measurement base name) of every delta row the record
-#: tabulates; the pull rows take both the limited `*_nominal` request and its full-grid report-only twin
-MEMBERS = [entry for m in ("5v", "3v3") for entry in (
-    ("vol", m, f"vol_{m}", "vol"), ("voh", m, f"voh_{m}", "voh_drop"),
-    ("rise", m, f"edges_{m}", "t_rise"), ("fall", m, f"edges_{m}", "t_fall"),
-    ("vil", m, f"xfer_{m}", "vt_minus"), ("vih", m, f"xfer_{m}", "vt_plus"), ("hyst", m, f"xfer_{m}", "hyst"),
-    ("cap", m, f"cap_{m}", "c_pad"),
-    ("pull", m, f"pullup_{m}_nominal", "r_pullup"), ("pull", m, f"pulldown_{m}_nominal", "r_pulldown"),
-    ("pull", m, f"pullup_{m}", "r_pullup"), ("pull", m, f"pulldown_{m}", "r_pulldown"))]
-MEMBERS += [("esd_pad", "", "esd_pad", b) for b in ("vf_up_hbm", "vf_dn_hbm", "vf_up_1ma", "vf_dn_1ma")]
 #: measurement base names that are report-only context (no limit in the request)
 CONTEXT = {"r_pullup", "r_pulldown", "vf_up_1ma", "vf_dn_1ma"}
 KEY = re.compile(r"^(?P<base>.+?)(_d(?P<i>\d)v(?P<j>\d))?$")
@@ -385,14 +378,6 @@ def area_text(values):
     return " or ".join(f"{v:g}" for v in nums) + " um2"
 
 
-def expected_stems():
-    """The grid's request stems, from cite.py: the one list of what item 7 covers."""
-    spec = importlib.util.spec_from_file_location("gpio_pex_cite", os.path.join(HERE, "cite.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return sorted(mod.COVERS)
-
-
 CREDENTIAL = ("the instance-metadata credential lookup failed on the submitting host (`No credentials "
               "found in credential_source referenced in profile batch-runner-submit`)")
 THIRD_LEG = ("the device-only leg produced no value; klt names no cause for a third leg that did not run "
@@ -428,7 +413,7 @@ def failure_cause(record_dir):
         return f"`batch_no_capacity`: {m.group(0) if m else 'the fleet was over its vCPU budget'}"
     m = re.search(r"batch backend failed:\s*(.{0,160})", text)
     if m:
-        return f"batch backend failed: {m.group(1).rstrip('\",; ')}"
+        return "batch backend failed: " + m.group(1).rstrip('",; ')
     m = re.search(r'"message":\s*"([^"]{0,160})', text)
     return m.group(1) if m else text.strip()[:160] or "no report and no diagnosis"
 
@@ -828,7 +813,7 @@ def load_record(rec, spec, corners, kind):
             print("collect: FAIL: " + p, file=sys.stderr)
         print(f"collect: FAIL: {len(problems)} problem(s)", file=sys.stderr)
         sys.exit(1)
-    expected = expected_stems()
+    expected = sorted(REQUESTS)
     full = sorted(stems) == expected
     device_only = all(r.get("device_only_netlist") for r in reports.values())
     if not full and not (device_only and set(stems) < set(expected)):
