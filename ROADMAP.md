@@ -55,8 +55,10 @@ Delivered since the 2026-11-14 edition of this file:
 
 Gaps the repository states and does not yet plan to close: the cross-domain path is narrowed, not closed
 (DR-0005 Amendment 1 simulates two supply pads only, with no pad-to-pad metal or substrate resistance, no
-well diodes and no GPIO cells, so the GPIO-to-core path is unsimulated); and the 5/6 V latch-up and guard-ring
-rules are unchecked by the klt deck (`spec/io-ring.md`, klt coverage).
+well diodes and no GPIO cells, so the GPIO-to-core path is unsimulated); and klt's deck checks the ESD,
+Dualgate and 5/6 V rules only in part. The 5/6 V tap distance and some ESD and Dualgate rules pass, no
+guard-ring rule applies to the layout, and the rest are unmodeled. Inside Dualgate, rules without a 5/6 V
+form in the deck apply 3.3 V limits (`spec/io-ring.md`, klt coverage).
 
 ## Now
 

@@ -428,3 +428,31 @@ on a powered core rail.
    measurements. The record's `superseded/` keeps nine earlier attempts: one cut off by the
    submitting session's time limit, one launch refused for unreadable instance credentials and
    seven refused for fleet capacity (`batch_no_capacity`).
+
+## Note (issue #307): klt deck coverage has moved since the text above
+
+Context says the gf180mcu deck has no ESD-implant rules and no 5/6 V latch-up tap rules, and
+Amendment 3 item 5 says the pad-side latch-up and guard-ring rules stay a klt gap. Those
+statements are kept as written. klayout-tools#3792 and #3793 are now closed, and the committed
+DRC report `manifests/evidence/item3/io_ring.json` (klt 0.8.0, `clean`) shows:
+
+- **Checked and passed:** `ESD.1`, `ESD.2`, `ESD.4b`, `ESD.5a`, `ESD.5b`, `ESD.8`, and the 5/6 V
+  tap distance (`comp.tap_distance.*.mv.1`, 15 µm in the deck).
+- **In the deck, not applicable:** the `GR.2` guard-ring marker separations. The layout has no
+  `GUARD_RING_MK` shape, so no guard-ring rule has passed.
+- **Still unmodeled:** `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7`, `ESD.9`, `ESD.10`,
+  `ESD.pl`, `GR.1`, `GR.3`, `GR.4`, `GR.6`, `GR.11`.
+
+The rejection of GGNMOS under Alternatives considered rested on the deck being unable to check
+the ESD implant rules. That now holds only in part: the six `ESD.*` rules checked above are
+geometric, and `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7` and `ESD.pl` (with `ESD.9` and
+`ESD.10`) remain unmodeled. The remainder keeps the ground standing as far as klt goes:
+`ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7` and `ESD.pl` are the rules that place the implant
+against diffusion and gate and set the gate length, which a GGNMOS depends on. The open PDK's own
+runset (`rule_decks/esd.rb`) does carry them. Whether that makes GGNMOS "checkable" is not
+decided here; the alternative is not re-evaluated, and #326 tracks it.
+
+`spec/io-ring.md` §klt coverage has the full table. This note does not change the clamp device
+choice, and a clean deck run is still not evidence of latch-up immunity or of ESD robustness. The
+same change marks the 5/6 V tap-spacing row of `spec/io-ring.md` `pending: #322`, because its
+20 µm is above the PDK's 15 µm maximum. No target or fallback value is edited.

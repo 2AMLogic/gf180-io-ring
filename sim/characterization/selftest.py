@@ -86,6 +86,7 @@ SUITES = (
     "sim/rail-clamp-routed/selftest.py",
     "sim/esd_clamp/test_derive.py",
     "layout/selftest.py",
+    "spec/check_klt_coverage.py",
 )
 
 

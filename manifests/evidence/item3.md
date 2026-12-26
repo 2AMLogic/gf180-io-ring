@@ -110,25 +110,24 @@ which `klt lvs` needs (T1 item 4) and the deck has no rule for. The diode
 recognition marker `DIODE_MK` (`115/5`) is also drawn, over the 10 x 17.8 diode
 Comp.
 
-## Gaps against `spec/io-ring.md` §klt coverage
+## Coverage against `spec/io-ring.md` §klt coverage
 
-The spec table was read at klt `0.7.1.dev1743`. At klt `0.8.0` the deck's
+The spec table now follows this report (issue #307; `spec/check_klt_coverage.py`
+holds the two together). At klt `0.8.0` the deck's
 `coverage.rules_checked` includes `dualgate.ongrid.1`, `dualgate.space.1`,
 `dualgate.width.1` and `esd.area.1`, `esd.holes_area.1`, `esd.overlap.comp.1`,
 `esd.separation.nplus.1`, `esd.separation.pplus.1`, `esd.space.1`,
-`esd.width.1`, so the spec's "Dualgate: only ongrid" and "ESD implant: no" rows
-are out of date for those rules. The ratified spec is not edited here; a
-decision record is the route if it should change. Still unchecked
-by klt's deck (`coverage.unmodeled_rules` and `rules_skipped`; the PDK's runset has rules for several
-of these, see above):
+`esd.width.1`. The table below distinguishes the checks that passed from the gaps in
+klt's deck. The PDK's runset covers several of those gaps (see above).
 
-| Spec gap | State at klt 0.8.0 |
+| Spec area | State at klt 0.8.0 |
 |---|---|
 | Guard-ring marker rules `GR.1`-`GR.11` | not checked: every `*.separation.guard_ring_mk.1` is in `rules_skipped`; `GR.1`, `GR.3`, `GR.4`, `GR.6`, `GR.11` are in `unmodeled_rules` |
 | ESD implant remainder | `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7`, `ESD.9`, `ESD.10`, `ESD.pl` are in `unmodeled_rules` |
 | Other Dualgate / 5-6 V rules | `DV.1`, `DV.3`, `DV.6`-`DV.9` and the `*_MV` columns are in `unmodeled_rules` |
-| 5/6 V latch-up taps | `comp.tap_distance.*.mv.1` is checked; LVPWELL rules and `latchup_mk` are not (`LPW.*_MV` in `unmodeled_rules`); the spec's 20 um stand-in applies |
-| Pad size and spacing | not public; only `pad.enclosing.metal5.1` is checked |
+| 5/6 V latch-up taps | Both 15 µm deck checks passed for `io_ring` (`comp.tap_distance.nwell.mv.1` and `comp.tap_distance.psub.mv.1`). The [spec row](../../spec/io-ring.md#latch-up-and-guard-rings) is `pending: #322`. |
+| LVPWELL and `latchup_mk` | The `LPW.*_MV` rules are in `unmodeled_rules`. The report has no `latchup_mk` entry in any coverage list. |
+| Pad opening | Both `pad.enclosing.metal5.1` and `pad.ongrid.1` passed. Opening size (`PAD.1`) and opening-to-opening spacing (`PAD.2`) are published, assembly-dependent guidelines outside this report's coverage. See [spec §klt coverage](../../spec/io-ring.md#klt-coverage-answer-to-open-question-a). |
 | SAB, MetalTop | `sab.*`, `metaltop.*` are in `rules_skipped`. `via1.*`, `via2.*` and their Metal enclosures are checked now that the stream draws Via1/Via2 |
 
 The Metal2/3/4 wiring, the wide rail metal and the wide metal of the pad clamps
