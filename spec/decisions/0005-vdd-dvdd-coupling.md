@@ -69,7 +69,10 @@ This differs from the origin. `sky130-io-ring` ESD.7 (operator ruling 2026-12-22
 model validity ranges the only limit on a simulated ESD result. This repository has not adopted
 that rule or a gf180 equivalent, and this amendment does not decide it (tracked in #325): the voltages here (up to
 6.17 V between the supplies, 5.41 V from `DVDD` to ground) have not been checked against any model
-range.
+range. Appended 2026-12-25: [DR-0012](0012-model-validity-limit-on-simulated-esd.md) (Proposed)
+recommends declining the rule for now. The sources it searched gave no model-validity voltage
+interval for the devices in this deck. Its comparison with measured FET sweeps leaves this
+record's model-range question open.
 
 | | `DVDD` pulsed, `VDD` return | `VDD` pulsed, `DVDD` return |
 |---|---|---|
