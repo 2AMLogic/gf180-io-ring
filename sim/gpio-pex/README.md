@@ -62,6 +62,10 @@ in `grid.py`: `collect.py` tabulates the measurements it lists and `cite.py` cit
 names, so neither can move without the other. `selftest.py` checks the definition against the
 generated requests and the committed item-7 citations.
 
+Both re-hash a record's files through the one digest `sha256_file` in `../gpio_common.py` (the
+`sha256:` form `klt` reports name), so the collector's check and the citation's cannot drift on
+the prefix or the byte handling; each keeps its own refusal.
+
 The client default is klt 0.10.0 (`run.sh`), the runner image's version. `--tie-declared-pins`
 binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The generator writes the design
 cell with its `.subckt gpio` header in extracted pin order and wires each `Xdut` in that order;
