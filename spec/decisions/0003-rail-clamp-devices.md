@@ -42,6 +42,69 @@ implant, so its layout could not be rule-checked here at all.
   Fallback for the core rail only) because it gives no `DVDD`↔`DVSS` clamp.
 - **Poly resistor in the trigger**: rejected to keep the device families as named.
 
+### Reconsidering the grounded-gate NMOS (issue #326)
+
+**Amendment status: Proposed.** Retain the RC-triggered `nfet_06v0` on `DVDD`↔`DVSS`.
+The GGNMOS rejection stands on narrower grounds. The PDK can check much of the implant
+geometry. Two checks need supplementary evidence, the ring contains no GGNMOS to check,
+and the pinned device models omit the snapback mechanism that would carry the discharge.
+
+**What the decks test.** In the committed klt 0.8.0 report, seven checks cover implant
+width, spacing, overlap with COMP, area, hole area and separation from Nplus and Pplus.
+Its `coverage.unmodeled_rules` lists the eight rules below. The middle column is a reading
+of `libs.tech/klayout/tech/drc/rule_decks/esd.rb` in gf180mcuD at open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The last column counts findings on the
+PDK's own test layout. [Item-3 klt report](../../manifests/evidence/item3/io_ring.json)
+
+| Rule | Geometry the PDK runset tests | Findings on `esd.gds` |
+|---|---|---:|
+| `ESD.3a` | Checks 0.6 µm separation between ESD and NCOMP. | 1 |
+| `ESD.3b` | Uses `esd.not_outside(pcomp)`, identical to `ESD.7`. The rule title calls for min/max space to a butted PCOMP, but the predicate measures no distance. | 7 |
+| `ESD.4a` | Checks 0.24 µm enclosure of NCOMP edges by ESD edges, excluding ESD edges that interact with PCOMP. | 4 |
+| `ESD.6` | Checks 0.45 µm ESD extension perpendicular to the Poly2 gate, using projected enclosure of Poly2 edges that interact with transistor-gate edges. | 2 |
+| `ESD.7` | Reports ESD implant on PCOMP using the same polygon selection as `ESD.3b`. | 7 |
+| `ESD.9` | Selects ESD polygons with no Dualgate overlap. Partial overlap satisfies the predicate. | 1 |
+| `ESD.10` | For COMP ∩ ESD polygons overlapping `LVS_IO`, reports the portion outside the marker. It measures no enclosure margin. A wholly missing marker yields no finding. | 2 |
+| `ESD.pl` | Checks 0.8 µm minimum gate length on Poly2 overlapping Dualgate and interacting with ESD, using only edges shared with the transistor gate. | 1 |
+
+Run the control with KLayout 0.30.12 from a scratch directory. The final command
+checks that the shipped report still has its original checksum.
+
+```sh
+drc="${PDK_ROOT:-$HOME/.ciel}/gf180mcuD/libs.tech/klayout/tech/drc"
+reference_checksum=$(sha256sum "$drc/testing/unit/esd.lyrdb") &&
+klayout -b -r "$drc/gf180mcu.drc" -rd input="$drc/testing/unit/esd.gds" \
+  -rd report="$PWD/esd-run.lyrdb" -rd topcell=7_11_ESD -rd variant=gf180mcuD \
+  -rd decks=esd -rd run_mode=flat -rd workers=1 -rd threads=1 &&
+printf '%s\n' "$reference_checksum" | sha256sum --check
+```
+
+Compare `esd-run.lyrdb` with the shipped `testing/unit/esd.lyrdb` by rule, cell
+and marker geometry. All 38 markers matched. Clearing all 30 `LVS_IO` shapes
+(119/5) in a copy of that input reduced the two `ESD.10` findings to zero.
+Every other finding matched the original.
+
+**When a PDK check counts.** A PDK runset check counts toward “whichever is checkable”
+for the geometry it verifies on the candidate GGNMOS. Record the cell, stream hash, tool
+version, PDK revision and rule-file hashes with a reproducible command and passing results
+for the applicable rules. Exercise each with a known-bad control. Supplement
+`ESD.3b` with an explicit butted-PCOMP spacing check and `ESD.10` with a coverage
+check for every intended I/O active area, including a missing-marker control. A
+reviewable, committed record suffices. CI can repeat it. [Rail-clamp fallback](../io-ring.md#esd-network)
+
+The existing whole-ring PDK run is a disclosure outside the manifest and CI. Its input
+contains the RC-triggered clamp and lacks `LVS_IO`. Whether its `f6eeac7` runset
+differs from the one at the model pin `c6d73a35` is unverified.
+[Item-3 PDK disclosure](../../manifests/evidence/item3.md#the-pdks-own-runset) ·
+[Model pin](../../sim/toolchain.json)
+
+**Electrical evidence for reopening.** With its gate grounded, the candidate relies on
+drain breakdown triggering the parasitic bipolar transistor into snapback. Amendment 5
+item 7 records that snapback is absent from the models. They cannot establish the trigger
+voltage or the voltage the GGNMOS holds during discharge. Reopen the device choice when
+the candidate has the geometry evidence above and measured pulsed I–V data or a
+snapback model validated against such data for the intended device and current range.
+
 ## Consequences
 
 - The `VDD`/`DVDD` cross-domain coupling (clamp or diode pair) is still open and
