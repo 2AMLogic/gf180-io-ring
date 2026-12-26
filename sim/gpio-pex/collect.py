@@ -20,7 +20,6 @@ present and finite on BOTH legs and no errored row. A row that misses its limit 
 leg is data, not a failure of the run: it is reported, and that report reads `fail`, which keeps
 T1 item 7 unmet (cite.py refuses it). Nothing here relaxes a limit.
 """
-import hashlib
 import importlib.util
 import json
 import os
@@ -33,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 REPO = os.path.dirname(SIM)
 sys.path.insert(0, SIM)
-from gpio_common import DVDD, ILOAD, finite, fmt, limitation, load  # noqa: E402
+from gpio_common import DVDD, ILOAD, finite, fmt, limitation, load, sha256_file  # noqa: E402
 sys.path.insert(0, HERE)
 from grid import MEMBERS, REQUESTS  # noqa: E402
 
@@ -54,14 +53,6 @@ def corners_collect():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return "sha256:" + h.hexdigest()
 
 
 def spice_value(s):

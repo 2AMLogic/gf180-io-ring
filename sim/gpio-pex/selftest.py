@@ -3,7 +3,7 @@
 
     python3 -I sim/gpio-pex/selftest.py
 
-Nine cases against a temporary fixture model directory (a design.ngspice with
+Generator cases against a temporary fixture model directory (a design.ngspice with
 one .param card) and the real design/ cells -- no PDK, no ngspice, nothing
 written into the repository:
 
@@ -31,6 +31,9 @@ written into the repository:
   9. a limited supply point requires a tabulated row even when another point of the same
      measurement base is report-only, in either order.
 
+Standalone citation from an unrelated working directory reproduces the committed manifest.
+Appending a newline to a saved netlist must make citation refuse the file and preserve the manifest.
+
 Then run.sh --resume against a fake klt client in a scratch tree (a fake PDK store and fake
 ngspice, date and klt on PATH; still no simulation): a cold start whose every launch is refused
 exits 1 and keeps each refusal; a resume re-submits only the requests without a complete report
@@ -46,6 +49,7 @@ path is what executes.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -245,6 +249,46 @@ def case_mixed_limits(name_pattern):
         if untabulated != {"extra"}:
             return fail("mixed-limits", f"expected an untabulated 'extra' base for {points}, got {untabulated}")
     return ok("mixed-limits", "the untabulated limited base is detected in both supply-point orders")
+
+
+def case_citation(tmp):
+    repo = Path(REPO)
+    root = Path(tmp) / "citation"
+    manifest = root / "manifests/gf180-io-ring.json"
+    manifest.parent.mkdir(parents=True)
+    original = (repo / "manifests/gf180-io-ring.json").read_bytes()
+    data = json.loads(original)
+    report = Path(data["evidence"]["7"][0]["file"])
+    data["evidence"]["7"] = []
+    uncited = (json.dumps(data, indent=2) + "\n").encode()
+    manifest.write_bytes(uncited)
+    record = root / report.parent.parent
+    source = repo / report.parent.parent
+    record.mkdir(parents=True)
+    (root / "layout").symlink_to(repo / "layout")
+    (root / "sim/pdk.json").symlink_to(repo / "sim/pdk.json")
+    (record / "pex").symlink_to(source / "pex")
+    (record / "requests.list").symlink_to(source / "requests.list")
+    shutil.copytree(source / "requests", record / "requests")
+
+    command = [sys.executable, "-I", Path(HERE) / "cite.py", record, manifest]
+    proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
+    if proc.returncode:
+        return fail("citation", f"committed grid refused: {proc.stderr}")
+    if manifest.read_bytes() != original:
+        return fail("citation", "committed grid did not reproduce the manifest")
+
+    netlist = record / "requests" / (report.stem + ".sp")
+    with netlist.open("ab") as f:
+        f.write(b"\n")
+    manifest.write_bytes(uncited)
+    proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
+    diagnostic = f"{netlist.relative_to(root)} re-hashes to a digest"
+    if proc.returncode != 1 or diagnostic not in proc.stderr:
+        return fail("citation", f"expected a digest refusal for {netlist.name}, rc={proc.returncode}: {proc.stderr}")
+    if manifest.read_bytes() != uncited:
+        return fail("citation", "refused grid changed the manifest")
+    return ok("citation", "the saved grid reproduces the manifest and a changed netlist is refused")
 
 
 def case_bytes(tmp):
@@ -555,6 +599,8 @@ def main():
             return 1
         if not case_mixed_limits(collect.KEY):
             return 1
+        if not case_citation(tmp):
+            return 1
         out, proc = run_gen(PEX, model, ["--probe"])
         if not case_generation("probe", proc, out, 15):
             return 1
@@ -594,7 +640,7 @@ def main():
         if not check_resume(Path(tmp)):
             return 1
 
-    print("selftest: all pex generator and resume cases pass")
+    print("selftest: all pex generator, citation and resume cases pass")
     return 0
 
 

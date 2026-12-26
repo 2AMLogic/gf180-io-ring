@@ -27,25 +27,19 @@ passes every check item 7 rests on:
     DUT and the reference netlist -- are in the record where the report names them, and each
     re-hashes to the digest the report records.
 """
-import hashlib
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SIM = os.path.dirname(HERE)
+sys.path.insert(0, SIM)
+from gpio_common import sha256_file  # noqa: E402
 sys.path.insert(0, HERE)
 from grid import COVERS  # noqa: E402
 
 LAYOUT = "layout/gf180_io_ring.gds"
 VARIANT_FILE = "sim/pdk.json"
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return "sha256:" + h.hexdigest()
 
 
 def refuse(rec, problems, shown=25):
