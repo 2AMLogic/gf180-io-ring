@@ -6,10 +6,13 @@
 
 The rule table uses one line per row and ends at a blank line or EOF. Each row
 must supply all cells. Indentation and optional outer pipes are accepted.
-Every backticked name in the table's three rule columns must be in the matching
-list of the report's `coverage`. In the other direction, every ESD, Dualgate,
-5/6 V, guard-ring, tap-distance and pad rule in those lists must be in the
-table, as must every unmodeled COMP, Nwell, poly or LVPWELL rule
+Each rule cell is an em dash or a list of backticked IDs separated by commas
+or "and". Deck IDs may carry a DRM or dimension annotation. Unmodeled families
+carry a rule count. Other text or markup in a rule list is an error.
+Each listed ID must be in the matching list of the report's `coverage`.
+In the other direction, every ESD, Dualgate, 5/6 V, guard-ring, tap-distance
+and pad rule in those lists must be in the table, as must every unmodeled
+COMP, Nwell, poly or LVPWELL rule
 (`PL.9` as well as `PL.1_MV`).
 Contact, metal and via rules are outside the table. A family such as
 `DF.*_MV` (17 rules) stands for unmodeled `*_MV` rules and must count them.
@@ -44,7 +47,15 @@ LISTS = ("coverage.rules_checked", "coverage.inapplicable",
 # Rules the table must list: deck ids for the first two, DRM names for the last.
 DECK_SCOPE = re.compile(r"^(esd|dualgate|pad)\.|\.mv\.|\.tap_distance\.|guard_ring|latchup")
 DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW|PAD)\.|_MV$|latchup")
-NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
+RULE_ID = r"`([a-zA-Z0-9_.-]+)`"
+DISTANCE = r"[0-9]+(?:\.[0-9]+)? µm"
+DRM_ID = r"[A-Z]+\.[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?"
+DECK_NOTE = rf"(?:grid|{DISTANCE}|(?:all )?{DRM_ID}(?:, {DISTANCE})?)"
+DECK_ENTRY = re.compile(rf"{RULE_ID}(?: \({DECK_NOTE}\))?")
+GAP_ENTRY = re.compile(RULE_ID)
+GAP_FAMILY = re.compile(r"`([A-Z]+\.\*_MV)` \(([0-9]+) rules?\)")
+# A comma inside a DRM annotation does not introduce a new code span.
+ENTRY_SEPARATOR = re.compile(r"(?:,[ \t]*|[ \t]+and[ \t]+)(?=`)")
 
 
 def split_row(line):
@@ -148,6 +159,25 @@ def check_rails(text, erc):
             for q in quoted if q not in rows[0]]
 
 
+def rule_entries(cell, *, unmodeled):
+    """Consume the entire rule list so markup cannot hide or invent a claim."""
+    if cell == "—":
+        return
+    if unmodeled:
+        single = GAP_ENTRY
+        body = cell
+    else:
+        single = DECK_ENTRY
+        body = re.sub(rf", {DISTANCE} in the deck\Z", "", cell)
+    for entry in ENTRY_SEPARATOR.split(body):
+        if rule := single.fullmatch(entry):
+            yield rule[1], None
+        elif unmodeled and (family := GAP_FAMILY.fullmatch(entry)):
+            yield family[1], int(family[2])
+        else:
+            raise ValueError(f"unsupported syntax in {cell!r}")
+
+
 def check(text, coverage):
     """Return the disagreements between the spec text and the report."""
     reported = [set(coverage["rules_checked"]),
@@ -160,9 +190,15 @@ def check(text, coverage):
     rows = table_rows(text)
     for column, heading in enumerate(COLUMNS):
         listed = set()
-        cells = [pair for row in rows for pair in NAME.findall(row[heading])]
-        for name, count in cells:
-            if "*" not in name:
+        entries = []
+        for row in rows:
+            try:
+                entries.extend(rule_entries(row[heading], unmodeled=column == 2))
+            except ValueError as error:
+                errors.append(f"rule list: {row['Rule area']}, column '{heading}': {error}")
+                return errors
+        for name, count in entries:
+            if count is None:
                 listed.add(name)
                 if name not in reported[column]:
                     errors.append(f"{name}: in column '{COLUMNS[column]}' but "
@@ -171,10 +207,7 @@ def check(text, coverage):
             pattern = re.compile(re.escape(name).replace(r"\*", ".*"))
             family = {r for r in reported[column] if pattern.fullmatch(r)}
             listed |= family
-            if column != 2 or not name.endswith("_MV") or not count:
-                errors.append(f"{name}: only a counted unmodeled *_MV family "
-                              "may use a wildcard")
-            elif int(count) != len(family):
+            if count != len(family):
                 errors.append(f"{name}: table counts {count}, {LISTS[column]} "
                               f"has {len(family)}")
         scope = DRM_SCOPE if column == 2 else DECK_SCOPE
@@ -185,9 +218,9 @@ def check(text, coverage):
     return errors
 
 
-def expect(rule, errors):
+def expect(rule, errors, detail=""):
     # Not `assert`: python3 -O would skip the negative controls.
-    if not any(e.startswith(rule + ":") for e in errors):
+    if not any(e.startswith(rule + ":") and detail in e for e in errors):
         raise SystemExit(f"klt coverage: FAIL: control {rule}: {errors}")
 
 
@@ -195,7 +228,7 @@ def test_rule_table():
     """Exercise the table checks against a known pair, independent of live evidence."""
     passed = "pad.ongrid.1"
     inapplicable = "comp.separation.guard_ring_mk.1"
-    gaps = ["ESD.6", "GR.3", "DV.6", "PL.9", "NW.2b_LV", "latchup_mk", "PAD.1", "PAD.2"]
+    gaps = ["ESD.6", "GR.3", "GR.11", "DV.6", "PL.9", "NW.2b_LV", "latchup_mk", "PAD.1", "PAD.2"]
     coverage = dict(rules_checked=[passed], inapplicable=[{"id": inapplicable}],
                     unmodeled_rules=gaps + ["DF.1_MV", "DF.2_MV"], voltage_domain_warnings=[])
     gap_cell = ", ".join(f"`{rule}`" for rule in gaps) + ", `DF.*_MV` (2 rules)"
@@ -205,11 +238,19 @@ def test_rule_table():
     errors = check(table, coverage)
     if errors:
         raise SystemExit(f"klt coverage: FAIL: matching control: {errors}")
-    for rule in [passed, inapplicable, *gaps]:
-        expect(rule, check(table.replace(f"`{rule}`", ""), coverage))
+    for rule in (passed, inapplicable):
+        expect(rule, check(table.replace(f"`{rule}`", "—"), coverage))
+    for rule in gaps:
+        expect(rule, check(table.replace(f"`{rule}`, ", ""), coverage))
     expect("DF.*_MV", check(table.replace("(2 rules)", "(1 rule)"), coverage))
-    expect("DF.1_MV", check(table.replace("`DF.*_MV` (2 rules)", ""), coverage))
+    expect("DF.1_MV", check(table.replace(", `DF.*_MV` (2 rules)", ""), coverage))
     expect(inapplicable, check(table.replace(f"`{passed}`", f"`{inapplicable}`"), coverage))
+
+    # A reader sees the plain ID and cannot see the commented-out ID.
+    plain = table.replace(f"`{passed}`", f"`{passed}`, PAD.1")
+    hidden = table.replace(", `GR.11`", "<!--, `GR.11` -->")
+    expect("rule list", check(plain, coverage), "PAD.1")
+    expect("rule list", check(hidden, coverage), "GR.11")
 
     # Both spellings render a final row with PAD.1 in the passed column.
     for row in ("Pad-opening size | `PAD.1` | — | — |",
@@ -217,31 +258,50 @@ def test_rule_table():
         expect("PAD.1", check(table + row, coverage))
 
 
+def test_source():
+    """Exercise provenance checks independently of the committed citation."""
+    report = {
+        "status": "clean",
+        "violation_count": 0,
+        "provenance": {
+            "klt_version": "1.2.3",
+            "deck": {"content_hash": "sha256:" + "0123456789abcdef" * 4},
+        },
+    }
+
+    def citation(prefix):
+        return f"`klt` `1.2.3`, deck hash `sha256:{prefix}…`, status `clean`."
+
+    for prefix in ("01234567", "0123456789ab"):
+        errors = check_source(citation(prefix), report)
+        if errors:
+            raise SystemExit(f"klt coverage: FAIL: matching source control: {errors}")
+    text = citation("01234567")
+    expect("deck hash", check_source(citation("ffffffff"), report))
+    expect("klt_version", check_source(text.replace("1.2.3", "1.2.2"), report))
+    expect("DRC status", check_source(text, dict(report, status="violations")))
+    expect("DRC status", check_source(text, dict(report, violation_count=1)))
+
+
 def selftest(text, item3, report, erc, gds_hash):
     """Check the rule table controls and the evidence cited alongside it."""
     test_rule_table()
+    test_source()
     coverage, provenance = report["coverage"], report["provenance"]
 
     def refused(old, new, rule):
         if text.count(old) != 1:
             raise SystemExit(f"klt coverage: FAIL: control text not unique: {old}")
         mutated = text.replace(old, new)
-        errors = (check(mutated, coverage) + check_source(mutated, report)
-                  + check_rails(mutated, erc))
+        errors = check(mutated, coverage) + check_rails(mutated, erc)
         expect(rule, errors)
 
     # The report's voltage-domain warning dropped from the spec.
     refused("`coverage.voltage_domain_warnings`", "the report",
             "coverage.voltage_domain_warnings")
-    # A quoted klt version or deck hash that is not the report's.
-    refused("`klt` `0.8.0`,", "`klt` `0.7.0`,", "klt_version")
-    refused("`sha256:0eb6df1b…`", "`sha256:00000000…`", "deck hash")
     # A layout stream that changed after the DRC run, or a report naming none.
     expect("input hash", check_stream(provenance, "sha256:" + "0" * 64))
     expect("input hash", check_stream(dict(provenance, input=None), gds_hash))
-    # A checked rule is not enough to claim a pass.
-    expect("DRC status", check_source(text, dict(report, status="violations")))
-    expect("DRC status", check_source(text, dict(report, violation_count=1)))
     # Reintroduce the old 5/6 V stand-in in the evidence summary.
     stale = item3.replace("15 µm", "20 um")
     expect("5/6 V taps", check_tap_distance(text, stale, coverage))
