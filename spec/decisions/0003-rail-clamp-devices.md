@@ -67,18 +67,22 @@ PDK's own test layout. [Item-3 klt report](../../manifests/evidence/item3/io_rin
 | `ESD.10` | For COMP ∩ ESD polygons overlapping `LVS_IO`, reports the portion outside the marker. It measures no enclosure margin. A wholly missing marker yields no finding. | 2 |
 | `ESD.pl` | Checks 0.8 µm minimum gate length on Poly2 overlapping Dualgate and interacting with ESD, using only edges shared with the transistor gate. | 1 |
 
-The control can be reproduced with KLayout 0.30.12 from a scratch directory.
+Run the control with KLayout 0.30.12 from a scratch directory. The final command
+checks that the shipped report still has its original checksum.
 
 ```sh
 drc="${PDK_ROOT:-$HOME/.ciel}/gf180mcuD/libs.tech/klayout/tech/drc"
+reference_checksum=$(sha256sum "$drc/testing/unit/esd.lyrdb") &&
 klayout -b -r "$drc/gf180mcu.drc" -rd input="$drc/testing/unit/esd.gds" \
-  -rd report=esd.lyrdb -rd topcell=7_11_ESD -rd variant=gf180mcuD \
-  -rd decks=esd -rd run_mode=flat -rd workers=1 -rd threads=1
+  -rd report="$PWD/esd-run.lyrdb" -rd topcell=7_11_ESD -rd variant=gf180mcuD \
+  -rd decks=esd -rd run_mode=flat -rd workers=1 -rd threads=1 &&
+printf '%s\n' "$reference_checksum" | sha256sum --check
 ```
 
-The markers matched the PDK reference `testing/unit/esd.lyrdb`. Clearing all 30
-`LVS_IO` shapes (119/5) in a copy of that input reduced the two `ESD.10` findings
-to zero. Every other finding matched the original.
+Compare `esd-run.lyrdb` with the shipped `testing/unit/esd.lyrdb` by rule, cell
+and marker geometry. All 38 markers matched. Clearing all 30 `LVS_IO` shapes
+(119/5) in a copy of that input reduced the two `ESD.10` findings to zero.
+Every other finding matched the original.
 
 **When a PDK check counts.** A PDK runset check counts toward “whichever is checkable”
 for the geometry it verifies on the candidate GGNMOS. Record the cell, stream hash, tool
