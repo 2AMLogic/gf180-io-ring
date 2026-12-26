@@ -1,7 +1,7 @@
 # gf180-io-ring target specification
 
 Status: ratified by the merge of the PR that closes issue #2, except for the
-`pending` rows and the proposed six-pad assembly below. Every number is a
+`pending` rows and the Proposed six-pad rows below. Every number is a
 **design target**, not a result and not a rating. Inheritance from the origin is ledgered in
 [`porting-plan.md`](porting-plan.md); departures are in
 [`decisions/`](decisions/).
@@ -243,10 +243,11 @@ from the deck's rule list, not from a layout run.
 
 ## Six-pad assembly (Proposed)
 
-Every row in this table is **Proposed** under [DR-0009](decisions/0009-six-pad-support.md)
-and **outside the existing ring's T1 claim**. The targets apply only to this
-six-pad, tied-rail assembly. Merging this table ratifies none of its rows. Each
-stays Proposed until a PR commits the
+[DR-0009](decisions/0009-six-pad-support.md) is accepted and fixes these rows as
+design targets. Every row is still **Proposed** and **outside the existing ring's
+T1 claim**. The targets apply only to this six-pad, tied-rail assembly. Neither
+accepting DR-0009 nor merging this table ratifies a row. Each stays Proposed until
+a PR commits the
 [evidence DR-0009 lists for it](decisions/0009-six-pad-support.md#evidence-each-row-still-needs).
 A fallback of “same” keeps the stated limit.
 An empty stretch (—) means the consumer has requested no further capability.
@@ -259,14 +260,24 @@ An empty stretch (—) means the consumer has requested no further capability.
 | Pad leakage in analog mode | DC magnitude ≤ 250 nA, and ≤ 100 nA at 25 °C | Same | — | At 250 nA even 11 kΩ costs less than a quarter of an 8-bit LSB at 2.97 V. |
 | Disabled-input supply current | ≤ 1 µA total from the tied supply per GPIO | Same | — | Bounds the contribution of all four disabled receivers and their pad circuitry to 4 µA. |
 | Tied supply and ground | One bond pad for `DVDD` and `VDD` at 2.97–3.63 V, one for `DVSS` and `VSS`. Both use the 60 × 60 µm Metal5 landing and pad opening in §Geometry. | Same | — | Only two package pins are available for power and return. |
-| Tied-rail clamp peak | ≤ 4.0 V from pad to pad and between the rails inside every cell, with two RC-triggered `nfet_03v3` clamps in parallel, one in each power pad, under the unpowered DR-0008 pulse | Same | — | The tied rail supplies 3.3 V devices. The peak must be established with both clamps present. |
-| Pad order and rail continuity | One straight row: PB0, GND, PB1, PB2, supply, PB3/RESET. Match Metal3/4/5 rail stubs at each abutment, with no corners. | Same | — | A 450 µm row connects all six cells without inter-row straps. |
+| Tied-rail clamp peak | ≤ 4.0 V from pad to pad, measured at the bond landings, and between the rails inside every cell, with two full-size RC-triggered `nfet_03v3` clamps in parallel, one in each power pad, under the unpowered DR-0008 pulse | Same | — | The tied rail supplies 3.3 V devices. The peak must be established with both clamps present. |
+| Pad order and rail continuity | One straight row: PB0, GND, PB1, PB2, supply, PB3/RESET. Tie `DVDD` to `VDD` and `DVSS` to `VSS` in metal in every cell. Match Metal3/4/5 rail stubs at each abutment, with Metal5 rails from edge to edge in every cell and no corners. One `DVSS` stripe in the supply cell may [cross on Metal3 and Metal4](decisions/0009-six-pad-support.md#crossing-in-the-supply-cell) instead. | Same | — | A 450 µm row connects all six cells without inter-row straps. |
 
 For the analog limits set `OE = IE = PU = PD = 0`. Sweep `PAD` both ways
 over the full 0 to `DVDD` range at the DR-0002 process and temperature
 corners, including the diode, resistor and MOS-capacitor skews, with
 `VDD = DVDD` at 2.97, 3.30 and 3.63 V. The pulse check uses the unpowered
-assembly with its routed rail resistance at all 15 process/temperature corners.
+assembly at all 15 process/temperature corners. Apply and return the pulse at the
+bond landings, and include the extracted resistance of the landing connections,
+the routed rails, the ties and the metal to each clamp, at the PDK's
+[high-resistance values](decisions/0009-six-pad-support.md#which-resistance-values-to-use),
+with each layer scaled to the simulated temperature by its own coefficient.
+In each of these 15 runs, also report each clamp's share of the current at the moment
+of the pad-to-pad peak. The clamp pair's leakage is a separate DC measurement, with the
+tied supply powered at 3.63 V, at `ff`, 125 °C. Neither the share nor the leakage has a
+limit. Self-heating and each clamp's current-carrying margin are
+[not evaluated](decisions/0009-six-pad-support.md#not-evaluated). So is the pulse path
+from a GPIO pad, which is assigned to #246.
 The 2 kV HBM value is a design target only.
 
 ## Open questions
