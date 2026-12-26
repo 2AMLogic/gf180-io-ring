@@ -4,6 +4,8 @@
     python3 -I spec/check_klt_coverage.py            # committed files, then negative controls
     python3 -I spec/check_klt_coverage.py --spec F   # check a scratch copy only
 
+The rule table uses one line per row and ends at a blank line or EOF. Each row
+must supply all cells. Indentation and optional outer pipes are accepted.
 Every backticked name in the table's three rule columns must be in the matching
 list of the report's `coverage`. In the other direction, every ESD, Dualgate,
 5/6 V, guard-ring, tap-distance and pad rule in those lists must be in the
@@ -45,27 +47,37 @@ DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW|PAD)\.|_MV$|latchup")
 NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
 
 
-def table_cells(text):
-    """Return, per rule column, the (name, family count) pairs of the table."""
-    lines = iter(text.splitlines())
+def split_row(line):
+    """Split explicit Markdown cells, allowing indentation and optional outer pipes."""
+    if r"\|" in line:
+        sys.exit(f"klt coverage: FAIL: escaped pipes are unsupported in the rule table: {line}")
+    inner = line.strip(" \t").removeprefix("|").removesuffix("|")
+    return [cell.strip() for cell in inner.split("|")]
+
+
+def table_rows(text):
+    """Read the rule table through its blank line or EOF, checking every row."""
+    lines = iter(text.split("\n"))
     for line in lines:
         if all(c in line for c in COLUMNS):
             break
     else:
         sys.exit("klt coverage: FAIL: rule table not found")
-    header = [c.strip() for c in line.strip("|").split("|")]
-    index = [header.index(c) for c in COLUMNS]
-    next(lines)  # separator
-    cells = [[], [], []]
+    header = split_row(line)
+    if any(header.count(c) != 1 for c in ("Rule area", *COLUMNS)):
+        sys.exit(f"klt coverage: FAIL: malformed table header: {line}")
+    separator = split_row(next(lines, ""))
+    if len(separator) != len(header) or not all(re.fullmatch(r":?-+:?", c) for c in separator):
+        sys.exit("klt coverage: FAIL: malformed rule table separator")
+    rows = []
     for line in lines:
-        if not line.startswith("|"):
+        if not line.strip(" \t"):
             break
-        row = line.strip("|").split("|")
+        row = split_row(line)
         if len(row) != len(header):
             sys.exit(f"klt coverage: FAIL: malformed table row: {line}")
-        for column, i in enumerate(index):
-            cells[column] += NAME.findall(row[i])
-    return cells
+        rows.append(dict(zip(header, row)))
+    return rows
 
 
 def check_source(text, report):
@@ -99,7 +111,8 @@ def check_tap_distance(text, item3, coverage):
     if len(limits) != 1:
         return ["5/6 V taps: expected one MV distance in the DRC warning"]
 
-    deck = re.findall(r"(?m)^\| Latch-up: tap distance, 5/6 V devices \|.*", text)
+    deck = [" | ".join(row.values()) for row in table_rows(text)
+            if row["Rule area"] == "Latch-up: tap distance, 5/6 V devices"]
     spacing = re.findall(r"(?m)^\| Tap spacing, 5/6 V devices.*", text)
     evidence = re.findall(r"(?m)^\| 5/6 V latch-up taps \|.*", item3)
     if len(deck) != 1 or len(spacing) != 1 or len(evidence) != 1:
@@ -144,8 +157,10 @@ def check(text, coverage):
     warned = "coverage.voltage_domain_warnings"
     if coverage["voltage_domain_warnings"] and f"`{warned}`" not in text:
         errors.append(f"{warned}: in the report but not cited by the spec")
-    for column, cells in enumerate(table_cells(text)):
+    rows = table_rows(text)
+    for column, heading in enumerate(COLUMNS):
         listed = set()
+        cells = [pair for row in rows for pair in NAME.findall(row[heading])]
         for name, count in cells:
             if "*" not in name:
                 listed.add(name)
@@ -170,8 +185,41 @@ def check(text, coverage):
     return errors
 
 
+def expect(rule, errors):
+    # Not `assert`: python3 -O would skip the negative controls.
+    if not any(e.startswith(rule + ":") for e in errors):
+        raise SystemExit(f"klt coverage: FAIL: control {rule}: {errors}")
+
+
+def test_rule_table():
+    """Exercise the table checks against a known pair, independent of live evidence."""
+    passed = "pad.ongrid.1"
+    inapplicable = "comp.separation.guard_ring_mk.1"
+    gaps = ["ESD.6", "GR.3", "DV.6", "PL.9", "NW.2b_LV", "latchup_mk", "PAD.1", "PAD.2"]
+    coverage = dict(rules_checked=[passed], inapplicable=[{"id": inapplicable}],
+                    unmodeled_rules=gaps + ["DF.1_MV", "DF.2_MV"], voltage_domain_warnings=[])
+    gap_cell = ", ".join(f"`{rule}`" for rule in gaps) + ", `DF.*_MV` (2 rules)"
+    table = (f"| Rule area | {' | '.join(COLUMNS)} |\n"
+             "|---|---|---|---|\n"
+             f"| Sample | `{passed}` | `{inapplicable}` | {gap_cell} |\n")
+    errors = check(table, coverage)
+    if errors:
+        raise SystemExit(f"klt coverage: FAIL: matching control: {errors}")
+    for rule in [passed, inapplicable, *gaps]:
+        expect(rule, check(table.replace(f"`{rule}`", ""), coverage))
+    expect("DF.*_MV", check(table.replace("(2 rules)", "(1 rule)"), coverage))
+    expect("DF.1_MV", check(table.replace("`DF.*_MV` (2 rules)", ""), coverage))
+    expect(inapplicable, check(table.replace(f"`{passed}`", f"`{inapplicable}`"), coverage))
+
+    # Both spellings render a final row with PAD.1 in the passed column.
+    for row in ("Pad-opening size | `PAD.1` | — | — |",
+                "  | Pad-opening size | `PAD.1` | — | — |"):
+        expect("PAD.1", check(table + row, coverage))
+
+
 def selftest(text, item3, report, erc, gds_hash):
-    """Mutate a copy of the spec text; each mutation must fail and name it."""
+    """Check the rule table controls and the evidence cited alongside it."""
+    test_rule_table()
     coverage, provenance = report["coverage"], report["provenance"]
 
     def refused(old, new, rule):
@@ -182,38 +230,12 @@ def selftest(text, item3, report, erc, gds_hash):
                   + check_rails(mutated, erc))
         expect(rule, errors)
 
-    def expect(rule, errors):
-        # Not `assert`: python3 -O would skip the negative controls.
-        if not any(e.startswith(rule + ":") for e in errors):
-            raise SystemExit(f"klt coverage: FAIL: control {rule}: {errors}")
-
-    # An unmodeled rule claimed as checked.
-    refused("`esd.width.1` (ESD.1)", "`ESD.3a`, `esd.width.1` (ESD.1)",
-            "ESD.3a")
-    # An unmodeled rule dropped from the table.
-    refused("`ESD.6`, ", "", "ESD.6")
-    refused("`GR.3`, ", "", "GR.3")
-    refused("`DV.6`, ", "", "DV.6")
-    # A passed pad rule dropped from the table.
-    refused(", `pad.ongrid.1`", "", "pad.ongrid.1")
-    # A wrong family count, and a dropped family.
-    refused("`DF.*_MV` (17 rules)", "`DF.*_MV` (16 rules)", "DF.*_MV")
-    refused("`LPW.*_MV` (3 rules)", "", "LPW.1_MV")
-    # A rule that did not apply claimed as passed.
-    refused("`pad.ongrid.1`",
-            "`pad.ongrid.1`, `comp.separation.guard_ring_mk.1`",
-            "comp.separation.guard_ring_mk.1")
     # The report's voltage-domain warning dropped from the spec.
     refused("`coverage.voltage_domain_warnings`", "the report",
             "coverage.voltage_domain_warnings")
     # A quoted klt version or deck hash that is not the report's.
     refused("`klt` `0.8.0`,", "`klt` `0.7.0`,", "klt_version")
     refused("`sha256:0eb6df1b…`", "`sha256:00000000…`", "deck hash")
-    # A rule without the _MV suffix that the report starts listing as unmodeled.
-    for rule in ("PL.9", "NW.2b_LV", "latchup_mk", "PAD.1", "PAD.2"):
-        grown = dict(coverage,
-                     unmodeled_rules=coverage["unmodeled_rules"] + [rule])
-        expect(rule, check(text, grown))
     # A layout stream that changed after the DRC run, or a report naming none.
     expect("input hash", check_stream(provenance, "sha256:" + "0" * 64))
     expect("input hash", check_stream(dict(provenance, input=None), gds_hash))
