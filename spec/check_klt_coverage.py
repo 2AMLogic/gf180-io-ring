@@ -41,7 +41,7 @@ LISTS = ("coverage.rules_checked", "coverage.inapplicable",
          "coverage.unmodeled_rules")
 # Rules the table must list: deck ids for the first two, DRM names for the last.
 DECK_SCOPE = re.compile(r"^(esd|dualgate|pad)\.|\.mv\.|\.tap_distance\.|guard_ring|latchup")
-DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW)\.|_MV$|latchup")
+DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW|PAD)\.|_MV$|latchup")
 NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
 
 
@@ -210,7 +210,7 @@ def selftest(text, item3, report, erc, gds_hash):
     refused("`klt` `0.8.0`,", "`klt` `0.7.0`,", "klt_version")
     refused("`sha256:0eb6df1b…`", "`sha256:00000000…`", "deck hash")
     # A rule without the _MV suffix that the report starts listing as unmodeled.
-    for rule in ("PL.9", "NW.2b_LV", "latchup_mk"):
+    for rule in ("PL.9", "NW.2b_LV", "latchup_mk", "PAD.1", "PAD.2"):
         grown = dict(coverage,
                      unmodeled_rules=coverage["unmodeled_rules"] + [rule])
         expect(rule, check(text, grown))

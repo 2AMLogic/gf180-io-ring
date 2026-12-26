@@ -127,7 +127,7 @@ klt's deck. The PDK's runset covers several of those gaps (see above).
 | Other Dualgate / 5-6 V rules | `DV.1`, `DV.3`, `DV.6`-`DV.9` and the `*_MV` columns are in `unmodeled_rules` |
 | 5/6 V latch-up taps | Both 15 µm deck checks passed for `io_ring` (`comp.tap_distance.nwell.mv.1` and `comp.tap_distance.psub.mv.1`). The [spec row](../../spec/io-ring.md#latch-up-and-guard-rings) is `pending: #322`. |
 | LVPWELL and `latchup_mk` | The `LPW.*_MV` rules are in `unmodeled_rules`. The report has no `latchup_mk` entry in any coverage list. |
-| Pad size and spacing | Both `pad.enclosing.metal5.1` and `pad.ongrid.1` passed. Pad size and spacing rules are unavailable in the open PDK. |
+| Pad opening | Both `pad.enclosing.metal5.1` and `pad.ongrid.1` passed. Opening size (`PAD.1`) and opening-to-opening spacing (`PAD.2`) are published, assembly-dependent guidelines outside this report's coverage. See [spec §klt coverage](../../spec/io-ring.md#klt-coverage-answer-to-open-question-a). |
 | SAB, MetalTop | `sab.*`, `metaltop.*` are in `rules_skipped`. `via1.*`, `via2.*` and their Metal enclosures are checked now that the stream draws Via1/Via2 |
 
 The Metal2/3/4 wiring, the wide rail metal and the wide metal of the pad clamps

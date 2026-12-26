@@ -89,7 +89,7 @@ Loads are lumped capacitances, not package models.
 | Cell depth (pad edge to core) | 350 µm | 350 µm | — (depth fixes compatibility with foundry fillers and corner) | `[LEF]` |
 | Corner cell | 355 × 355 µm | same | — | `[LEF]` `gf180mcu_fd_io__cor` |
 | Bond-pad landing | Metal5 landing 60 × 60 µm at (7.5, 2) to (67.5, 62) inside the 75 µm cell, i.e. 7.5 µm margin each side, pad end of the cell | smaller landing, but not below the pad-enclosure rule | — | `[LEF]` bi_t `PAD` pin, open_pdks `f6eeac7`. Metal5 must overlap the pad opening by ≥ 2.0 µm (`pad.enclosing.metal5.1`) `[KLT]` |
-| Pad-opening rule coverage | pad-opening size, pad spacing: foundry DRM only | — | — | the open deck's only pad-layer rules are enclosure and grid `[KLT]`; the rest is not publicly checkable |
+| Pad-opening rule coverage | pad-opening size, pad spacing: foundry DRM only | — | — | The public DRM gives assembly-dependent guidelines. The committed klt run checked enclosure and grid. See [§klt coverage](#klt-coverage-answer-to-open-question-a). |
 | `DVDD`/`DVSS` rails | Metal3, Metal4 and Metal5 stubs 1 µm wide at both cell edges (x = 0–1 and 74–75 µm), 7 or 15 µm tall, `DVDD` spanning y = 118–341 µm and `DVSS` y = 70–348.4 µm | same | — | `[LEF]` bi_t |
 | Core `VDD`/`VSS` rails | Metal3/4/5, 1 µm × 7 µm stubs at both edges: `VSS` at y = 246–253 and 318–325 µm, `VDD` at y = 254–261 and 310–317 µm | same | — | `[LEF]` bi_t |
 | Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity. Mating edges use the same `STUBS` dimensions on Metal3–5 by construction ([layout generator](../layout/gen_ring.py)). Ring ERC found one labelled island per rail across the combined stack and zero unlabelled islands ([item 11](../manifests/evidence/item11.md)). |
@@ -277,7 +277,10 @@ What the table does not say:
   the 3.3 V and 5/6 V tap checks.
 - `latchup_mk` appears in none of the report's coverage lists, so the report is
   not evidence either way for it.
-- Pad size and pad spacing rules are not public.
+- The public GF180 design manual gives default opening sizes by bond type
+  (`PAD.1`) and opening-to-opening spacing (`PAD.2`). The assembly house
+  determines which values are acceptable. The klt 0.8.0 report lists neither
+  guideline. [Bond-pad table](https://github.com/google/gf180mcu-pdk/blob/de3240d7529a6970437ac3344820aaae7839f215/docs/physical_verification/design_manual/tables_clear/29_BondPad2_70.csv#L7-L8) · [Assembly guidance](https://github.com/google/gf180mcu-pdk/blob/de3240d7529a6970437ac3344820aaae7839f215/docs/physical_verification/design_manual/drm_09_2.rst#L9-L11)
 - The report's other unmodeled rules (contact, metal and via) are outside this
   table.
 
