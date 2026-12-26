@@ -6,8 +6,9 @@
 
 Every backticked name in the table's three rule columns must be in the matching
 list of the report's `coverage`. In the other direction, every ESD, Dualgate,
-5/6 V and guard-ring rule of those lists must be in the table, as must every
-unmodeled COMP, Nwell, poly or LVPWELL rule (`PL.9` as well as `PL.1_MV`).
+5/6 V, guard-ring, tap-distance and pad rule in those lists must be in the
+table, as must every unmodeled COMP, Nwell, poly or LVPWELL rule
+(`PL.9` as well as `PL.1_MV`).
 Contact, metal and via rules are outside the table. A family such as
 `DF.*_MV` (17 rules) stands for unmodeled `*_MV` rules and must count them.
 A report with `voltage_domain_warnings` must have them cited by the spec.
@@ -39,7 +40,7 @@ COLUMNS = ("Checked, and passed on this layout",
 LISTS = ("coverage.rules_checked", "coverage.inapplicable",
          "coverage.unmodeled_rules")
 # Rules the table must list: deck ids for the first two, DRM names for the last.
-DECK_SCOPE = re.compile(r"^(esd|dualgate)\.|\.mv\.|\.tap_distance\.|guard_ring|latchup")
+DECK_SCOPE = re.compile(r"^(esd|dualgate|pad)\.|\.mv\.|\.tap_distance\.|guard_ring|latchup")
 DRM_SCOPE = re.compile(r"^(ESD|GR|DV|DF|NW|PL|LPW)\.|_MV$|latchup")
 NAME = re.compile(r"`([^`]+)`(?: \((\d+) rules?\))?")
 
@@ -193,6 +194,8 @@ def selftest(text, item3, report, erc, gds_hash):
     refused("`ESD.6`, ", "", "ESD.6")
     refused("`GR.3`, ", "", "GR.3")
     refused("`DV.6`, ", "", "DV.6")
+    # A passed pad rule dropped from the table.
+    refused(", `pad.ongrid.1`", "", "pad.ongrid.1")
     # A wrong family count, and a dropped family.
     refused("`DF.*_MV` (17 rules)", "`DF.*_MV` (16 rules)", "DF.*_MV")
     refused("`LPW.*_MV` (3 rules)", "", "LPW.1_MV")

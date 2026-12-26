@@ -91,3 +91,6 @@ tie covers rests on the spec, not on a marker layer alone:
 4. **Not a current or voltage claim:** no IR-drop, EM or rail-width verdict.
 5. **Item 4 prerequisite:** the LVS half uses `power_connectivity.status`
    `unchecked` (SPICE reference), which is sufficient for the analog column.
+6. **Cell abutments.** The ERC counts connected islands across the combined
+   Metal3–5 stack. A seam open on one layer can still yield one island if
+   another layer or the rest of the ring provides a path.

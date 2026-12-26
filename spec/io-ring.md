@@ -92,7 +92,7 @@ Loads are lumped capacitances, not package models.
 | Pad-opening rule coverage | pad-opening size, pad spacing: foundry DRM only | — | — | the open deck's only pad-layer rules are enclosure and grid `[KLT]`; the rest is not publicly checkable |
 | `DVDD`/`DVSS` rails | Metal3, Metal4 and Metal5 stubs 1 µm wide at both cell edges (x = 0–1 and 74–75 µm), 7 or 15 µm tall, `DVDD` spanning y = 118–341 µm and `DVSS` y = 70–348.4 µm | same | — | `[LEF]` bi_t |
 | Core `VDD`/`VSS` rails | Metal3/4/5, 1 µm × 7 µm stubs at both edges: `VSS` at y = 246–253 and 318–325 µm, `VDD` at y = 254–261 and 310–317 µm | same | — | `[LEF]` bi_t |
-| Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity; checked by ring ERC ([item 11](../manifests/evidence/item11.md)) |
+| Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity. Mating edges use the same `STUBS` dimensions on Metal3–5 by construction ([layout generator](../layout/gen_ring.py)). Ring ERC found one labelled island per rail across the combined stack and zero unlabelled islands ([item 11](../manifests/evidence/item11.md)). |
 
 Notes for readers of `[TMDS]`:
 
@@ -223,8 +223,9 @@ top cell `io_ring`,
 `klt` `0.8.0`, `--deck gf180mcu`, deck hash `sha256:0eb6df1b…`, status `clean`.
 The columns are the report's `coverage.rules_checked`,
 `coverage.inapplicable` and `coverage.unmodeled_rules`.
-`spec/check_klt_coverage.py` fails when the table and the report disagree. The
-first two columns use deck rule ids, with the DRM rule in parentheses (from
+`spec/check_klt_coverage.py` compares the backticked rule IDs with the report
+and catches omissions within the rule families covered by the table. The
+first two rule columns use deck rule IDs, with the DRM rule in parentheses (from
 `klt deck rules --deck gf180mcu` `provenance.rule_id`); the last uses DRM names,
 as the report does. A rule under "passed" passed on this layout against klt's
 deck only. The official rule decks are `[ESDRB]`.
@@ -285,7 +286,7 @@ Outside the DRC report:
 | Area | Checked by klt? | Gap |
 |---|---|---|
 | Diode device recognition (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`) in extraction/LVS | yes (`klt deck info`, `[KLT]`) | — |
-| `DVDD`/`DVSS`/core rail continuity through abutting cells | DRC deck: no. `klt erc` `0.8.0` on the assembled ring: `erc_status` `clean`, and `DVDD`, `DVSS`, `VDD`, `VSS` are each one Metal3-5 island with no unlabelled Metal3-5 conductor ([item 11](../manifests/evidence/item11.md), [report](../manifests/evidence/item11/io_ring.json)) | `klt ring-check` has not been run. The substrate join of `DVSS` and `VSS` is outside the ERC model (item 11 §DVSS and VSS) |
+| `DVDD`/`DVSS`/core rail continuity across the ring | DRC deck: no. `klt erc` `0.8.0` on the assembled ring: `erc_status` `clean`, and `DVDD`, `DVSS`, `VDD`, `VSS` are each one Metal3-5 island with no unlabelled Metal3-5 conductor ([item 11](../manifests/evidence/item11.md), [report](../manifests/evidence/item11/io_ring.json)) | `klt ring-check` has not been run. The substrate join of `DVSS` and `VSS` is outside the ERC model (item 11 §DVSS and VSS) |
 
 Generic tool gaps filed at `2AMLogic/klayout-tools` (each described as a
 tool gap, without design detail):
