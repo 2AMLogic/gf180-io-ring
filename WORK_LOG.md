@@ -9,8 +9,35 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #336**: chore(loom): resync installed Loom to v0.20.187
+- **PR #334**: Share the GPIO PEX file digest between collection and citation
+- **PR #332**: refactor(gpio-pex): share the request-to-row mapping between collection and citation
+- **PR #313**: Correct the klt coverage table: ESD, 5/6 V tap-distance and Dualgate rules are partly checked
+- **PR #327**: spec: propose DR-0012 on a model-validity limit for simulated ESD results (#325)
+- **PR #330**: chore(loom): resync installed Loom to v0.20.186
+- **PR #328**: docs: propose retaining the RC rail clamp after GGNMOS review
+- **Issue #333** (closed): Share the GPIO PEX file digest implementation between collection and citation
+- **Issue #329** (closed): Share the GPIO PEX request-to-row mapping between collection and citation
+- **Issue #307** (closed): Correct the klt coverage table: ESD, 5/6 V tap-distance and Dualgate rules are now partly checked
+- **Issue #251** (closed): Correct the claim that 5/6 V FETs do not skew across process corners
+- **Issue #326** (closed): Decide whether DR-0003's rejection of GGNMOS still holds now that ESD rules are partly checkable
+
 ### 2026-12-25
 
+- **PR #320**: sim: simulate a VDD/DVDD pulse through both rail clamps, both polarities (#305)
+- **PR #324**: spec: propose DR-0011 on a powered core rail transient: duty and ceiling (#317)
+- **PR #323**: chore(loom): resync installed Loom to v0.20.184
+- **PR #319**: sim: take bi_t from the PDK's ngspice netlist and drop the CDL translator
+- **PR #318**: sim: share one self-test harness between the two routed-metal benches
+- **PR #316**: sim: core VDD/VSS clamp release on a powered rail, 15 corners (#304)
+- **Issue #305** (closed): Simulate a pulse between VDD and DVDD through both rail clamps, in both polarities
+- **Issue #317** (closed): Powered core rail: VDD peaks at 7.60-8.10 V under the ESD pulse, with no ratified duty or ceiling
+- **Issue #264** (closed): Use the PDK's own ngspice netlist in gpio-bi_t instead of translating the CDL
+- **Issue #314** (closed): Share one self-test harness between the two routed-metal benches
+- **Issue #304** (closed): Simulate release of the core VDD/VSS clamp on a powered rail over 15 corners
+- **Issue #295** (closed): sim: gpio-bi_t negative control bad-load does not fail on the pinned toolchain (its 1 kA load converges)
 - **PR #312**: layout: check closed guard rings in the committed GDS
 - **PR #310**: sim: share one runner between the rail-clamp-routed and pad-clamp-routed benches
 - **Issue #306** (closed): Check that every pad-side driver and clamp sits inside a closed guard ring in the committed GDS
