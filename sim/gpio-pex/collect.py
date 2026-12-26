@@ -413,7 +413,7 @@ def failure_cause(record_dir):
         return f"`batch_no_capacity`: {m.group(0) if m else 'the fleet was over its vCPU budget'}"
     m = re.search(r"batch backend failed:\s*(.{0,160})", text)
     if m:
-        return f"batch backend failed: {m.group(1).rstrip('\",; ')}"
+        return "batch backend failed: " + m.group(1).rstrip('",; ')
     m = re.search(r'"message":\s*"([^"]{0,160})', text)
     return m.group(1) if m else text.strip()[:160] or "no report and no diagnosis"
 

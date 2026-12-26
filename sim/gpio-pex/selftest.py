@@ -27,7 +27,9 @@ written into the repository:
      generator wrote: its requests are the printed names, every measurement it tabulates under a
      request is one that request declares, every limited measurement a request declares is
      tabulated, every row it cites is an item-5 spec row, and its citations, in order and row
-     for row, are those the manifest commits for item 7.
+     for row, are those the manifest commits for item 7;
+  9. a limited supply point requires a tabulated row even when another point of the same
+     measurement base is report-only, in either order.
 
 Then run.sh --resume against a fake klt client in a scratch tree (a fake PDK store and fake
 ngspice, date and klt on PATH; still no simulation): a cold start whose every launch is refused
@@ -184,11 +186,22 @@ def load(name, path):
     return mod
 
 
-def case_mapping(out, names):
+def measurement_gaps(measurements, tabulated, name_pattern):
+    """Return tabulated bases missing from the request and limited bases missing from the table."""
+    declared = set()
+    limited = set()
+    for measurement in measurements:
+        base = name_pattern.match(measurement["name"])["base"]
+        declared.add(base)
+        if measurement.get("limits"):
+            limited.add(base)
+    return tabulated - declared, limited - tabulated
+
+
+def case_mapping(out, names, name_pattern):
     """grid.py -- the one request-to-row definition collect.py tabulates and cite.py cites -- is the
     grid the generator wrote, request for request and measurement for measurement."""
     grid = load("pex_grid", os.path.join(HERE, "grid.py"))
-    collect = load("pex_collect", os.path.join(HERE, "collect.py"))
     item5 = load("gpio_corners_cite", os.path.join(SIM, "gpio-corners", "cite.py"))
     problems = []
     if sorted(grid.REQUESTS) != sorted(names):
@@ -196,18 +209,16 @@ def case_mapping(out, names):
         problems.append(f"its requests and the generator's differ by {drift}")
     for stem, (_, rows) in grid.REQUESTS.items():
         try:
-            declared = {collect.KEY.match(m["name"])["base"]: m.get("limits")
-                        for m in json.load(open(os.path.join(out, stem + ".json")))["measurements"]}
+            with open(os.path.join(out, stem + ".json")) as f:
+                measurements = json.load(f)["measurements"]
+            undeclared, untabulated = measurement_gaps(measurements, {base for _, base in rows}, name_pattern)
         except (OSError, ValueError, KeyError, TypeError) as e:
             problems.append(f"{stem}: request unreadable: {e}")
             continue
-        tabulated = {base for _, base in rows}
-        if tabulated - set(declared):
-            problems.append(f"{stem}: tabulates {sorted(tabulated - set(declared))}, which the request "
-                            "does not declare")
-        limited = {base for base, lim in declared.items() if lim}
-        if limited - tabulated:
-            problems.append(f"{stem}: declares {sorted(limited - tabulated)} with a limit, which no row "
+        if undeclared:
+            problems.append(f"{stem}: tabulates {sorted(undeclared)}, which the request does not declare")
+        if untabulated:
+            problems.append(f"{stem}: declares {sorted(untabulated)} with a limit, which no row "
                             "of the record would explain")
     cited = {r for rows in grid.COVERS.values() for r in rows}
     item5_rows = {r for rows in item5.COVERS.values() for r in rows}
@@ -224,6 +235,16 @@ def case_mapping(out, names):
     return ok("mapping", f"{len(grid.REQUESTS)} requests, {len(grid.MEMBERS)} tabulated measurements and "
                f"{len(cited)} cited item-5 spec rows: the definition matches the generated grid and the "
                "committed item-7 citations")
+
+
+def case_mixed_limits(name_pattern):
+    limited = {"name": "extra_d0v0", "limits": {"max": 1}}
+    report_only = {"name": "extra_d0v1"}
+    for points in ([limited, report_only], [report_only, limited]):
+        _, untabulated = measurement_gaps(points, set(), name_pattern)
+        if untabulated != {"extra"}:
+            return fail("mixed-limits", f"expected an untabulated 'extra' base for {points}, got {untabulated}")
+    return ok("mixed-limits", "the untabulated limited base is detected in both supply-point orders")
 
 
 def case_bytes(tmp):
@@ -529,7 +550,10 @@ def main():
         out, proc = run_gen(PEX, model)
         if not case_generation("grid", proc, out, 19):
             return 1
-        if not case_mapping(out, proc.stdout.split()):
+        collect = load("pex_collect", os.path.join(HERE, "collect.py"))
+        if not case_mapping(out, proc.stdout.split(), collect.KEY):
+            return 1
+        if not case_mixed_limits(collect.KEY):
             return 1
         out, proc = run_gen(PEX, model, ["--probe"])
         if not case_generation("probe", proc, out, 15):
