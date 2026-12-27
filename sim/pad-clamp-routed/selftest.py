@@ -7,7 +7,7 @@ The sandbox and the resume cases, shared with the other routed-metal bench, are 
 Pinned here, for this bench's collect.py:
 
 - --probe fails on a failed klt run, and on a report without exactly the ss / 125 C corner and six
-  finite values. A probe over the 3 V budget passes.
+  finite values, each failure naming the request. A probe over the 3 V budget passes.
 """
 import importlib.util
 import json
@@ -22,7 +22,7 @@ _spec.loader.exec_module(routed_selftest)
 
 
 def probes(box):
-    """One over-budget corner passes; anything less than the whole corner fails."""
+    """One over-budget corner passes; anything less than the whole corner fails, naming the request."""
     stem, = box.stems
     corner, other = box.corner(stem), box.corner(stem, "ss/novdd/25C")
 
@@ -35,14 +35,15 @@ def probes(box):
 
     probe([corner], ok=True, says="3.439")
     probe(None, ok=False, says="klt rc=1", klt_rc=1)
-    probe(None, ok=False, klt_rc=0)
+    probe(None, ok=False, says=f"{stem}: report unreadable", klt_rc=0)
     probe([corner], ok=False, says="klt rc=4", klt_rc=4)
-    probe([], ok=False, says="missing corner ss/novdd/125C")
-    probe([other], ok=False, says="missing corner ss/novdd/125C")
-    probe([corner, other], ok=False, says="unexpected corner")
+    probe([], ok=False, says=f"{stem}: missing corner ss/novdd/125C")
+    probe([other], ok=False, says=f"{stem}: missing corner ss/novdd/125C")
+    probe([corner, other], ok=False, says=f"{stem}: unexpected corner")
     for i, m in enumerate(corner["measurements"]):
-        probe(values(lambda ms: ms[:i] + ms[i + 1:]), ok=False, says=m["name"])
-        probe(values(lambda ms: ms[:i] + [dict(ms[i], value=float("nan"))] + ms[i + 1:]), ok=False, says=m["name"])
+        says = f"{stem} ss/novdd/125C: {m['name']} missing or non-finite"
+        probe(values(lambda ms: ms[:i] + ms[i + 1:]), ok=False, says=says)
+        probe(values(lambda ms: ms[:i] + [dict(ms[i], value=float("nan"))] + ms[i + 1:]), ok=False, says=says)
 
 
 if __name__ == "__main__":

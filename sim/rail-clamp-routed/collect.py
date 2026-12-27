@@ -10,8 +10,9 @@ for a measurement. A row over its budget is a result, not a failed run.
 
 --probe makes the same checks against the one corner of each probe request and prints its
 values. It writes nothing.
+
+The request and report reader is sim/routed_collect.py, shared with the other routed-metal bench.
 """
-import importlib.util
 import json
 import os
 import sys
@@ -19,36 +20,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 sys.path.insert(0, SIM)
-from gpio_common import finite, load  # noqa: E402
-
-_spec = importlib.util.spec_from_file_location(
-    "corners_collect", os.path.join(SIM, "gpio-corners", "collect.py"))
-corners_collect = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(corners_collect)
+from routed_collect import read  # noqa: E402
 
 ROWS = [("dvdd_pair", "v_peak", "`DVDD` pad to `DVSS` pad, peak from pad to pad"),
         ("dvdd_pair", "v_cell", "the same pulse, highest peak between the rails inside any cell"),
         ("dvdd_single", "v_peak", "one `DVDD` pad on its own, peak `DVDD`"),
         ("core_single", "v_peak", "one core-supply pad, peak `VDD`")]
-
-
-def read(rec, stem, problems):
-    """corner id -> {measurement: value}, plus the request and report."""
-    rep = load(os.path.join(rec, "klt", stem + ".json"))
-    req = load(os.path.join(rec, "requests", stem + ".json"))
-    if "_unreadable" in rep:
-        problems.append(f"{stem}: report unreadable: {rep['_unreadable']}")
-        return {}, req, rep
-    problems += corners_collect.grid_problems(stem, req["corners"], rep.get("corners") or [])
-    out = {}
-    for c in rep.get("corners") or []:
-        got = {m["name"]: m.get("value") for m in c.get("measurements", [])}
-        for m in req["measurements"]:
-            if not finite(got.get(m["name"])):
-                codes = [d.get("code") for d in c.get("diagnostics", [])]
-                problems.append(f"{stem} {c.get('corner_id')}: {m['name']} missing or non-finite {codes}")
-        out[c.get("corner_id")] = got
-    return out, req, rep
 
 
 def value(stem, row, got):

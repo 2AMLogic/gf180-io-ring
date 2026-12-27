@@ -43,7 +43,7 @@ class Sandbox:
         self.bench.mkdir(parents=True)
         for name in ("run.sh", "gen_requests.py", "collect.py"):
             (self.bench / name).symlink_to(here / name)
-        for name in ("gpio-corners", "gpio_common.py", "check_env.sh", "routed_run.sh", *links):
+        for name in ("gpio-corners", "gpio_common.py", "routed_collect.py", "check_env.sh", "routed_run.sh", *links):
             (sim / name).symlink_to(SIM / name)
         (root / "design").symlink_to(SIM.parent / "design")
         (sim / "pdk.json").write_text(json.dumps({"variant": "gf180mcuD"}))

@@ -7,7 +7,8 @@ The sandbox and the resume cases, shared with the other routed-metal bench, are 
 Pinned here, for this bench's collect.py:
 
 - --probe fails when klt fails for any deck, and when a report has other than the ss / 125 C
-  corner or lacks a finite value for a measurement. A row over its budget passes.
+  corner or lacks a finite value for a measurement, each failure naming the request. A row over
+  its budget passes.
 """
 import importlib.util
 import json
@@ -36,7 +37,7 @@ def probes(box):
     box.probe({**good, stems[0]: [edited(stems[0], lambda ms: [dict(m, value=9.5) if m["name"] == "v_peak" else m
                                                             for m in ms])]}, ok=True, says="'v_peak': 9.5")
     box.probe({s: None for s in stems}, ok=False, says="klt rc=1", klt_rc=1)
-    box.probe({s: None for s in stems}, ok=False, says="unreadable", klt_rc=0)
+    box.probe({s: None for s in stems}, ok=False, says=f"{stems[0]}: report unreadable", klt_rc=0)
     box.probe(good, ok=False, says="klt rc=4", klt_rc=4)
     box.probe(good, ok=False, says=f"{stems[1]}: klt rc=1", refuse=(stems[1],))
     box.probe({**good, stems[2]: []}, ok=False, says=f"{stems[2]}: missing corner ss/novdd/125C")
@@ -44,8 +45,9 @@ def probes(box):
     box.probe({**good, stems[1]: [corner[stems[1]], other[stems[1]]]}, ok=False, says=f"{stems[1]}: unexpected corner")
     ms = corner[stems[0]]["measurements"]
     for i, m in enumerate(ms):
+        says = f"{stems[0]} ss/novdd/125C: {m['name']} missing or non-finite"
         for broken in (ms[:i] + ms[i + 1:], ms[:i] + [dict(m, value=float("nan"))] + ms[i + 1:]):
-            box.probe({**good, stems[0]: [dict(corner[stems[0]], measurements=broken)]}, ok=False, says=m["name"])
+            box.probe({**good, stems[0]: [dict(corner[stems[0]], measurements=broken)]}, ok=False, says=says)
 
 
 if __name__ == "__main__":
