@@ -10,8 +10,9 @@ for a measurement. A row over its budget is a result, not a failed run.
 
 --probe makes the same checks against the one corner of a probe request and prints its values.
 It writes nothing.
+
+The request and report reader is sim/routed_collect.py, shared with the other routed-metal bench.
 """
-import importlib.util
 import json
 import os
 import sys
@@ -19,12 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 sys.path.insert(0, SIM)
-from gpio_common import finite, load  # noqa: E402
-
-_spec = importlib.util.spec_from_file_location(
-    "corners_collect", os.path.join(SIM, "gpio-corners", "collect.py"))
-corners_collect = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(corners_collect)
+from routed_collect import read  # noqa: E402
 
 STEM = "pad_clamp"
 # measurement -> (row label, whether it carries the budget)
@@ -34,25 +30,6 @@ ROWS = [("vf_up_hbm", "landing to `DVDD` through `D_up`, 1.33 A", True),
         ("vf_dn_ideal", "`D_dn` alone at 1.33 A, no metal", False),
         ("vf_up_1ma", "landing to `DVDD` through `D_up`, 1 mA", False),
         ("vf_dn_1ma", "`DVSS` to the landing through `D_dn`, 1 mA", False)]
-
-
-def read(rec, problems):
-    """corner id -> {measurement: value}, plus the request and the report."""
-    rep = load(os.path.join(rec, "klt", STEM + ".json"))
-    req = load(os.path.join(rec, "requests", STEM + ".json"))
-    if "_unreadable" in rep:
-        problems.append(f"{STEM}: report unreadable: {rep['_unreadable']}")
-        return {}, req, rep
-    problems += corners_collect.grid_problems(STEM, req["corners"], rep.get("corners") or [])
-    out = {}
-    for c in rep.get("corners") or []:
-        got = {m["name"]: m.get("value") for m in c.get("measurements", [])}
-        for m in req["measurements"]:
-            if not finite(got.get(m["name"])):
-                codes = [d.get("code") for d in c.get("diagnostics", [])]
-                problems.append(f"{STEM} {c.get('corner_id')}: {m['name']} missing or non-finite {codes}")
-        out[c.get("corner_id")] = got
-    return out, req, rep
 
 
 def table(head, rows):
@@ -66,7 +43,7 @@ def main():
     probe = sys.argv[1] == "--probe"
     rec, meta = (sys.argv[2], None) if probe else sys.argv[1:]
     problems = []
-    got, req, rep = read(rec, problems)
+    got, req, rep = read(rec, STEM, problems)
     if problems:
         for p in problems[:40]:
             print("collect: FAIL: " + p, file=sys.stderr)
