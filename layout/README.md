@@ -151,11 +151,16 @@ router leaves sub-minimum gaps between shapes of one net, so each wired cell clo
 gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and `gpio` and the
 supply pads on Metal3 and Metal4 as well.
 
-Tap spacing for 5/6 V devices: the open PDK's runset has 15 µm (`DF.13_MV`,
-`DF.14_MV`), and klt's deck checks it in the DRC report (`spec/io-ring.md`, klt
-coverage). That check selects whole active polygons, so a long active with one end near a tap
-passes (klt's approximation D1). The spec withdraws the 20 µm stand-in as a design limit
-and marks the row `pending: #322`.
+Tap spacing for 5/6 V devices: 15 µm, the published maximum (`DF.13`, `DF.14`, 5/6 V
+column), derived in [DR-0013](../spec/decisions/0013-mv-tap-spacing.md); the 20 µm stand-in
+is withdrawn from the spec row. The runset implements it as `DF.13_MV` and `DF.14_MV`, and
+klt's deck checks it (`comp.tap_distance.nwell.mv.1`, `comp.tap_distance.psub.mv.1`): both are
+in `coverage.rules_checked` of the committed DRC report (`manifests/evidence/item3/io_ring.json`,
+`status: clean`, no violations). That is evidence for those two checks only. The check selects
+whole active polygons, so a long active with one end near a tap passes (klt's approximation D1),
+and it reads no Contact or Metal layer, so the tie of each tap ring to its rail is evidenced
+separately (below, and `manifests/evidence/guard_rings.md`). LVPWELL, `latchup_mk` and the
+guard-ring rules are not covered by that pass.
 
 ## Rail resistance
 

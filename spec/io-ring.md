@@ -153,18 +153,20 @@ origin, `pending: sky130-io-ring#2`.)
 |---|---|---|---|
 | Guard rings | every pad-side NMOS driver and clamp enclosed by a non-broken P+ substrate tap ring tied to `DVSS`; every PMOS by an N+ well-tap ring tied to `DVDD` | rings on the driver devices only | double rings on the output stage |
 | Tap spacing, 3.3 V logic | ≤ 20 µm to a tap (deck rule `comp.tap_distance.*.lv.1`) | same | — |
-| Tap spacing, 5/6 V devices (`pending: #322`) | stricter-of the foundry DRM and 20 µm until the DRM value is obtained, to a contacted tap diffusion wired to its well or substrate net (see the note below the table) | 20 µm | — |
+| Tap spacing, 5/6 V devices | ≤ 15 µm to a tap (DRM `DF.13`/`DF.14`, 5/6 V column; deck rules `comp.tap_distance.*.mv.1`; DR-0013), to a contacted tap diffusion wired to its well or substrate net (see the note below the table) | same | — |
 | Guard-ring marker layers | `latchup_mk` / `GUARD_RING_MK` rules `GR.1`–`GR.11` where used | not used | used |
 
-**5/6 V tap spacing.** The open PDK publishes a 15 µm maximum for both
-Nwell and substrate taps (`DF.13_MV`, `DF.14_MV` in
-`gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/comp.rb`, open_pdks
-`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`). Use 15 µm as the ceiling for
-these two distances. The **20 µm stand-in is withdrawn** from both Target and
-Fallback as a design limit. [#307](https://github.com/2AMLogic/gf180-io-ring/issues/307)
-corrects the coverage table. The row is pending a decision record in
-[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322) to reconcile both
-cells with the published maximum.
+**5/6 V tap spacing.** [DR-0013](decisions/0013-mv-tap-spacing.md) derives the
+row from the rule it already carried, the stricter of the foundry DRM and the
+20 µm stand-in. The manual's 5/6 V column gives 15 µm for both Nwell and
+substrate taps (`DF.13`, `DF.14` in DRM §7.5), so min(20 µm, 15 µm) = 15 µm.
+The runset implements them as `DF.13_MV` and `DF.14_MV` in
+`gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/comp.rb` (open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`), which klt checks as
+`comp.tap_distance.*.mv.1`. The **20 µm stand-in is withdrawn** from both
+Target and Fallback: a fallback may relax a design target, not a published
+maximum, so it is the same 15 µm. [#307](https://github.com/2AMLogic/gf180-io-ring/issues/307)
+corrected the coverage table.
 
 The committed layout passes both klt distance checks (§klt coverage). The
 checks read no Contact or Metal layer, so each tap's contact and connection
@@ -352,8 +354,7 @@ The 2 kV HBM value is a design target only.
 - **(c) `gf180-tmds-tx` clamp for a general-purpose pad**: answered in DR-0001.
 - Rail-clamp device choice and the `VDD`/`DVDD` cross-domain coupling: deferred to
   the ESD design issue; each gets a decision record.
-- 5/6 V latch-up tap distance: the open PDK's runset has 15 µm (§Latch-up and
-  guard rings); the row is `pending` until it is re-derived in
-  [#322](https://github.com/2AMLogic/gf180-io-ring/issues/322).
+- 5/6 V latch-up tap distance: closed by [DR-0013](decisions/0013-mv-tap-spacing.md);
+  the row is 15 µm, the published maximum (§Latch-up and guard rings).
 - Guard-ring dimensions: DRM values not in the open PDK; obtain before the layout
   relies on them.
