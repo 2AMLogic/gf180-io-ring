@@ -58,6 +58,15 @@ T_REL_MEAS = "4.5u"
 R_CORE_SERIES = 50
 T_CORE_REL_STOP = "5u"
 T_CORE_REL_MEAS = "4.5u"
+# The .options card of each unpowered rail deck, named once: sim/rail-clamp-routed repeats that
+# deck with the routed metal and takes its card from here.
+# esd_rail's convergence aid: without it some corners (fs/125 C, ss/-40 C, ff/125 C) abort with
+# "timestep too small" in the trigger moscap.
+ESD_RAIL_OPTIONS = ".options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10 rshunt=1e12"
+# esd_core_rail's: the fleet's ngspice aborted fs/125 C (gmin=1e-9), then sf/125 C (gmin=1e-8),
+# with "timestep too small" in the trigger moscap; both attempts are kept under the record's
+# superseded/. gmin=1e-8 with cshunt=1e-14 (10 fF per node, against pF-scale devices) converged both.
+ESD_CORE_RAIL_OPTIONS = ".options itl4=1000 gmin=1e-8 reltol=0.01 abstol=1e-9 rshunt=1e12 cshunt=1e-14"
 
 
 def lim(lo=None, hi=None):
@@ -209,10 +218,9 @@ def esd_rail_netlist(modeldir):
     into DVDD with DVSS, VDD, VSS grounded."""
     lines = header("esd_rail", "-", "DVDD-DVSS rail clamp, ESD-like current pulse", modeldir,
                    ("dvdd_pad.spice",))
-    # Convergence aid: without it some corners (fs/125 C, ss/-40 C, ff/125 C) abort with
-    # "timestep too small" in the trigger moscap. The 1 Meg leak (6 uA at 6 V, against 1.33 A) is
-    # what converged ss/125 C and sf/125 C with the 4800 um clamp; at 1 G they erred at 0.5 ns.
-    lines += [".options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10 rshunt=1e12", "Rleak dvdd 0 1Meg",
+    # The 1 Meg leak (6 uA at 6 V, against 1.33 A) is what converged ss/125 C and sf/125 C with the
+    # 4800 um clamp; at 1 G they erred at 0.5 ns.
+    lines += [ESD_RAIL_OPTIONS, "Rleak dvdd 0 1Meg",
               f"Ipulse 0 dvdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
               "Xrail dvdd 0 0 0 dvdd_pad"]
     meas = [mspice("v_peak", ".meas tran v_peak MAX v(dvdd)", "V", lim(hi=V_RAIL_BUDGET)),
@@ -225,11 +233,8 @@ def esd_core_rail_netlist(modeldir):
     current pulse as esd_rail into VDD with DVDD, DVSS, VSS grounded."""
     lines = header("esd_core_rail", "-", "VDD-VSS core rail clamp, ESD-like current pulse", modeldir,
                    ("core_pad.spice",))
-    # Same convergence aid as esd_rail (DR-0003 Amendment 1, item 4): a 1 Meg leak at VDD. The
-    # fleet's ngspice aborted fs/125 C (gmin=1e-9), then sf/125 C (gmin=1e-8), with "timestep too
-    # small" in the trigger moscap; both attempts are kept under the record's superseded/.
-    # gmin=1e-8 with cshunt=1e-14 (10 fF per node, against pF-scale devices) converged both.
-    lines += [".options itl4=1000 gmin=1e-8 reltol=0.01 abstol=1e-9 rshunt=1e12 cshunt=1e-14", "Rleak vdd 0 1Meg",
+    # Same convergence aid as esd_rail (DR-0003 Amendment 1, item 4): a 1 Meg leak at VDD.
+    lines += [ESD_CORE_RAIL_OPTIONS, "Rleak vdd 0 1Meg",
               f"Ipulse 0 vdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
               "Xcore 0 vdd 0 0 core_pad"]
     meas = [mspice("v_peak", ".meas tran v_peak MAX v(vdd)", "V", lim(hi=V_CORE_BUDGET)),
