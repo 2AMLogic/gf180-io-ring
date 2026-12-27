@@ -80,7 +80,7 @@
         "role": "testbench",
         "path": "sim/gpio-corners/gen_requests.py",
         "passed": true,
-        "content_hash": "sha256:8d182714569a538811e46782423dd4e3c4b24436f5b0f3358325ec2d13df0d21"
+        "content_hash": "sha256:690cfd2bcf083cb0663c9a4859c2f9a0b7a9940dd4c09e96e524bd8cee621626"
       },
       {
         "check": "present",
