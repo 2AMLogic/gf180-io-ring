@@ -182,9 +182,8 @@ y = 62 µm, and everything drawn in `core_pad` starts at y = 70 µm.
 `layout/rail_resistance.sh`; no pulse was re-simulated. As
 [`layout/README.md`](../../layout/README.md#rail-resistance) says, no entry of the
 `core_pad` network, which holds that clamp, differs by more than 2%. Some are
-slightly higher, by up to 1%. The rails of `gpio` also differ, which that file does
-not say: `DVDD` is 12% lower and `DVSS` 2% lower, and `VSS` and `VDD` are unchanged
-at the digits shown.
+slightly higher, by up to 1%. The rails of `gpio` also differ: `DVDD` is 12% lower
+and `DVSS` 2% lower, and `VSS` and `VDD` are unchanged at the digits shown.
 
 **#246 uses this clamp with its 0.6 µm channel**, the length since #265
 ([DR-0003, Amendment 5](0003-rail-clamp-devices.md)). At 0.8 µm the same clamp reached
@@ -311,7 +310,9 @@ direction assumes the two nodes change by similar amounts.
 
 The choice between the two matters only for the
 [`klt pex` run](#post-layout-check-of-the-clamp-peak), because networks extracted as in
-`sim/rail-clamp-routed` contain no capacitance.
+`sim/rail-clamp-routed` contain no capacitance. A bench without capacitance is not shown
+to bound either corner, so **`hrlc` is [not evaluated](#not-evaluated) and is required**:
+the row cannot be ratified until the `klt pex` run is also committed at `hrlc`.
 
 | Value at 25 °C | Typical | High |
 |---|---|---|
@@ -334,6 +335,12 @@ factors are relative to 25 °C:
 | Metal1 to Metal4 (`rm1` to `rm4`) | 3.33e-3 | 0.784 | 1.333 |
 | Metal5 (`tm11k`) | 3.7e-3 | 0.760 | 1.370 |
 | Via cuts | none in the PDK, 3.33e-3 assumed | 0.784 | 1.333 |
+
+**The via coefficient is an assumption, not a PDK value.** It is the Metal1 to Metal4
+figure, borrowed. Taking more series resistance as the conservative side, a larger
+coefficient is conservative above 25 °C and a smaller one below it. At −40 °C the assumed
+value takes 22% off each cut, so there it errs towards optimistic if the cuts change less
+than that. The assumed value is not shown to be conservative at any temperature.
 
 The scaling has to come before the network is reduced to its ports, because a reduced
 resistor mixes layers. That means one extraction for each of the three temperatures.
@@ -426,6 +433,9 @@ does not cover them either:
   clamps, and back to the ground landing. That adds the diode and more metal, so the pad
   voltage is higher than in the path checked. **Assigned to #246.** It stays not evaluated
   until a result is committed there.
+- **Monte Carlo for the two-leg peak** (T1 item 6). This is an **open gap**, not an
+  inapplicable item. Trigger and clamp mismatch between the two legs is not sampled, so
+  neither its effect on the peak nor its effect on the current split is known.
 - **Self-heating.** One clamp carrying the whole pulse dissipates about 5 W for 100 ns
   (DR-0003, Amendment 2, item 3), and the simulation does not model the heating. This
   assembly uses that clamp twice. Each carries only part of the pulse, but the real peak
@@ -437,8 +447,10 @@ does not cover them either:
   clamp can carry therefore stays open, even when the rail stays within 4.0 V. The shorter
   0.6 µm channel makes this gap matter more (DR-0003, Amendment 5).
 - **Current density** and electromigration in the metal and the via cuts.
-- **The peak at `hrlc`.** The check uses [`hrhc` only](#which-resistance-values-to-use), so
-  lower metal capacitance, which is expected to raise the peak, is not quantified.
+- **The peak at `hrlc`.** It is **required** and has no result. Lower metal capacitance is
+  expected to raise the peak, by an unknown amount. No committed evidence shows that the
+  [primary bench](#which-resistance-values-to-use), which has no capacitance, bounds it.
+  **Assigned to #246**, as a second `klt pex` run.
 - **Substrate resistance.** Metal networks extracted as in `sim/rail-clamp-routed` also
   leave out contacts and diffusion.
 
@@ -527,7 +539,7 @@ says whether every device body had a proper bias.
 | Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 6, 9 | Applies. The limit is an ADC accuracy allocation. Monte Carlo is combined with the corner sweep, and the diode leakage stays bounded by the corner skews. | #245 |
 | Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | Does not apply. A one-sided supply-current bound, held over corners. | #245 |
 | Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | Does not apply. A connectivity check. | #246 |
-| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak). | 5, 7, 9 | Does not apply. A stress bound held over corners, as for the ring's clamp rows. Mismatch between the two clamps is not sampled. | #246 |
+| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak), at `hrhc` and at `hrlc`. | 5, 7, 9 | **Open gap.** Item 6 is [not evaluated](#not-evaluated): the peak of two parallel legs depends on how well they match, and no run samples mismatch between the two clamps or their triggers. | #246 |
 | Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | Does not apply. A layout check. | #246 |
 
 ### Post-layout check of the analog path
@@ -551,12 +563,13 @@ voltage drop along a rail. For this row, #246 runs it with these options, both p
 in klt 0.10.0:
 
 - `--deck-option parasitic_corner=hrhc`, the
-  [high-resistance corner](#which-resistance-values-to-use)
+  [high-resistance corner](#which-resistance-values-to-use), and a second run with
+  `parasitic_corner=hrlc`, which is required as well
 - `--resistance-graph --resistance-network`, which keeps the resistance between the
   terminals of a net
 
 The report lists the nets that fell back to the lumped model. If a rail or a landing net
 is among them, the report is not evidence for this row. `klt pex` also does not scale
 metal with temperature. The bench for items 5 and 9 therefore does it, with
-[each layer's own coefficient](#which-resistance-values-to-use). Both results have to stay
-within 4.0 V.
+[each layer's own coefficient](#which-resistance-values-to-use). The results of the bench
+and of both `klt pex` runs have to stay within 4.0 V.

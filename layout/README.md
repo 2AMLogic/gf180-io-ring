@@ -183,8 +183,10 @@ needs for a Via2 array, and has no Via2 onto the plates (1078 cuts before). The 
 inner and unchanged.
 
 What these resistances do to the clamp pulse is simulated in `sim/rail-clamp-routed`. Its latest
-record is of an earlier stream (`f0d018ea…`). On this one only the `core_pad` network differs: no
-entry by more than 2 %, and no value above at the digits shown. Not
+record is of an earlier stream (`f0d018ea…`). On this one the `core_pad` and `gpio` networks
+differ. In `core_pad` no entry differs by more than 2 %, some are slightly higher, by up to 1 %,
+and no `core_pad` value above changes at the digits shown. The rails of `gpio` also differ: `DVDD`
+is 12 % lower and `DVSS` 2 % lower, and `VSS` and `VDD` are unchanged at the digits shown. Not
 included here: contacts, diffusion and the substrate. Current density and electromigration are
 not evaluated.
 
