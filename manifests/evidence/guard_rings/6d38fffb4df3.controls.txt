@@ -1,0 +1,11 @@
+# layout/check_guard_rings_controls.py on the same stream
+diffusion gap, device-group ring         dvdd_pad ring check fails (1 devices), connectivity passes  ok
+    FAIL dvdd_pad: XMN_iio#1: no closed P+ ring around it (diffusion open); ring at (1.00, 118.50)-(16.00, 143.90)
+diffusion gap, two-hole clamp ring       dvdd_pad ring check fails (24 devices), connectivity passes  ok
+    FAIL dvdd_pad: XMN_clampio#1: no closed P+ ring around it (diffusion open); ring at (1.00, 167.30)-(74.28, 335.60)
+implant gap                              dvdd_pad ring check fails (1 devices), connectivity passes  ok
+    FAIL dvdd_pad: XMN_iio#1: no closed P+ ring around it (implant open or wrong type); ring at (1.00, 118.50)-(16.00, 143.90)
+implant type swapped                     dvdd_pad ring check fails (1 devices), connectivity passes  ok
+    FAIL dvdd_pad: XMN_iio#1: no closed P+ ring around it (implant open or wrong type); ring at (1.00, 118.50)-(16.00, 143.90)
+Metal1 gap beside the gpio diode frame   gpio     ring check fails (1 devices), connectivity passes  ok
+    FAIL gpio: D_dn#1: Metal1 open on the P+ ring at (3.50, 65.50)-(18.50, 88.30)

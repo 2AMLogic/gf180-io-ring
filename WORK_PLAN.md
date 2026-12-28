@@ -4,12 +4,12 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-23T18:35:21Z (snapshot; compare against live labels)_
+_Generated: 2026-12-27T23:53:38Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#339**: Spec: derive the 5/6 V tap-spacing row at 15 µm in DR-0013 *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -21,6 +21,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
+- **#5**: Track the gap to T1 (klayout-tools design-evidence-tiers.md)
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
 
 ## Ready
@@ -41,7 +42,7 @@ Issues currently being built (`loom:building`).
 
 - **#259**: Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
-- **#295**: sim: gpio-bi_t negative control bad-load does not fail on the pinned toolchain (its 1 kA load converges)
+- **#322**: Spec: re-derive the 5/6 V tap-spacing row against the 15 µm rule in the open PDK
 
 ## PRs Awaiting Review
 
@@ -53,21 +54,19 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#339**: Spec: derive the 5/6 V tap-spacing row at 15 µm in DR-0013 — closes #322 *(held: champion ratification hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#5**: Track the gap to T1 (klayout-tools design-evidence-tiers.md) *(curated)*
-- **#251**: Correct the claim that 5/6 V FETs do not skew across process corners *(curated)* *(held)*
 - **#259**: Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it *(curated)*
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series *(curated)*
-- **#295**: sim: gpio-bi_t negative control bad-load does not fail on the pinned toolchain (its 1 kA load converges) *(curated)*
+- **#322**: Spec: re-derive the 5/6 V tap-spacing row against the 15 µm rule in the open PDK *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#264**: Use the PDK's own ngspice netlist in gpio-bi_t instead of translating the CDL *(hermit)* *(held)*
 - **#271**: Remove the pin-order rewrite from gpio-pex now that klt follows --pins *(hermit)* *(held)*
 
 ## Epics
@@ -78,15 +77,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 5 |
-| Architect / Hermit proposals | 2 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 4 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

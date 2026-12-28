@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "worktree:return": "./.loom/scripts/worktree-return.sh",
-    "check:all": "pnpm test && klayout -b -r layout/check_connectivity.py",
+    "check:all": "pnpm test && klayout -b -r layout/check_connectivity.py && klayout -b -r layout/check_guard_rings.py && klayout -b -r layout/check_guard_rings_controls.py",
     "test": "python3 -I sim/characterization/selftest.py"
   }
 }

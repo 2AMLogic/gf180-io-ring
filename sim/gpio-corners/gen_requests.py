@@ -28,6 +28,8 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(1, os.path.dirname(os.path.realpath(__file__)))
+import cross_domain  # noqa: E402
 from gpio_common import (C_PAD_MAX, DVDD, EDGE_MAX, HYST_MIN, ILOAD, R_PULL, TEMPS,  # noqa: E402
                          VDD_CORE, VOH_DROP_MAX, VOL_MAX, VT_MINUS_FRAC_MIN,
                          VT_PLUS_FRAC_MAX, process_axis, request, write)
@@ -52,6 +54,19 @@ V_CORE_BUDGET = 4.0
 R_RAIL_SERIES = 50
 T_REL_STOP = "5u"
 T_REL_MEAS = "4.5u"
+# The same assumptions for esd_core_rail_release (the deck's docstring justifies them).
+R_CORE_SERIES = 50
+T_CORE_REL_STOP = "5u"
+T_CORE_REL_MEAS = "4.5u"
+# The .options card of each unpowered rail deck, named once: sim/rail-clamp-routed repeats that
+# deck with the routed metal and takes its card from here.
+# esd_rail's convergence aid: without it some corners (fs/125 C, ss/-40 C, ff/125 C) abort with
+# "timestep too small" in the trigger moscap.
+ESD_RAIL_OPTIONS = ".options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10 rshunt=1e12"
+# esd_core_rail's: the fleet's ngspice aborted fs/125 C (gmin=1e-9), then sf/125 C (gmin=1e-8),
+# with "timestep too small" in the trigger moscap; both attempts are kept under the record's
+# superseded/. gmin=1e-8 with cshunt=1e-14 (10 fF per node, against pF-scale devices) converged both.
+ESD_CORE_RAIL_OPTIONS = ".options itl4=1000 gmin=1e-8 reltol=0.01 abstol=1e-9 rshunt=1e12 cshunt=1e-14"
 
 
 def lim(lo=None, hi=None):
@@ -203,10 +218,9 @@ def esd_rail_netlist(modeldir):
     into DVDD with DVSS, VDD, VSS grounded."""
     lines = header("esd_rail", "-", "DVDD-DVSS rail clamp, ESD-like current pulse", modeldir,
                    ("dvdd_pad.spice",))
-    # Convergence aid: without it some corners (fs/125 C, ss/-40 C, ff/125 C) abort with
-    # "timestep too small" in the trigger moscap. The 1 Meg leak (6 uA at 6 V, against 1.33 A) is
-    # what converged ss/125 C and sf/125 C with the 4800 um clamp; at 1 G they erred at 0.5 ns.
-    lines += [".options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10 rshunt=1e12", "Rleak dvdd 0 1Meg",
+    # The 1 Meg leak (6 uA at 6 V, against 1.33 A) is what converged ss/125 C and sf/125 C with the
+    # 4800 um clamp; at 1 G they erred at 0.5 ns.
+    lines += [ESD_RAIL_OPTIONS, "Rleak dvdd 0 1Meg",
               f"Ipulse 0 dvdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
               "Xrail dvdd 0 0 0 dvdd_pad"]
     meas = [mspice("v_peak", ".meas tran v_peak MAX v(dvdd)", "V", lim(hi=V_RAIL_BUDGET)),
@@ -219,11 +233,8 @@ def esd_core_rail_netlist(modeldir):
     current pulse as esd_rail into VDD with DVDD, DVSS, VSS grounded."""
     lines = header("esd_core_rail", "-", "VDD-VSS core rail clamp, ESD-like current pulse", modeldir,
                    ("core_pad.spice",))
-    # Same convergence aid as esd_rail (DR-0003 Amendment 1, item 4): a 1 Meg leak at VDD. The
-    # fleet's ngspice aborted fs/125 C (gmin=1e-9), then sf/125 C (gmin=1e-8), with "timestep too
-    # small" in the trigger moscap; both attempts are kept under the record's superseded/.
-    # gmin=1e-8 with cshunt=1e-14 (10 fF per node, against pF-scale devices) converged both.
-    lines += [".options itl4=1000 gmin=1e-8 reltol=0.01 abstol=1e-9 rshunt=1e12 cshunt=1e-14", "Rleak vdd 0 1Meg",
+    # Same convergence aid as esd_rail (DR-0003 Amendment 1, item 4): a 1 Meg leak at VDD.
+    lines += [ESD_CORE_RAIL_OPTIONS, "Rleak vdd 0 1Meg",
               f"Ipulse 0 vdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
               "Xcore 0 vdd 0 0 core_pad"]
     meas = [mspice("v_peak", ".meas tran v_peak MAX v(vdd)", "V", lim(hi=V_CORE_BUDGET)),
@@ -294,6 +305,55 @@ def esd_rail_release_netlist(modeldir):
             {"kind": "tran", "args": f"1n {T_REL_STOP} 0 1n"}, meas)
 
 
+def esd_core_rail_release_netlist(modeldir):
+    """Core-supply pad cell with `VDD` POWERED at 3.3 V through a series resistance, the same
+    1.33 A / 10 ns-rise pulse as `esd_core_rail`, and a window several trigger RC time constants
+    long: the core clamp's counterpart of `esd_rail_release` (DR-0003 Amendment 3 item 5 recorded
+    core release as Not evaluated because no deck powered the core rail). It is not a second
+    opinion on `esd_core_rail`'s unpowered peak.
+
+    `DVDD` is tied to 0, as in `esd_core_rail`: no device of `core_pad.spice` connects to it (the
+    port only continues the ring rail through the cell), so there is nothing to power.
+
+    Bench assumptions, declared here and repeated in the record; neither is a spec row:
+
+    - `R_CORE_SERIES` ohm from the 3.3 V supply to `VDD`. On the host probe (typical, 25 C), over
+      20 / 50 / 100 ohm the peak moves 7.836 / 7.896 / 7.915 V, a 1.0 % span, so the choice is not
+      load-bearing: the clamp and not the supply carries the pulse at every value. 50 ohm is the
+      `DVDD` deck's value; at the peak the supply then takes 92 mA of the 1.33 A (7 %, against
+      227 mA / 17 % at 20 ohm), and a clamp held on could draw at most 3.3 V / 50 ohm = 66 mA.
+      The quiescent drop is under 1 uA x 50 ohm = 50 uV, so it does not set the recovery tolerance.
+    - the window, `T_CORE_REL_STOP`, about ten times the "order of 0.5 us" trigger RC design intent
+      of DR-0003 (the core trigger is "the same topology"), read at `T_CORE_REL_MEAS`. On the host
+      probe the gate is within 1 uV of 0 V at 1 us, so 4.5 us is ample at typical; a slow corner that has NOT
+      released by then is the result for that corner, not a failure of the bench.
+
+    `Vsense`, the absence of `limits` and the report-only peaks are as in
+    `esd_rail_release_netlist`. The 4.0 V budget of `esd_core_rail` is for the UNPOWERED deck and
+    is not applied here (DR-0006).
+    """
+    vdd = VDD_CORE[1]
+    lines = header("esd_core_rail_release", "-",
+                   "VDD-VSS core rail clamp release: powered rail, same pulse, long window",
+                   modeldir, ("core_pad.spice",))
+    # esd_rail_release's option set; esd_core_rail's `Rleak` is not repeated, since the series
+    # resistance already gives `vdd` a DC path to a source. gmin stays at 1e-9, not
+    # esd_core_rail's 1e-8, so that the convergence aid adds less to the measured rail current.
+    lines += [".options itl4=1000 gmin=1e-9 reltol=0.01 abstol=1e-10 rshunt=1e12",
+              f"Vsup vsup 0 {vdd}",
+              f"Rsup vsup vsense {R_CORE_SERIES}",
+              "Vsense vsense vdd 0",
+              f"Ipulse 0 vdd PULSE(0 {I_HBM} 1n 10n 10n 100n 1)",
+              "Xcore 0 vdd 0 0 core_pad"]
+    meas = [mspice("v_gate_rel", f".meas tran v_gate_rel FIND v(xcore.gco) AT={T_CORE_REL_MEAS}", "V"),
+            mspice("v_vdd_rel", f".meas tran v_vdd_rel FIND v(vdd) AT={T_CORE_REL_MEAS}", "V"),
+            mspice("i_rail_rel", f".meas tran i_rail_rel FIND i(vsense) AT={T_CORE_REL_MEAS}", "A"),
+            mspice("v_peak_pwr", ".meas tran v_peak_pwr MAX v(vdd)", "V"),
+            mspice("v_gate_pk_pwr", ".meas tran v_gate_pk_pwr MAX v(xcore.gco)", "V")]
+    return ("\n".join(lines) + "\n",
+            {"kind": "tran", "args": f"1n {T_CORE_REL_STOP} 0 1n"}, meas)
+
+
 def main():
     args = sys.argv[1:]
     probe = "--probe" in args
@@ -330,6 +390,22 @@ def main():
     write(out, "esd_rail_release", text,
           request("esd_rail_release.sp", modeldir, analysis, meas, cor, 1800))
     names.append("esd_rail_release")
+    # The same question for the core rail (issue #304).
+    text, analysis, meas = esd_core_rail_release_netlist(modeldir)
+    write(out, "esd_core_rail_release", text,
+          request("esd_core_rail_release.sp", modeldir, analysis, meas, cor, 1800))
+    names.append("esd_core_rail_release")
+    # The VDD/DVDD cross-supply path of DR-0005 and its two negative controls (issue #305).
+    for variant in cross_domain.VARIANTS:
+        stem = cross_domain.STEM + variant
+        head = header(stem, "-", "VDD/DVDD cross-supply current pulse through both rail clamps",
+                      modeldir, ("dvdd_pad.spice", "core_pad.spice"))
+        text, analysis, meas, scratch = cross_domain.netlist(head, variant, designdir, I_HBM)
+        for name, cell in scratch.items():
+            with open(os.path.join(out, name), "w") as f:
+                f.write(cell)
+        write(out, stem, text, request(stem + ".sp", modeldir, analysis, meas, cor, 900))
+        names.append(stem)
     if not probe:
         for deck in ("pullup", "pulldown"):
             for mode in MODES:

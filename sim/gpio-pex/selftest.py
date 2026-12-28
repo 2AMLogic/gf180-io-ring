@@ -3,7 +3,7 @@
 
     python3 -I sim/gpio-pex/selftest.py
 
-Eight cases against a temporary fixture model directory (a design.ngspice with
+Generator cases against a temporary fixture model directory (a design.ngspice with
 one .param card) and the real design/ cells -- no PDK, no ngspice, nothing
 written into the repository:
 
@@ -22,7 +22,19 @@ written into the repository:
      (one subcircuit, no Xcore), and matches design/gpio.spice line for line after the header;
   6. the header rewrite leaves every byte outside the header untouched -- a blank line after it
      survives and CRLF line endings are kept;
-  7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten.
+  7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten;
+  8. the one request-to-row definition (grid.py, read by collect.py and cite.py) is the grid the
+     generator wrote: its requests are the printed names, every measurement it tabulates under a
+     request is one that request declares, every limited measurement a request declares is
+     tabulated, every row it cites is an item-5 spec row, and its citations, in order and row
+     for row, are those the manifest commits for item 7;
+  9. a limited supply point requires a tabulated row even when another point of the same
+     measurement base is report-only, in either order.
+
+Standalone citation from an unrelated working directory reproduces the committed manifest
+when item 7 is cited. When it is uncited after a layout change, the historical grid must be
+refused on the new stream. An isolated synthetic fixture then exercises the successful citation.
+Appending a newline to a saved netlist must make citation refuse the file and preserve the manifest.
 
 Then run.sh --resume against a fake klt client in a scratch tree (a fake PDK store and fake
 ngspice, date and klt on PATH; still no simulation): a cold start whose every launch is refused
@@ -39,6 +51,7 @@ path is what executes.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -170,12 +183,149 @@ def case_header(out):
     return ok("header", "extracted-order declaration, no wrapper, body identical to the design")
 
 
-def case_bytes(tmp):
-    """write_header_copy preserves bytes outside the header; refuses a continued header."""
+def load(name, path):
+    """A gpio-pex script imported by path, as `python3 -I` runs it: no package around it."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("pex_gen", PEX)
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def measurement_gaps(measurements, tabulated, name_pattern):
+    """Return tabulated bases missing from the request and limited bases missing from the table."""
+    declared = set()
+    limited = set()
+    for measurement in measurements:
+        base = name_pattern.match(measurement["name"])["base"]
+        declared.add(base)
+        if measurement.get("limits"):
+            limited.add(base)
+    return tabulated - declared, limited - tabulated
+
+
+def case_mapping(out, names, name_pattern):
+    """grid.py -- the one request-to-row definition collect.py tabulates and cite.py cites -- is the
+    grid the generator wrote, request for request and measurement for measurement."""
+    grid = load("pex_grid", os.path.join(HERE, "grid.py"))
+    item5 = load("gpio_corners_cite", os.path.join(SIM, "gpio-corners", "cite.py"))
+    problems = []
+    if sorted(grid.REQUESTS) != sorted(names):
+        drift = sorted(set(grid.REQUESTS) ^ set(names))
+        problems.append(f"its requests and the generator's differ by {drift}")
+    for stem, (_, rows) in grid.REQUESTS.items():
+        try:
+            with open(os.path.join(out, stem + ".json")) as f:
+                measurements = json.load(f)["measurements"]
+            undeclared, untabulated = measurement_gaps(measurements, {base for _, base in rows}, name_pattern)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            problems.append(f"{stem}: request unreadable: {e}")
+            continue
+        if undeclared:
+            problems.append(f"{stem}: tabulates {sorted(undeclared)}, which the request does not declare")
+        if untabulated:
+            problems.append(f"{stem}: declares {sorted(untabulated)} with a limit, which no row "
+                            "of the record would explain")
+    cited = {r for rows in grid.COVERS.values() for r in rows}
+    item5_rows = {r for rows in item5.COVERS.values() for r in rows}
+    if cited - item5_rows:
+        problems.append(f"it cites {sorted(cited - item5_rows)}, which are not item-5 spec rows")
+    with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
+        committed = [(os.path.basename(c["file"])[:-5], c["rows"])
+                     for c in json.load(f).get("evidence", {}).get("7") or []]
+    if committed and committed != list(grid.COVERS.items()):
+        problems.append("its citations, in order and row for row, are not the item-7 citations committed in "
+                        "manifests/gf180-io-ring.json (re-cite the grid record)")
+    if problems:
+        return fail("mapping", *problems)
+    citation_state = "committed item-7 citations match" if committed else "item 7 is uncited"
+    return ok("mapping", f"{len(grid.REQUESTS)} requests, {len(grid.MEMBERS)} tabulated measurements and "
+              f"{len(cited)} mapped item-5 spec rows match the generated grid; {citation_state}")
+
+
+def case_mixed_limits(name_pattern):
+    limited = {"name": "extra_d0v0", "limits": {"max": 1}}
+    report_only = {"name": "extra_d0v1"}
+    for points in ([limited, report_only], [report_only, limited]):
+        _, untabulated = measurement_gaps(points, set(), name_pattern)
+        if untabulated != {"extra"}:
+            return fail("mixed-limits", f"expected an untabulated 'extra' base for {points}, got {untabulated}")
+    return ok("mixed-limits", "the untabulated limited base is detected in both supply-point orders")
+
+
+def case_citation(tmp):
+    repo = Path(REPO)
+    root = Path(tmp) / "citation"
+    manifest = root / "manifests/gf180-io-ring.json"
+    manifest.parent.mkdir(parents=True)
+    original = (repo / "manifests/gf180-io-ring.json").read_bytes()
+    data = json.loads(original)
+    live = data["evidence"].get("7") or []
+    grid = load("pex_citation_grid", os.path.join(HERE, "grid.py"))
+    record_path = (Path(live[0]["file"]).parent.parent if live
+                   else Path("sim/gpio-pex/records/20261223T142540Z"))
+    data["evidence"]["7"] = []
+    uncited = (json.dumps(data, indent=2) + "\n").encode()
+    manifest.write_bytes(uncited)
+    record = root / record_path
+    source = repo / record_path
+    record.mkdir(parents=True)
+    (root / "layout").symlink_to(repo / "layout")
+    (root / "sim/pdk.json").symlink_to(repo / "sim/pdk.json")
+    (record / "requests.list").symlink_to(source / "requests.list")
+    shutil.copytree(source / "requests", record / "requests")
+    shutil.copytree(source / "pex", record / "pex")
+
+    command = [sys.executable, "-I", Path(HERE) / "cite.py", record, manifest]
+    if not live:
+        # A historical report must be refused when the current stream has a different hash.
+        # Keep actual evidence immutable: only the temporary report copies below are changed.
+        first = record / "pex" / (next(iter(grid.COVERS)) + ".json")
+        historical = json.loads(first.read_text())["provenance"]["input"]["content_hash"]
+        layout_hash = data["evidence"]["2"]["content_hash"]
+        if historical != layout_hash:
+            proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
+            if proc.returncode != 1 or "is not the sha256 of layout/gf180_io_ring.gds" not in proc.stderr:
+                return fail("citation", f"expected historical layout refusal, rc={proc.returncode}: {proc.stderr}")
+            if manifest.read_bytes() != uncited:
+                return fail("citation", "stale grid changed the manifest")
+            ok("stale citation", "the historical grid is refused on the resized stream")
+
+        # Synthetic positive fixture: exercise the citation logic on the archived reports
+        # with matching stream pins in temporary files. These are never citable evidence.
+        expected = []
+        for stem, rows in grid.COVERS.items():
+            report = record / "pex" / (stem + ".json")
+            envelope = json.loads(report.read_text())
+            envelope["provenance"]["input"]["content_hash"] = layout_hash
+            report.write_text(json.dumps(envelope))
+            expected.append({"file": str(report.relative_to(root)),
+                             "content_hash": layout_hash, "rows": rows})
+        data["evidence"]["7"] = expected
+        original = (json.dumps(data, indent=2) + "\n").encode()
+
+    proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
+    if proc.returncode:
+        return fail("citation", f"grid refused: {proc.stderr}")
+    if manifest.read_bytes() != original:
+        return fail("citation", "grid did not reproduce the expected manifest")
+
+    netlist = record / "requests" / (next(iter(grid.COVERS)) + ".sp")
+    with netlist.open("ab") as f:
+        f.write(b"\n")
+    manifest.write_bytes(uncited)
+    proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
+    diagnostic = f"{netlist.relative_to(root)} re-hashes to a digest"
+    if proc.returncode != 1 or diagnostic not in proc.stderr:
+        return fail("citation", f"expected a digest refusal for {netlist.name}, rc={proc.returncode}: {proc.stderr}")
+    if manifest.read_bytes() != uncited:
+        return fail("citation", "refused grid changed the manifest")
+    return ok("citation", "the fixture reproduces the expected manifest and a changed netlist is refused")
+
+
+def case_bytes(tmp):
+    """write_header_copy preserves bytes outside the header; refuses a continued header."""
+    mod = load("pex_gen", PEX)
     with open(os.path.join(DESIGN, "gpio.spice"), "rb") as f:
         raw = f.read().replace(b"\r\n", b"\n")
     match = re.search(rb"^\.subckt[ \t]+gpio[ \t]+[^\r\n]+", raw, re.I | re.M)
@@ -476,6 +626,13 @@ def main():
         out, proc = run_gen(PEX, model)
         if not case_generation("grid", proc, out, 19):
             return 1
+        collect = load("pex_collect", os.path.join(HERE, "collect.py"))
+        if not case_mapping(out, proc.stdout.split(), collect.KEY):
+            return 1
+        if not case_mixed_limits(collect.KEY):
+            return 1
+        if not case_citation(tmp):
+            return 1
         out, proc = run_gen(PEX, model, ["--probe"])
         if not case_generation("probe", proc, out, 15):
             return 1
@@ -515,7 +672,7 @@ def main():
         if not check_resume(Path(tmp)):
             return 1
 
-    print("selftest: all pex generator and resume cases pass")
+    print("selftest: all pex generator, citation and resume cases pass")
     return 0
 
 

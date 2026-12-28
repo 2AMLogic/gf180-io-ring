@@ -11,12 +11,18 @@ here for the same reason: every bench hands the engine the same shape, so a chan
 models block, the staged model inputs or a timeout is made once. Each caller passes its own
 corners, analysis and measurements, and adds what only it has (`monte_carlo`).
 
+The file digest (`sha256_file`) lives here for the same reason: the gpio-pex collector and the
+item-7 citation (`sim/gpio-pex/collect.py`, `cite.py`) each re-hash a record's files to compare
+with the digests its `klt pex` reports name, so the two cannot drift on the `sha256:` prefix or
+on the byte handling. Each keeps its own check and its own refusal.
+
 Each constant names the `spec/io-ring.md` row it comes from. These are the ratified values:
 change one only through a spec change and a decision record, never to make a result pass.
 Benches need different *shapes* of the same numbers (the corner sweep wants the three-point
 DVDD axis, the MC campaign wants the nominal point, bi_t wants the axis without the limits),
 so the values are shared and each caller selects what it needs.
 """
+import hashlib
 import json
 import math
 import os
@@ -91,6 +97,16 @@ def load(path):
 
 def finite(v):
     return isinstance(v, (int, float)) and math.isfinite(v)
+
+
+def sha256_file(path):
+    """`sha256:` + the hex digest of a file's bytes, read in 1 MiB chunks: the form `klt` reports
+    name (`content_hash`, `*_sha256`) and `klt signoff` re-hashes with. An unreadable file raises."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return "sha256:" + h.hexdigest()
 
 
 def request(netlist, modeldir, analysis, meas, corners, timeout=600):

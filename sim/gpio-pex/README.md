@@ -2,11 +2,14 @@
 
 T1 item 7 (post-layout verification): the item-5 GPIO spec suite re-run on the netlist extracted
 from `layout/gf180_io_ring.gds`, reported by `klt pex` as a per-corner, per-row
-schematic-vs-extracted delta. **Status: met.** The grid record is
+schematic-vs-extracted delta. **Status: unmet (#275).** The resized clamp diodes require a
+fresh grid on the current GDS. The previous grid record is
 [`records/20261223T142540Z`](records/20261223T142540Z/record.md): 19 requests, 3034 delta rows,
 none errored, every limited row within its limit on both legs, `body_bias.status` `biased`
 (no anonymous body net). Each row's delta is explained there from the extracted R/C. Pre-silicon
-simulation of a lumped-RC extraction: no cell is ESD-rated or qualified.
+simulation of a lumped-RC extraction: no cell is ESD-rated or qualified. The previous record
+pins `sha256:6d38fffb4df3…`; the resized layout is `sha256:b470e186c690…`. The manifest omits
+item-7 citations until a fresh record on the resized layout passes `cite.py`.
 
 ```console
 sim/gpio-pex/run.sh                     # 19 requests, each a `klt pex --backend batch` (fleet only; no local fallback)
@@ -56,6 +59,15 @@ both legs then share. Requests are selected by what the deck instantiates, not b
 deck carrying the `.include gpio.spice` card is kept; the `dvdd_pad` rail clamps (`esd_rail`,
 `esd_rail_release`) are removed, so spec row `esd_rail_clamp` has no post-layout row and `io_ring`
 is not extracted. The pin-order check stays strict for every selected deck.
+
+Which requests make up the grid, and which spec rows their delta rows measure, is declared once,
+in `grid.py`: `collect.py` tabulates the measurements it lists and `cite.py` cites the reports it
+names, so neither can move without the other. `selftest.py` checks the definition against the
+generated requests and the committed item-7 citations.
+
+Both re-hash a record's files through the one digest `sha256_file` in `../gpio_common.py` (the
+`sha256:` form `klt` reports name), so the collector's check and the citation's cannot drift on
+the prefix or the byte handling; each keeps its own refusal.
 
 The client default is klt 0.10.0 (`run.sh`), the runner image's version. `--tie-declared-pins`
 binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The generator writes the design

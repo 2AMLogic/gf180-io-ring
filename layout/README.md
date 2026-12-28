@@ -104,7 +104,7 @@ stripe (y = 70 to 85 µm) and meets it through Via4. A tab of `DVDD` Metal5 (y =
 `DVDD` stripe on three stems, each under 30 µm wide: Metal5 may not run wider than that
 without slots (`MSLOT5.1`), and the landing is the only Metal5 of the cell that is exempt,
 being under a pad. Each diode is 17.8 × 17.8 µm
-([DR-0011](../spec/decisions/0011-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
+([DR-0013](../spec/decisions/0013-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
 were first fitted to, so each ring is that much wider and the two frames share what is left between
 the trunk columns: the `DVSS` frame reaches from x = 1.3 to 34.3 µm and the `DVDD` frame from 35.8 to
 70.0 µm. `gen_ring.py` reads the size from `design/gpio.spice` and `layout/rail_resistance.sh`
@@ -157,8 +157,11 @@ router leaves sub-minimum gaps between shapes of one net, so each wired cell clo
 gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and `gpio` and the
 supply pads on Metal3 and Metal4 as well.
 
-Tap spacing for 5/6 V devices: the DRM value is not in the open PDK; the spec's
-20 µm stand-in applies and is not checked here.
+Tap spacing for 5/6 V devices: the open PDK's runset has 15 µm (`DF.13_MV`,
+`DF.14_MV`), and klt's deck checks it in the DRC report (`spec/io-ring.md`, klt
+coverage). That check selects whole active polygons, so a long active with one end near a tap
+passes (klt's approximation D1). The spec withdraws the 20 µm stand-in as a design limit
+and marks the row `pending: #322`.
 
 ## Rail resistance
 
@@ -238,6 +241,14 @@ stream. With the 17.8 × 17.8 µm diodes on the stream before the device-rule fi
   net label sits on two conductors, and every net of `design/<cell>.spice` has a
   conductor (34, 6, 6, 6 and 4 nets). It is a label-based geometric check, not
   LVS: a device placed with the wrong terminal would pass it.
+- `klayout -b -r layout/check_guard_rings.py`: every transistor copy and clamp
+  diode of `gpio`, `dvdd_pad`, `dvss_pad` and `core_pad` lies inside a tap ring
+  of the matching type whose COMP, implant and Metal1 are closed, on the net of
+  its bulk terminal (`VSS`/`VDD` for the core-domain devices, not
+  `DVSS`/`DVDD`). `check_guard_rings_controls.py` cuts and mistypes rings in a
+  scratch copy and expects it to fail. It does not check the foundry's `GR.*`
+  rules. Record and limits: `manifests/evidence/guard_rings.md`. Re-run both
+  after any change to the stream.
 - `klt components` (Metal2–5, Via2–4, 0.8.0) on `io_ring`: `DVSS`, `DVDD`, `VSS`
   and `VDD` are each one ring-wide component across all abutments and corners.
 - `klt cells layout/gf180_io_ring.gds`: `io_ring` instantiates `core_pad`,

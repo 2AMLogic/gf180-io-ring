@@ -5,7 +5,7 @@
 #   sim/gpio-bi_t/run.sh --resume RECORD_DIR   finish an interrupted or fleet-refused run: resubmit only
 #                                              the requests without a report.json, then collect. A finished
 #                                              record is left as it is
-#   sim/gpio-bi_t/run.sh --dry-run             translate, generate, `klt sim --dry-run` each request
+#   sim/gpio-bi_t/run.sh --dry-run             extract, generate,   `klt sim --dry-run` each request
 #   sim/gpio-bi_t/run.sh --negative KIND       negative control, one local corner. KIND is one of
 #                                              bad-include | bad-model-path | bad-load | bad-measure.
 #                                              Exit 1: failed as it must, the failure being the one KIND
@@ -18,7 +18,7 @@
 # The grid is never run by looping ngspice here: it is a `klt sim` request set, which goes to the
 # Spot fleet. Only the single-corner negative controls run locally (--backend local). If the batch
 # submit fails the run fails and says so; there is no local fallback.
-# Exit 0 only if the env check passes, the cell translates and matches the PDK's own spice netlist,
+# Exit 0 only if the env check passes, the cell is found in the PDK's own spice netlist,
 # and every PVT point of every request has every measurement present and finite.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,8 +49,8 @@ fi
 ENVOUT="$("$SIM/check_env.sh")" || { echo "$ENVOUT"; exit 2; }
 eval "$(printf '%s\n' "$ENVOUT" | sed "s/^\([A-Z_]*\)=\(.*\)$/\1='\2'/")"
 REF="$(dirname "$(dirname "$PDK_MODELDIR")")/libs.ref/gf180mcu_fd_io"
-CDL="$REF/cdl/gf180mcu_fd_io.cdl"; SPICE="$REF/spice/gf180mcu_fd_io.spice"
-for f in "$CDL" "$SPICE"; do [ -f "$f" ] || { echo "bi_t: FAIL: missing $f" >&2; exit 2; }; done
+SPICE="$REF/spice/gf180mcu_fd_io.spice"
+[ -f "$SPICE" ] || { echo "bi_t: FAIL: missing $SPICE" >&2; exit 2; }
 
 if [ "$MODE" = run ]; then
   COMMIT="$(git -C "$REPO" rev-parse --verify HEAD)" || { echo "bi_t: FAIL: no commit to record for $REPO" >&2; exit 1; }
@@ -64,8 +64,9 @@ else OUT="$(mktemp -d)"; fi
 REQ="$OUT/requests"; KLTOUT="$OUT/klt"; mkdir -p "$REQ" "$KLTOUT"
 
 if [ "$MODE" != resume ]; then
-python3 -I "$HERE/cdl2ngspice.py" "$CDL" gf180mcu_fd_io__bi_t --check-against "$SPICE" > "$OUT/bi_t.sp" \
-  || { echo "bi_t: FAIL: CDL translation or cross-check failed" >&2; exit 1; }
+sed -n '/^\.SUBCKT gf180mcu_fd_io__bi_t /,/^\.ENDS/p' "$SPICE" > "$OUT/bi_t.sp"
+[ "$(grep -c '^\.ENDS' "$OUT/bi_t.sp")" = 1 ] \
+  || { echo "bi_t: FAIL: gf180mcu_fd_io__bi_t not found in $SPICE" >&2; exit 1; }
 fi
 
 if [ "$MODE" = neg ]; then
@@ -133,8 +134,8 @@ fi
   echo "- ngspice on the submitting host: \`$NGSPICE_VERSION\` (the fleet's own is per job below)"
   echo "- klt: \`$(klt --version 2>&1 | head -1)\`; backend: batch (\`klt sim --batch-set\`)"
   echo "- repo commit: \`$COMMIT\`"
-  echo "- cell netlist: \`bi_t.sp\`, translated from the pinned CDL by cdl2ngspice.py and cross-checked"
-  echo "  device by device against the PDK's own spice netlist"
+  echo "- cell netlist: \`bi_t.sp\`, the \`gf180mcu_fd_io__bi_t\` subcircuit extracted from the pinned PDK's"
+  echo "  own spice netlist (\`gf180mcu_fd_io.spice\`)"
   echo "- models staged with each job (\`stage_model_inputs\`): the pinned revision's sm141064.ngspice"
 } > "$OUT/meta.txt"
 

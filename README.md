@@ -8,11 +8,11 @@ open-source xschem + ngspice flow.
 
 **Status: all ring cells drawn and clean under klt's DRC deck; pre-silicon evidence only, nothing is ESD-rated.**
 The verdict of record, [`manifests/gf180-io-ring.signoff.json`](manifests/gf180-io-ring.signoff.json),
-grades 10 of 11 tier-1 items `met`, so the block does not currently report `tier: T1`. Monte Carlo (6) is
-unmet: its last complete campaign predates the current clamp diodes and is not cited
-([`sim/mc/README.md`](sim/mc/README.md)). Met: design sources (1), layout (2), DRC (3),
-LVS (4), corner verification (5), post-layout verification (7), the characterization
-report (8), testbenches (9), repo hygiene (10) and structural power delivery (11).
+grades 9 of 11 tier-1 items `met`. Monte Carlo (6) and post-layout verification (7) are
+unmet: the last citable campaigns ran before the clamp diode resize. Both must be rerun
+([Monte Carlo](sim/mc/README.md), [post-layout](sim/gpio-pex/README.md)). Met: design sources (1),
+layout (2), DRC (3), LVS (4), corner verification (5), the characterization report (8),
+testbenches (9), repo hygiene (10) and structural power delivery (11).
 The per-row figures behind items 5 to 7 are in one place,
 [`sim/characterization/report.md`](sim/characterization/report.md).
 `layout/gf180_io_ring.gds` holds every ring cell (GPIO, `DVDD`, `DVSS` and core-supply pads,
@@ -30,7 +30,7 @@ one corner with the metal included, over that budget, which sent the length back
 within its 6 V.
 The GPIO pad clamps are drawn in wide metal: 0.08 to 0.09 Ω from the landing to a clamp diode
 and 0.06 Ω from its tap ring to the rail. Both clamp diodes are 17.8 × 17.8 µm
-([DR-0011](spec/decisions/0011-pad-clamp-diode-size.md)). With that metal in series and the whole
+([DR-0013](spec/decisions/0013-pad-clamp-diode-size.md)). With that metal in series and the whole
 1.33 A in one diode, the drop at the landing is at most 2.47 V on the way to `DVDD` and 2.38 V on
 the way from `DVSS` over the 15 corners, inside the 3 V budget at every one of them; the diodes
 alone drop at most 2.02 V and 2.01 V
@@ -39,11 +39,14 @@ check reached 3.44 V and 3.21 V, over the budget at 5 and at 3 corners
 ([record](sim/pad-clamp-routed/records/20261223T121439Z/record.md)), which sent the size back for
 decision. The 3 V budget stands and covers the whole way from the landing to the rail.
 [DR-0005](spec/decisions/0005-vdd-dvdd-coupling.md) retires the dedicated cross-domain
-coupling on the basis of the shared substrate. The cross-domain path has no simulation.
+coupling on the basis of the shared substrate. Simulated with the two supply pads alone, a 1.33 A
+pulse between the supplies puts at most 6.17 V (`DVDD` pulsed) and 4.36 V (`VDD` pulsed) across them
+over 15 corners, without pad-to-pad metal or substrate resistance, well diodes or GPIO cells; no limit is specified for it
+([record](sim/gpio-corners/records/20261225T131144Z/record.md), DR-0005 Amendment 1).
 
-Post-layout, the item-5 GPIO suite re-run by `klt pex` on the netlist extracted from the ring
-(19 requests, 3034 delta rows, both legs on the batch fleet) keeps every row within its limit
-on the extracted leg. The largest deltas are the PAD capacitance (+47 % to +90 %; 0.63 pF at
+Before the clamp diode resize, the item-5 GPIO suite was re-run by `klt pex` on the extracted netlist
+(19 requests, 3034 delta rows, both legs on the batch fleet) and kept every row within its limit
+on the extracted leg of that earlier layout. The largest deltas are the PAD capacitance (+47 % to +90 %; 0.63 pF at
 the worst corner against 3 pF), the pad clamp drop from `DVSS` (+32 % to +37 %; 1.75 V against
 3 V) and the edges (+1.7 % to +3.2 %; 6.61 ns against 8 ns, 4.49 ns against 5 ns). VOL moves
 under 2.1 %, the VOH drop under 0.4 %, the trip points under 0.62 % and the pull resistances
@@ -54,9 +57,9 @@ extraction is lumped: the clamp diode's own feed is measured by
 
 Open items:
 
-- **#275, the pad clamp budget with the drawn metal in series.** The 3 V budget stands and the
-  decision is open. The characterization report carries the routed-metal record as an open
-  finding on its `esd_pad_clamp` row, beside the cited figures, which are taken with ideal wiring.
+- **#275, the pad clamp budget with the drawn metal in series.** The resized diodes meet
+  the 3 V budget at all 15 corners. Complete the Monte Carlo campaign and rerun the post-layout
+  grid against the resized layout before closing the issue.
 
 The upper tiers (T2 to T4) are not supported by this build. ESD robustness is not claimed:
 the evidence is simulated clamp behaviour plus rule-clean layout.
@@ -135,9 +138,9 @@ and that the layout satisfies the ESD and latch-up rules — nothing more.
 Maturity ladder: porting plan recorded → spec ratified → GPIO cell simulated
 across PVT → cells DRC/LVS-clean → ring assembled, DRC/LVS/ERC-clean →
 shuttle seat → measured silicon. **Current position: ring assembled and DRC/LVS/ERC-clean
-(items 2 to 4 and 11 `met`); corner verification (item 5) `met`; post-layout verification
-(item 7) `met`; characterization (item 8) `met`, so all 11 items are `met` in the verdict of
-record. No shuttle seat, no silicon.**
+(items 2 to 4 and 11 `met`); corner verification (item 5) and characterization (item 8) `met`.
+Monte Carlo and post-layout verification (items 6 and 7) need fresh campaigns on the resized
+diodes. Nine of 11 items are `met` in the verdict of record. No shuttle seat, no silicon.**
 
 ## Reproduce
 
@@ -149,7 +152,7 @@ dispatch worker the multi-corner grids go to the batch fleet.
 sim/smoke/run.sh                      # model smoke bench; --bad-model-path is its negative control
 sim/esd_clamp/run.sh                  # pad-clamp diode sizing; --bad-model-path is its negative control
 sim/gpio-bi_t/run.sh                  # foundry bi_t vs targets; --dry-run validates without simulating
-sim/gpio-corners/run.sh               # item 5: 22 requests -> `klt sim` batch fleet
+sim/gpio-corners/run.sh               # item 5: 23 requests -> `klt sim` batch fleet
 sim/gpio-corners/run.sh --dry-run     # generate and validate every request; no simulation
 sim/gpio-corners/run.sh --probe       # local, ONE corner per deck: debug only
 sim/mc/run.sh                         # item 6: Monte Carlo, 22 requests via `klt sim --backend batch`

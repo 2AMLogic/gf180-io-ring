@@ -23,6 +23,7 @@ core_single  the same for VDD on the core-supply pad.
 
 --probe writes the same decks at one corner, ss / 125 C, for a local run.
 """
+import functools
 import importlib.util
 import json
 import os
@@ -114,12 +115,7 @@ def rail_across(nets, cell, rail, name, a, b):
     return resistor(name, a, b, r["typical"], r["high"], r["low"])
 
 
-def source_options(builder):
-    """The .options card of the gpio-corners deck this one repeats."""
-    return next(l for l in builder("")[0].splitlines() if l.startswith(".options"))
-
-
-def dvdd_pair(modeldir, designdir, nets):
+def dvdd_pair(options, modeldir, designdir, nets):
     body = ["Rleak in 0 1Meg", f"Ipulse 0 in {PULSE}",
             "Xdvdd in p1 g0 g1 dvdd_pad_routed",
             rail_across(nets, "gpio", "DVDD", "gpio_dvdd", "p1", "p2"),
@@ -133,8 +129,7 @@ def dvdd_pair(modeldir, designdir, nets):
         meas.append(corners.mspice(f"v_cell_{name}", f".meas tran v_cell_{name} MAX {v}", "V", lim))
     meas.append(corners.mspice("v_end", ".meas tran v_end FIND v(in) AT=110n", "V"))
     text = deck("DVDD pad to DVSS pad across one GPIO cell, routed metal included",
-                source_options(corners.esd_rail_netlist), modeldir, ("dvdd_pad", "dvss_pad"),
-                designdir, nets, body)
+                options, modeldir, ("dvdd_pad", "dvss_pad"), designdir, nets, body)
     return text, meas
 
 
@@ -143,15 +138,15 @@ def single(cell, node, limit, options, title):
         body = [f"Rleak {node} 0 1Meg", f"Ipulse 0 {node} {PULSE}", f"Xpad {node} {node} 0 0 {cell}_routed"]
         meas = [corners.mspice("v_peak", f".meas tran v_peak MAX v({node})", "V", corners.lim(hi=limit)),
                 corners.mspice("v_end", f".meas tran v_end FIND v({node}) AT=110n", "V")]
-        return deck(title, source_options(options), modeldir, (cell,), designdir, nets, body), meas
+        return deck(title, options, modeldir, (cell,), designdir, nets, body), meas
     return build
 
 
 DECKS = {
-    "dvdd_pair": dvdd_pair,
-    "dvdd_single": single("dvdd_pad", "dvdd", corners.V_RAIL_BUDGET, corners.esd_rail_netlist,
+    "dvdd_pair": functools.partial(dvdd_pair, corners.ESD_RAIL_OPTIONS),
+    "dvdd_single": single("dvdd_pad", "dvdd", corners.V_RAIL_BUDGET, corners.ESD_RAIL_OPTIONS,
                           "one DVDD pad, routed metal included, ideal rails outside it"),
-    "core_single": single("core_pad", "vdd", corners.V_CORE_BUDGET, corners.esd_core_rail_netlist,
+    "core_single": single("core_pad", "vdd", corners.V_CORE_BUDGET, corners.ESD_CORE_RAIL_OPTIONS,
                           "one core-supply pad, routed metal included, ideal rails outside it"),
 }
 

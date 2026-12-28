@@ -9,8 +9,56 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-27
+
+- **PR #342**: refactor(routed): pass the convergence cards to the routed rail-clamp decks directly
+- **PR #338**: refactor(routed): share the request and report reader between the two routed-metal collectors
+- **PR #331**: docs: record the automated selection to decline an ESD.7 equivalent
+- **Issue #341** (closed): Pass convergence cards directly to routed rail-clamp decks
+- **Issue #335** (closed): Share routed clamp report validation between the pad and rail collectors
+- **Issue #325** (closed): Decide whether gf180 adopts an equivalent of sky130-io-ring ESD.7 (model validity ranges as the limit on simulated ESD results)
+
+### 2026-12-26
+
+- **PR #336**: chore(loom): resync installed Loom to v0.20.187
+- **PR #334**: Share the GPIO PEX file digest between collection and citation
+- **PR #332**: refactor(gpio-pex): share the request-to-row mapping between collection and citation
+- **PR #313**: Correct the klt coverage table: ESD, 5/6 V tap-distance and Dualgate rules are partly checked
+- **PR #327**: spec: propose DR-0012 on a model-validity limit for simulated ESD results (#325)
+- **PR #330**: chore(loom): resync installed Loom to v0.20.186
+- **PR #328**: docs: propose retaining the RC rail clamp after GGNMOS review
+- **Issue #333** (closed): Share the GPIO PEX file digest implementation between collection and citation
+- **Issue #329** (closed): Share the GPIO PEX request-to-row mapping between collection and citation
+- **Issue #307** (closed): Correct the klt coverage table: ESD, 5/6 V tap-distance and Dualgate rules are now partly checked
+- **Issue #251** (closed): Correct the claim that 5/6 V FETs do not skew across process corners
+- **Issue #326** (closed): Decide whether DR-0003's rejection of GGNMOS still holds now that ESD rules are partly checkable
+
+### 2026-12-25
+
+- **PR #320**: sim: simulate a VDD/DVDD pulse through both rail clamps, both polarities (#305)
+- **PR #324**: spec: propose DR-0011 on a powered core rail transient: duty and ceiling (#317)
+- **PR #323**: chore(loom): resync installed Loom to v0.20.184
+- **PR #319**: sim: take bi_t from the PDK's ngspice netlist and drop the CDL translator
+- **PR #318**: sim: share one self-test harness between the two routed-metal benches
+- **PR #316**: sim: core VDD/VSS clamp release on a powered rail, 15 corners (#304)
+- **Issue #305** (closed): Simulate a pulse between VDD and DVDD through both rail clamps, in both polarities
+- **Issue #317** (closed): Powered core rail: VDD peaks at 7.60-8.10 V under the ESD pulse, with no ratified duty or ceiling
+- **Issue #264** (closed): Use the PDK's own ngspice netlist in gpio-bi_t instead of translating the CDL
+- **Issue #314** (closed): Share one self-test harness between the two routed-metal benches
+- **Issue #304** (closed): Simulate release of the core VDD/VSS clamp on a powered rail over 15 corners
+- **Issue #295** (closed): sim: gpio-bi_t negative control bad-load does not fail on the pinned toolchain (its 1 kA load converges)
+- **PR #312**: layout: check closed guard rings in the committed GDS
+- **PR #310**: sim: share one runner between the rail-clamp-routed and pad-clamp-routed benches
+- **Issue #306** (closed): Check that every pad-side driver and clamp sits inside a closed guard ring in the committed GDS
+- **Issue #308** (closed): Share one runner between the rail-clamp-routed and pad-clamp-routed benches
+
+### 2026-12-24
+
+- **PR #302**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-23
 
+- **PR #299**: fix(sim): re-seed the bi_t bad-load control with a load that has no operating point
 - **PR #297**: feat(sim): add the post-layout column to the characterization report
 - **PR #296**: fix(sim): count bi_t and esd_clamp controls only on seeded failure
 - **Issue #21** (closed): T1 item 8 (characterization report): aggregated per-row characterization of the GPIO, supply pads and ring
@@ -257,36 +305,4 @@ triage role. Newest first.
 
 - **Issue #19** (closed): T1 item 6 (Monte Carlo): klt yield campaign for the GPIO input thresholds, hysteresis and pull resistance
 - **PR #51**: feat: Monte Carlo yield evidence for GPIO thresholds, pulls and drive (T1 item 6)
-
-### 2026-10-27
-
-- **Issue #46** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
-- **PR #47**: chore: pin sim clients and runner prose to klt 0.8.0
-- **Issue #37** (closed): Dedupe helpers shared by sim/gpio-bi_t and sim/gpio-corners
-- **PR #44**: refactor: share GPIO bench helpers via sim/gpio_common.py
-- **Issue #38** (closed): Size the DVDD-DVSS rail clamp: simulated peak 10-13.5 V against the 6 V device-class budget
-- **PR #43**: feat: size DVDD/DVSS rail clamp to 4800 um and draw m= copies in the ring layout
-- **Issue #24** (closed): T1 item 11 (power delivery): klt erc supply spec for DVDD/DVSS/VDD/VSS ring continuity
-- **PR #42**: feat: add klt erc supply evidence for the ring and cite it as T1 item 11
-- **PR #41**: feat: add gpio-pex harness and probe record for post-layout verification
-- **Issue #35** (closed): Follow-on from PR #31: GPIO cell sizing for corner misses; rail-clamp transient binning
-- **PR #39**: feat: resize GPIO driver and pull-up, split rail clamp into m= copies, record fleet corner run
-- **Issue #17** (closed): T1 item 4 (LVS clean): klt lvs match of each cell and the ring against the item-1 netlists
-- **PR #36**: feat: LVS-compare the ring and its cells against the item-1 netlists
-- **Issue #32** (closed): Layout: draw intra-cell signal/rail routing and tap ties so the ring is LVS-comparable
-- **PR #34**: feat: wire ring cells from their netlists and join rails through the corner
-- **Issue #18** (closed): T1 item 5 (corner verification): PVT corner matrix of the GPIO pad against every ratified spec row
-- **PR #31**: feat(sim): GPIO cell PVT corner verification as T1 item 5 evidence
-- **Issue #16** (closed): T1 item 3 (DRC clean): klt drc clean on every cell and on the assembled ring, with deck coverage quoted
-- **PR #33**: fix: make ring layout klt drc clean and cite DRC evidence for T1 item 3
-- **Issue #28** (closed): Fix esd_clamp negative control: accepted control exits 0, contradicting 'must exit non-zero'
-- **PR #30**: fix: exit 3 when a negative control is accepted
-- **Issue #15** (closed): T1 item 2 (layout): generated GDS for each ring cell and the assembled demonstration ring, with documented provenance
-- **PR #29**: feat: add KLayout ring generator and committed GDS for T1 item 2
-- **Issue #23** (closed): T1 item 10 (repo hygiene): current README status and reproduction steps, hygiene inventory, klt signoff --attest 10
-- **PR #25**: docs: attest T1 item 10 hygiene, refresh README, pin klt 0.8.0
-- **Issue #22** (closed): T1 item 9 (testbenches shipped): testbench inventory and klt signoff --attest 9
-- **PR #26**: feat(signoff): attest T1 item 9 testbench inventory and gate it in CI
-- **Issue #14** (closed): T1 item 1 (design sources): xschem schematics and derived netlists for the GPIO, supply and corner cells and the demonstration ring
-- **PR #27**: feat(design): xschem sources and derived netlists for the I/O cells and ring
 

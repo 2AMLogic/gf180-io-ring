@@ -1,0 +1,10 @@
+klt: batch job klt-sim-7a0de40fbf50 submitting to s3://<bucket>/jobs/klt-sim-7a0de40fbf50
+klt sim: batch job klt-sim-7a0de40fbf50: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 1 instance(s) already running + 55 instance(s) in flight from 55 reservation(s) (admitted, not yet in the inventory, 2am#9936) + 1 requested exceeds BATCH_MAX_CONCURRENT_INSTANCES=50 (capacity wait budget of 600s exhausted after 5 launch attempt(s))",
+    "code": "batch_concurrency_cap"
+  }
+}

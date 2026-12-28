@@ -29,10 +29,10 @@ Then the post-layout column and the item-8 envelope, run in-process against the 
 repository with build.py's read_json passing each file through a mutation first, so
 nothing on disk is touched (issue #21):
 
-  5. the committed manifest gives every row the manifest cites item-7 evidence for a
-     post-layout value, leaves the two clamps outside the extracted cell without one,
-     and yields a `pass` envelope; the same routed-metal record, put within its budget,
-     is named as a related record and no longer as an open finding;
+  5. an archived grid used only as a test fixture gives the 19 GPIO rows a post-layout
+     value and leaves the two rail-clamp rows outside the extracted cell without one;
+     removing its citations leaves the post-layout column empty. The current routed-metal
+     record is named as a related record and no longer as an open finding;
   6. a delta row failing on the extracted leg fails that row and the envelope, which
      names the row; an errored delta row does the same;
   7. a row with neither corner nor post-layout evidence makes the envelope `fail`
@@ -72,8 +72,9 @@ ESD_PAD = ("5", "klt/esd_pad.json")
 ESD_RAIL = ("5", "klt/esd_rail.json")
 
 #: The pad-clamp `klt pex` report and the request it pins, for the post-layout cases
-PEX_PAD = "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json"
-REQ_PAD = "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.json"
+PEX_FIXTURE = "sim/gpio-pex/records/20261223T142540Z"
+PEX_PAD = f"{PEX_FIXTURE}/pex/esd_pad.json"
+REQ_PAD = f"{PEX_FIXTURE}/requests/esd_pad.json"
 
 #: Every other bench's test, run in its own interpreter after the cases below.
 #: CI runs this file only.
@@ -86,6 +87,7 @@ SUITES = (
     "sim/rail-clamp-routed/selftest.py",
     "sim/esd_clamp/test_derive.py",
     "layout/selftest.py",
+    "spec/check_klt_coverage.py",
 )
 
 
@@ -212,6 +214,33 @@ def build_with(mod, edits):
         mod.read_json = real
 
 
+def build_pex_fixture(mod, edits):
+    """Exercise the archived grid in memory, including when the live grid is uncited.
+
+    The fixture tests the characterization join, not freshness of the current layout;
+    gpio-pex/selftest.py checks that the real citation rejects a stale stream.
+    """
+    grid_path = os.path.join(REPO, "sim/gpio-pex/grid.py")
+    spec = importlib.util.spec_from_file_location("pex_fixture_grid", grid_path)
+    grid = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(grid)
+    edits = dict(edits)
+    mutate_manifest = edits.get(MANIFEST, lambda man: man)
+
+    def fixture(man):
+        citations = []
+        for stem, rows in grid.COVERS.items():
+            path = f"{PEX_FIXTURE}/pex/{stem}.json"
+            with open(os.path.join(REPO, path)) as f:
+                digest = json.load(f)["provenance"]["input"]["content_hash"]
+            citations.append({"file": path, "content_hash": digest, "rows": rows})
+        man["evidence"]["7"] = citations
+        return mutate_manifest(man)
+
+    edits[MANIFEST] = fixture
+    return build_with(mod, edits)
+
+
 def expect_build_refusal(label, action, *needles):
     try:
         action()
@@ -249,7 +278,18 @@ def drop_citations(*suffixes):
 
 
 def envelope_cases(mod):
-    report, env = build_with(mod, {})
+    def without_grid(man):
+        man["evidence"]["7"] = []
+        return man
+
+    report, env = build_pex_fixture(mod, {MANIFEST: without_grid})
+    if any(row["post_layout"] is not None for row in report["rows"]) or env["status"] != "pass":
+        print("FAIL [uncited grid]: the empty post-layout column must carry no values; "
+              "the passing corner evidence still covers all rows")
+        return False
+    print("ok [uncited grid]: no post-layout values when item 7 is uncited")
+
+    report, env = build_pex_fixture(mod, {})
     cited = [r for r in report["rows"] if r["post_layout"] is not None]
     without = [r["row"] for r in report["rows"] if r["post_layout"] is None]
     problems = []
@@ -303,7 +343,7 @@ def envelope_cases(mod):
             for m in env["measurements"]], corners=[
             dict(c, measurements=[dict(m, value=3.4) for m in c["measurements"]])
             for c in env["corners"]])
-    report, env = build_with(mod, {routed: over_budget})
+    report, env = build_pex_fixture(mod, {routed: over_budget})
     md = mod.render_md(report, mod.load_collect(REPO).fmt)
     rec = env["derivation"]["related_records"][0]
     if rec["points_over"] != rec["points"] or not rec["points"] or env["status"] != "pass" \
@@ -315,7 +355,7 @@ def envelope_cases(mod):
     print("ok [related record over budget]: named as an open finding")
 
     for label, status in (("post-layout fail", "fail"), ("post-layout error", "error")):
-        report, env = build_with(mod, {PEX_PAD: leg_status(status)})
+        report, env = build_pex_fixture(mod, {PEX_PAD: leg_status(status)})
         cell = row_of(report, "esd_pad_clamp")
         if (cell["post_layout"]["status"], cell["status"]) != (status, status) \
                 or env["status"] != "fail" \
@@ -326,7 +366,7 @@ def envelope_cases(mod):
             return False
         print(f"ok [{label}]: the row and the envelope fail, and the envelope names the row")
 
-    report, env = build_with(mod, {MANIFEST: drop_citations("pex/esd_pad.json", "klt/esd_pad.json")})
+    report, env = build_pex_fixture(mod, {MANIFEST: drop_citations("pex/esd_pad.json", "klt/esd_pad.json")})
     cell = row_of(report, "esd_pad_clamp")
     if cell["status"] != "no_evidence" or env["status"] != "fail" \
             or env["derivation"]["unevidenced_rows"] != ["esd_pad_clamp"]:
@@ -337,7 +377,7 @@ def envelope_cases(mod):
 
     real_hash = mod.sha256_file
     mod.sha256_file = lambda path: "0" * 64 if path.endswith(REQ_PAD) else real_hash(path)
-    ok = expect_build_refusal("request digest", lambda: build_with(mod, {}),
+    ok = expect_build_refusal("request digest", lambda: build_pex_fixture(mod, {}),
                               REQ_PAD, "sha256:" + "0" * 64)
     mod.sha256_file = real_hash
     if not ok:
@@ -347,7 +387,7 @@ def envelope_cases(mod):
         repoint(man, "7", "pex/esd_pad.json", rows=["esd_rail_clamp"])
         return man
     return expect_build_refusal("post-layout orphan citation",
-                                lambda: build_with(mod, {MANIFEST: repoint_pad}),
+                                lambda: build_pex_fixture(mod, {MANIFEST: repoint_pad}),
                                 "esd_rail_clamp", "esd_pad_up", "esd_pad_dn", "ALIAS", MANIFEST)
 
 

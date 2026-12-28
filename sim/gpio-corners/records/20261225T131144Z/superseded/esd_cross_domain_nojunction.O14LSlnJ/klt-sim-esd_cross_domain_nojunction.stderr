@@ -1,0 +1,8 @@
+klt: batch job klt-sim-8954c5205b28 submitting to s3://<bucket>/jobs/klt-sim-8954c5205b28
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: aws s3 cp (9 input(s)) failed (exit 255): aws: [ERROR]: Error when retrieving credentials from Ec2InstanceMetadata: No credentials found in credential_source referenced in profile batch-runner-submit"
+  }
+}

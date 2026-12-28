@@ -22,7 +22,7 @@ measured silicon.** HBM 2 kV is a design target only (see §ESD evidence).
 | `[MODEL]` | `libs.tech/ngspice/sm141064.ngspice` and `design.ngspice`, same PDK |
 | `[ESDRB]` | `libs.tech/klayout/tech/drc/rule_decks/esd.rb`, `guard_ring.rb` |
 | `[TMDS]` | `2AMLogic/gf180-tmds-tx` @ `9a55961`, `spec/pad-ring-esd-survey.md`, DR-0010/0011/0013 |
-| `[KLT]` | `klt 0.7.1.dev1743+g7ee09483b748`, `klt deck info/rules --deck gf180mcu`, deck hash `sha256:612a48b4…49d1e7` (unreleased dev build) |
+| `[KLT]` | `klt 0.7.1.dev1743+g7ee09483b748`, `klt deck info/rules --deck gf180mcu`, deck hash `sha256:612a48b4…49d1e7` (unreleased dev build). This is the source of deck queries, not of the DRC report behind §klt coverage's rule table, which names its own version |
 
 The open PDK ships **no I/O datasheet**: `[LIB]` carries timing, capacitance
 and power tables only (no VOL/VOH/IOH/IOL/VIL/VIH). Electrical targets below are
@@ -89,10 +89,10 @@ Loads are lumped capacitances, not package models.
 | Cell depth (pad edge to core) | 350 µm | 350 µm | — (depth fixes compatibility with foundry fillers and corner) | `[LEF]` |
 | Corner cell | 355 × 355 µm | same | — | `[LEF]` `gf180mcu_fd_io__cor` |
 | Bond-pad landing | Metal5 landing 60 × 60 µm at (7.5, 2) to (67.5, 62) inside the 75 µm cell, i.e. 7.5 µm margin each side, pad end of the cell | smaller landing, but not below the pad-enclosure rule | — | `[LEF]` bi_t `PAD` pin, open_pdks `f6eeac7`. Metal5 must overlap the pad opening by ≥ 2.0 µm (`pad.enclosing.metal5.1`) `[KLT]` |
-| Pad-opening rule coverage | pad-opening size, pad spacing: foundry DRM only | — | — | the open deck's only pad-layer rules are enclosure and grid `[KLT]`; the rest is not publicly checkable |
+| Pad-opening rule coverage | pad-opening size, pad spacing: foundry DRM only | — | — | The public DRM gives assembly-dependent guidelines. The committed klt run checked enclosure and grid. See [§klt coverage](#klt-coverage-answer-to-open-question-a). |
 | `DVDD`/`DVSS` rails | Metal3, Metal4 and Metal5 stubs 1 µm wide at both cell edges (x = 0–1 and 74–75 µm), 7 or 15 µm tall, `DVDD` spanning y = 118–341 µm and `DVSS` y = 70–348.4 µm | same | — | `[LEF]` bi_t |
 | Core `VDD`/`VSS` rails | Metal3/4/5, 1 µm × 7 µm stubs at both edges: `VSS` at y = 246–253 and 318–325 µm, `VDD` at y = 254–261 and 310–317 µm | same | — | `[LEF]` bi_t |
-| Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity; checked by ring ERC |
+| Rail continuity | every abutting cell meets its neighbour's `DVDD`, `DVSS`, `VDD`, `VSS` stubs on all three layers | one side continuous plus corner | — | `[TMDS]` DR-0011 requires continuity. Mating edges use the same `STUBS` dimensions on Metal3–5 by construction ([layout generator](../layout/gen_ring.py)). Ring ERC found one labelled island per rail across the combined stack and zero unlabelled islands ([item 11](../manifests/evidence/item11.md)). |
 
 Notes for readers of `[TMDS]`:
 
@@ -153,8 +153,23 @@ origin, `pending: sky130-io-ring#2`.)
 |---|---|---|---|
 | Guard rings | every pad-side NMOS driver and clamp enclosed by a non-broken P+ substrate tap ring tied to `DVSS`; every PMOS by an N+ well-tap ring tied to `DVDD` | rings on the driver devices only | double rings on the output stage |
 | Tap spacing, 3.3 V logic | ≤ 20 µm to a tap (deck rule `comp.tap_distance.*.lv.1`) | same | — |
-| Tap spacing, 5/6 V devices | stricter-of the foundry DRM and 20 µm until the DRM value is obtained; **not** taken from the open PDK, which does not publish it | 20 µm | — |
+| Tap spacing, 5/6 V devices (`pending: #322`) | stricter-of the foundry DRM and 20 µm until the DRM value is obtained, to a contacted tap diffusion wired to its well or substrate net (see the note below the table) | 20 µm | — |
 | Guard-ring marker layers | `latchup_mk` / `GUARD_RING_MK` rules `GR.1`–`GR.11` where used | not used | used |
+
+**5/6 V tap spacing.** The open PDK publishes a 15 µm maximum for both
+Nwell and substrate taps (`DF.13_MV`, `DF.14_MV` in
+`gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/comp.rb`, open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`). Use 15 µm as the ceiling for
+these two distances. The **20 µm stand-in is withdrawn** from both Target and
+Fallback as a design limit. [#307](https://github.com/2AMLogic/gf180-io-ring/issues/307)
+corrects the coverage table. The row is pending a decision record in
+[#322](https://github.com/2AMLogic/gf180-io-ring/issues/322) to reconcile both
+cells with the published maximum.
+
+The committed layout passes both klt distance checks (§klt coverage). The
+checks read no Contact or Metal layer, so each tap's contact and connection
+to its net need separate verification. The report gives no coverage for
+`latchup_mk`, and no `GR.*` rule has passed.
 
 Rationale. The foundry's own GR rules (12 µm minimum metal width, 16 µm minimum
 PCOMP width, 10 µm space to the prime die) `[ESDRB]` are written for the
@@ -202,29 +217,88 @@ against them.
 
 ## klt coverage (answer to open question a)
 
-Source: `klt deck rules --deck gf180mcu` (94 rules) and `klt deck info`
-(device classes `nfet, pfet, bjt, cap_mim_2f0_m4m5_noshield, resistor,
-diode_nd2ps_06v0, diode_pd2nw_06v0`), `klt` `0.7.1.dev1743+g7ee09483b748`. The
-official rule decks are `[ESDRB]`.
+Source of the rule table: the committed DRC report of `layout/gf180_io_ring.gds`,
+top cell `io_ring`,
+[`manifests/evidence/item3/io_ring.json`](../manifests/evidence/item3/io_ring.json):
+`klt` `0.8.0`, `--deck gf180mcu`, deck hash `sha256:0eb6df1b…`, status `clean`.
+The columns are the report's `coverage.rules_checked`,
+`coverage.inapplicable` and `coverage.unmodeled_rules`.
+`spec/check_klt_coverage.py` compares the backticked rule IDs with the report
+and catches omissions within the rule families covered by the table. The
+first two rule columns use deck rule IDs, with the DRM rule in parentheses (from
+`klt deck rules --deck gf180mcu` `provenance.rule_id`); the last uses DRM names,
+as the report does. A rule under "passed" passed on this layout against klt's
+deck only. The official rule decks are `[ESDRB]`.
 
-| Rule area | Checked by klt's gf180mcu deck? | Gap |
+| Rule area | Checked, and passed on this layout | In the deck, not applicable to this layout | Not modeled by the deck (**gap**) |
+|---|---|---|---|
+| 5/6 V COMP width and spacing | `comp.width.mv.1` (DF.1a_MV, 0.3 µm), `comp.space.mv.1` (DF.3a_MV, 0.36 µm) | — | — |
+| Dualgate layer rules | `dualgate.width.1` (DV.5), `dualgate.space.1` (DV.2), `dualgate.ongrid.1` (grid) | — | `DV.1`, `DV.3`, `DV.6`, `DV.7`, `DV.8`, `DV.9` |
+| Other 5/6 V COMP, Nwell, poly and LVPWELL rules | — | — | `DF.*_MV` (17 rules), `NW.*_MV` (7 rules), `PL.*_MV` (8 rules), `LPW.*_MV` (3 rules) |
+| ESD implant | `esd.width.1` (ESD.1), `esd.space.1` (ESD.2), `esd.overlap.comp.1` (ESD.4b), `esd.area.1` (ESD.5a), `esd.holes_area.1` (ESD.5b), `esd.separation.nplus.1` and `esd.separation.pplus.1` (ESD.8) | — | `ESD.3a`, `ESD.3b`, `ESD.4a`, `ESD.6`, `ESD.7`, `ESD.9`, `ESD.10`, `ESD.pl` |
+| Guard-ring marker | — | `comp.separation.guard_ring_mk.1`, `nwell.separation.guard_ring_mk.1`, `poly2.separation.guard_ring_mk.1`, `metal1.separation.guard_ring_mk.1`, `metal2.separation.guard_ring_mk.1`, `metal3.separation.guard_ring_mk.1`, `metal4.separation.guard_ring_mk.1`, `metal5.separation.guard_ring_mk.1`, `metaltop.separation.guard_ring_mk.1` (all GR.2) | `GR.1`, `GR.3`, `GR.4`, `GR.6`, `GR.11` |
+| Latch-up: tap distance, 3.3 V devices | `comp.tap_distance.nwell.lv.1`, `comp.tap_distance.psub.lv.1` (20 µm) | — | — |
+| Latch-up: tap distance, 5/6 V devices | `comp.tap_distance.nwell.mv.1` (DF.13_MV), `comp.tap_distance.psub.mv.1` (DF.14_MV), 15 µm in the deck | — | — |
+| Pad opening | `pad.enclosing.metal5.1` (2.0 µm), `pad.ongrid.1` | — | — |
+
+What the table does not say:
+
+- **Inside Dualgate, a clean run can apply 3.3 V limits.** The report's
+  `coverage.voltage_domain_warnings` says that, apart from the Dualgate (`55/0`)
+  and 5/6 V rules klt models, every other deck rule applies its 3.3 V threshold
+  inside the 5/6 V domain (e.g. DF.6 0.24 µm where 5/6 V needs 0.40 µm, PL.5a/5b
+  0.10 µm where it needs 0.30 µm). A pass of those rules says nothing about the
+  5/6 V limit: an earlier stream that klt called clean had 3,924 `PL.5a_MV` and
+  3,924 `PL.5b_MV` violations under the PDK's runset.
+- **"Gap" means a gap in klt's deck only.** The PDK's own KLayout runset checks
+  some of these rules. [`manifests/evidence/item3.md`](../manifests/evidence/item3.md)
+  §The PDK's own runset records one run of it, outside the DRC claim and CI, where
+  for example `ESD.3b`, `ESD.7`, `DV.8` and `PL.5a_MV`/`PL.5b_MV` went to 0 after
+  layout fixes. That section also gives the run's limits.
+- **The report's unmodeled list is not complete.** `PL.9` and `NW.2b_LV`, for
+  example, are in the PDK's runset and in none of the report's coverage lists
+  (same section).
+- **No guard-ring rule has passed.** The only `GR.*` rules in the deck are the
+  GR.2 separations, and the layout draws no `GUARD_RING_MK` shape for them to
+  test.
+- **A tap-distance pass says nothing about the tap's connection.** The
+  `comp.tap_distance.*` rules read no Contact or Metal layer, so they measure
+  the distance to tap diffusion, contacted and tied to a rail or not. The tie
+  evidence is separate:
+  [`manifests/evidence/guard_rings.md`](../manifests/evidence/guard_rings.md)
+  (`layout/check_guard_rings.py`) and
+  [item 11](../manifests/evidence/item11.md), each with its own limits.
+- **A tap-distance pass can under-report.** klt's `0.8.0` deck records that
+  the `comp.tap_distance.*` rules select *whole* active polygons with no part in
+  reach of a tap (its approximation D1, as in the PDK's runset). A long active
+  with one end near a tap therefore passes, so a clean result does not show
+  that every point of the active is within the distance. The voltage selectors
+  also leave a gap (D3). Active touching only `v5_xtor` falls outside both
+  the 3.3 V and 5/6 V tap checks.
+- `latchup_mk` appears in none of the report's coverage lists, so the report is
+  not evidence either way for it.
+- The public GF180 design manual gives default opening sizes by bond type
+  (`PAD.1`) and opening-to-opening spacing (`PAD.2`). The assembly house
+  determines which values are acceptable. The klt 0.8.0 report lists neither
+  guideline. [Bond-pad table](https://github.com/google/gf180mcu-pdk/blob/de3240d7529a6970437ac3344820aaae7839f215/docs/physical_verification/design_manual/tables_clear/29_BondPad2_70.csv#L7-L8) · [Assembly guidance](https://github.com/google/gf180mcu-pdk/blob/de3240d7529a6970437ac3344820aaae7839f215/docs/physical_verification/design_manual/drm_09_2.rst#L9-L11)
+- The report's other unmodeled rules (contact, metal and via) are outside this
+  table.
+
+Outside the DRC report:
+
+| Area | Checked by klt? | Gap |
 |---|---|---|
-| 5/6 V COMP width and spacing (`comp.width.mv.1` 0.3 µm, `comp.space.mv.1` 0.36 µm) | yes | — |
-| Dualgate layer rules (enclosure, spacing, overlap), 5/6 V poly and implant rules | no (only `dualgate.ongrid.1`) | **gap** |
-| ESD implant `ESD.1`–`ESD.10`, `ESD.pl` | no | **gap** |
-| Guard-ring marker rules `GR.1`–`GR.11` | no | **gap** |
-| Latch-up: tap distance for 3.3 V logic (`comp.tap_distance.nwell.lv.1`, `comp.tap_distance.psub.lv.1`, 20 µm) | yes | — |
-| Latch-up: tap distance for 5/6 V devices, LVPWELL rules, `latchup_mk` | no | **gap** |
-| Pad opening: metal5 enclosure of pad (`pad.enclosing.metal5.1`, 2.0 µm), grid | yes | pad size / spacing: not public |
-| Diode device recognition (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`) in extraction/LVS | yes | — |
-| `DVDD`/`DVSS`/core rail continuity through abutting cells | rule decks: no; `klt` has generic `ring-check`, `tap-distance`, `components` commands | to be confirmed with ring ERC in the ring-assembly issue |
+| Diode device recognition (`diode_nd2ps_06v0`, `diode_pd2nw_06v0`) in extraction/LVS | yes (`klt deck info`, `[KLT]`) | — |
+| `DVDD`/`DVSS`/core rail continuity across the ring | DRC deck: no. `klt erc` `0.8.0` on the assembled ring: `erc_status` `clean`, and `DVDD`, `DVSS`, `VDD`, `VSS` are each one Metal3-5 island with no unlabelled Metal3-5 conductor ([item 11](../manifests/evidence/item11.md), [report](../manifests/evidence/item11/io_ring.json)) | `klt ring-check` has not been run. The substrate join of `DVSS` and `VSS` is outside the ERC model (item 11 §DVSS and VSS) |
 
-Generic tool gaps to file at `2AMLogic/klayout-tools` (each described as a
+Generic tool gaps filed at `2AMLogic/klayout-tools` (each described as a
 tool gap, without design detail):
 
-1. DRC deck lacks Dualgate/5-6 V rule coverage beyond COMP width and spacing: [klayout-tools#3791](https://github.com/2AMLogic/klayout-tools/issues/3791).
-2. DRC deck lacks the ESD implant rule set (`ESD.*`) and guard-ring marker rules (`GR.*`): [#3792](https://github.com/2AMLogic/klayout-tools/issues/3792).
-3. Latch-up tap distance covers only 3.3 V devices: [#3793](https://github.com/2AMLogic/klayout-tools/issues/3793).
+1. **Closed, partly covered.** Dualgate/5-6 V rule coverage beyond COMP width and spacing: [klayout-tools#3791](https://github.com/2AMLogic/klayout-tools/issues/3791).
+2. **Closed, partly covered.** ESD implant rules (`ESD.*`) and guard-ring marker rules (`GR.*`): [#3792](https://github.com/2AMLogic/klayout-tools/issues/3792).
+3. **Closed.** Latch-up tap distance for 5/6 V devices: [#3793](https://github.com/2AMLogic/klayout-tools/issues/3793).
+   What items 1 and 2 leave unmodeled is filed as
+   [#11142](https://github.com/2AMLogic/klayout-tools/issues/11142).
 4. **Partly closed.** A corner report should show which MOS flavours move at each
    corner ([#3794](https://github.com/2AMLogic/klayout-tools/issues/3794)).
    `klt pdk corners --format json` now lists `03v3`, `06v0` and `06v0_nvt` separately.
@@ -235,11 +309,9 @@ tool gap, without design detail):
    corner and hides the split:
    [#10686](https://github.com/2AMLogic/klayout-tools/issues/10686).
 
-These were checked by running `klt deck`/`klt pdk` queries (single-unit, no
-layout, no simulation) and were filed on 2026-10-17 as linked above; #5663 and
-#10686 were filed later. Not run: a
-`klt drc` pass on a drawn layout, since no layout exists yet; the coverage above is
-from the deck's rule list, not from a layout run.
+Items 1–4 were found by `klt deck`/`klt pdk` queries, before a layout existed,
+and filed on 2026-10-17; #5663, #10686 and #11142 were filed later. The rule
+table above comes from the layout run it names.
 
 ## Six-pad assembly (Proposed)
 
@@ -280,5 +352,8 @@ The 2 kV HBM value is a design target only.
 - **(c) `gf180-tmds-tx` clamp for a general-purpose pad**: answered in DR-0001.
 - Rail-clamp device choice and the `VDD`/`DVDD` cross-domain coupling: deferred to
   the ESD design issue; each gets a decision record.
-- 5/6 V latch-up tap distance and guard-ring dimensions: DRM values not in the open
-  PDK; obtain before the layout issue relies on them.
+- 5/6 V latch-up tap distance: the open PDK's runset has 15 µm (§Latch-up and
+  guard rings); the row is `pending` until it is re-derived in
+  [#322](https://github.com/2AMLogic/gf180-io-ring/issues/322).
+- Guard-ring dimensions: DRM values not in the open PDK; obtain before the layout
+  relies on them.

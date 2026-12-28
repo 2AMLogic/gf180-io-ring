@@ -42,7 +42,7 @@ before the #152 fix (six columns, no supply); that is the point of the tests. Ca
 keeps the committed correction from going stale if the collector moves again.
 
 The resume case cold-starts the production run.sh in a sandbox -- no PDK, no fleet, nothing
-written into the repository -- with stand-ins for check_env.sh, the CDL translation, the
+written into the repository -- with stand-ins for check_env.sh, the PDK's spice netlist, the
 request generator, the collector, klt, git, date and ngspice, so that the resuming checkout
 can be given another commit, time and PDK pin than the first. It checks that a run the fleet
 refused is finished by a resume which reports the first run's time, commit and PDK pin
@@ -121,9 +121,7 @@ echo "VARIANT=gf180mcuD"
 echo "NGSPICE_VERSION=ngspice-42"
 ''' % FIRST[2]
 
-TRANSLATE = '''import sys
-print("* stand-in for bi_t.sp")
-'''
+SPICE_STANDIN = ".SUBCKT gf180mcu_fd_io__bi_t PAD\n.ENDS\n"
 
 GEN = f'''import os, sys
 out = sys.argv[1]
@@ -593,16 +591,14 @@ def write(path, text, executable=False):
 
 def resume_sandbox(tmp):
     """A repository lookalike for one bi_t run: the production run.sh copied byte for byte to
-    sim/gpio-bi_t/, a pinned PDK directory with the two files run.sh insists on, and the
-    stand-ins. Returns its root."""
+    sim/gpio-bi_t/, a pinned PDK directory with the spice netlist run.sh extracts the
+    cell from, and the stand-ins. Returns its root."""
     root = tempfile.mkdtemp(prefix="bi_t-selftest-run-", dir=tmp)
-    for rel in ("model/libs.ref/gf180mcu_fd_io/cdl", "model/libs.ref/gf180mcu_fd_io/spice",
-                "sim", "sim/gpio-bi_t", "bin"):
+    for rel in ("model/libs.ref/gf180mcu_fd_io/spice", "sim", "sim/gpio-bi_t", "bin"):
         os.makedirs(os.path.join(root, rel))
-    for rel in ("cdl/gf180mcu_fd_io.cdl", "spice/gf180mcu_fd_io.spice"):
-        write(os.path.join(root, "model", "libs.ref", "gf180mcu_fd_io", rel), "* stand-in for the foundry files\n")
+    write(os.path.join(root, "model", "libs.ref", "gf180mcu_fd_io", "spice", "gf180mcu_fd_io.spice"),
+          SPICE_STANDIN)
     write(os.path.join(root, "sim", "check_env.sh"), CHECK_ENV, executable=True)
-    write(os.path.join(root, "sim", "gpio-bi_t", "cdl2ngspice.py"), TRANSLATE)
     write(os.path.join(root, "sim", "gpio-bi_t", "gen_requests.py"), GEN)
     write(os.path.join(root, "sim", "gpio-bi_t", "collect.py"), COLLECT_STANDIN)
     write(os.path.join(root, "bin", "klt"), KLT, executable=True)
@@ -729,6 +725,31 @@ def case_resume(tmp):
                         "an unfinished one without a verifiable origin is refused with nothing written")
 
 
+def case_extract(tmp):
+    """run.sh takes exactly the one cell out of the PDK's spice netlist, and stops if it is not there."""
+    cell = ".SUBCKT gf180mcu_fd_io__bi_t PAD\n+ Y\nR0 PAD Y 1\n.ENDS\n"
+    other = ".SUBCKT gf180mcu_fd_io__bi_t_other PAD\nR1 PAD 0 1\n.ENDS\n"
+    problems = []
+    for netlist, status, what in ((other + cell + other, 0, "the cell between two others"),
+                                  (other, 1, "a netlist without the cell")):
+        root = resume_sandbox(tmp)
+        write(os.path.join(root, "model", "libs.ref", "gf180mcu_fd_io", "spice", "gf180mcu_fd_io.spice"), netlist)
+        proc = start(root, (), FIRST)
+        out = proc.stdout + proc.stderr
+        if proc.returncode != status:
+            problems.append(f"{what}: exit {proc.returncode} and printed {out.strip()!r}, expected exit {status}")
+        elif status == 0:
+            with open(os.path.join(root, "sim", "gpio-bi_t", "records", FIRST[0], "bi_t.sp"), encoding="utf-8") as f:
+                got = f.read()
+            if got != cell:
+                problems.append(f"{what}: bi_t.sp is {got!r}")
+        elif "gf180mcu_fd_io__bi_t not found in" not in out or os.path.exists(os.path.join(root, "calls")):
+            problems.append(f"{what}: did not stop at the extraction: {out.strip()!r}")
+    if problems:
+        return fail("extract", *problems)
+    return ok("extract", "bi_t.sp is the cell's subcircuit alone; a netlist without it stops the run before klt")
+
+
 def case_negative(tmp):
     problems = []
 
@@ -787,9 +808,10 @@ def main():
         replay, supply, corrected = case_replay(tmp), case_supply(tmp), case_corrected(tmp)
         resumed = case_resume(tmp)
         negative = case_negative(tmp)
-        if not (replay and supply and corrected and resumed and negative):
+        extracted = case_extract(tmp)
+        if not (replay and supply and corrected and resumed and negative and extracted):
             return 1
-    print("selftest: all bi_t collector, resume and negative-control cases pass")
+    print("selftest: all bi_t collector, resume, negative-control and extraction cases pass")
     return 0
 
 

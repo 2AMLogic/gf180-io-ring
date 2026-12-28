@@ -2,6 +2,38 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **Issue #46** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
+- **PR #47**: chore: pin sim clients and runner prose to klt 0.8.0
+- **Issue #37** (closed): Dedupe helpers shared by sim/gpio-bi_t and sim/gpio-corners
+- **PR #44**: refactor: share GPIO bench helpers via sim/gpio_common.py
+- **Issue #38** (closed): Size the DVDD-DVSS rail clamp: simulated peak 10-13.5 V against the 6 V device-class budget
+- **PR #43**: feat: size DVDD/DVSS rail clamp to 4800 um and draw m= copies in the ring layout
+- **Issue #24** (closed): T1 item 11 (power delivery): klt erc supply spec for DVDD/DVSS/VDD/VSS ring continuity
+- **PR #42**: feat: add klt erc supply evidence for the ring and cite it as T1 item 11
+- **PR #41**: feat: add gpio-pex harness and probe record for post-layout verification
+- **Issue #35** (closed): Follow-on from PR #31: GPIO cell sizing for corner misses; rail-clamp transient binning
+- **PR #39**: feat: resize GPIO driver and pull-up, split rail clamp into m= copies, record fleet corner run
+- **Issue #17** (closed): T1 item 4 (LVS clean): klt lvs match of each cell and the ring against the item-1 netlists
+- **PR #36**: feat: LVS-compare the ring and its cells against the item-1 netlists
+- **Issue #32** (closed): Layout: draw intra-cell signal/rail routing and tap ties so the ring is LVS-comparable
+- **PR #34**: feat: wire ring cells from their netlists and join rails through the corner
+- **Issue #18** (closed): T1 item 5 (corner verification): PVT corner matrix of the GPIO pad against every ratified spec row
+- **PR #31**: feat(sim): GPIO cell PVT corner verification as T1 item 5 evidence
+- **Issue #16** (closed): T1 item 3 (DRC clean): klt drc clean on every cell and on the assembled ring, with deck coverage quoted
+- **PR #33**: fix: make ring layout klt drc clean and cite DRC evidence for T1 item 3
+- **Issue #28** (closed): Fix esd_clamp negative control: accepted control exits 0, contradicting 'must exit non-zero'
+- **PR #30**: fix: exit 3 when a negative control is accepted
+- **Issue #15** (closed): T1 item 2 (layout): generated GDS for each ring cell and the assembled demonstration ring, with documented provenance
+- **PR #29**: feat: add KLayout ring generator and committed GDS for T1 item 2
+- **Issue #23** (closed): T1 item 10 (repo hygiene): current README status and reproduction steps, hygiene inventory, klt signoff --attest 10
+- **PR #25**: docs: attest T1 item 10 hygiene, refresh README, pin klt 0.8.0
+- **Issue #22** (closed): T1 item 9 (testbenches shipped): testbench inventory and klt signoff --attest 9
+- **PR #26**: feat(signoff): attest T1 item 9 testbench inventory and gate it in CI
+- **Issue #14** (closed): T1 item 1 (design sources): xschem schematics and derived netlists for the GPIO, supply and corner cells and the demonstration ring
+- **PR #27**: feat(design): xschem sources and derived netlists for the I/O cells and ring
+
 ### 2026-10-23
 
 - **Issue #10** (closed): sim: characterize the foundry gf180mcu_fd_io__bi_t against the ratified GPIO electrical targets across the PVT set (comparison anchor)

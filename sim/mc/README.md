@@ -185,14 +185,19 @@ switch that produced the larger one.
 ## Results
 
 **Rerun outstanding (#275).** The record below predates the 17.8 × 17.8 µm clamp diodes of
-[DR-0011](../../spec/decisions/0011-pad-clamp-diode-size.md). It does not describe the current
+[DR-0013](../../spec/decisions/0013-pad-clamp-diode-size.md). It does not describe the current
 `design/gpio.spice`, so the signoff manifest does not cite it and T1 item 6 is unmet until a rerun
 on that netlist is complete.
 
 `records/20261223T192602Z/` is that rerun, **incomplete and cited by nothing**: it holds only some of
-the 43 reports and has no `record.txt`, yield or table. Finish it with `--resume`; its requests name
-the pinned PDK under `/tmp/pdk284.Ob4s`, which must be installed there first. Do not submit more than
-about 8 requests at once: 36 in flight exhausted the fleet's vCPU budget with launches still pending.
+the 43 reports (14 collected, 29 missing) and has no `record.txt`, yield or table. Its requests name
+the pinned PDK under `/tmp/pdk284.Ob4s`, which must be installed there first. Use a worker with
+`batch-fleet-provision.sh`, the batch submit profile and AWS CLI. For a short session, submit up to
+8 missing requests with `klt sim --backend batch --submit-only --wait-for-capacity 600`; retain the
+request path, intended report path, and returned job ID in the record so a later session can use
+`--job-status` and `--attach` on those same requests. Commit the collected reports between passes.
+When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
+complete reports. Keep the record uncited until validation completes.
 
 Record `records/20261223T105502Z/` (committed, append-only; `meta.txt` has the pins). Design under
 test: `design/gpio.spice` at repo commit `6be166e`, the same netlist as the first campaign;
