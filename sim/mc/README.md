@@ -196,7 +196,10 @@ the pinned PDK under `/tmp/pdk284.Ob4s`, which must be installed there first. Us
 8 missing requests with `klt sim --backend batch --submit-only --wait-for-capacity 600`; retain the
 request path, intended report path, and returned job ID in the record so a later session can use
 `--job-status` and `--attach` on those same requests. Commit the collected reports between passes.
-When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
+`pending.tsv` in that record lists the eight requests of a 2026-12-28 attempt that uploaded their
+inputs but were still `pending`, with no launch confirmed, when the submitting session ended. They
+have no report, so submit them again; check `--job-status` on the listed job IDs first, and attach
+instead of resubmitting if one has since run. When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
 complete reports. Keep the record uncited until validation completes.
 
 Record `records/20261223T105502Z/` (committed, append-only; `meta.txt` has the pins). Design under
