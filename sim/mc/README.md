@@ -228,7 +228,10 @@ fleet (runner 0.10.0), `klt yield` over every report. All 43 reports name the pi
 
 ### Earlier records (kept, not cited)
 
-- `records/20261028T232951Z/` ran the same netlist with `sw_stat_global=1` over the `typical`
+- `records/20261223T134322Z/` ran the resized GPIO with the earlier campaign's `typical` MOS section.
+  It measures mismatch alone and lacks the switch controls required by DR-0010. The rerun in
+  `records/20261223T192602Z/` requests `statistical` and both controls.
+- `records/20261028T232951Z/` ran the pre-resize netlist with `sw_stat_global=1` over the `typical`
   section, so its samples carry device mismatch only. Its yields and Cpk values (all above 17)
   describe that and nothing wider. `collect.py` now refuses its request shape. It was the item 6
   record until DR-0010.

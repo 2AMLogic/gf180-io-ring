@@ -22,6 +22,7 @@ import heapq
 import math
 import os
 import re
+import sys
 
 import pya
 
@@ -29,6 +30,9 @@ try:
     HERE = os.path.dirname(os.path.abspath(__file__))
 except NameError:  # pragma: no cover - older klayout -r
     HERE = os.path.abspath("layout")
+sys.path.insert(0, HERE)
+from pad_diodes import pad_diode_sizes
+
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "gf180_io_ring.gds")
 
@@ -653,18 +657,6 @@ def classify(d):
     return ("n" if m.startswith("nfet") else "p", m.endswith("06v0"))
 
 
-def diode_sizes(path):
-    """name -> (width, length) in um of every diode card `D.. a b model area='w * l '` in a netlist."""
-    out = {}
-    with open(path) as fh:
-        text = fh.read()
-    for ln in text.replace("\n+", " ").splitlines():
-        m = re.match(r"^(D\S+) \S+ \S+ \S+ area='([0-9.]+)u \* ([0-9.]+)u ' pj=", ln)
-        if m:
-            out[m.group(1)] = (float(m.group(2)), float(m.group(3)))
-    return out
-
-
 MAXW = 67.5
 
 
@@ -855,7 +847,7 @@ FTOP = 97.5                      # where a frame ends above the ring: 1.0 um bel
 # (MSLOT5.1), and the landing is the only Metal5 of the cell that is exempt, being under a pad.
 # Each diode is 17.8 x 17.8 um (DR-0013), 7.8 um wider than a 10 um one, so each ring is that much
 # wider and the two frames share what is left between them and the trunk columns (x = 1.3 to 70).
-# The size is read from the netlist (diode_sizes): klt lvs does not compare a diode's area.
+# The size is read from the netlist: klt lvs does not compare a diode's area.
 CLAMPS = [
     (6.0, (4.5, 66.5, 25.3, 87.3), "p", "DVSS", 2.2, 8.0, ()),
     (46.0, (44.5, 66.5, 65.3, 87.3), "n", "DVDD", 7.7, 3.7,
@@ -996,16 +988,17 @@ GPIO_CORE_PINS = [(n, 12.0 + i * 10.0, 347.5)
 def build_gpio():
     c, wr = new_cell("gpio")
     pad_landing(c, wr)
-    devs = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
+    netlist = os.path.join(ROOT, "design", "gpio.spice")
+    devs = parse_spice(netlist)
     by = {d["name"]: d for d in devs}
     # pad-side clamps (spec ESD network, 17.8 x 17.8 um by DR-0013): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
     # and the P+ side of D_up. Both meet the landing and their ring meets its rail
     # through wide metal (CLAMPS). Both are the size the netlist gives and one size, and
     # each ring in CLAMPS is 1.5 um around its diode.
-    sizes = diode_sizes(os.path.join(ROOT, "design", "gpio.spice"))
-    assert set(sizes) == {"D_up", "D_dn"} and len(set(sizes.values())) == 1, sizes
-    diode_w, diode_h = sizes["D_up"]
+    sizes = pad_diode_sizes(netlist)
+    assert sizes["d_up"] == sizes["d_dn"], sizes
+    diode_w, diode_h = sizes["d_up"]
     for x, (rx0, ry0, rx1, ry1), tap, rail, a, b, m5 in CLAMPS:
         want = (x - 1.5, 66.5, x + diode_w + 1.5, 66.5 + 1.5 + diode_h + 1.5)
         assert [round(v, 3) for v in (rx0, ry0, rx1, ry1)] == [round(v, 3) for v in want], (rail, rx0, ry0, rx1, ry1)
