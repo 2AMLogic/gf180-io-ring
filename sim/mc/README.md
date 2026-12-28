@@ -196,10 +196,15 @@ the pinned PDK under `/tmp/pdk284.Ob4s`, which must be installed there first. Us
 8 missing requests with `klt sim --backend batch --submit-only --wait-for-capacity 600`; retain the
 request path, intended report path, and returned job ID in the record so a later session can use
 `--job-status` and `--attach` on those same requests. Commit the collected reports between passes.
-`pending.tsv` in that record lists the eight requests of a 2026-12-28 attempt that uploaded their
-inputs but were still `pending`, with no launch confirmed, when the submitting session ended. They
-have no report, so submit them again; check `--job-status` on the listed job IDs first, and attach
-instead of resubmitting if one has since run. When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
+`pending.tsv` in that record lists eight requests of a 2026-12-28 attempt that uploaded their
+inputs but had no launch confirmed when the submitting session ended. At 05:4x UTC that day all
+eight still read `pending` and no running or pending instance carried their `JobId` tag, so
+attaching to them would only wait. Check `--job-status` and the instance tags first: attach to a
+job that has run or has an instance, and submit again otherwise. Install the pinned PDK with
+`uvx volare enable --pdk gf180mcu --pdk-root /tmp/pdk284.Ob4s c6d73a35f524070e85faff4a6a9eef49553ebc2b`.
+A later attempt the same day started the 29 missing requests, 8 at a time, and stopped after about
+17 minutes with none collected: the shared fleet was at its vCPU budget.
+When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
 complete reports. Keep the record uncited until validation completes.
 
 Record `records/20261223T105502Z/` (committed, append-only; `meta.txt` has the pins). Design under
