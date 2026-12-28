@@ -204,6 +204,11 @@ job that has run or has an instance, and submit again otherwise. Install the pin
 `uvx volare enable --pdk gf180mcu --pdk-root /tmp/pdk284.Ob4s c6d73a35f524070e85faff4a6a9eef49553ebc2b`.
 A later attempt the same day started the 29 missing requests, 8 at a time, and stopped after about
 17 minutes with none collected: the shared fleet was at its vCPU budget.
+`submitted-20261228T0626Z.tsv` in that record lists a later submit-only pass: three jobs that
+read `done` at 06:46 UTC and are not yet collected, and five whose launch was not confirmed.
+Attach the finished ones from the request's directory with the client that submitted them
+(`uvx --from klayout-tools==0.10.9 klt sim <stem>.json --backend batch --attach <job id>
+--format json -o <dir>`), allowing more than 60 s each.
 When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
 complete reports. Keep the record uncited until validation completes.
 
