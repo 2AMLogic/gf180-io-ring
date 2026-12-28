@@ -22,6 +22,7 @@ Decision records:
 - [DR-0010](decisions/0010-monte-carlo-global-spread.md): global process spread in the Monte Carlo campaign, and how the campaign combines with the process corners
 - [DR-0011](decisions/0011-powered-core-rail-transient-duty.md) (Proposed): duty and ceiling for a transient on a powered core `VDD` rail, with the clamp gate drive instrumented
 - [DR-0012](decisions/0012-model-validity-limit-on-simulated-esd.md) (Proposed) records the automated selection on #325 to decline an equivalent of the origin's ESD.7 for now. The gf180mcu sources searched give measured sweeps and DC or wafer-test references, but no model-validity voltage interval for the simulated devices.
+- [DR-0013](decisions/0013-mv-tap-spacing.md): tap spacing for 5/6 V devices is the published 15 µm maximum, derived from the row's stricter-of rule; the 20 µm stand-in and its fallback are withdrawn
 
 Rows marked `pending: sky130-io-ring#2` wait on the origin; when it ratifies, a
 decision record updates them. Spec changes go through a decision record.
