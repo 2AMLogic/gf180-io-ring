@@ -287,20 +287,30 @@ def points(region, dbu, step):
     return out
 
 
-def drawn_clamps(lay, cell, clamps, areas):
-    """Fail unless each diode and each tap ring of `clamps` is drawn in `cell` where it says, and each
-    diode has the width and length `areas` gives for its rail (the netlist's)."""
+def drawn_clamps(lay, cell, clamps, sizes):
+    """Check the marked diffusion against the netlist-sized ports, and locate their tap rings."""
     def boxes(layer):
         return [tuple(round(v * lay.dbu, 3) for v in (b.left, b.bottom, b.right, b.top))
-                for b in (s.bbox() for s in cell.shapes(lay.layer(*layer)).each())]
-    marks, comp = boxes(DIODE_MK), boxes(COMP)
+                for b in (s.bbox() for s in cell.shapes(layer).each())]
+
+    comp_layer, marker_layer = lay.layer(*COMP), lay.layer(*DIODE_MK)
+    marks, comp = boxes(marker_layer), boxes(comp_layer)
+    expected = pya.Region()
     for rail, diode, (x0, y0, x1, y1) in clamps:
         assert diode in marks, "%s: no clamp diode at %s" % (rail, diode)
-        drawn = round(diode[2] - diode[0], 3), round(diode[3] - diode[1], 3)
-        assert drawn == areas[rail], f"{rail}: diode drawn {drawn} um, {areas[rail]} in {cell.name}.spice"
+        port_size = round(diode[2] - diode[0], 3), round(diode[3] - diode[1], 3)
+        assert port_size == sizes[rail], f"{rail}: diode port {port_size} um, {sizes[rail]} in {cell.name}.spice"
+        expected.insert(pya.DBox(*diode).to_itype(lay.dbu))
         # the ring's bottom and top bars run its full width
         assert any((b[0], b[1], b[2]) == (x0, y0, x1) for b in comp) \
             and any((b[0], b[2], b[3]) == (x0, x1, y1) for b in comp), "%s: no tap ring at %s" % (rail, (x0, y0, x1, y1))
+
+    markers = pya.Region(cell.begin_shapes_rec(marker_layer))
+    active = markers & pya.Region(cell.begin_shapes_rec(comp_layer))
+    difference = active ^ expected
+    assert difference.is_empty(), (
+        f"{cell.name}: COMP under DIODE_MK differs from diode ports at {difference.bbox().to_dtype(lay.dbu)} um"
+    )
 
 
 def pad_clamp(lay, shapes, clamps, step, sets):
@@ -434,16 +444,28 @@ def netlist_selftest():
         except ValueError as exc:
             ok = want is None and "test_cell.spice" in str(exc)
         out.append((name, ok))
-    lay, cell = pya.Layout(), None
+    lay = pya.Layout()
     cell = lay.create_cell("gpio")
-    cell.shapes(lay.layer(*DIODE_MK)).insert(pya.Box(0, 0, 10000, 17800))
-    for b in ((-1500, -1500, 11500, -500), (-1500, 18300, 11500, 19300)):
-        cell.shapes(lay.layer(*COMP)).insert(pya.Box(*b))
+    marker = pya.Box(0, 0, 10000, 17800)
+    cell.shapes(lay.layer(*DIODE_MK)).insert(marker)
+    ring_bars = [pya.Box(-1500, -1500, 11500, -500), pya.Box(-1500, 18300, 11500, 19300)]
     clamp = [("DVSS", (0.0, 0.0, 10.0, 17.8), (-1.5, -1.5, 11.5, 19.3))]
-    for name, area, want in (("drawn diode of the netlist's size accepted", (10.0, 17.8), True),
-                             ("drawn diode of another size than the netlist's refused", (17.8, 17.8), False)):
+    size = (10.0, 17.8)
+    left = pya.Box(0, 0, 6000, 17800)
+    for name, netlist_size, active, want in (
+            ("drawn diode of the netlist's size accepted", size, [marker], True),
+            ("drawn diode of another size than the netlist's refused", (17.8, 17.8), [marker], False),
+            ("narrow COMP under an intact diode marker refused", size, [left], False),
+            ("gap in COMP with the full diode bounding box refused",
+             size, [left, pya.Box(6001, 0, 10000, 17800)], False),
+            ("abutting COMP shapes filling the diode marker accepted",
+             size, [left, pya.Box(6000, 0, 10000, 17800)], True)):
+        comp = cell.shapes(lay.layer(*COMP))
+        comp.clear()
+        for box in ring_bars + active:
+            comp.insert(box)
         try:
-            drawn_clamps(lay, cell, clamp, {"DVSS": area})
+            drawn_clamps(lay, cell, clamp, {"DVSS": netlist_size})
             ok = True
         except AssertionError:
             ok = False
