@@ -275,6 +275,11 @@ with each layer scaled to the simulated temperature by its own coefficient.
 The via cuts have no PDK coefficient, so theirs is
 [assumed](decisions/0009-six-pad-support.md#which-resistance-values-to-use).
 The peak at `hrlc` is not evaluated and is required, from a second `klt pex` run.
+Also required, at both corners, is one network that carries the temperature-scaled
+resistance and the extracted capacitance together, unless committed evidence shows that
+the separate runs bound that case. In every extracted netlist that is used as evidence,
+[both bond landings are identified](decisions/0009-six-pad-support.md#post-layout-check-of-the-clamp-peak)
+and the current passes through their access metal and vias.
 Monte Carlo (T1 item 6) for the two-leg peak is an open gap.
 In each of these 15 runs, also report each clamp's share of the current at the moment
 of the pad-to-pad peak. The clamp pair's leakage is a separate DC measurement, with the

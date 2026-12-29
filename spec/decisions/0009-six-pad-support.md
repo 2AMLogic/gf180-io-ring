@@ -308,11 +308,12 @@ metal, at `ss`, 125 °C, 1 pF added to the gate raised the peak by 3 mV, and 1 p
 nodes has not been extracted, so the size of the effect at `hrlc` is unknown. The
 direction assumes the two nodes change by similar amounts.
 
-The choice between the two matters only for the
-[`klt pex` run](#post-layout-check-of-the-clamp-peak), because networks extracted as in
-`sim/rail-clamp-routed` contain no capacitance. A bench without capacitance is not shown
-to bound either corner, so **`hrlc` is [not evaluated](#not-evaluated) and is required**:
-the row cannot be ratified until the `klt pex` run is also committed at `hrlc`.
+The choice between the two matters for the
+[runs that carry capacitance](#post-layout-check-of-the-clamp-peak), because networks
+extracted as in `sim/rail-clamp-routed` contain no capacitance. A bench without
+capacitance is not shown to bound either corner, so **`hrlc` is [not evaluated](#not-evaluated) and is required**:
+the row cannot be ratified until the `klt pex` run and the
+[combined run](#post-layout-check-of-the-clamp-peak) are also committed at `hrlc`.
 
 | Value at 25 °C | Typical | High |
 |---|---|---|
@@ -450,7 +451,13 @@ does not cover them either:
 - **The peak at `hrlc`.** It is **required** and has no result. Lower metal capacitance is
   expected to raise the peak, by an unknown amount. No committed evidence shows that the
   [primary bench](#which-resistance-values-to-use), which has no capacitance, bounds it.
-  **Assigned to #246**, as a second `klt pex` run.
+  **Assigned to #246**, as a second `klt pex` run and in the combined run below.
+- **Temperature-scaled resistance together with extracted capacitance.** The primary bench
+  has the first without the second, and `klt pex` has the second without the first. Rail
+  drop depends on the resistance and on the clamp current at that instant, and the
+  capacitance of the sense node and the clamp gate changes that current. No committed
+  evidence shows that the separate runs bound the combined case. **Assigned to #246**, as
+  the [combined run](#post-layout-check-of-the-clamp-peak).
 - **Substrate resistance.** Metal networks extracted as in `sim/rail-clamp-routed` also
   leave out contacts and diffusion.
 
@@ -539,7 +546,7 @@ says whether every device body had a proper bias.
 | Pad leakage in analog mode | Signed pad current over the full sweep with the diode skews, and the separate 25 °C limit. | 5, 6, 9 | Applies. The limit is an ADC accuracy allocation. Monte Carlo is combined with the corner sweep, and the diode leakage stays bounded by the corner skews. | #245 |
 | Disabled-input supply current | Total current from the tied supply in both sweep directions, with the worst-corner margin. | 5, 9 | Does not apply. A one-sided supply-current bound, held over corners. | #245 |
 | Tied supply and ground | DRC, LVS and ERC of the assembled layout, with each rail traced to its own bond pad. | 2, 3, 4, 11 | Does not apply. A connectivity check. | #246 |
-| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak), at `hrhc` and at `hrlc`. | 5, 7, 9 | **Open gap.** Item 6 is [not evaluated](#not-evaluated): the peak of two parallel legs depends on how well they match, and no run samples mismatch between the two clamps or their triggers. | #246 |
+| Tied-rail clamp peak | The pulse on the sized, routed pair at all 15 process and temperature points, applied and returned at the bond landings through the extracted landing connections, rails and clamp access. At each point, the peaks from pad to pad and inside each cell, and each clamp's share of the current at the pad-to-pad peak. The same pulse through `klt pex` on the extracted assembly, as [described below](#post-layout-check-of-the-clamp-peak), at `hrhc` and at `hrlc`. The [combined run](#post-layout-check-of-the-clamp-peak) at both. | 5, 7, 9 | **Open gap.** Item 6 is [not evaluated](#not-evaluated): the peak of two parallel legs depends on how well they match, and no run samples mismatch between the two clamps or their triggers. | #246 |
 | Pad order and rail continuity | The same layout checks, covering all five abutments. | 2, 3, 4, 11 | Does not apply. A layout check. | #246 |
 
 ### Post-layout check of the analog path
@@ -569,7 +576,29 @@ in klt 0.10.0:
   terminals of a net
 
 The report lists the nets that fell back to the lumped model. If a rail or a landing net
-is among them, the report is not evidence for this row. `klt pex` also does not scale
-metal with temperature. The bench for items 5 and 9 therefore does it, with
-[each layer's own coefficient](#which-resistance-values-to-use). The results of the bench
-and of both `klt pex` runs have to stay within 4.0 V.
+is among them, the report is not evidence for this row.
+
+**A net that did not fall back can still take the pulse in the wrong place.** The pulse is
+applied and returned at the two bond landings, so each needs its own node in the written
+netlist, with the current from it to the clamps passing through the extracted access metal
+and vias. In the review of this record, a klt 0.10.0 probe moved a supply label along an
+access wire on a test rail: the written SPICE did not change, the supply pin sat on a
+transistor drain, and the net was reported as reduced, with no fallback. That probe is a
+review finding, with no committed testbench. #246 therefore identifies both landing ports
+in each netlist it simulates and shows the extracted resistance between each port and the
+clamps, against the landing geometry. A netlist that cannot represent either landing is
+not evidence for this row, and item 7 stays open. Later klt releases describe separate
+pins for labels at different positions. That has not been tried here.
+
+`klt pex` also does not scale metal with temperature
+([klayout-tools#12122](https://github.com/2AMLogic/klayout-tools/issues/12122)).
+The bench for items 5 and 9 does, with
+[each layer's own coefficient](#which-resistance-values-to-use), but carries no
+capacitance. **#246 therefore also runs a combined case:** the pulse at all 15 points on
+the distributed network, with each layer scaled to the simulated temperature and with the
+extracted capacitance, once with that of `hrhc` and once with that of `hrlc`. The
+landing-port rule above applies to it too. Committed evidence that the separate runs bound
+the combined case would replace it. If #246 can produce neither, the peak stays open.
+
+The results of the bench, of both `klt pex` runs and of the combined run have to stay
+within 4.0 V.
