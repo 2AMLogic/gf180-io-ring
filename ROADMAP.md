@@ -38,7 +38,7 @@ Accepted decisions: DR-0001 (ESD structure), DR-0002 (PVT corner
 set), DR-0003 (rail clamp devices, three amendments), DR-0004 (merged `DVSS`/`VSS` in
 pex), DR-0005 (`VDD`/`DVDD` coupling retired on the shared substrate), DR-0006 (powered
 rail transient duty), DR-0007 (KLayout version range for layout regeneration), DR-0008
-(4.0 V core rail clamp budget), DR-0013 (17.8 × 17.8 µm GPIO pad clamp diodes, accepted on merge of #284).
+(4.0 V core rail clamp budget), DR-0014 (17.8 × 17.8 µm GPIO pad clamp diodes, accepted on merge of #284).
 
 Delivered since the 2026-11-14 edition of this file:
 
@@ -88,7 +88,7 @@ columns will be populated when the reruns are complete.
 In dependency order, each unblocked by the one before it:
 
 - **#275, the pad clamp diodes with the drawn metal in series (PR #284).** The 3 V budget
-  stands and DR-0013 records the new diode size. Complete the 43-report Monte Carlo campaign
+  stands and DR-0014 records the new diode size. Complete the 43-report Monte Carlo campaign
   (14 already collected) and the 19-request post-layout grid, cite both, then regenerate the
   characterization report, the item-8 envelope and the verdict of record.
 - **Close the tracker (#5).** Once `klt signoff` grades the block T1 again, recording that and

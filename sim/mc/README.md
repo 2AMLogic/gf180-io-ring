@@ -185,7 +185,7 @@ switch that produced the larger one.
 ## Results
 
 **Rerun outstanding (#275).** The record below predates the 17.8 × 17.8 µm clamp diodes of
-[DR-0013](../../spec/decisions/0013-pad-clamp-diode-size.md). It does not describe the current
+[DR-0014](../../spec/decisions/0014-pad-clamp-diode-size.md). It does not describe the current
 `design/gpio.spice`, so the signoff manifest does not cite it and T1 item 6 is unmet until a rerun
 on that netlist is complete.
 

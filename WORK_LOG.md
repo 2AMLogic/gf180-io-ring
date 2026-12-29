@@ -9,6 +9,18 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #347**: chore(loom): resync installed Loom to v0.20.200
+- **PR #346**: chore(loom): resync installed Loom to v0.20.199
+
+### 2026-12-28
+
+- **PR #344**: chore(loom): resync installed Loom to v0.20.196
+- **PR #339**: Spec: derive the 5/6 V tap-spacing row at 15 µm in DR-0013
+- **Issue #5** (closed): Track the gap to T1 (klayout-tools design-evidence-tiers.md)
+- **Issue #322** (closed): Spec: re-derive the 5/6 V tap-spacing row against the 15 µm rule in the open PDK
+
 ### 2026-12-27
 
 - **PR #342**: refactor(routed): pass the convergence cards to the routed rail-clamp decks directly
@@ -300,9 +312,4 @@ triage role. Newest first.
 ### 2026-11-01
 
 - **PR #52**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-29
-
-- **Issue #19** (closed): T1 item 6 (Monte Carlo): klt yield campaign for the GPIO input thresholds, hysteresis and pull resistance
-- **PR #51**: feat: Monte Carlo yield evidence for GPIO thresholds, pulls and drive (T1 item 6)
 

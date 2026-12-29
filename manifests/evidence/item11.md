@@ -88,7 +88,7 @@ tie covers rests on the spec, not on a marker layer alone:
    (issue #256) raises them again: the largest is 2489 on `DVSS`, 1377 on `VSS` and
    882 on each `PAD` net, whose landing now carries Metal3 and Metal4 under all of it (287
    before). With the pad clamp diodes at 17.8 × 17.8 µm
-   ([DR-0013](../../spec/decisions/0013-pad-clamp-diode-size.md)) the `PAD` nets are 975, their diode
+   ([DR-0014](../../spec/decisions/0014-pad-clamp-diode-size.md)) the `PAD` nets are 975, their diode
    plates being wider, and `DVSS` 2466, its frame beside the ring being narrower; `VSS` is unchanged.
    On any other net it is 70.
 4. **Not a current or voltage claim:** no IR-drop, EM or rail-width verdict.

@@ -104,7 +104,7 @@ stripe (y = 70 to 85 µm) and meets it through Via4. A tab of `DVDD` Metal5 (y =
 `DVDD` stripe on three stems, each under 30 µm wide: Metal5 may not run wider than that
 without slots (`MSLOT5.1`), and the landing is the only Metal5 of the cell that is exempt,
 being under a pad. Each diode is 17.8 × 17.8 µm
-([DR-0013](../spec/decisions/0013-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
+([DR-0014](../spec/decisions/0014-pad-clamp-diode-size.md)), 7.8 µm wider than the 10 µm the frames
 were first fitted to, so each ring is that much wider and the two frames share what is left between
 the trunk columns: the `DVSS` frame reaches from x = 1.3 to 34.3 µm and the `DVDD` frame from 35.8 to
 70.0 µm. `gen_ring.py` reads the size from `design/gpio.spice` and `layout/rail_resistance.sh`
@@ -157,11 +157,16 @@ router leaves sub-minimum gaps between shapes of one net, so each wired cell clo
 gaps under 0.3 µm on Metal2 after routing (`Wiring.close_gaps`), and `gpio` and the
 supply pads on Metal3 and Metal4 as well.
 
-Tap spacing for 5/6 V devices: the open PDK's runset has 15 µm (`DF.13_MV`,
-`DF.14_MV`), and klt's deck checks it in the DRC report (`spec/io-ring.md`, klt
-coverage). That check selects whole active polygons, so a long active with one end near a tap
-passes (klt's approximation D1). The spec withdraws the 20 µm stand-in as a design limit
-and marks the row `pending: #322`.
+Tap spacing for 5/6 V devices: 15 µm, the published maximum (`DF.13`, `DF.14`, 5/6 V
+column), derived in [DR-0013](../spec/decisions/0013-mv-tap-spacing.md); the 20 µm stand-in
+is withdrawn from the spec row. The runset implements it as `DF.13_MV` and `DF.14_MV`, and
+klt's deck checks it (`comp.tap_distance.nwell.mv.1`, `comp.tap_distance.psub.mv.1`): both are
+in `coverage.rules_checked` of the committed DRC report (`manifests/evidence/item3/io_ring.json`,
+`status: clean`, no violations). That is evidence for those two checks only. The check selects
+whole active polygons, so a long active with one end near a tap passes (klt's approximation D1),
+and it reads no Contact or Metal layer, so the tie of each tap ring to its rail is evidenced
+separately (below, and `manifests/evidence/guard_rings.md`). LVPWELL, `latchup_mk` and the
+guard-ring rules are not covered by that pass.
 
 ## Rail resistance
 
