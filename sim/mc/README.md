@@ -211,6 +211,12 @@ client's 15-minute limit with no report and no job ID saved, so do not rely on i
 A single `--submit-only` call prints the job ID on stderr before it uploads
 (`klt: batch job <id> submitting to ...`): keep that stream. `submitted-20261228T0756Z.tsv` holds the
 one such ID, from a call stopped after 100 s; check its `--job-status` before attaching.
+`submitted-20261229T2048Z.tsv` in that record lists eight requests submitted on 2026-12-29 and not
+collected when the session ended about 19 minutes later. No instance carried their `JobId` tag at
+21:00 UTC, so check `--job-status` before attaching and submit again if they never ran. No report was
+added. A post-layout grid started beside them lost its first six requests to
+`batch-fleet-provision.sh launch timed out after 900.0s`, so run the two campaigns in a session long
+enough to wait for fleet capacity.
 To collect a finished job, run from the request's directory with the client that submitted it,
 send the report on stdout to the exact report path `--resume` looks for, and keep `-o` for the
 receipt (`-o <dir>` alone writes `<dir>/report.json`, which `--resume` does not read). For example,
