@@ -48,6 +48,8 @@ whose gpio-corners/gen_requests.py is a test double: it runs the real corner
 generator, then adds or breaks one deck. The production selection and rewrite
 path is what executes.
 """
+import contextlib
+import io
 import json
 import os
 import re
@@ -204,7 +206,7 @@ def measurement_gaps(measurements, tabulated, name_pattern):
     return tabulated - declared, limited - tabulated
 
 
-def case_mapping(out, names, name_pattern):
+def case_mapping(out, names, name_pattern, manifest=os.path.join(REPO, "manifests", "gf180-io-ring.json")):
     """grid.py -- the one request-to-row definition collect.py tabulates and cite.py cites -- is the
     grid the generator wrote, request for request and measurement for measurement."""
     grid = load("pex_grid", os.path.join(HERE, "grid.py"))
@@ -230,17 +232,32 @@ def case_mapping(out, names, name_pattern):
     item5_rows = {r for rows in item5.COVERS.values() for r in rows}
     if cited - item5_rows:
         problems.append(f"it cites {sorted(cited - item5_rows)}, which are not item-5 spec rows")
-    with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
+    with open(manifest) as f:
         committed = [(os.path.basename(c["file"])[:-5], c["rows"])
                      for c in json.load(f).get("evidence", {}).get("7") or []]
-    if committed and committed != list(grid.COVERS.items()):
+    if committed != list(grid.COVERS.items()):
         problems.append("its citations, in order and row for row, are not the item-7 citations committed in "
                         "manifests/gf180-io-ring.json (re-cite the grid record)")
     if problems:
         return fail("mapping", *problems)
-    citation_state = "committed item-7 citations match" if committed else "item 7 is uncited"
     return ok("mapping", f"{len(grid.REQUESTS)} requests, {len(grid.MEMBERS)} tabulated measurements and "
-              f"{len(cited)} mapped item-5 spec rows match the generated grid; {citation_state}")
+              f"{len(cited)} mapped item-5 spec rows match the generated grid; committed item-7 citations match")
+
+
+def case_uncited(tmp, out, names, name_pattern):
+    """A manifest that lost every item-7 citation is a failure, not a skipped comparison."""
+    with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
+        data = json.load(f)
+    data["evidence"]["7"] = []
+    manifest = os.path.join(tmp, "uncited.json")
+    with open(manifest, "w") as f:
+        json.dump(data, f)
+    captured = io.StringIO()
+    with contextlib.redirect_stdout(captured):
+        passed = case_mapping(out, names, name_pattern, manifest)
+    if passed or "item-7 citations committed" not in captured.getvalue():
+        return fail("uncited", "the mapping check accepted a manifest with no item-7 citation")
+    return ok("uncited", "a manifest with no item-7 citation fails the mapping check")
 
 
 def case_mixed_limits(name_pattern):
@@ -628,6 +645,8 @@ def main():
             return 1
         collect = load("pex_collect", os.path.join(HERE, "collect.py"))
         if not case_mapping(out, proc.stdout.split(), collect.KEY):
+            return 1
+        if not case_uncited(tmp, out, proc.stdout.split(), collect.KEY):
             return 1
         if not case_mixed_limits(collect.KEY):
             return 1

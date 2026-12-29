@@ -230,6 +230,10 @@ uvx --from klayout-tools==0.10.9 klt sim voh_3v3_125C.json --backend batch --att
 
 Exit 0 or 3 is a complete report; on any other exit, move the file away before resuming. The three
 attaches above took 32 to 35 s each.
+`submitted-20261229T2218Z.tsv` lists eight more, submitted on 2026-12-29 with `--wait-for-capacity
+600` and stopped by the submitting script's 1000 s limit while still in the fleet launch step: no
+report was added. Six post-layout requests started at 22:20 UTC had no report after about 17 minutes
+either. Check `--job-status` before attaching to any of them.
 When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
 complete reports. Keep the record uncited until validation completes.
 
