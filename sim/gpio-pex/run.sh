@@ -80,10 +80,10 @@ else
   python3 -I "$HERE/gen_requests.py" "$REQ" "$PDK_MODELDIR" "$REPO/design" $EXTRA > "$OUT/requests.list" \
     || { echo "gpio-pex: FAIL: request generation" >&2; exit 1; }
 fi
-# klt 0.9.2 emits the extracted subcircuit in --pins order. Use the same
-# positional interface that the generator wrote for the schematic and Xdut.
+# klt 0.9.2 emits the extracted subcircuit in --pins order. Pass the design's own
+# order, from the copied header, so it matches the schematic leg and the Xdut lines.
 PINS=$(sed -n 's/^\.subckt gpio //p' "$REQ/gpio.spice" | tr -d '\r' | tr ' ' ',')
-[ -n "$PINS" ] || { echo "gpio-pex: FAIL: missing generated GPIO header" >&2; exit 1; }
+[ -n "$PINS" ] || { echo "gpio-pex: FAIL: missing GPIO .subckt header" >&2; exit 1; }
 [ "$MODE" = probe ] && sed -i '/^vol_5v$/!d' "$OUT/requests.list"
 if [ ${#ONLY[@]} -gt 0 ]; then
   # Keep the selected requests; the design includes stay for the record.

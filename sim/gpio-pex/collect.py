@@ -710,7 +710,7 @@ def write_record(ctx):
            "`reference_netlist.path` and `testbenches[].request.path` name the other files of this record.",
            f"- `pex/<request>.spice`: the extracted netlist each report names, the same file in every request "
            f"(`{stems[0]}.spice` is the copy hashed above).",
-           "- `requests/`: the generated requests, testbench bodies and the DUT header copy: the schematic-side "
+           "- `requests/`: the generated requests, testbench bodies and the DUT netlist copy: the schematic-side "
            "inputs each report records (`request_sha256`, `netlist_sha256`, `schematic_netlist_sha256`, "
            "`reference_netlist_sha256`).",
            "- `requests.list`; `results.tsv` (every delta row); `rows.json` (per row: the delta over the grid "
@@ -916,7 +916,7 @@ def write_control_record(ctx):
            "- `pex/<request>.json`: the `klt pex` report with its three legs, as the run wrote it.",
            "- `pex/<request>.spice`, `pex/<request>.device-only.spice`: the extracted and the parasitic-free "
            "netlist the legs simulated.",
-           "- `requests/`: the selected request, its testbench body and the DUT header copy.",
+           "- `requests/`: the selected request, its testbench body and the DUT netlist copy.",
            "", "## Reproducing", "", "```sh",
            f"sim/gpio-pex/run.sh --device-only-leg {' '.join('--only ' + s for s in ctx['stems'])}",
            f"python3 -I sim/gpio-pex/collect.py sim/gpio-pex/records/{ctx['stamp']} spec/io-ring.md",
