@@ -9,10 +9,18 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #353**: refactor(gpio-pex): drop the pin-order rewrite now that klt follows --pins
+- **Issue #271** (closed): Remove the pin-order rewrite from gpio-pex now that klt follows --pins
+
 ### 2026-12-29
 
+- **PR #349**: chore(loom): resync installed Loom to v0.20.203
+- **PR #262**: docs: accept DR-0009 with full-size clamps and wide Metal5 rails
 - **PR #347**: chore(loom): resync installed Loom to v0.20.200
 - **PR #346**: chore(loom): resync installed Loom to v0.20.199
+- **Issue #259** (closed): Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it
 
 ### 2026-12-28
 

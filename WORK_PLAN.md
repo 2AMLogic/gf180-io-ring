@@ -4,7 +4,7 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T11:57:34Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T22:12:27Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -63,9 +63,9 @@ Issues carrying `loom:curated`.
 
 ## Proposed (Architect / Hermit)
 
-- **#271**: Remove the pin-order rewrite from gpio-pex now that klt follows --pins *(hermit)* *(held)*
 - **#345**: Share the routed-clamp resistance cards without loading the rail bench *(hermit)*
 - **#350**: Share GPIO binding-point margin arithmetic across collectors and characterization *(hermit)*
+- **#352**: Reuse gpio_common.sha256_file for the Monte Carlo model digest *(hermit)*
 
 ## Epics
 
