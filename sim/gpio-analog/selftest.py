@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from collect import margin, read, sweep_rows
+from collect import batch_job_ids, margin, read, sweep_rows
 from decks import LOAD_A, SUPPLIES, generate
 
 
@@ -24,6 +24,12 @@ def waveform():
 
 
 class BenchTest(unittest.TestCase):
+    def test_batch_job_identity(self):
+        self.assertEqual(batch_job_ids({}), [])
+        self.assertEqual(batch_job_ids({"remote": {"job_id": "job-a"}}), ["job-a"])
+        shards = {"remote": {"job_ids": ["job-a", "job-b"]}}
+        self.assertEqual(batch_job_ids(shards), ["job-a", "job-b"])
+
     def test_direction_sign_load_and_temperature_limit(self):
         rows = list(sweep_rows(waveform(), .02, 25))
         failing = {(name, direction) for name, v, unit, lo, hi, direction in rows if margin(v, lo, hi) < 0}

@@ -13,7 +13,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from collect import corners, read, reduce_mc, reduce_pvt, require
+from collect import batch_job_ids, corners, read, reduce_mc, reduce_pvt, require
 from decks import CURRENT_MAX, GMIN, SIM, SUPPLIES, generate
 
 REPO = SIM.parent
@@ -135,10 +135,10 @@ def summary(rec, origin, jobs, worst, misses, statistics, errors):
     lines += ["", "## Simulation reports", ""]
     for name, job in jobs.items():
         report = read(job / "report.json")
-        remote = report["environment"].get("remote") or {}
+        ids = ", ".join(f"`{job_id}`" for job_id in batch_job_ids(report["environment"]))
         lines.append(f"- [{name}]({job.relative_to(rec)}/report.json), "
                      f"{len(report['corners'])} simulated, ngspice {report['environment']['engine_version']}"
-                     + (f", batch job `{remote['job_id']}`." if remote.get("job_id") else "."))
+                     + (f", batch job IDs {ids}." if ids else "."))
     verdict = "INCOMPLETE" if errors else "LIMIT_MISS" if not passed else "PROBE" if probe else "PASS"
     lines += ["", f"Pre-silicon result **{verdict}**."]
     temp = rec / "record.md.part"

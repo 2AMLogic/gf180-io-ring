@@ -18,6 +18,13 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def batch_job_ids(env):
+    remote = env.get("remote") or {}
+    if "job_ids" in remote:
+        return remote["job_ids"]
+    return [remote["job_id"]] if remote.get("job_id") else []
+
+
 def corners(request, report, origin, stem):
     env = report["environment"]
     require(env["backend"]["resolved"] == origin["backend"], "wrong simulation backend")
@@ -27,7 +34,7 @@ def corners(request, report, origin, stem):
     require({origin["inputs"]["gpio_analog.spice"], origin["design_ngspice_sha256"]} <= include_hashes
             and env["netlist_sha256"] == origin["inputs"][stem + ".sp"], "wrong netlist or includes")
     if origin["backend"] == "batch":
-        require(env["remote"]["job_id"] and any(
+        require(batch_job_ids(env) and any(
             f["kind"] == "library" and f["source_sha256"] == origin["model_sha256"]
             for f in env["staged_model_inputs"]), "no fleet job or pinned staged model")
     grid = request["corners"]
