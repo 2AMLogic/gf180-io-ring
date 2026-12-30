@@ -15,9 +15,10 @@ written into the repository:
      mentioning design/gpio.spice kept, active .include dvdd_pad.spice kept --
      is selected against: omitted from stdout, both files removed. Selection
      reads the deck's include card, not its name;
-  3. a GPIO deck with every Xdut line removed still fails generation, exiting
-     non-zero and naming the missing instance;
-  4. the generated gpio.spice is design/gpio.spice, byte for byte;
+  3. a deck missing the GPIO instance fails generation, including when only an
+     inline comment names gpio; a real GPIO instance may have a trailing comment;
+  4. the runner passes the pins from a mixed-case, tab-separated header to klt
+     and keeps the generated gpio.spice byte-identical to the design;
   5. the one request-to-row definition (grid.py, read by collect.py and cite.py) is the grid the
      generator wrote: its requests are the printed names, every measurement it tabulates under a
      request is one that request declares, every limited measurement a request declares is
@@ -74,10 +75,20 @@ if fixture == "clone":
         shutil.copy(os.path.join(out, "esd_rail_release" + ext),
                     os.path.join(out, "esd_rail_clone" + ext))
     print(r.stdout + "esd_rail_clone")
-elif fixture == "no-xdut":
+elif fixture in ("no-xdut", "comment-only", "trailing-comment"):
     path = os.path.join(out, "vol_5v.sp")
-    lines = open(path).read().splitlines(True)
-    lines = [l for l in lines if not l.startswith("Xdut")]
+    lines = []
+    for line in open(path):
+        if not line.startswith("Xdut"):
+            lines.append(line)
+        elif fixture == "comment-only":
+            fields = line.split()
+            pad = next(node for node in fields if node.startswith("pad_"))
+            lines.append(f"{fields[0]} {pad} 0 pad_load ; stand-in for gpio\\n")
+        elif fixture == "trailing-comment":
+            lines.append(line.rstrip() + " ; GPIO under test\\n")
+    if fixture == "comment-only":
+        lines.append(".subckt pad_load p n\\nRload p n 1\\n.ends pad_load\\n")
     open(path, "w").write("".join(lines))
     print(r.stdout)
 else:
@@ -126,6 +137,8 @@ def case_generation(label, proc, out, want):
     if len(names) != want:
         problems.append(f"{len(names)} requests, expected {want}")
     if proc.returncode == 0:
+        if Path(out, "gpio.spice").read_bytes() != Path(DESIGN, "gpio.spice").read_bytes():
+            problems.append("the generated gpio.spice differs from the design")
         if set(names) != sp:
             problems.append(f".sp stems != printed names: {sorted(sp ^ set(names))}")
         if set(names) != js:
@@ -149,13 +162,6 @@ def case_refused(label, proc, needle):
     if needle not in proc.stderr:
         return fail(label, f"stderr does not name the diagnostic {needle!r}: {proc.stderr.strip()}")
     return ok(label, f"refused with rc={proc.returncode}")
-
-
-def case_design_copy(out):
-    with open(os.path.join(out, "gpio.spice"), "rb") as gen, open(os.path.join(DESIGN, "gpio.spice"), "rb") as src:
-        if gen.read() != src.read():
-            return fail("design-copy", "the generated gpio.spice differs from design/gpio.spice")
-    return ok("design-copy", "the generated gpio.spice is design/gpio.spice, byte for byte")
 
 
 def load(name, path):
@@ -342,8 +348,8 @@ def check_resume(tmp):
         os.symlink(os.path.join(SIM, name), os.path.join(sim, name))
     with open(os.path.join(sim, "toolchain.json"), "w") as f:
         json.dump({"open_pdks": "test", "ngspice_min_major": 42, "python_min": "3.9"}, f)
-    for name in ("design", "spec"):
-        os.symlink(os.path.join(REPO, name), os.path.join(root, name))
+    os.symlink(os.path.join(REPO, "spec"), os.path.join(root, "spec"))
+    shutil.copytree(DESIGN, Path(root, "design"))
     os.makedirs(os.path.join(root, "layout"))
     with open(os.path.join(root, "layout", "gf180_io_ring.gds"), "w") as f:
         f.write("not a stream; the fake client never opens it\n")
@@ -512,7 +518,19 @@ def check_resume(tmp):
         return fail("resume", "a resumed grid record grew a third leg")
     print("ok [control]: --device-only-leg --only STEM --only STEM runs the selected requests with the third leg; "
           "a resume keeps it; modes do not mix")
-    return True
+
+    # Distinctive pin names check the actual client argument independently of the real design.
+    formatted = b".SUBCKT\tGpIo  PadZ \t aPin  ; pin order\r\n.ends GpIo\r\n"
+    Path(root, "design", "gpio.spice").write_bytes(formatted)
+    clear_calls()
+    stamp = "20000606T000000Z"
+    if run("--only", "vol_5v", stamp=stamp) is None:
+        return False
+    if called() != ["vol_5v.json"] or " --pins PadZ,aPin " not in Path(calls).read_text():
+        return fail("design-copy", "expected --pins PadZ,aPin from the formatted header")
+    if Path(records, stamp, "requests", "gpio.spice").read_bytes() != formatted:
+        return fail("design-copy", "the runner's gpio.spice differs from the design")
+    return ok("design-copy", "klt received the formatted header's pin order and the design copy is byte-identical")
 
 
 def main():
@@ -538,10 +556,6 @@ def main():
         if not case_generation("probe", proc, out, 15):
             return 1
 
-        out, proc = run_gen(PEX, model)
-        if not case_design_copy(out):
-            return 1
-
         double = farm(tmp)
         out, proc = run_gen(double, model, fixture="clone")
         names = proc.stdout.split()
@@ -560,8 +574,12 @@ def main():
             return 1
         print("ok [unfamiliar-stem]: rail deck under a new name selected against, files removed")
 
-        _, proc = run_gen(double, model, fixture="no-xdut")
-        if not case_refused("no-xdut", proc, "no Xdut line instantiates gpio"):
+        for fixture in ("no-xdut", "comment-only"):
+            _, proc = run_gen(double, model, fixture=fixture)
+            if not case_refused(fixture, proc, "vol_5v: no Xdut line instantiates gpio"):
+                return 1
+        out, proc = run_gen(double, model, fixture="trailing-comment")
+        if not case_generation("trailing-comment", proc, out, 19):
             return 1
 
         if not check_resume(Path(tmp)):

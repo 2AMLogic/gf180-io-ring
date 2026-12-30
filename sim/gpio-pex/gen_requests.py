@@ -33,8 +33,18 @@ SRC = os.path.join(os.path.dirname(HERE), "gpio-corners", "gen_requests.py")
 # selection matches the directive itself, never a mere mention of the cell.
 DUT_INCLUDE = re.compile(r"^\.include\s+gpio\.spice\s*$", re.M)
 
-# The DUT instance every extracted deck must carry.
-DUT_INSTANCE = re.compile(r"^Xdut\S*\s.*\sgpio\s*$", re.M)
+# On a single-line X card, the subcircuit name is the last positional field,
+# before any named parameters or ngspice end-of-line comment.
+INSTANCE_TAIL = re.compile(r";|//|\s\$|\s+params:|\s+[^\s=]+\s*=", re.I)
+
+
+def has_gpio_instance(text):
+    for line in text.splitlines():
+        if line.lstrip().lower().startswith("xdut"):
+            fields = INSTANCE_TAIL.split(line, maxsplit=1)[0].split()
+            if len(fields) >= 3 and fields[-1].lower() == "gpio":
+                return True
+    return False
 
 
 def inline_params(text, modeldir):
@@ -62,7 +72,7 @@ def main():
             for ext in (".sp", ".json"):
                 os.remove(os.path.join(out, stem + ext))
             continue
-        if not DUT_INSTANCE.search(text):
+        if not has_gpio_instance(text):
             sys.exit(f"gpio-pex: gen_requests: {stem}: no Xdut line instantiates gpio")
         text = inline_params(text, modeldir)
         open(sp, "w").write(text)
