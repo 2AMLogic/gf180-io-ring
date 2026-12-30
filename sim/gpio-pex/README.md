@@ -22,7 +22,7 @@ python3 -I sim/gpio-pex/cite.py RECORD manifests/gf180-io-ring.json             
 
 A run writes `records/<UTC stamp>/`: `pex/<request>.json` (the `klt pex` report of each request),
 `pex/<request>.spice` (the extracted netlist each report names; one cell, so the same file in every
-request), `requests/` (the generated requests, testbench bodies and the DUT header copy) and
+request), `requests/` (the generated requests, testbench bodies and the DUT netlist copy) and
 `requests.list`. `collect.py` adds `record.md`, `rows.json` (per spec row: the delta over the grid,
 the worst point of each leg and the first-order quantity the extracted R/C predicts) and
 `results.tsv` (every delta row), `origin.txt` (the time and repository commit of the cold start; the two
@@ -55,7 +55,8 @@ The grid is the item-5 grid, unchanged: `gen_requests.py` calls `../gpio-corners
 both legs then share. Requests are selected by what the deck instantiates, not by name: only a
 deck carrying the `.include gpio.spice` card is kept; the `dvdd_pad` rail clamps (`esd_rail`,
 `esd_rail_release`) are removed, so spec row `esd_rail_clamp` has no post-layout row and `io_ring`
-is not extracted. The pin-order check stays strict for every selected deck.
+is not extracted. Every kept deck must
+carry an `Xdut` line that instantiates `gpio`, or generation fails.
 
 Which requests make up the grid, and which spec rows their delta rows measure, is declared once,
 in `grid.py`: `collect.py` tabulates the measurements it lists and `cite.py` cites the reports it
@@ -67,11 +68,14 @@ Both re-hash a record's files through the one digest `sha256_file` in `../gpio_c
 the prefix or the byte handling; each keeps its own refusal.
 
 The client default is klt 0.10.0 (`run.sh`), the runner image's version. `--tie-declared-pins`
-binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The generator writes the design
-cell with its `.subckt gpio` header in extracted pin order and wires each `Xdut` in that order;
-the runner reads the generated header for `klt pex --pins`. The pinned-PDK probe compares this
-header edit with the former schematic wrapper.
-[Measurements and reports](records/20261210T0850Z-probe-header/record.md)
+binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The simulated `gpio.spice` is
+`design/gpio.spice`, unedited: the runner reads its `.subckt gpio` pin order for `klt pex --pins`,
+so the extracted leg, the schematic leg and each `Xdut` line use the design's order. Records made
+before #271 hold a copy with the header and `Xdut` lines in another order.
+
+Pin order is not checked before submission. If the pins of `design/gpio.spice` were reordered
+without the testbenches, the cell would be wired wrongly in both legs: it could show only as a
+failed limit, or not show in a deck that does not notice.
 
 `run.sh` passes `--pdk "$VARIANT"` (the `sim/pdk.json` variant, `gf180mcuD`) next to `--pdk-root`
 and fails if a report's `provenance.pdk.name` differs. Without `--pdk`, klt picks a variant from

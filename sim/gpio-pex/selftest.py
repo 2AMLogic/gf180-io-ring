@@ -15,20 +15,17 @@ written into the repository:
      mentioning design/gpio.spice kept, active .include dvdd_pad.spice kept --
      is selected against: omitted from stdout, both files removed. Selection
      reads the deck's include card, not its name;
-  3. a GPIO deck with every Xdut line removed still fails generation, exiting
-     non-zero with the pin-rewrite diagnostic;
-  4. a GPIO deck with one Xdut line a node short fails the same way;
-  5. the generated gpio.spice declares `.subckt gpio` in the extracted order, has no wrapper
-     (one subcircuit, no Xcore), and matches design/gpio.spice line for line after the header;
-  6. the header rewrite leaves every byte outside the header untouched -- a blank line after it
-     survives and CRLF line endings are kept;
-  7. a `+` continuation line after the `.subckt gpio` card is refused, not silently half-rewritten;
-  8. the one request-to-row definition (grid.py, read by collect.py and cite.py) is the grid the
+  3. a deck missing the GPIO instance fails generation, including when only an
+     inline comment names gpio, or when `gpio` is only a node ending the first line of a
+     continued card; a real GPIO instance may have a trailing comment or be continued;
+  4. the runner passes the pins from a mixed-case, tab-separated, continued header to klt
+     and keeps the generated gpio.spice byte-identical to the design;
+  5. the one request-to-row definition (grid.py, read by collect.py and cite.py) is the grid the
      generator wrote: its requests are the printed names, every measurement it tabulates under a
      request is one that request declares, every limited measurement a request declares is
      tabulated, every row it cites is an item-5 spec row, and its citations, in order and row
      for row, are those the manifest commits for item 7;
-  9. a limited supply point requires a tabulated row even when another point of the same
+  6. a limited supply point requires a tabulated row even when another point of the same
      measurement base is report-only, in either order.
 
 Standalone citation from an unrelated working directory reproduces the committed manifest.
@@ -41,14 +38,13 @@ and archives each one's earlier attempt under superseded/; a report that ran to 
 legs is complete whether it reads pass or fail, while an errored row, a leg without a fleet job,
 another PDK variant or no row is re-run; a complete record is left byte-identical with no call.
 
-Cases 2-4 drive the production generator unmodified out of a symlink farm
+Cases 2-3 drive the production generator unmodified out of a symlink farm
 whose gpio-corners/gen_requests.py is a test double: it runs the real corner
-generator, then adds or breaks one deck. The production selection and rewrite
+generator, then adds or breaks one deck. The production selection and check
 path is what executes.
 """
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -80,17 +76,29 @@ if fixture == "clone":
         shutil.copy(os.path.join(out, "esd_rail_release" + ext),
                     os.path.join(out, "esd_rail_clone" + ext))
     print(r.stdout + "esd_rail_clone")
-elif fixture in ("no-xdut", "short-xdut"):
+elif fixture in ("no-xdut", "comment-only", "continued-load", "trailing-comment", "continued-gpio"):
     path = os.path.join(out, "vol_5v.sp")
-    lines = open(path).read().splitlines(True)
-    if fixture == "no-xdut":
-        lines = [l for l in lines if not l.startswith("Xdut")]
-    else:
-        for i, l in enumerate(lines):
-            if l.startswith("Xdut"):
-                t = l.split()
-                lines[i] = " ".join([t[0]] + t[1:-2] + [t[-1]]) + "\\n"
-                break
+    lines = []
+    for line in open(path):
+        if not line.startswith("Xdut"):
+            lines.append(line)
+        elif fixture == "comment-only":
+            fields = line.split()
+            pad = next(node for node in fields if node.startswith("pad_"))
+            lines.append(f"{fields[0]} {pad} 0 pad_load ; stand-in for gpio\\n")
+        elif fixture == "continued-load":
+            fields = line.split()
+            pad = next(node for node in fields if node.startswith("pad_"))
+            lines.append(f"{fields[0]} {pad} gpio\\n+ pad_load\\n")
+        elif fixture == "continued-gpio":
+            head, cell = line.rsplit(None, 1)
+            lines.append(f"{head} ; nodes\\n* callee follows\\n\\n  + {cell} $ GPIO under test\\n")
+        elif fixture == "trailing-comment":
+            lines.append(line.rstrip() + " ; GPIO under test\\n")
+    if fixture == "continued-load":
+        lines.append("Vgpio gpio 0 0\\n")
+    if fixture in ("comment-only", "continued-load"):
+        lines.append(".subckt pad_load p n\\nRload p n 1\\n.ends pad_load\\n")
     open(path, "w").write("".join(lines))
     print(r.stdout)
 else:
@@ -139,6 +147,8 @@ def case_generation(label, proc, out, want):
     if len(names) != want:
         problems.append(f"{len(names)} requests, expected {want}")
     if proc.returncode == 0:
+        if Path(out, "gpio.spice").read_bytes() != Path(DESIGN, "gpio.spice").read_bytes():
+            problems.append("the generated gpio.spice differs from the design")
         if set(names) != sp:
             problems.append(f".sp stems != printed names: {sorted(sp ^ set(names))}")
         if set(names) != js:
@@ -162,23 +172,6 @@ def case_refused(label, proc, needle):
     if needle not in proc.stderr:
         return fail(label, f"stderr does not name the diagnostic {needle!r}: {proc.stderr.strip()}")
     return ok(label, f"refused with rc={proc.returncode}")
-
-
-def case_header(out):
-    gen = open(os.path.join(out, "gpio.spice")).read().splitlines()
-    src = open(os.path.join(DESIGN, "gpio.spice")).read().splitlines()
-    want = ".subckt gpio A DVDD DVSS IE OE PAD PD PU VDD Y VSS"
-    hdr = [i for i, l in enumerate(gen) if l.lower().startswith(".subckt")]
-    problems = []
-    if [gen[i] for i in hdr] != [want]:
-        problems.append(f"subckt declarations {[gen[i] for i in hdr]}, expected [{want!r}]")
-    if any(l.startswith("Xcore") for l in gen):
-        problems.append("wrapper instance Xcore present")
-    if len(gen) != len(src) or any(a != b for j, (a, b) in enumerate(zip(gen, src)) if j not in hdr):
-        problems.append("body differs from design/gpio.spice")
-    if problems:
-        return fail("header", *problems)
-    return ok("header", "extracted-order declaration, no wrapper, body identical to the design")
 
 
 def load(name, path):
@@ -291,50 +284,6 @@ def case_citation(tmp):
     return ok("citation", "the saved grid reproduces the manifest and a changed netlist is refused")
 
 
-def case_bytes(tmp):
-    """write_header_copy preserves bytes outside the header; refuses a continued header."""
-    mod = load("pex_gen", PEX)
-    with open(os.path.join(DESIGN, "gpio.spice"), "rb") as f:
-        raw = f.read().replace(b"\r\n", b"\n")
-    match = re.search(rb"^\.subckt[ \t]+gpio[ \t]+[^\r\n]+", raw, re.I | re.M)
-    if not match:
-        return fail("bytes", "missing .subckt gpio header in design/gpio.spice")
-    head = match.group()
-    before, after = raw[:match.start()], raw[match.end():]
-    want_head = b".subckt gpio " + " ".join(mod.EXTRACTED_PINS).encode()
-    problems = []
-    variants = [
-        ("blank-line", before, b"\n" + after),
-        ("blank-and-comment", before, b"\n\n* pin note\n" + after),
-        ("crlf", before.replace(b"\n", b"\r\n"), after.replace(b"\n", b"\r\n")),
-    ]
-    for name, prefix, suffix in variants:
-        d = tempfile.mkdtemp(prefix="pex-selftest-bytes-", dir=tmp)
-        o = tempfile.mkdtemp(prefix="pex-selftest-bytes-out-", dir=tmp)
-        open(os.path.join(d, "gpio.spice"), "wb").write(prefix + head + suffix)
-        mod.write_header_copy(o, d)
-        got = open(os.path.join(o, "gpio.spice"), "rb").read()
-        want = prefix + want_head + suffix
-        if got != want:
-            problems.append(f"{name}: bytes outside the header changed")
-    if problems:
-        return fail("bytes", *problems)
-    ok("bytes", "blank line after the header and CRLF endings preserved")
-    d = tempfile.mkdtemp(prefix="pex-selftest-cont-", dir=tmp)
-    o = tempfile.mkdtemp(prefix="pex-selftest-cont-out-", dir=tmp)
-    for name, gap in [("adjacent", b""), ("blank-line", b"\n"), ("comment", b"\n* pin continuation"),
-                      ("blank-and-comment", b"\n\n* note\n  \n")]:
-        open(os.path.join(d, "gpio.spice"), "wb").write(before + head + gap + b"\n+ EXTRA" + after)
-        try:
-            mod.write_header_copy(o, d)
-        except SystemExit as e:
-            if "continuation" not in str(e):
-                return fail("continuation", f"{name}: wrong diagnostic: {e}")
-            continue
-        return fail("continuation", f"{name}: continued header accepted")
-    return ok("continuation", "continued .subckt card refused (adjacent, across blank and comment lines)")
-
-
 TMP = None
 
 
@@ -409,8 +358,8 @@ def check_resume(tmp):
         os.symlink(os.path.join(SIM, name), os.path.join(sim, name))
     with open(os.path.join(sim, "toolchain.json"), "w") as f:
         json.dump({"open_pdks": "test", "ngspice_min_major": 42, "python_min": "3.9"}, f)
-    for name in ("design", "spec"):
-        os.symlink(os.path.join(REPO, name), os.path.join(root, name))
+    os.symlink(os.path.join(REPO, "spec"), os.path.join(root, "spec"))
+    shutil.copytree(DESIGN, Path(root, "design"))
     os.makedirs(os.path.join(root, "layout"))
     with open(os.path.join(root, "layout", "gf180_io_ring.gds"), "w") as f:
         f.write("not a stream; the fake client never opens it\n")
@@ -579,7 +528,19 @@ def check_resume(tmp):
         return fail("resume", "a resumed grid record grew a third leg")
     print("ok [control]: --device-only-leg --only STEM --only STEM runs the selected requests with the third leg; "
           "a resume keeps it; modes do not mix")
-    return True
+
+    # Distinctive pin names check the actual client argument independently of the real design.
+    formatted = b".SUBCKT\tGpIo  PadZ \t; pin order\r\n* continued\r\n+ aPin\r\n.ends GpIo\r\n"
+    Path(root, "design", "gpio.spice").write_bytes(formatted)
+    clear_calls()
+    stamp = "20000606T000000Z"
+    if run("--only", "vol_5v", stamp=stamp) is None:
+        return False
+    if called() != ["vol_5v.json"] or " --pins PadZ,aPin " not in Path(calls).read_text():
+        return fail("design-copy", "expected --pins PadZ,aPin from the formatted header")
+    if Path(records, stamp, "requests", "gpio.spice").read_bytes() != formatted:
+        return fail("design-copy", "the runner's gpio.spice differs from the design")
+    return ok("design-copy", "klt received the formatted header's pin order and the design copy is byte-identical")
 
 
 def main():
@@ -605,13 +566,6 @@ def main():
         if not case_generation("probe", proc, out, 15):
             return 1
 
-        out, proc = run_gen(PEX, model)
-        if not case_header(out):
-            return 1
-
-        if not case_bytes(tmp):
-            return 1
-
         double = farm(tmp)
         out, proc = run_gen(double, model, fixture="clone")
         names = proc.stdout.split()
@@ -630,12 +584,14 @@ def main():
             return 1
         print("ok [unfamiliar-stem]: rail deck under a new name selected against, files removed")
 
-        _, proc = run_gen(double, model, fixture="no-xdut")
-        if not case_refused("no-xdut", proc, "no Xdut line to reorder"):
-            return 1
-        _, proc = run_gen(double, model, fixture="short-xdut")
-        if not case_refused("short-xdut", proc, "nodes, expected 11"):
-            return 1
+        for fixture in ("no-xdut", "comment-only", "continued-load"):
+            _, proc = run_gen(double, model, fixture=fixture)
+            if not case_refused(fixture, proc, "vol_5v: no Xdut line instantiates gpio"):
+                return 1
+        for fixture in ("trailing-comment", "continued-gpio"):
+            out, proc = run_gen(double, model, fixture=fixture)
+            if not case_generation(fixture, proc, out, 19):
+                return 1
 
         if not check_resume(Path(tmp)):
             return 1
