@@ -332,7 +332,10 @@ def solve_cell(job):
     shapes = net_shapes(lay, cell)
     rec = {"rails": {}}
     side = "top" if cname == "corner" else "left"
-    for rail in RAILS:
+    # Extract the two physical metal components of the tied-rail GPIO. An
+    # absent pair of labels here is an open tie even if LVS joins the substrate.
+    rails = ("DVDD,VDD", "DVSS,VSS") if cname == "gpio_analog" else RAILS
+    for rail in rails:
         mesh = mesh_of(shapes[rail], lay.dbu, step)
         ends = {"a": ("side", "M5", side), "b": ("side", "M5", "right")}
         # no clamp ports here: a port ties its fingers, which would shorten the way across

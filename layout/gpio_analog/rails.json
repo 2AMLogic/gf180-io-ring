@@ -1,0 +1,42 @@
+{
+ "gds": "gpio_analog.gds",
+ "sha256": "9a3b0b4bd0299c90c5eb5f925653ae43716857b1d1f3a1dbf210576d617d6c06",
+ "step_um": 1.0,
+ "values": {
+  "typical": {
+   "metal1_4_ohm_sq": 0.09,
+   "metal5_ohm_sq": 0.04,
+   "via_ohm": 4.5
+  },
+  "high": {
+   "metal1_4_ohm_sq": 0.102,
+   "metal5_ohm_sq": 0.049,
+   "via_ohm": 15.0
+  },
+  "low": {
+   "metal1_4_ohm_sq": 0.078,
+   "metal5_ohm_sq": 0.031,
+   "via_ohm": 4.5
+  }
+ },
+ "cells": {
+  "gpio_analog": {
+   "rails": {
+    "DVDD,VDD": {
+     "edge_to_edge_ohm": {
+      "typical": 0.02728361854756308,
+      "high": 0.03347082881244819,
+      "low": 0.021155602447136386
+     }
+    },
+    "DVSS,VSS": {
+     "edge_to_edge_ohm": {
+      "typical": 0.029676029197422692,
+      "high": 0.03662843258845723,
+      "low": 0.023060925064315285
+     }
+    }
+   }
+  }
+ }
+}

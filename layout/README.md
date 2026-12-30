@@ -80,6 +80,54 @@ marker); its rows fit under the generator's 346 µm limit (an assertion in `buil
 FETs and the inverter that drives their gate have a column of Via1 over half of every finger;
 all other devices have one Via1 per source or drain column.
 
+## Standalone analog GPIO
+
+`gpio_analog.gds` contains one 75 × 350 µm cell for the tied-rail 3.3 V row.
+Coordinates below are in µm from its lower left, with the bond edge at y = 0.
+The pad opening is (9.5, 4) to (65.5, 60), inside the 60 × 60 µm Metal5 landing.
+For #250 use **Metal5 (37.5, 32)** at the landing and **Metal2 (72, 347.5)** at the
+centre of the 1 × 1 µm core-side `AIN` pin. They are two locations on one drawn
+conductor. Preserve both locations when extracting the resistance between them.
+
+The Metal3/4/5 abutment stubs follow `STUBS` in `gen_ring.py`. Each Metal5 stripe
+extends its full stub height across x = 0–75. A Metal5 bridge over x = 2–73 and
+y = 240–247 joins `DVSS` to `VSS`. A second bridge over the same x range and
+y = 294–311 joins `DVDD` to `VDD`.
+
+| Joined rail, left to right | Typical at 25 °C | High at 25 °C |
+|---|---:|---:|
+| `DVDD` and `VDD` | 0.02728 Ω | 0.03347 Ω |
+| `DVSS` and `VSS` | 0.02968 Ω | 0.03663 Ω |
+
+The [metal extraction](gpio_analog/rails.json) groups shapes by connected metal
+and vias alone and meshes them at 1 µm maximum spacing. Each terminal spans all
+Metal5 stripe ends of the joined rail on one edge. The high case uses 0.102 Ω/sq
+on Metal1–4, 0.049 Ω/sq on Metal5 and 15 Ω per via cut. See
+[Rail resistance](#rail-resistance) for the sheet model. These values are for
+one cell and edge ports. #246 measures the assembled pulse path.
+
+From the repository root, generate with KLayout 0.30.12 and compare the stream:
+
+    klayout -b -rd cell=gpio_analog -r layout/gen_ring.py
+    git diff --exit-code -- layout/gpio_analog.gds
+    layout/regen.sh --check
+
+Reproduce the [DRC](gpio_analog/drc.json), [LVS](gpio_analog/lvs.json) and resistance
+reports with:
+
+    klt_check=(uvx --from klayout-tools==0.10.9 --with klayout==0.30.14 klt)
+    "${klt_check[@]}" drc layout/gpio_analog.gds --deck gf180mcu --top gpio_analog --format json > layout/gpio_analog/drc.json
+    "${klt_check[@]}" lvs layout/gpio_analog/lvs-request.json --format json > layout/gpio_analog/lvs.json
+    "${klt_check[@]}" drc --check layout/gpio_analog/drc.json
+    "${klt_check[@]}" lvs --check layout/gpio_analog/lvs.json
+    layout/rail_resistance.sh --gds layout/gpio_analog.gds --cells gpio_analog --out layout/gpio_analog/rails.json
+
+The open gf180mcu DRC deck reports zero violations. LVS matches the extracted
+devices, including MOS oxide flavour. The [LVS request](gpio_analog/lvs-request.json)
+replaces exactly the three schematic metal-link resistors with their intended
+shorts on the reference side. The layout side is extracted directly from the GDS.
+These checks are pre-silicon evidence for the standalone cell.
+
 ## Wiring
 
 `gen_ring.py` wires each cell from its `design/<cell>.spice`, not from a net

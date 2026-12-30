@@ -241,11 +241,11 @@ class Wiring:
         box(self.cell, "V1", x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
         self.m2rect(net, x - VPAD / 2, y - VPAD / 2, x + VPAD / 2, y + VPAD / 2)
 
-    def terminal(self, net, x, y, route=True):
+    def terminal(self, net, x, y, route=True, port=None):
         """One net label per terminal; route=False for a terminal already on drawn metal."""
         if route:
             self.terms.setdefault(net, []).append((x, y))
-        label(self.cell, "M2_LBL", net, x, y)
+        label(self.cell, "M2_LBL", port or net, x, y)
 
     # -- gate / diffusion contacts -------------------------------------------
     def m1_contact(self, net, xc, yc, route=True):
@@ -956,11 +956,11 @@ def pad_landing(c, wr):
     wr.cuts.put("V3", lattice(x0, y0, x1, y1, rim, PADCUT / 2, PADCUT / 2))
 
 
-def pin(c, name, x, y, wr, layer="M2"):
+def pin(c, name, x, y, wr, layer="M2", net=None):
     box(c, layer, x - 0.5, y - 0.5, x + 0.5, y + 0.5)
     label(c, layer + "_LBL", name, x, y)
-    wr.m2rect(name, x - 0.5, y - 0.5, x + 0.5, y + 0.5, draw=False)
-    wr.terminal(name, x, y)
+    wr.m2rect(net or name, x - 0.5, y - 0.5, x + 0.5, y + 0.5, draw=False)
+    wr.terminal(net or name, x, y, port=name)
 
 
 def pick(devs, kind, thick, bulk, names=None, skip=()):
@@ -978,11 +978,10 @@ GPIO_CORE_PINS = [(n, 12.0 + i * 10.0, 347.5)
                   for i, n in enumerate(("A", "OE", "IE", "PU", "PD", "Y"))]
 
 
-def build_gpio():
-    c, wr = new_cell("gpio")
+def build_gpio(name="gpio"):
+    c, wr = new_cell(name)
     pad_landing(c, wr)
-    devs = parse_spice(os.path.join(ROOT, "design", "gpio.spice"))
-    by = {d["name"]: d for d in devs}
+    devs = parse_spice(os.path.join(ROOT, "design", name + ".spice"))
     # pad-side clamps (178 um^2 each, spec ESD network): D_dn then D_up, each in
     # its own tap ring (1.5 um clear of the diode): PAD is the N+ side of D_dn
     # and the P+ side of D_up. Both meet the landing and their ring meets its rail
@@ -1018,6 +1017,12 @@ def build_gpio():
     assert yc < 346, "gpio overflows the cell: %s" % yc
     for n, px, py in GPIO_CORE_PINS:
         pin(c, n, px, py, wr)
+    if name == "gpio_analog":
+        # Wide bridges between adjacent stripes on the same supply. Keep the
+        # 1 um abutment stubs at both edges exactly as in the other cells.
+        box(c, "M5", 2, 240, PITCH - 2, 247)   # DVSS 226..241 to VSS 246..253
+        box(c, "M5", 2, 294, PITCH - 2, 311)   # DVDD 280..295 to VDD 310..317
+        pin(c, "AIN", 72, 347.5, wr, net="PAD")
     assert not wr.route(), wr.unrouted
     for lyr in ROUTE_LAYERS:
         wr.close_gaps(lyr)
@@ -1148,23 +1153,32 @@ def build_ring():
 
 
 check_stubs()
-build_gpio()
-build_clamp_pad("dvdd_pad")
-build_clamp_pad("dvss_pad")
-build_clamp_pad("core_pad")
-build_corner()
-build_filler("filler", SIDE_FILL)
-build_filler("filler_1", 1.0)
-build_filler("filler_5", 5.0)
-top = build_ring()
+# Select the standalone stream with klayout -rd cell=gpio_analog.
+target = globals().get("cell", "io_ring")
+if target == "gpio_analog":
+    top = build_gpio(target)
+    assert top.bbox() == pya.Box(0, 0, um(PITCH), um(DEPTH))
+    OUT = os.path.join(HERE, "gpio_analog.gds")
+elif target == "io_ring":
+    build_gpio()
+    build_clamp_pad("dvdd_pad")
+    build_clamp_pad("dvss_pad")
+    build_clamp_pad("core_pad")
+    build_corner()
+    build_filler("filler", SIDE_FILL)
+    build_filler("filler_1", 1.0)
+    build_filler("filler_5", 5.0)
+    top = build_ring()
 
-# spec Geometry: every cell's bbox is exactly its nominal size
-for name, (w, h) in {"gpio": (PITCH, DEPTH), "dvdd_pad": (PITCH, DEPTH),
-                     "dvss_pad": (PITCH, DEPTH), "core_pad": (PITCH, DEPTH),
-                     "filler": (SIDE_FILL, DEPTH), "filler_5": (5.0, DEPTH),
-                     "filler_1": (1.0, DEPTH), "corner": (CORNER, CORNER)}.items():
-    bb = layout.cell(name).bbox()
-    assert (bb.left, bb.bottom, bb.right, bb.top) == (0, 0, um(w), um(h)), (name, bb)
+    # spec Geometry: every cell's bbox is exactly its nominal size
+    for name, (w, h) in {"gpio": (PITCH, DEPTH), "dvdd_pad": (PITCH, DEPTH),
+                         "dvss_pad": (PITCH, DEPTH), "core_pad": (PITCH, DEPTH),
+                         "filler": (SIDE_FILL, DEPTH), "filler_5": (5.0, DEPTH),
+                         "filler_1": (1.0, DEPTH), "corner": (CORNER, CORNER)}.items():
+        bb = layout.cell(name).bbox()
+        assert (bb.left, bb.bottom, bb.right, bb.top) == (0, 0, um(w), um(h)), (name, bb)
+else:
+    raise ValueError("unknown layout target: " + str(target))
 
 # every cut is drawn once: a coincident copy changes no check, only the stream
 for c in layout.each_cell():
@@ -1176,6 +1190,6 @@ opts = pya.SaveLayoutOptions()
 opts.format = "GDS2"
 opts.gds2_write_timestamps = False
 opts.gds2_write_cell_properties = False
-opts.gds2_libname = "gf180_io_ring"
+opts.gds2_libname = "gf180_io_ring" if target == "io_ring" else target
 layout.write(OUT, opts)
 print("wrote", OUT, "top =", top.name)

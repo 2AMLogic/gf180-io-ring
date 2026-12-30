@@ -55,6 +55,28 @@ layout and LVS issues (#15, #17) can bind to them. In the supply, corner and fil
 cells the rails are ports with no devices attached, standing for continuity by
 abutment.
 
+### Analog-capable GPIO for the six-pad row
+
+`gpio_analog.sch`, `gpio_analog.sym` and `gpio_analog.spice` implement the
+[DR-0009](../spec/decisions/0009-six-pad-support.md) interface. The pin order is
+`A OE IE PU PD Y PAD AIN DVDD VDD DVSS VSS`. Use a common 3.3 V supply
+(2.97–3.63 V) and common ground. Ground `OE`, `IE`, `PU` and `PD` for an analog input.
+`MN_en` opens the Schmitt ground stack at `sf`. `MP_en` pulls `sb` high to disable the
+feedback path. The digital output gating then holds `Y` low. Both steering diodes
+remain at the bond pad, ahead of the metal connection to `AIN`.
+
+Three 1 mΩ SPICE links represent the continuous pad metal and the two rail ties.
+They give the simulator separate terminal names and avoid ideal-voltage-source
+loops when adjacent cells share rails. Their values are numerical placeholders.
+The [layout](../layout/README.md#standalone-analog-gpio) identifies the access points for
+extraction. The [schematic bench](../sim/gpio-analog/README.md) covers the tied-rail
+3.3 V interface. The existing ring continues to instantiate `gpio`.
+
+From the repository root:
+
+    klt netlist --relative-paths --block --rcfile design/xschemrc --pdk gf180mcuD design/gpio_analog.sch -o design/gpio_analog.spice
+    klt netlist --check --block --rcfile design/xschemrc --pdk gf180mcuD design/gpio_analog.sch -o design/gpio_analog.spice
+
 ### Regenerate
 
 Netlisting goes through `klt netlist` only (never raw `xschem`). `design/xschemrc`

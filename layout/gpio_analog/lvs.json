@@ -1,0 +1,1172 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/gpio_analog.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "design/gpio_analog.spice",
+    "scope": "repo"
+  },
+  "top": "gpio_analog",
+  "reference_top": "GPIO_ANALOG",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": null,
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 25,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": null,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": true,
+    "ignore_mos_bulk": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null,
+    "normalize_stacks": false
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "inspected_count": 96,
+    "findings": [],
+    "finding_count": 0
+  },
+  "top_level_pin_anchoring": {
+    "enabled": false,
+    "anchored_pin_count": 0
+  },
+  "device_parameter_coverage": [
+    {
+      "class": "nfet",
+      "device_kind": "mos",
+      "layout_devices": 7,
+      "reference_devices": 7,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "nfet__06v0",
+      "device_kind": "mos",
+      "layout_devices": 31,
+      "reference_devices": 31,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "pfet",
+      "device_kind": "mos",
+      "layout_devices": 7,
+      "reference_devices": 7,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "pfet__06v0",
+      "device_kind": "mos",
+      "layout_devices": 51,
+      "reference_devices": 51,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    }
+  ],
+  "mismatches_omitted": false,
+  "mismatch_count": 3,
+  "error_count": 0,
+  "category_counts": {
+    "hints.short_nets_applied": 1,
+    "topology": 2
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 33,
+      "reference": 33,
+      "matched": 33
+    },
+    "devices": {
+      "layout": 98,
+      "reference": 98,
+      "matched": 98
+    },
+    "pins": {
+      "layout": 33,
+      "reference": 9,
+      "matched": 33
+    }
+  },
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [
+      "Ab",
+      "a_s",
+      "a_sb",
+      "dm",
+      "IEb",
+      "ng",
+      "nn",
+      "OEb",
+      "oe_s",
+      "oe_sb",
+      "PDb",
+      "pd_s",
+      "pd_sb",
+      "pg",
+      "PUb",
+      "pu_s",
+      "pu_sb",
+      "sa",
+      "sb",
+      "sf"
+    ],
+    "layout_only_pins_count": 24,
+    "layout_only_pins_truncated": true,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "ignored_layers": [
+    {
+      "layer": 0,
+      "datatype": 0,
+      "shapes": 1
+    },
+    {
+      "layer": 37,
+      "datatype": 0,
+      "shapes": 1
+    }
+  ],
+  "warnings": [],
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "bjt",
+    "cap_mim_2f0_m4m5_noshield",
+    "cap_nmos_03v3",
+    "cap_nmos_03v3_dn",
+    "cap_pmos_03v3",
+    "cap_pmos_03v3_dn",
+    "cap_nmos_06v0",
+    "cap_nmos_06v0_dn",
+    "cap_pmos_06v0",
+    "cap_pmos_06v0_dn",
+    "cap_nmos_03v3_b",
+    "cap_pmos_03v3_b",
+    "cap_nmos_06v0_b",
+    "cap_pmos_06v0_b",
+    "resistor",
+    "diode_nd2ps_06v0",
+    "diode_pd2nw_06v0",
+    "diode_nd2ps_03v3",
+    "diode_pd2nw_03v3",
+    "sc_diode"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "9a3b0b4bd0299c90c5eb5f925653ae43716857b1d1f3a1dbf210576d617d6c06",
+    "reference_sha256": "b207c1492ebb9683c4c18ca3497206176495220473cd21101f98335a187ac672",
+    "reference_netlist_closure": [
+      {
+        "path": "design/gpio_analog.spice",
+        "scope": "repo",
+        "sha256": "b207c1492ebb9683c4c18ca3497206176495220473cd21101f98335a187ac672"
+      }
+    ],
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:7c0dac6079468624089ff27ed55de0b45b9718653d7798c26fff1833df1f848c",
+      "released": true,
+      "options": {
+        "metal_top": "9K",
+        "mim_cap": "cap_mim_2f0_m4m5_noshield",
+        "poly_res": "1k"
+      },
+      "options_explicit": {
+        "metal_top": false,
+        "mim_cap": false,
+        "poly_res": false
+      },
+      "options_hash": "sha256:6a7dc7660a470994263c5ca8ace6d8ac8c605d77e6876a9c5490949de6e7cb05"
+    },
+    "input": {
+      "content_hash": "sha256:9a3b0b4bd0299c90c5eb5f925653ae43716857b1d1f3a1dbf210576d617d6c06",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": false
+  },
+  "mismatches": [
+    {
+      "category": "hints.short_nets_applied",
+      "severity": "warning",
+      "description": "request.hints.short_nets resolved the reference to one concrete mask-option state before comparing: merged 3 reference net group(s) (['DVSS', 'VSS'] -> 'DVSS|VSS'; ['DVDD', 'VDD'] -> 'DVDD|VDD'; ['PAD', 'AIN'] -> 'AIN|PAD') and dropped 3 reference device(s) ('TIE_VSS', 'TIE_VDD', 'ROUTE') -- this resolution was asserted by the request, not read from the reference netlist's own device values, so this dimension of the compare is not independently verified (see docs/cli/lvs.md, 'hints.short_nets_applied')",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "merged_nets": [
+          {
+            "members": [
+              "DVSS",
+              "VSS"
+            ],
+            "merged_net": "DVSS|VSS"
+          },
+          {
+            "members": [
+              "DVDD",
+              "VDD"
+            ],
+            "merged_net": "DVDD|VDD"
+          },
+          {
+            "members": [
+              "PAD",
+              "AIN"
+            ],
+            "merged_net": "AIN|PAD"
+          }
+        ],
+        "dropped_devices": [
+          {
+            "name": "TIE_VSS",
+            "class": "RES"
+          },
+          {
+            "name": "TIE_VDD",
+            "class": "RES"
+          },
+          {
+            "name": "ROUTE",
+            "class": "RES"
+          }
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'bjt'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "bjt"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'RES'",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "RES"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "A",
+      "layout_id": 4,
+      "layout_structural_id": "$1.g,$112.g,$8.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 3.96,
+          "bottom": 254.2,
+          "right": 4.56,
+          "top": 254.8
+        }
+      },
+      "reference": "A",
+      "reference_id": 0,
+      "reference_structural_id": "N_IA.g,N_LSA1.g,P_IA.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "Ab",
+      "layout_id": 6,
+      "layout_structural_id": "$1.d,$113.g,$8.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 8.56,
+          "bottom": 125.4,
+          "right": 9.26,
+          "top": 130.0
+        }
+      },
+      "reference": "AB",
+      "reference_id": 9,
+      "reference_structural_id": "N_IA.d,N_LSA2.g,P_IA.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "AIN|PAD",
+      "layout_id": 0,
+      "layout_structural_id": "$100.s,$101.d,$102.s,$103.d,$104.s,$105.d,$106.s,$107.d,$108.s,$109.d,$110.s,$111.d,$122.g,$126.g,$130.d,$131.s,$132.d,$133.s,$134.d,$135.s,$136.d,$137.s,$138.d,$139.s,$140.d,$141.s,$142.d,$143.s,$144.d,$145.s,$146.d,$147.s,$148.d,$149.s,$150.d,$151.s,$152.d,$153.s,$154.d,$155.s,$156.d,$157.s,$158.d,$159.s,$160.d,$161.s,$177.d,$178.g,$179.g,$97.c,$98.a,$99.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.12,
+          "bottom": 137.3,
+          "right": 4.82,
+          "top": 141.9
+        }
+      },
+      "reference": "AIN|PAD",
+      "reference_id": 6,
+      "reference_structural_id": "N_DRV_F0.d,N_DRV_F1.d,N_DRV_F10.d,N_DRV_F11.d,N_DRV_F2.d,N_DRV_F3.d,N_DRV_F4.d,N_DRV_F5.d,N_DRV_F6.d,N_DRV_F7.d,N_DRV_F8.d,N_DRV_F9.d,N_PD.d,N_ST1.g,N_ST2.g,P_DRV_M0_F0.d,P_DRV_M0_F1.d,P_DRV_M0_F10.d,P_DRV_M0_F11.d,P_DRV_M0_F12.d,P_DRV_M0_F13.d,P_DRV_M0_F14.d,P_DRV_M0_F15.d,P_DRV_M0_F2.d,P_DRV_M0_F3.d,P_DRV_M0_F4.d,P_DRV_M0_F5.d,P_DRV_M0_F6.d,P_DRV_M0_F7.d,P_DRV_M0_F8.d,P_DRV_M0_F9.d,P_DRV_M1_F0.d,P_DRV_M1_F1.d,P_DRV_M1_F10.d,P_DRV_M1_F11.d,P_DRV_M1_F12.d,P_DRV_M1_F13.d,P_DRV_M1_F14.d,P_DRV_M1_F15.d,P_DRV_M1_F2.d,P_DRV_M1_F3.d,P_DRV_M1_F4.d,P_DRV_M1_F5.d,P_DRV_M1_F6.d,P_DRV_M1_F7.d,P_DRV_M1_F8.d,P_DRV_M1_F9.d,P_PU.d,P_ST1.g,P_ST2.g,_DN.c,_UP.a",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "a_s",
+      "layout_id": 7,
+      "layout_structural_id": "$113.d,$120.g,$123.g,$164.g,$165.d,$173.g,$175.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.095,
+          "bottom": 154.3,
+          "right": 4.695,
+          "top": 154.9
+        }
+      },
+      "reference": "A_S",
+      "reference_id": 15,
+      "reference_structural_id": "N_LSA2.d,N_NAND1.g,N_NOR1.g,P_LSA1.g,P_LSA2.d,P_NAND1.g,P_NOR1.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "a_sb",
+      "layout_id": 5,
+      "layout_structural_id": "$112.d,$164.d,$165.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 8.385,
+          "bottom": 154.3,
+          "right": 8.985,
+          "top": 154.9
+        }
+      },
+      "reference": "A_SB",
+      "reference_id": 14,
+      "reference_structural_id": "N_LSA1.d,P_LSA1.d,P_LSA2.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "dm",
+      "layout_id": 27,
+      "layout_structural_id": "$162.d,$166.s",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.87,
+          "bottom": 174.32,
+          "right": 5.09,
+          "top": 174.54
+        }
+      },
+      "reference": "DM",
+      "reference_id": 30,
+      "reference_structural_id": "P_DS1.d,P_DS2.s",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "DVDD|VDD",
+      "layout_id": 1,
+      "layout_structural_id": "$10.b,$10.s,$11.b,$11.s,$12.b,$12.s,$125.d,$13.b,$13.s,$130.b,$130.s,$131.b,$131.d,$132.b,$132.s,$133.b,$133.d,$134.b,$134.s,$135.b,$135.d,$136.b,$136.s,$137.b,$137.d,$138.b,$138.s,$139.b,$139.d,$14.b,$14.s,$140.b,$140.s,$141.b,$141.d,$142.b,$142.s,$143.b,$143.d,$144.b,$144.s,$145.b,$145.d,$146.b,$146.s,$147.b,$147.d,$148.b,$148.s,$149.b,$149.d,$150.b,$150.s,$151.b,$151.d,$152.b,$152.s,$153.b,$153.d,$154.b,$154.s,$155.b,$155.d,$156.b,$156.s,$157.b,$157.d,$158.b,$158.s,$159.b,$159.d,$160.b,$160.s,$161.b,$161.d,$162.b,$162.s,$163.b,$163.s,$164.b,$164.s,$165.b,$165.s,$166.b,$167.b,$167.s,$168.b,$168.s,$169.b,$169.s,$170.b,$170.s,$171.b,$171.s,$172.b,$172.s,$173.b,$173.s,$174.b,$174.s,$175.b,$175.s,$176.b,$177.b,$177.s,$178.b,$178.s,$179.b,$180.b,$8.b,$8.s,$9.b,$9.s,$98.c",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 1.2,
+          "bottom": 111.1,
+          "right": 1.42,
+          "top": 111.32
+        }
+      },
+      "reference": "DVDD|VDD",
+      "reference_id": 7,
+      "reference_structural_id": "N_ST3.d,P_DRV_M0_F0.b,P_DRV_M0_F0.s,P_DRV_M0_F1.b,P_DRV_M0_F1.s,P_DRV_M0_F10.b,P_DRV_M0_F10.s,P_DRV_M0_F11.b,P_DRV_M0_F11.s,P_DRV_M0_F12.b,P_DRV_M0_F12.s,P_DRV_M0_F13.b,P_DRV_M0_F13.s,P_DRV_M0_F14.b,P_DRV_M0_F14.s,P_DRV_M0_F15.b,P_DRV_M0_F15.s,P_DRV_M0_F2.b,P_DRV_M0_F2.s,P_DRV_M0_F3.b,P_DRV_M0_F3.s,P_DRV_M0_F4.b,P_DRV_M0_F4.s,P_DRV_M0_F5.b,P_DRV_M0_F5.s,P_DRV_M0_F6.b,P_DRV_M0_F6.s,P_DRV_M0_F7.b,P_DRV_M0_F7.s,P_DRV_M0_F8.b,P_DRV_M0_F8.s,P_DRV_M0_F9.b,P_DRV_M0_F9.s,P_DRV_M1_F0.b,P_DRV_M1_F0.s,P_DRV_M1_F1.b,P_DRV_M1_F1.s,P_DRV_M1_F10.b,P_DRV_M1_F10.s,P_DRV_M1_F11.b,P_DRV_M1_F11.s,P_DRV_M1_F12.b,P_DRV_M1_F12.s,P_DRV_M1_F13.b,P_DRV_M1_F13.s,P_DRV_M1_F14.b,P_DRV_M1_F14.s,P_DRV_M1_F15.b,P_DRV_M1_F15.s,P_DRV_M1_F2.b,P_DRV_M1_F2.s,P_DRV_M1_F3.b,P_DRV_M1_F3.s,P_DRV_M1_F4.b,P_DRV_M1_F4.s,P_DRV_M1_F5.b,P_DRV_M1_F5.s,P_DRV_M1_F6.b,P_DRV_M1_F6.s,P_DRV_M1_F7.b,P_DRV_M1_F7.s,P_DRV_M1_F8.b,P_DRV_M1_F8.s,P_DRV_M1_F9.b,P_DRV_M1_F9.s,P_DS1.b,P_DS1.s,P_DS2.b,P_EN.b,P_EN.s,P_IA.b,P_IA.s,P_IIE.b,P_IIE.s,P_IOE.b,P_IOE.s,P_IPD.b,P_IPD.s,P_IPU.b,P_IPU.s,P_LSA1.b,P_LSA1.s,P_LSA2.b,P_LSA2.s,P_LSOE1.b,P_LSOE1.s,P_LSOE2.b,P_LSOE2.s,P_LSPD1.b,P_LSPD1.s,P_LSPD2.b,P_LSPD2.s,P_LSPU1.b,P_LSPU1.s,P_LSPU2.b,P_LSPU2.s,P_NAND1.b,P_NAND1.s,P_NAND2.b,P_NAND2.s,P_NOR1.b,P_NOR1.s,P_NOR2.b,P_PU.b,P_PU.s,P_ST1.b,P_ST1.s,P_ST2.b,P_ST3.b,P_Y1.b,P_Y1.s,P_Y2.b,P_Y2.s,_UP.c",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "DVSS|VSS",
+      "layout_id": 32,
+      "layout_structural_id": "$1.b,$1.s,$100.b,$100.d,$101.b,$101.s,$102.b,$102.d,$103.b,$103.s,$104.b,$104.d,$105.b,$105.s,$106.b,$106.d,$107.b,$107.s,$108.b,$108.d,$109.b,$109.s,$110.b,$110.d,$111.b,$111.s,$112.b,$112.s,$113.b,$113.s,$114.b,$114.s,$115.b,$115.s,$116.b,$116.s,$117.b,$117.s,$118.b,$118.s,$119.b,$119.s,$120.b,$120.s,$121.b,$121.s,$122.b,$123.b,$124.b,$124.s,$125.b,$126.b,$127.b,$127.s,$128.b,$128.s,$129.b,$129.s,$180.d,$2.b,$2.s,$3.b,$3.s,$4.b,$4.s,$5.b,$5.s,$6.b,$6.s,$7.b,$7.s,$97.a,$99.b,$99.s",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 1.2,
+          "bottom": 98.7,
+          "right": 1.42,
+          "top": 98.92
+        }
+      },
+      "reference": "DVSS|VSS",
+      "reference_id": 8,
+      "reference_structural_id": "N_DRV_F0.b,N_DRV_F0.s,N_DRV_F1.b,N_DRV_F1.s,N_DRV_F10.b,N_DRV_F10.s,N_DRV_F11.b,N_DRV_F11.s,N_DRV_F2.b,N_DRV_F2.s,N_DRV_F3.b,N_DRV_F3.s,N_DRV_F4.b,N_DRV_F4.s,N_DRV_F5.b,N_DRV_F5.s,N_DRV_F6.b,N_DRV_F6.s,N_DRV_F7.b,N_DRV_F7.s,N_DRV_F8.b,N_DRV_F8.s,N_DRV_F9.b,N_DRV_F9.s,N_DS1.b,N_DS1.s,N_DS2.b,N_DS2.s,N_EN.b,N_EN.s,N_IA.b,N_IA.s,N_IIE.b,N_IIE.s,N_IOE.b,N_IOE.s,N_IPD.b,N_IPD.s,N_IPU.b,N_IPU.s,N_LSA1.b,N_LSA1.s,N_LSA2.b,N_LSA2.s,N_LSOE1.b,N_LSOE1.s,N_LSOE2.b,N_LSOE2.s,N_LSPD1.b,N_LSPD1.s,N_LSPD2.b,N_LSPD2.s,N_LSPU1.b,N_LSPU1.s,N_LSPU2.b,N_LSPU2.s,N_NAND1.b,N_NAND2.b,N_NAND2.s,N_NOR1.b,N_NOR1.s,N_NOR2.b,N_NOR2.s,N_PD.b,N_PD.s,N_ST1.b,N_ST2.b,N_ST3.b,N_Y1.b,N_Y1.s,N_Y2.b,N_Y2.s,P_ST3.d,_DN.a",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "IE",
+      "layout_id": 22,
+      "layout_structural_id": "$10.g,$127.g,$163.g,$3.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.095,
+          "bottom": 166.2,
+          "right": 4.695,
+          "top": 166.8
+        }
+      },
+      "reference": "IE",
+      "reference_id": 2,
+      "reference_structural_id": "N_EN.g,N_IIE.g,P_EN.g,P_IIE.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "IEb",
+      "layout_id": 28,
+      "layout_structural_id": "$10.d,$129.g,$166.g,$3.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 8.385,
+          "bottom": 178.5,
+          "right": 8.985,
+          "top": 179.1
+        }
+      },
+      "reference": "IEB",
+      "reference_id": 11,
+      "reference_structural_id": "N_DS2.g,N_IIE.d,P_DS2.g,P_IIE.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "ng",
+      "layout_id": 2,
+      "layout_structural_id": "$100.g,$101.g,$102.g,$103.g,$104.g,$105.g,$106.g,$107.g,$108.g,$109.g,$110.g,$120.d,$121.d,$176.d,$99.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.12,
+          "bottom": 100.6,
+          "right": 4.82,
+          "top": 106.2
+        }
+      },
+      "reference": "NG",
+      "reference_id": 25,
+      "reference_structural_id": "N_DRV_F0.g,N_DRV_F1.g,N_DRV_F10.g,N_DRV_F11.g,N_DRV_F2.g,N_DRV_F3.g,N_DRV_F4.g,N_DRV_F5.g,N_DRV_F6.g,N_DRV_F7.g,N_DRV_F8.g,N_DRV_F9.g,N_NOR1.d,N_NOR2.d,P_NOR2.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "nn",
+      "layout_id": 19,
+      "layout_structural_id": "$123.s,$124.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 39.22,
+          "bottom": 125.82,
+          "right": 39.44,
+          "top": 126.04
+        }
+      },
+      "reference": "NN",
+      "reference_id": 23,
+      "reference_structural_id": "N_NAND1.s,N_NAND2.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "OE",
+      "layout_id": 8,
+      "layout_structural_id": "$114.g,$2.g,$9.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 7.98,
+          "bottom": 254.2,
+          "right": 8.58,
+          "top": 254.8
+        }
+      },
+      "reference": "OE",
+      "reference_id": 1,
+      "reference_structural_id": "N_IOE.g,N_LSOE1.g,P_IOE.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "OEb",
+      "layout_id": 10,
+      "layout_structural_id": "$115.g,$2.d,$9.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 17.44,
+          "bottom": 125.4,
+          "right": 18.14,
+          "top": 130.0
+        }
+      },
+      "reference": "OEB",
+      "reference_id": 10,
+      "reference_structural_id": "N_IOE.d,N_LSOE2.g,P_IOE.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "oe_s",
+      "layout_id": 11,
+      "layout_structural_id": "$115.d,$124.g,$167.g,$168.d,$174.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 12.675,
+          "bottom": 154.3,
+          "right": 13.275,
+          "top": 154.9
+        }
+      },
+      "reference": "OE_S",
+      "reference_id": 17,
+      "reference_structural_id": "N_LSOE2.d,N_NAND2.g,P_LSOE1.g,P_LSOE2.d,P_NAND2.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "oe_sb",
+      "layout_id": 9,
+      "layout_structural_id": "$114.d,$121.g,$167.d,$168.g,$176.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 16.965,
+          "bottom": 154.3,
+          "right": 17.565,
+          "top": 154.9
+        }
+      },
+      "reference": "OE_SB",
+      "reference_id": 16,
+      "reference_structural_id": "N_LSOE1.d,N_NOR2.g,P_LSOE1.d,P_LSOE2.g,P_NOR2.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PD",
+      "layout_id": 15,
+      "layout_structural_id": "$118.g,$12.g,$5.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 20.04,
+          "bottom": 254.2,
+          "right": 20.64,
+          "top": 254.8
+        }
+      },
+      "reference": "PD",
+      "reference_id": 4,
+      "reference_structural_id": "N_IPD.g,N_LSPD1.g,P_IPD.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PDb",
+      "layout_id": 17,
+      "layout_structural_id": "$119.g,$12.d,$5.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 35.2,
+          "bottom": 125.4,
+          "right": 35.9,
+          "top": 130.0
+        }
+      },
+      "reference": "PDB",
+      "reference_id": 13,
+      "reference_structural_id": "N_IPD.d,N_LSPD2.g,P_IPD.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "pd_s",
+      "layout_id": 18,
+      "layout_structural_id": "$111.g,$119.d,$171.g,$172.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 29.835,
+          "bottom": 154.3,
+          "right": 30.435,
+          "top": 154.9
+        }
+      },
+      "reference": "PD_S",
+      "reference_id": 21,
+      "reference_structural_id": "N_LSPD2.d,N_PD.g,P_LSPD1.g,P_LSPD2.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "pd_sb",
+      "layout_id": 16,
+      "layout_structural_id": "$118.d,$171.d,$172.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 34.125,
+          "bottom": 154.3,
+          "right": 34.725,
+          "top": 154.9
+        }
+      },
+      "reference": "PD_SB",
+      "reference_id": 20,
+      "reference_structural_id": "N_LSPD1.d,P_LSPD1.d,P_LSPD2.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "pg",
+      "layout_id": 3,
+      "layout_structural_id": "$123.d,$130.g,$131.g,$132.g,$133.g,$134.g,$135.g,$136.g,$137.g,$138.g,$139.g,$140.g,$141.g,$142.g,$143.g,$144.g,$145.g,$146.g,$147.g,$148.g,$149.g,$150.g,$151.g,$152.g,$153.g,$154.g,$155.g,$156.g,$157.g,$158.g,$159.g,$160.g,$161.g,$173.d,$174.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.095,
+          "bottom": 118.6,
+          "right": 4.695,
+          "top": 119.2
+        }
+      },
+      "reference": "PG",
+      "reference_id": 22,
+      "reference_structural_id": "N_NAND1.d,P_DRV_M0_F0.g,P_DRV_M0_F1.g,P_DRV_M0_F10.g,P_DRV_M0_F11.g,P_DRV_M0_F12.g,P_DRV_M0_F13.g,P_DRV_M0_F14.g,P_DRV_M0_F15.g,P_DRV_M0_F2.g,P_DRV_M0_F3.g,P_DRV_M0_F4.g,P_DRV_M0_F5.g,P_DRV_M0_F6.g,P_DRV_M0_F7.g,P_DRV_M0_F8.g,P_DRV_M0_F9.g,P_DRV_M1_F0.g,P_DRV_M1_F1.g,P_DRV_M1_F10.g,P_DRV_M1_F11.g,P_DRV_M1_F12.g,P_DRV_M1_F13.g,P_DRV_M1_F14.g,P_DRV_M1_F15.g,P_DRV_M1_F2.g,P_DRV_M1_F3.g,P_DRV_M1_F4.g,P_DRV_M1_F5.g,P_DRV_M1_F6.g,P_DRV_M1_F7.g,P_DRV_M1_F8.g,P_DRV_M1_F9.g,P_NAND1.d,P_NAND2.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PU",
+      "layout_id": 12,
+      "layout_structural_id": "$11.g,$116.g,$4.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 16.02,
+          "bottom": 254.2,
+          "right": 16.62,
+          "top": 254.8
+        }
+      },
+      "reference": "PU",
+      "reference_id": 3,
+      "reference_structural_id": "N_IPU.g,N_LSPU1.g,P_IPU.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PUb",
+      "layout_id": 13,
+      "layout_structural_id": "$11.d,$117.g,$4.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 26.32,
+          "bottom": 125.4,
+          "right": 27.02,
+          "top": 130.0
+        }
+      },
+      "reference": "PUB",
+      "reference_id": 12,
+      "reference_structural_id": "N_IPU.d,N_LSPU2.g,P_IPU.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "pu_s",
+      "layout_id": 14,
+      "layout_structural_id": "$117.d,$169.g,$170.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 21.255,
+          "bottom": 154.3,
+          "right": 21.855,
+          "top": 154.9
+        }
+      },
+      "reference": "PU_S",
+      "reference_id": 19,
+      "reference_structural_id": "N_LSPU2.d,P_LSPU1.g,P_LSPU2.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "pu_sb",
+      "layout_id": 21,
+      "layout_structural_id": "$116.d,$169.d,$170.g,$177.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 25.545,
+          "bottom": 154.3,
+          "right": 26.145,
+          "top": 154.9
+        }
+      },
+      "reference": "PU_SB",
+      "reference_id": 18,
+      "reference_structural_id": "N_LSPU1.d,P_LSPU1.d,P_LSPU2.g,P_PU.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "sa",
+      "layout_id": 26,
+      "layout_structural_id": "$178.d,$179.s,$180.s",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 61.59,
+          "bottom": 153.12,
+          "right": 61.81,
+          "top": 153.34
+        }
+      },
+      "reference": "SA",
+      "reference_id": 26,
+      "reference_structural_id": "P_ST1.d,P_ST2.s,P_ST3.s",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "sb",
+      "layout_id": 24,
+      "layout_structural_id": "$122.d,$125.g,$128.g,$162.g,$163.d,$179.d,$180.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 4.095,
+          "bottom": 178.5,
+          "right": 4.695,
+          "top": 179.1
+        }
+      },
+      "reference": "SB",
+      "reference_id": 27,
+      "reference_structural_id": "N_DS1.g,N_ST1.d,N_ST3.g,P_DS1.g,P_EN.d,P_ST2.d,P_ST3.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "sf",
+      "layout_id": 23,
+      "layout_structural_id": "$126.s,$127.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 3.7,
+          "bottom": 137.72,
+          "right": 3.92,
+          "top": 137.94
+        }
+      },
+      "reference": "SF",
+      "reference_id": 29,
+      "reference_structural_id": "N_EN.d,N_ST2.s",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "sn",
+      "layout_id": 20,
+      "layout_structural_id": "$122.s,$125.s,$126.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 5.02,
+          "bottom": 137.72,
+          "right": 5.24,
+          "top": 137.94
+        }
+      },
+      "reference": "SN",
+      "reference_id": 28,
+      "reference_structural_id": "N_ST1.s,N_ST2.d,N_ST3.s",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "xp",
+      "layout_id": 25,
+      "layout_structural_id": "$175.d,$176.s",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 47.77,
+          "bottom": 153.12,
+          "right": 47.99,
+          "top": 153.34
+        }
+      },
+      "reference": "XP",
+      "reference_id": 24,
+      "reference_structural_id": "P_NOR1.d,P_NOR2.s",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "Y",
+      "layout_id": 31,
+      "layout_structural_id": "$14.d,$7.d",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 33,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 28.72,
+          "bottom": 253.02,
+          "right": 28.94,
+          "top": 253.24
+        }
+      },
+      "reference": "Y",
+      "reference_id": 5,
+      "reference_structural_id": "N_Y2.d,P_Y2.d",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "yb",
+      "layout_id": 30,
+      "layout_structural_id": "$13.d,$14.g,$6.d,$7.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 28.08,
+          "bottom": 255.2,
+          "right": 28.68,
+          "top": 255.8
+        }
+      },
+      "reference": "YB",
+      "reference_id": 32,
+      "reference_structural_id": "N_Y1.d,N_Y2.g,P_Y1.d,P_Y2.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "ynor",
+      "layout_id": 29,
+      "layout_structural_id": "$128.d,$129.d,$13.g,$166.d,$6.g",
+      "layout_circuit": "gpio_analog",
+      "layout_anchor": {
+        "cell": "gpio_analog",
+        "layer": 30,
+        "datatype": 0,
+        "bbox_um": {
+          "left": 24.06,
+          "bottom": 254.2,
+          "right": 24.66,
+          "top": 254.8
+        }
+      },
+      "reference": "YNOR",
+      "reference_id": 31,
+      "reference_structural_id": "N_DS1.d,N_DS2.d,N_Y1.g,P_DS2.d,P_Y1.g",
+      "reference_circuit": "GPIO_ANALOG",
+      "reference_anchor": null,
+      "pin": true
+    }
+  ]
+}
