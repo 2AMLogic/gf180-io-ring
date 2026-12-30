@@ -4,7 +4,7 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T08:21:10Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T11:57:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,6 +21,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
+- **#245**: Draw and verify the analog-capable GPIO cell *(held)*
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
 
 ## Ready
@@ -39,7 +40,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#259**: Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
 
 ## PRs Awaiting Review
@@ -58,13 +58,14 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#259**: Get DR-0009 (six-pad interface) accepted, with two corrections; #245 and #246 wait for it *(curated)*
+- **#245**: Draw and verify the analog-capable GPIO cell *(curated)* *(held)*
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#271**: Remove the pin-order rewrite from gpio-pex now that klt follows --pins *(hermit)* *(held)*
 - **#345**: Share the routed-clamp resistance cards without loading the rail bench *(hermit)*
+- **#350**: Share GPIO binding-point margin arithmetic across collectors and characterization *(hermit)*
 
 ## Epics
 
@@ -76,13 +77,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 1 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 5 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 4 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 2 |
-| Architect / Hermit proposals | 2 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
