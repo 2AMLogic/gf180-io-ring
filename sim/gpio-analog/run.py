@@ -179,10 +179,22 @@ def run(rec, origin, env):
             if stats:
                 statistics[stem] = stats
         except (ValueError, OSError, KeyError, TypeError) as exc:
-            errors.append(f"{stem}: {exc}")
-            errors.extend(f"{p.stem}: pending" for p in requests[i+1:])
-            print(errors[0], file=sys.stderr)
-            break
+            report = job / "report.json"
+            message = f"{stem}: {exc}"
+            if report.exists():
+                message += f" ([report]({report.relative_to(rec)}))"
+            print(message, file=sys.stderr)
+            errors.append(message)
+            # A failed measurement is local to its deck. Still collect the
+            # independent requests. Stop a transport failure before submitting
+            # the rest of the grid through a route that cannot run a unit.
+            try:
+                ran = any(c.get("engine_exit_code") is not None for c in read(report)["corners"])
+            except (ValueError, OSError, KeyError, TypeError):
+                ran = False
+            if not ran:
+                errors.extend(f"{p.stem}: pending" for p in requests[i + 1:])
+                break
     return summary(rec, origin, jobs, worst, misses, statistics, errors)
 
 
