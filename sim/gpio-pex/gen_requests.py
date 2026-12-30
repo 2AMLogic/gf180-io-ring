@@ -19,6 +19,10 @@ unchanged: this calls its generator and rewrites each testbench. What differs:
   cannot break pex generation.
 
 --probe writes the single-corner requests (typical, 25 C) for a local debug run.
+
+    python3 -I gen_requests.py --pins <gpio.spice>
+
+prints that `.subckt gpio` pin order, comma-separated, for `run.sh` to hand to `klt pex --pins`.
 """
 import os
 import re
@@ -33,18 +37,37 @@ SRC = os.path.join(os.path.dirname(HERE), "gpio-corners", "gen_requests.py")
 # selection matches the directive itself, never a mere mention of the cell.
 DUT_INCLUDE = re.compile(r"^\.include\s+gpio\.spice\s*$", re.M)
 
-# On a single-line X card, the subcircuit name is the last positional field,
-# before any named parameters or ngspice end-of-line comment.
-INSTANCE_TAIL = re.compile(r";|//|\s\$|\s+params:|\s+[^\s=]+\s*=", re.I)
+# ngspice end-of-line comments, and where a card's positional fields end.
+COMMENT = re.compile(r";|//|(?:^|\s)\$")
+PARAMS = re.compile(r"\s+params:|\s+[^\s=]+\s*=", re.I)
+
+
+def positional_fields(text):
+    """The positional fields of each logical SPICE card: comments dropped, `+` lines joined first."""
+    cards = []
+    for line in text.splitlines():
+        line = COMMENT.split(line, maxsplit=1)[0].strip()
+        if not line or line.startswith("*"):
+            continue
+        if line.startswith("+") and cards:
+            cards[-1] += " " + line[1:]
+        else:
+            cards.append(line)
+    return [PARAMS.split(card, maxsplit=1)[0].split() for card in cards]
 
 
 def has_gpio_instance(text):
-    for line in text.splitlines():
-        if line.lstrip().lower().startswith("xdut"):
-            fields = INSTANCE_TAIL.split(line, maxsplit=1)[0].split()
-            if len(fields) >= 3 and fields[-1].lower() == "gpio":
-                return True
-    return False
+    """True if an `Xdut` card's subcircuit name, its last positional field, is `gpio`."""
+    return any(len(f) >= 3 and f[0].lower().startswith("xdut") and f[-1].lower() == "gpio"
+               for f in positional_fields(text))
+
+
+def header_pins(text):
+    """The pins of `.subckt gpio` in their own spelling and order; empty if there is no such card."""
+    for f in positional_fields(text):
+        if [w.lower() for w in f[:2]] == [".subckt", "gpio"]:
+            return f[2:]
+    return []
 
 
 def inline_params(text, modeldir):
@@ -59,6 +82,10 @@ def inline_params(text, modeldir):
 
 def main():
     args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--pins":
+        with open(args[1]) as f:
+            print(",".join(header_pins(f.read())))
+        return
     if len(args) not in (3, 4):
         sys.exit(__doc__)
     out, modeldir = args[:2]

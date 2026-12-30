@@ -82,13 +82,7 @@ else
 fi
 # klt 0.9.2 emits the extracted subcircuit in --pins order. Pass the design's own
 # order, from the copied header, so it matches the schematic leg and the Xdut lines.
-PINS=$(awk '
-  { sub(/\r$|;.*|\/\/.*|[[:space:]]\$.*/, "") }
-  tolower($1) == ".subckt" && tolower($2) == "gpio" {
-    for (i = 3; i <= NF; i++) printf "%s%s", (i == 3 ? "" : ","), $i
-    exit
-  }
-' "$REQ/gpio.spice")
+PINS=$(python3 -I "$HERE/gen_requests.py" --pins "$REQ/gpio.spice")
 [ -n "$PINS" ] || { echo "gpio-pex: FAIL: missing GPIO .subckt header" >&2; exit 1; }
 [ "$MODE" = probe ] && sed -i '/^vol_5v$/!d' "$OUT/requests.list"
 if [ ${#ONLY[@]} -gt 0 ]; then

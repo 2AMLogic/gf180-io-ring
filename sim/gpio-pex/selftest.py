@@ -16,8 +16,9 @@ written into the repository:
      is selected against: omitted from stdout, both files removed. Selection
      reads the deck's include card, not its name;
   3. a deck missing the GPIO instance fails generation, including when only an
-     inline comment names gpio; a real GPIO instance may have a trailing comment;
-  4. the runner passes the pins from a mixed-case, tab-separated header to klt
+     inline comment names gpio, or when `gpio` is only a node ending the first line of a
+     continued card; a real GPIO instance may have a trailing comment or be continued;
+  4. the runner passes the pins from a mixed-case, tab-separated, continued header to klt
      and keeps the generated gpio.spice byte-identical to the design;
   5. the one request-to-row definition (grid.py, read by collect.py and cite.py) is the grid the
      generator wrote: its requests are the printed names, every measurement it tabulates under a
@@ -75,7 +76,7 @@ if fixture == "clone":
         shutil.copy(os.path.join(out, "esd_rail_release" + ext),
                     os.path.join(out, "esd_rail_clone" + ext))
     print(r.stdout + "esd_rail_clone")
-elif fixture in ("no-xdut", "comment-only", "trailing-comment"):
+elif fixture in ("no-xdut", "comment-only", "continued-load", "trailing-comment", "continued-gpio"):
     path = os.path.join(out, "vol_5v.sp")
     lines = []
     for line in open(path):
@@ -85,9 +86,18 @@ elif fixture in ("no-xdut", "comment-only", "trailing-comment"):
             fields = line.split()
             pad = next(node for node in fields if node.startswith("pad_"))
             lines.append(f"{fields[0]} {pad} 0 pad_load ; stand-in for gpio\\n")
+        elif fixture == "continued-load":
+            fields = line.split()
+            pad = next(node for node in fields if node.startswith("pad_"))
+            lines.append(f"{fields[0]} {pad} gpio\\n+ pad_load\\n")
+        elif fixture == "continued-gpio":
+            head, cell = line.rsplit(None, 1)
+            lines.append(f"{head} ; nodes\\n* callee follows\\n\\n  + {cell} $ GPIO under test\\n")
         elif fixture == "trailing-comment":
             lines.append(line.rstrip() + " ; GPIO under test\\n")
-    if fixture == "comment-only":
+    if fixture == "continued-load":
+        lines.append("Vgpio gpio 0 0\\n")
+    if fixture in ("comment-only", "continued-load"):
         lines.append(".subckt pad_load p n\\nRload p n 1\\n.ends pad_load\\n")
     open(path, "w").write("".join(lines))
     print(r.stdout)
@@ -520,7 +530,7 @@ def check_resume(tmp):
           "a resume keeps it; modes do not mix")
 
     # Distinctive pin names check the actual client argument independently of the real design.
-    formatted = b".SUBCKT\tGpIo  PadZ \t aPin  ; pin order\r\n.ends GpIo\r\n"
+    formatted = b".SUBCKT\tGpIo  PadZ \t; pin order\r\n* continued\r\n+ aPin\r\n.ends GpIo\r\n"
     Path(root, "design", "gpio.spice").write_bytes(formatted)
     clear_calls()
     stamp = "20000606T000000Z"
@@ -574,13 +584,14 @@ def main():
             return 1
         print("ok [unfamiliar-stem]: rail deck under a new name selected against, files removed")
 
-        for fixture in ("no-xdut", "comment-only"):
+        for fixture in ("no-xdut", "comment-only", "continued-load"):
             _, proc = run_gen(double, model, fixture=fixture)
             if not case_refused(fixture, proc, "vol_5v: no Xdut line instantiates gpio"):
                 return 1
-        out, proc = run_gen(double, model, fixture="trailing-comment")
-        if not case_generation("trailing-comment", proc, out, 19):
-            return 1
+        for fixture in ("trailing-comment", "continued-gpio"):
+            out, proc = run_gen(double, model, fixture=fixture)
+            if not case_generation(fixture, proc, out, 19):
+                return 1
 
         if not check_resume(Path(tmp)):
             return 1
