@@ -99,6 +99,23 @@ def finite(v):
     return isinstance(v, (int, float)) and math.isfinite(v)
 
 
+def rel_margin(value, limits):
+    """Margin to the nearest bound, normalized by that bound.
+
+    Normalized because one envelope can carry several supply instances with
+    *different* limits (xfer_5v's trip points scale with DVDD), and the binding
+    instance is the one closest to its own limit. Returns None for a measurement
+    with no bound; a caller ranking such a point chooses its own fallback.
+    """
+    limits = limits or {}
+    out = []
+    if limits.get("max") is not None:
+        out.append((limits["max"] - value) / abs(limits["max"]))
+    if limits.get("min") is not None:
+        out.append((value - limits["min"]) / abs(limits["min"]))
+    return min(out) if out else None
+
+
 def sha256_file(path):
     """`sha256:` + the hex digest of a file's bytes, read in 1 MiB chunks: the form `klt` reports
     name (`content_hash`, `*_sha256`) and `klt signoff` re-hashes with. An unreadable file raises."""

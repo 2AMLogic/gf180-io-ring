@@ -24,7 +24,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from gpio_common import DVDD, VDD_CORE, finite, fmt, limitation, load  # noqa: E402
+from gpio_common import DVDD, VDD_CORE, finite, fmt, limitation, load, rel_margin  # noqa: E402
 sys.path.insert(1, os.path.dirname(os.path.realpath(__file__)))
 import cross_domain  # noqa: E402
 
@@ -285,13 +285,8 @@ def main():
         hi_bound, lo_bound = lim.get("max"), lim.get("min")
         # the binding point is the one with the least margin to its own limit
         def margin(p):
-            l = p["limits"] or {}
-            m = []
-            if l.get("max") is not None:
-                m.append((l["max"] - p["value"]) / abs(l["max"]))
-            if l.get("min") is not None:
-                m.append((p["value"] - l["min"]) / abs(l["min"]))
-            return min(m) if m else 0.0
+            m = rel_margin(p["value"], p["limits"])
+            return 0.0 if m is None else m
         worst = min(pts, key=margin) if (hi_bound is not None or lo_bound is not None) else max(pts, key=lambda p: p["value"])
         nfail = sum(1 for p in pts if p["status"] == "fail")
         has_limit = hi_bound is not None or lo_bound is not None

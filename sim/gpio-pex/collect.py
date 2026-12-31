@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 REPO = os.path.dirname(SIM)
 sys.path.insert(0, SIM)
-from gpio_common import DVDD, ILOAD, finite, fmt, limitation, load, sha256_file  # noqa: E402
+from gpio_common import DVDD, ILOAD, finite, fmt, limitation, load, rel_margin, sha256_file  # noqa: E402
 sys.path.insert(0, HERE)
 from grid import MEMBERS, REQUESTS  # noqa: E402
 
@@ -238,12 +238,9 @@ def one(values):
 
 
 def margin(value, limits):
-    m = []
-    if (limits or {}).get("max") is not None:
-        m.append((limits["max"] - value) / abs(limits["max"]))
-    if (limits or {}).get("min") is not None:
-        m.append((value - limits["min"]) / abs(limits["min"]))
-    return min(m) if m else 0.0
+    """Ranking score of a point: `rel_margin`, or 0 for an unbounded point of a limited group."""
+    m = rel_margin(value, limits)
+    return 0.0 if m is None else m
 
 
 def read_points(rec, stems):

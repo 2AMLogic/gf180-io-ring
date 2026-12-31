@@ -132,7 +132,7 @@ def fail(msg):
 
 
 def load_collect(repo):
-    """Import sim/gpio-corners/collect.py by path for its measurement tables.
+    """Import sim/gpio-corners/collect.py by path for its measurement tables and `rel_margin`.
 
     By path, not by `sys.path` insertion: sim/mc/collect.py is also named `collect`,
     so a path insert would make which module wins depend on insert order.
@@ -143,7 +143,7 @@ def load_collect(repo):
     spec = importlib.util.spec_from_file_location("gpio_corners_collect", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    for attr in ("ROWS", "CONTEXT", "KEY", "fmt", "measurement_row"):
+    for attr in ("ROWS", "CONTEXT", "KEY", "fmt", "measurement_row", "rel_margin"):
         if not hasattr(mod, attr):
             fail(f"sim/gpio-corners/collect.py no longer exports {attr}")
     return mod
@@ -183,22 +183,6 @@ def spec_section(row_id):
         if row_id.startswith(prefix):
             return {"section": section[0], "anchor": section[1]}
     raise AssertionError("SPEC_SECTIONS must end with a catch-all")
-
-
-def rel_margin(value, limits):
-    """Margin to the nearest bound, normalized by that bound.
-
-    Normalized because one envelope can carry several supply instances with
-    *different* limits (xfer_5v's trip points scale with DVDD), and the binding
-    instance is the one closest to its own limit -- the same reduction
-    sim/gpio-corners/collect.py uses. Returns None for a measurement with no bound.
-    """
-    out = []
-    if limits.get("max") is not None:
-        out.append((limits["max"] - value) / abs(limits["max"]))
-    if limits.get("min") is not None:
-        out.append((value - limits["min"]) / abs(limits["min"]))
-    return min(out) if out else None
 
 
 def outside(value, limits):
@@ -330,7 +314,7 @@ def corner_cell(repo, citations, collect):
                 "value": value,
                 "binding_corner": worst.get("corner_id"),
                 "status": m.get("status"),
-                "margin": rel_margin(value, limits),
+                "margin": collect.rel_margin(value, limits),
                 "source": relpath,
             })
 
@@ -587,7 +571,7 @@ def pex_cell(repo, citations, collect, corner_files):
             spine = ALIAS.get(cited_row, cited_row)
             item = dict(p, unit=unit, label=label, limits=limits, request=req)
             if limits:
-                item["margin"] = rel_margin(p["value"], limits)
+                item["margin"] = collect.rel_margin(p["value"], limits)
             if declared is not None and declared.get(p["measurement"]) != limits:
                 grid["limit_disagreements"].add(f"{posixpath.basename(relpath)}:{p['measurement']}")
             if index is not None:
