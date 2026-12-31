@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "sim/gpio-corners/collect.py",
         "passed": true,
-        "content_hash": "sha256:104dd6e46e2c50af8f8ea5f0d6d0b350d5626ba16412e6b309c3198355cbc4b5"
+        "content_hash": "sha256:977c7112eadd515de7d3ac8f82645793475682eba9df9dc460ddaf8370173f74"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/gpio_common.py",
         "passed": true,
-        "content_hash": "sha256:ee0c2eeb3234a1bb41610e48f60a7bbb6d29ab1dfc83d6fd84bd31340de26b47"
+        "content_hash": "sha256:c63f1daef01651af74a04e5be10c9d39401492ba493694819a60b2d995d8cc08"
       },
       {
         "check": "present",
