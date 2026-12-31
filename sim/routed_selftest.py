@@ -34,7 +34,7 @@ def tree(top):
 class Sandbox:
     """A repo-root lookalike under `root` that runs the bench in `here` against its committed `record`."""
 
-    def __init__(self, root, here, record, links):
+    def __init__(self, root, here, record):
         self.root, self.record = root, here / "records" / record
         self.stems = (self.record / "requests.list").read_text().split()
         self.saved = {stem: json.loads((self.record / "klt" / f"{stem}.json").read_text()) for stem in self.stems}
@@ -43,7 +43,8 @@ class Sandbox:
         self.bench.mkdir(parents=True)
         for name in ("run.sh", "gen_requests.py", "collect.py"):
             (self.bench / name).symlink_to(here / name)
-        for name in ("gpio-corners", "gpio_common.py", "routed_collect.py", "check_env.sh", "routed_run.sh", *links):
+        for name in ("gpio-corners", "gpio_common.py", "routed_resistance.py", "routed_collect.py",
+                     "check_env.sh", "routed_run.sh"):
             (sim / name).symlink_to(SIM / name)
         (root / "design").symlink_to(SIM.parent / "design")
         (sim / "pdk.json").write_text(json.dumps({"variant": "gf180mcuD"}))
@@ -185,10 +186,10 @@ def lifecycle(box):
         assert tree(bad) == before
 
 
-def main(here, record, probes, links=()):
+def main(here, record, probes):
     """Run a bench's `probes` cases and then the lifecycle, each in the same sandbox."""
     with tempfile.TemporaryDirectory() as tmp:
-        box = Sandbox(Path(tmp).resolve(), here, record, links)
+        box = Sandbox(Path(tmp).resolve(), here, record)
         probes(box)
         lifecycle(box)
     print(f"{here.name} selftest passed")

@@ -47,4 +47,4 @@ def probes(box):
 
 
 if __name__ == "__main__":
-    routed_selftest.main(HERE, "20261223T121439Z", probes, links=("rail-clamp-routed",))
+    routed_selftest.main(HERE, "20261223T121439Z", probes)
