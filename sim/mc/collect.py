@@ -43,7 +43,6 @@ refusal (1: a bad request, report or deck, a yield failure, a control not detect
 crash (1) are never a passing control.
 """
 import glob
-import hashlib
 import json
 import os
 import re
@@ -53,7 +52,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from gpio_common import finite  # noqa: E402
+from gpio_common import finite, sha256_file  # noqa: E402
 
 CONTROL = {"xfer": ("rx", "hyst"), "pulldown": ("pull", "r_pulldown")}  # pull-up is nominally failing: no control can show
 
@@ -158,8 +157,7 @@ def model_hash():
     p = os.path.join(d, "sm141064.ngspice") if d else None
     if not p or not os.path.isfile(p):
         return None
-    with open(p, "rb") as f:
-        return "sha256:" + hashlib.sha256(f.read()).hexdigest()
+    return sha256_file(p)
 
 
 def check_deck(path, want):
