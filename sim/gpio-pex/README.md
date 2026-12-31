@@ -47,15 +47,36 @@ end on the fleet (a `fail` against the limits is a result and is kept; an error 
 re-run request has its earlier report, netlist and stderr moved under `superseded/`, so every
 refusal stays in the record; `record.md` lists them.
 
+## Single-pad rail clamps
+
+`sim/gpio-pex/run.sh --rail-clamps` extracts `dvdd_pad` and `core_pad` from the committed ring and
+submits the two unpowered item-5 decks to the batch fleet. Add `--probe` to debug both at typical,
+25 °C. The supply pads have no bond landing. Each deck connects the current pulse to the single
+external pin for both edges of the stressed rail. Both edges of the return rail, the inactive
+supply and the other ground are at zero. The lumped extraction resolves one hub per rail.
+
+| Request | Cell | Pulse entry | Return | Peak limit |
+| --- | --- | --- | --- | --- |
+| `esd_rail` | `dvdd_pad` | `DVDD` | `DVSS` | 6.0 V (DR-0003 Amendment 1) |
+| `esd_core_rail` | `core_pad` | `VDD` | `VSS` | 4.0 V (DR-0008) |
+
+The request retains the item-5 transient, including the 1.33 A pulse with a 10 ns rise, the
+convergence settings and the DR-0002 grid. Each copied schematic supplies its own pin order.
+`--resume RECORD` finishes an interrupted batch run. Cite the completed record with
+`python3 -I sim/gpio-pex/cite.py RECORD manifests/gf180-io-ring.json`, then follow the
+[item-8 regeneration steps](../characterization/README.md#regenerate-it-in-the-same-change-as-the-manifest).
+Citation checks both legs, all 15 peak measurements per leg, the extracted pin order and the
+layout hash. The characterization table gives the worst extracted peak. A limit miss stays
+in the evidence with its corner and voltage.
+
 ## The grid
 
 The grid is the item-5 grid, unchanged: `gen_requests.py` calls `../gpio-corners/gen_requests.py`
 (one corner grid, not two) and makes each request pex-shaped. `klt pex` swaps exactly one
 `.include`, the DUT, so the PDK switch-parameter include is inlined into the testbench body, which
-both legs then share. Requests are selected by what the deck instantiates, not by name: only a
-deck carrying the `.include gpio.spice` card is kept; the `dvdd_pad` rail clamps (`esd_rail`,
-`esd_rail_release`) are removed, so spec row `esd_rail_clamp` has no post-layout row and `io_ring`
-is not extracted. Every kept deck must
+both legs then share. Requests are selected by what the deck instantiates, not by name: by default only a
+deck carrying the `.include gpio.spice` card is kept; the supply-pad decks are outside this GPIO grid. The unpowered
+clamp requests run separately with `--rail-clamps`. Every kept deck must
 carry an `Xdut` line that instantiates `gpio`, or generation fails.
 
 Which requests make up the grid, and which spec rows their delta rows measure, is declared once,
@@ -73,7 +94,7 @@ binds the merged `DVSS`/`VSS` net to both declared pins (DR-0004). The simulated
 so the extracted leg, the schematic leg and each `Xdut` line use the design's order. Records made
 before #271 hold a copy with the header and `Xdut` lines in another order.
 
-Pin order is not checked before submission. If the pins of `design/gpio.spice` were reordered
+The GPIO grid checks for a GPIO instance before submission. If the pins of `design/gpio.spice` were reordered
 without the testbenches, the cell would be wired wrongly in both legs: it could show only as a
 failed limit, or not show in a deck that does not notice.
 

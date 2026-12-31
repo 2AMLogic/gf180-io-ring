@@ -56,6 +56,7 @@ SIM = os.path.dirname(HERE)
 REPO = os.path.dirname(SIM)
 PEX = os.path.join(HERE, "gen_requests.py")
 DESIGN = os.path.join(REPO, "design")
+PAD_STEMS = ("esd_rail", "esd_core_rail")
 
 # The test double the farm installs as gpio-corners/gen_requests.py. It finds
 # the real generator through the farm's gpio-pex symlink, runs it with the
@@ -223,7 +224,7 @@ def case_mapping(out, names, name_pattern):
         problems.append(f"it cites {sorted(cited - item5_rows)}, which are not item-5 spec rows")
     with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
         committed = [(os.path.basename(c["file"])[:-5], c["rows"])
-                     for c in json.load(f).get("evidence", {}).get("7") or []]
+                     for c in json.load(f)["evidence"]["7"] if Path(c["file"]).stem not in PAD_STEMS]
     if committed != list(grid.COVERS.items()):
         problems.append("its citations, in order and row for row, are not the item-7 citations committed in "
                         "manifests/gf180-io-ring.json (re-cite the grid record)")
@@ -252,7 +253,7 @@ def case_citation(tmp):
     original = (repo / "manifests/gf180-io-ring.json").read_bytes()
     data = json.loads(original)
     report = Path(data["evidence"]["7"][0]["file"])
-    data["evidence"]["7"] = []
+    data["evidence"]["7"] = [c for c in data["evidence"]["7"] if Path(c["file"]).stem in PAD_STEMS]
     uncited = (json.dumps(data, indent=2) + "\n").encode()
     manifest.write_bytes(uncited)
     record = root / report.parent.parent
@@ -285,6 +286,100 @@ def case_citation(tmp):
 
 
 TMP = None
+
+
+def case_pad_evidence(tmp, model):
+    """Exercise a complete grid, a limit miss, and a missing corner with synthetic reports."""
+    root = Path(tmp) / "pad-evidence"
+    rec = root / "sim/gpio-pex/records/fixture"
+    reports = rec / "pex"
+    reports.mkdir(parents=True)
+    out, proc = run_gen(PEX, model, ["--rail-clamps"])
+    if proc.returncode:
+        return fail("pad evidence", proc.stderr)
+    req = Path(out).rename(rec / "requests")
+    (rec / "requests.list").write_text(proc.stdout)
+    (root / "layout").symlink_to(Path(REPO, "layout"))
+    (root / "sim/pdk.json").symlink_to(Path(SIM, "pdk.json"))
+    manifest = Path(root, "manifests/gf180-io-ring.json")
+    manifest.parent.mkdir()
+    manifest.write_bytes(Path(REPO, "manifests/gf180-io-ring.json").read_bytes())
+    original = json.loads(manifest.read_text())
+    layout_hash = original["evidence"]["2"]["content_hash"]
+    gpio = [c for c in original["evidence"]["7"] if Path(c["file"]).stem not in PAD_STEMS]
+    cite = load("pex_cite", Path(HERE, "cite.py"))
+
+    def location(path):
+        return {"path": str(path.relative_to(root)), "scope": "repo"}
+
+    for stem, cell in zip(PAD_STEMS, ("dvdd_pad", "core_pad")):
+        request, body, dut = req / (stem + ".json"), req / (stem + ".sp"), req / (cell + ".spice")
+        extracted = reports / (stem + ".spice")
+        extracted.write_text(f"* test fixture\n.SUBCKT {cell} DVDD VDD DVSS VSS\n.ENDS\n")
+        job = {"state": "done", "exit_code": "0", "job_id": "fixture", "runner_klt_version": "test",
+               "client_klt_version": "test", "runner_request_features": {"status": "supported"}}
+        data = json.loads(request.read_text())
+        limit = data["measurements"][0]["limits"]["max"]
+        delta = []
+        for process in data["corners"]["process"]:
+            for t in data["corners"]["temperature_c"]:
+                for m in data["measurements"]:
+                    miss = stem == "esd_core_rail" and process["name"] == "fs" and t == 25 and m["name"] == "v_peak"
+                    delta.append({"corner_id": f"{process['name']}/novdd/{t}C", "testbench": stem,
+                                  "measurement": m["name"], "schematic_value": 1.0,
+                                  "extracted_value": limit + 0.25 if miss else 1.0,
+                                  "delta_pct": 100 * (limit - 0.75) if miss else 0.0,
+                                  "schematic_status": "pass", "extracted_status": "fail" if miss else "pass",
+                                  "status": "fail" if miss else "pass"})
+        misses = sum(r["status"] == "fail" for r in delta)
+        extracted_job = dict(job, state="failed", exit_code="3", exit_reason={"report_status": "fail"}) if misses else job
+        tb = {"corner_count": 15, "request": location(request), "request_sha256": cite.sha256_file(request),
+              "netlist": location(body), "netlist_sha256": cite.sha256_file(body), "schematic_netlist": location(dut),
+              "schematic_netlist_sha256": cite.sha256_file(dut),
+              "sides": {"schematic": {"environment": {"remote": job}},
+                        "extracted": {"environment": {"remote": extracted_job}}}}
+        report = {"testbenches": [tb], "status": "fail" if misses else "pass", "failed": misses, "errored": 0,
+                  "delta": delta, "reference_netlist": location(dut), "reference_netlist_sha256": cite.sha256_file(dut),
+                  "layout": location(root / "layout/gf180_io_ring.gds"), "netlist": location(extracted),
+                  "provenance": {"input": {"content_hash": layout_hash}, "pdk": {"name": "gf180mcuD"}},
+                  "extraction": {"netlist_sha256": cite.sha256_file(extracted).split(":")[1]},
+                  "body_bias": {"status": "biased", "unbiased_device_count": 0, "unbiased_nets": []}}
+        (reports / (stem + ".json")).write_text(json.dumps(report))
+
+    cmd = [sys.executable, "-I", Path(HERE, "cite.py"), rec, manifest]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode:
+        return fail("pad evidence", proc.stderr)
+    committed = manifest.read_bytes()
+    cits = json.loads(committed)["evidence"]["7"]
+    if cits[:-2] != gpio:
+        return fail("pad evidence", "citing the two supply pads changed the GPIO citations")
+    build = load("characterization", Path(SIM, "characterization/build.py"))
+    for name in ("gpio-corners", "mc", "pad-clamp-routed"):
+        (root / "sim" / name).symlink_to(Path(SIM, name))
+    for directory in {Path(c["file"]).parent.parent for c in gpio}:
+        (root / directory).symlink_to(Path(REPO, directory))
+    collect = build.load_collect(REPO)
+    combined = build.build(str(root), collect)
+    core = next(r["post_layout"] for r in combined["rows"] if r["row"] == "esd_core_rail_clamp")
+    core_line = next(line for line in build.render_md(combined, collect.fmt).splitlines()
+                     if line.startswith("| `esd_core_rail_clamp`"))
+    if (build.derive_envelope(combined)["derivation"]["failing_rows"] != ["esd_core_rail_clamp"]
+            or not all(word in core_line for word in ("core_pad", layout_hash, "4.25 V", "fs/novdd/25C", "**FAIL**"))):
+        return fail("pad evidence", f"numeric miss missing from the table or envelope: {core_line}")
+    if (core["status"], core["worst_value"], core["binding_corner"]) != ("fail", 4.25, "fs/novdd/25C"):
+        return fail("pad evidence", f"wrong binding point {core}")
+    if (core["pad"]["cell"], core["pad"]["rail"], core["pad"]["return"], core["pad"]["content_hash"]) != (
+            "core_pad", "VDD", "VSS", layout_hash):
+        return fail("pad evidence", "wrong pad or layout binding")
+    path = reports / "esd_core_rail.json"
+    report = json.loads(path.read_text())
+    report["delta"] = [r for r in report["delta"] if r["corner_id"] != "sf/novdd/-40C"]
+    path.write_text(json.dumps(report))
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 1 or "sf/novdd/-40C" not in proc.stderr or manifest.read_bytes() != committed:
+        return fail("pad evidence", "a missing peak must identify the corner and preserve the manifest")
+    return ok("pad evidence", "both citations bind, a numeric miss reaches the row, a missing corner is refused")
 
 
 #: a fake `klt`: `pex ... <request>` answers with a canned report keyed by the request's stem and logs
@@ -529,6 +624,33 @@ def check_resume(tmp):
     print("ok [control]: --device-only-leg --only STEM --only STEM runs the selected requests with the third leg; "
           "a resume keeps it; modes do not mix")
 
+    # Inspect what the normal runner actually passed to the client for each pad.
+    clear_calls()
+    stamp = "20000605T000000Z"
+    if run("--rail-clamps", stamp=stamp) is None:
+        return False
+    rows = Path(calls).read_text().splitlines()
+    if len(rows) != 2:
+        return fail("rail clamps", f"expected two requests, got {rows}")
+    req = Path(records, stamp, "requests")
+    for line, stem, cell, rail, limit in zip(rows, PAD_STEMS, ("dvdd_pad", "core_pad"),
+                                              ("dvdd", "vdd"), (6.0, 4.0)):
+        if (f" --top {cell} --pins DVDD,VDD,DVSS,VSS --tie-declared-pins " not in line
+                or " --backend batch " not in line or not line.endswith(f"/{stem}.json")):
+            return fail("rail clamps", f"{stem}: wrong extraction or backend: {line}")
+        request = json.loads((req / (stem + ".json")).read_text())
+        if (request["measurements"][0]["limits"] != {"max": limit}
+                or f"Ipulse 0 {rail} PULSE(0 1.33 1n 10n 10n 100n 1)" not in (req / (stem + ".sp")).read_text()
+                or (req / (cell + ".spice")).read_bytes() != Path(DESIGN, cell + ".spice").read_bytes()):
+            return fail("rail clamps", f"{stem}: wrong pulse, limit or schematic")
+    # A valid four-pin header with the two supply pins interchanged would stress the wrong rail.
+    dut = Path(root, "design/core_pad.spice")
+    dut.write_text(dut.read_text().replace(".subckt core_pad DVDD VDD", ".subckt core_pad VDD DVDD"))
+    clear_calls()
+    if run("--rail-clamps", status=1, stamp="20000605T010000Z") is None or called():
+        return fail("rail clamps", "submitted a deck with swapped supply pins")
+    ok("rail clamps", "both unpowered grids target their pad and altered rail wiring is refused")
+
     # Distinctive pin names check the actual client argument independently of the real design.
     formatted = b".SUBCKT\tGpIo  PadZ \t; pin order\r\n* continued\r\n+ aPin\r\n.ends GpIo\r\n"
     Path(root, "design", "gpio.spice").write_bytes(formatted)
@@ -560,7 +682,7 @@ def main():
             return 1
         if not case_mixed_limits(collect.KEY):
             return 1
-        if not case_citation(tmp):
+        if not case_citation(tmp) or not case_pad_evidence(tmp, model):
             return 1
         out, proc = run_gen(PEX, model, ["--probe"])
         if not case_generation("probe", proc, out, 15):

@@ -30,8 +30,8 @@ repository with build.py's read_json passing each file through a mutation first,
 nothing on disk is touched (issue #21):
 
   5. the committed manifest gives every row the manifest cites item-7 evidence for a
-     post-layout value, leaves the two clamps outside the extracted cell without one,
-     and yields a `pass` envelope; the same routed-metal record, put within its budget,
+     post-layout value, reproduces each cited supply-pad peak from its delta rows,
+     and derives the envelope verdict from the measured limits; the same routed-metal record, put within its budget,
      is named as a related record and no longer as an open finding;
   6. a delta row failing on the extracted leg fails that row and the envelope, which
      names the row; an errored delta row does the same;
@@ -254,16 +254,34 @@ def envelope_cases(mod):
     cited = [r for r in report["rows"] if r["post_layout"] is not None]
     without = [r["row"] for r in report["rows"] if r["post_layout"] is None]
     problems = []
-    if len(cited) != 19 or without != ["esd_rail_clamp", "esd_core_rail_clamp"]:
-        problems.append(f"{len(cited)} rows carry a post-layout cell and {without} do not; "
-                        "expected 19 and the two clamps outside the extracted cell")
-    for r in cited:
+    clamp_rows = {"esd_rail_clamp": ("dvdd_pad", "DVDD", "DVSS", 6.0),
+                  "esd_core_rail_clamp": ("core_pad", "VDD", "VSS", 4.0)}
+    gpio = [r for r in cited if r["row"] not in clamp_rows]
+    if len(gpio) != 19 or set(without) not in (set(), set(clamp_rows)):
+        problems.append(f"expected the complete GPIO grid and one citation per swept pad: {without=}")
+    for r in gpio:
         cell = r["post_layout"]
-        if not isinstance(cell, dict) or not isinstance(cell.get("worst_value"), float) \
-                or cell["status"] != "pass":
-            problems.append(f"{r['row']}: post-layout cell carries no passing value "
-                            f"({cell if not isinstance(cell, dict) else cell.get('status')})")
-            break
+        if not isinstance(cell.get("worst_value"), float) or cell["status"] != "pass":
+            problems.append(f"{r['row']}: post-layout cell carries no passing value")
+    failing_pads = []
+    for r in cited:
+        if r["row"] not in clamp_rows:
+            continue
+        expected_cell, rail, ground, limit = clamp_rows[r["row"]]
+        cell = r["post_layout"]
+        pad = cell["pad"]
+        env7 = mod.read_json(REPO, cell["source"])
+        peaks = [p for p in env7["delta"] if p["measurement"] == "v_peak"]
+        peak = min(peaks, key=lambda p: (-p["extracted_value"], p["corner_id"]))
+        status = "fail" if peak["extracted_value"] > limit else "pass"
+        if status == "fail":
+            failing_pads.append(r["row"])
+        if ((pad["cell"], pad["rail"], pad["return"]) != (expected_cell, rail, ground)
+                or pad["content_hash"] != "sha256:" + mod.sha256_file(os.path.join(REPO, pad["layout"]))
+                or cell["limits"] != {"max": limit} or cell["worst_value"] != peak["extracted_value"]
+                or cell["binding_corner"] != peak["corner_id"] or cell["status"] != status):
+            problems.append(f"{r['row']}: the table differs from the cited peak or binding")
+    expected_status = "fail" if failing_pads else "pass"
     if env is None:
         problems.append("the builder derives no item-8 envelope")
     if not problems:
@@ -272,8 +290,8 @@ def envelope_cases(mod):
             problems.append("the pad-clamp post-layout cell does not name the cited report and "
                             f"the request it pins: {pad['post_layout']['sources']} "
                             f"{pad['post_layout']['requests']}")
-        if env["kind"] != "generic" or env["t1_item"] != 8 or env["status"] != "pass":
-            problems.append(f"the envelope is not a passing item-8 generic envelope: "
+        if env["kind"] != "generic" or env["t1_item"] != 8 or env["status"] != expected_status:
+            problems.append(f"the envelope differs from the expected {expected_status} item-8 generic envelope: "
                             f"{env['kind']} {env['t1_item']} {env['status']}")
         findings = env["derivation"]["related_records"]
         if [f["row"] for f in findings] != ["esd_pad_clamp"] or findings[0]["issue"] != 275 \
@@ -283,7 +301,7 @@ def envelope_cases(mod):
     if problems:
         print("FAIL [post-layout column]: " + "; ".join(problems))
         return False
-    print(f"ok [post-layout column]: 19 rows carry a value, {without} do not; envelope pass "
+    print(f"ok [post-layout column]: {len(cited)} rows carry a value, {without} do not; envelope {expected_status} "
           f"({env['summary']})")
 
     routed = report["related_records"][0]["source"]
@@ -299,7 +317,7 @@ def envelope_cases(mod):
     report, env = build_with(mod, {routed: within_budget})
     md = mod.render_md(report, mod.load_collect(REPO).fmt)
     rec = env["derivation"]["related_records"][0]
-    if rec["points_over"] != 0 or env["status"] != "pass" \
+    if rec["points_over"] != 0 or env["status"] != expected_status \
             or "## Related records the cited evidence does not show" not in md \
             or "#275" in md or "open finding" in md:
         print(f"FAIL [related record within budget]: {rec['points_over']} points over, "
@@ -313,7 +331,7 @@ def envelope_cases(mod):
         cell = row_of(report, "esd_pad_clamp")
         if (cell["post_layout"]["status"], cell["status"]) != (status, status) \
                 or env["status"] != "fail" \
-                or env["derivation"]["failing_rows"] != ["esd_pad_clamp"]:
+                or set(env["derivation"]["failing_rows"]) != {"esd_pad_clamp", *failing_pads}:
             print(f"FAIL [{label}]: a delta row `{status}` on the extracted leg gives row status "
                   f"{cell['status']}, envelope {env['status']}, failing rows "
                   f"{env['derivation']['failing_rows']}")

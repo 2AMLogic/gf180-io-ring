@@ -39,6 +39,10 @@ import os
 import posixpath
 import sys
 import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pex_dut import RAIL_CLAMPS, pad_binding  # noqa: E402
 
 SCHEMA_VERSION = 2
 MANIFEST = "manifests/gf180-io-ring.json"
@@ -434,7 +438,7 @@ def pinned_request(repo, relpath, tb):
     return req, read_json(repo, req)
 
 
-def pex_points(repo, relpath, cited_rows, collect, env):
+def pex_points(repo, relpath, citation, collect, env):
     """(cited_row, label, unit, limits, point, request) for every delta row we can place.
 
     A `klt pex` report carries no limits: it compares two `klt sim` legs, one schematic
@@ -447,10 +451,16 @@ def pex_points(repo, relpath, cited_rows, collect, env):
     produced nothing for a row is missing evidence, not a passing row.
     """
     delta = env.get("delta") or []
-    placed, unbound = [], []
+    placed, unbound, pad = [], [], None
+    cited_rows = citation.get("rows") or []
     for tb in env.get("testbenches") or []:
         req_path, req = pinned_request(repo, relpath, tb)
         stem = posixpath.basename(req_path)[: -len(".json")]
+        if stem in RAIL_CLAMPS:
+            try:
+                pad = pad_binding(Path(repo), stem, env, req_path, req, citation.get("content_hash"))
+            except (OSError, TypeError, KeyError, ValueError) as e:
+                fail(f"{relpath}: {e}")
         rows = [r for r in delta if r.get("testbench") == stem]
         if not rows:
             fail(f"{relpath}: no delta rows for testbench {stem!r}")
@@ -510,7 +520,7 @@ def pex_points(repo, relpath, cited_rows, collect, env):
     refuse_orphans(relpath, cited_rows,
                    [(row, p["measurement"]) for row, _, _, _, p, _ in placed],
                    unbound, "delta row")
-    return placed
+    return placed, pad
 
 
 def corner_points(repo, relpath, cache):
@@ -545,13 +555,16 @@ def pex_cell(repo, citations, collect, corner_files):
         "report_only_reports": [], "report_only_points": 0, "limit_disagreements": set(),
         "compared": 0, "unmatched": 0, "max_abs_diff_pct": 0.0,
     }
+    pads = {}
     for cit in citations:
         relpath = cit.get("file")
         if not relpath:
             fail(f"{MANIFEST}: an item-{ITEM_POST_LAYOUT} citation has no 'file'")
         env = read_json(repo, relpath)
         grid["delta_rows"] += len(env.get("delta") or [])
-        points = pex_points(repo, relpath, cit.get("rows") or [], collect, env)
+        points, pad = pex_points(repo, relpath, cit, collect, env)
+        if pad:
+            pads[relpath] = pad
         grid["reports"] += 1
         grid["points"] += len(points)
         grid["corners"].update(p["corner_id"] for _, _, _, _, p, _ in points)
@@ -650,6 +663,8 @@ def pex_cell(repo, citations, collect, corner_files):
                   "source": i["source"]} for i in per.values()),
                 key=lambda c: (c["source"], c["measurement"])),
         }
+        if cells[spine]["source"] in pads:
+            cells[spine]["pad"] = pads[cells[spine]["source"]]
     records = sorted({posixpath.dirname(posixpath.dirname(s)) for i in contributions.values()
                       for s in {x["source"] for x in i}})
     for rec in records:
@@ -1099,6 +1114,10 @@ def render_md(report, fmt):
         if p:
             unit = p["unit"]
             parts = []
+            if pad := p.get("pad"):
+                parts.append(f"`{pad['cell']}` (`{pad['rail']}` to `{pad['return']}`, "
+                             f"body bias `{pad['body_bias']}`) in "
+                             f"[`{pad['content_hash']}`]({link(pad['layout'])})")
             if p["worst_value"] is not None:
                 parts.append(fmt(p["worst_value"], unit))
                 if p["delta_pct"] is not None:
@@ -1118,10 +1137,13 @@ def render_md(report, fmt):
             if p["worst_value"] is None:
                 parts.append("no verdict (no cited point of this row declares a limit)")
             else:
-                if c is None or r["pex_limits_differ"]:
+                if pad or c is None or r["pex_limits_differ"]:
                     parts.append(f"against its own limit {target_str(p['limits'], unit, fmt)}")
                 parts.append("meets limit: yes" if p["status"] == "pass"
                              else f"meets limit: **{p['status'].upper()}**")
+            if pad and pad["over_limit"]:
+                misses = [f"{m['leg']} {fmt(m['value'], unit)} at `{m['corner']}`" for m in pad["over_limit"]]
+                parts.append("over limit on " + ", ".join(misses))
             postcell = f"{'; '.join(parts)} ([envelope]({link(p['source'])}))"
         else:
             postcell = POST_LAYOUT_NONE
@@ -1218,6 +1240,9 @@ def render_md(report, fmt):
     ]
     if n7:
         leg = pl["schematic_leg"]
+        suite = ("GPIO and unpowered supply-pad decks re-run on their extracted cells"
+                 if any((r["post_layout"] or {}).get("pad") for r in rows)
+                 else "GPIO suite re-run on the netlist extracted from the layout")
         rec = pl["record"]
         source = (f"all of one grid record ([`{posixpath.basename(rec)}`]({link(pl['records'][rec])}))"
                   if rec and pl["records"].get(rec) else
@@ -1250,8 +1275,8 @@ def render_md(report, fmt):
             "### The post-layout column",
             "",
             f"- **Source.** The {n7} `klt pex` reports the manifest cites for item "
-            f"{ITEM_POST_LAYOUT}, {source}: the item-{ITEM_CORNER} GPIO suite re-run on the "
-            "netlist extracted from the layout, as one delta row per corner and measurement "
+            f"{ITEM_POST_LAYOUT}, {source}: the item-{ITEM_CORNER} {suite}, "
+            "as one delta row per corner and measurement "
             f"({pl['points']} of the {pl['delta_rows']} delta rows of the cited reports, over "
             f"{pl['corner_count']} corners, "
             f"{', '.join(pl['processes'])} and "

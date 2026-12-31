@@ -3,13 +3,17 @@
 
     python3 -I cite.py <recorddir> <manifest.json>
 
-Sets evidence["7"] to one citation per `klt pex` report of the record (file path relative to
+Replaces the GPIO or supply-pad citations in evidence["7"] (file path relative to
 the repo root, the report's own provenance.input.content_hash, the spec rows it covers) and
 leaves everything else in the manifest as it is. Regenerate
 manifests/gf180-io-ring.signoff.json afterwards (manifests/README.md). `klt signoff` grades
 item 7 `met` only when every cited report is `pass`, of kind `pex` and fresh.
 
-A record is REFUSED, and the manifest left untouched, unless it is a complete grid run that
+The separate supply-pad grid must cover both rail clamps at all 15 unpowered corners.
+A finite over-limit peak is cited with its measured verdict. Both sets keep all other
+item-7 citations.
+
+A GPIO record is REFUSED, and the manifest left untouched, unless it is a complete grid run that
 passes every check item 7 rests on:
 
   * all 19 GPIO requests of the suite (`grid.py`) are present (`requests.list` and one report
@@ -30,11 +34,13 @@ passes every check item 7 rests on:
 import json
 import os
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 sys.path.insert(0, SIM)
-from gpio_common import sha256_file  # noqa: E402
+from gpio_common import finite, sha256_file  # noqa: E402
+from pex_dut import RAIL_CLAMPS, pad_binding  # noqa: E402
 sys.path.insert(0, HERE)
 from grid import COVERS  # noqa: E402
 
@@ -56,10 +62,13 @@ def check_report(rec, stem, layout_hash, variant, root, problems):
         return None
     bad = problems.append
 
-    if env.get("status") != "pass":
-        bad(f"{stem}: status {env.get('status')!r}, not 'pass' (passed {env.get('passed')}, "
+    # The two single-pad sweeps also record a measured miss as evidence for review.
+    rail = stem in RAIL_CLAMPS
+    statuses = ("pass", "fail") if rail else ("pass",)
+    if env.get("status") not in statuses:
+        bad(f"{stem}: status {env.get('status')!r}, expected {statuses} (passed {env.get('passed')}, "
             f"failed {env.get('failed')}, errored {env.get('errored')})")
-    for key in ("failed", "errored"):
+    for key in (("errored",) if rail else ("failed", "errored")):
         if env.get(key) != 0:
             bad(f"{stem}: {key} is {env.get(key)!r}, expected 0")
     if env.get("unfinished"):
@@ -71,15 +80,15 @@ def check_report(rec, stem, layout_hash, variant, root, problems):
     if not delta:
         bad(f"{stem}: no delta rows")
     for r in delta:
-        if r.get("status") != "pass":
+        if r.get("status") not in statuses:
             bad(f"{stem}: delta row {r.get('measurement')} at {r.get('corner_id')} is "
                 f"{r.get('status')!r}")
         for side in ("schematic_value", "extracted_value"):
             v = r.get(side)
-            if not isinstance(v, (int, float)) or isinstance(v, bool) or v != v:
+            if isinstance(v, bool) or not finite(v):
                 bad(f"{stem}: delta row {r.get('measurement')} at {r.get('corner_id')} has "
                     f"{side} {v!r}")
-        if r.get("schematic_status") not in ("pass", "absent"):
+        if r.get("schematic_status") not in (*statuses, "absent"):
             bad(f"{stem}: {r.get('measurement')} at {r.get('corner_id')} fails its limit on the "
                 f"schematic leg ({r.get('schematic_status')!r})")
 
@@ -108,7 +117,11 @@ def check_report(rec, stem, layout_hash, variant, root, problems):
         if not job:
             bad(f"{stem}: the {side} leg has no environment.remote.job_id (it did not run on the batch fleet)")
             continue
-        if remote.get("state") != "done" or str(remote.get("exit_code")) != "0":
+        job_result = remote.get("state"), str(remote.get("exit_code"))
+        verdict_exit = (rail and job_result == ("failed", "3")
+                        and (remote.get("exit_reason") or {}).get("report_status") == "fail"
+                        and any(r.get(side + "_status") == "fail" for r in delta))
+        if job_result != ("done", "0") and not verdict_exit:
             bad(f"{stem}: the {side} leg job {job} ended {remote.get('state')!r} with exit code "
                 f"{remote.get('exit_code')!r}")
         if remote.get("runner_klt_version") != remote.get("client_klt_version"):
@@ -119,10 +132,11 @@ def check_report(rec, stem, layout_hash, variant, root, problems):
     if tbs[0].get("nothing_simulated_corners"):
         bad(f"{stem}: corners where neither leg produced a value: {tbs[0]['nothing_simulated_corners']}")
 
+    dut = RAIL_CLAMPS[stem][0] + ".spice" if rail else "gpio.spice"
     for role, key, fname in (("request", "request", f"{stem}.json"),
                              ("netlist", "netlist", f"{stem}.sp"),
-                             ("schematic_netlist", "schematic_netlist", "gpio.spice"),
-                             ("reference_netlist", "reference_netlist", "gpio.spice")):
+                             ("schematic_netlist", "schematic_netlist", dut),
+                             ("reference_netlist", "reference_netlist", dut)):
         digest = tbs[0].get(f"{key}_sha256") if key != "reference_netlist" else env.get("reference_netlist_sha256")
         where = (tbs[0].get(key) if key != "reference_netlist" else env.get("reference_netlist")) or {}
         want = os.path.join("sim", "gpio-pex", "records", os.path.basename(rec), "requests", fname)
@@ -133,6 +147,13 @@ def check_report(rec, stem, layout_hash, variant, root, problems):
             bad(f"{stem}: {role} {want} is not in the record")
         elif digest != sha256_file(local):
             bad(f"{stem}: {role} {want} re-hashes to a digest other than the one the report records")
+    if rail:
+        req_path = Path(rec, "requests", stem + ".json").relative_to(root)
+        try:
+            pad_binding(Path(root), stem, env, req_path, json.loads((Path(root) / req_path).read_text()),
+                        layout_hash)
+        except (OSError, TypeError, KeyError, ValueError) as e:
+            bad(f"{stem}: {e}")
     return env
 
 
@@ -149,10 +170,12 @@ def main():
     except OSError as e:
         listed = None
         problems.append(f"requests.list unreadable: {e}")
-    if listed is not None and sorted(listed) != sorted(COVERS):
-        missing = sorted(set(COVERS) - set(listed))
-        extra = sorted(set(listed) - set(COVERS))
-        problems.append(f"requests.list names {len(listed)} request(s), not the {len(COVERS)} of the grid"
+    rails = listed is not None and any(stem in RAIL_CLAMPS for stem in listed)
+    covers = {stem: [stem + "_clamp"] for stem in RAIL_CLAMPS} if rails else COVERS
+    if listed is not None and sorted(listed) != sorted(covers):
+        missing = sorted(set(covers) - set(listed))
+        extra = sorted(set(listed) - set(covers))
+        problems.append(f"requests.list names {len(listed)} request(s), not the {len(covers)} of the grid"
                         + f" (missing {missing})" * bool(missing) + f" (unexpected {extra})" * bool(extra))
     layout_hash = sha256_file(os.path.join(root, LAYOUT))
     variant = json.load(open(os.path.join(root, VARIANT_FILE)))["variant"]
@@ -163,18 +186,20 @@ def main():
         problems.append(f"the manifest pins {pinned!r} for item 2, but {LAYOUT} on disk hashes to "
                         f"{layout_hash}; regenerate the item-2 evidence first")
     cites, netlists = [], set()
-    for stem in COVERS:
+    for stem in covers:
         env = check_report(rec, stem, layout_hash, variant, root, problems) if listed is not None else None
         if env is not None:
             cites.append({"file": os.path.relpath(os.path.join(rec, "pex", stem + ".json"), root),
                           "content_hash": env["provenance"]["input"]["content_hash"],
-                          "rows": COVERS[stem]})
+                          "rows": covers[stem]})
             netlists.add((env.get("extraction") or {}).get("netlist_sha256"))
-    if cites and len(netlists) != 1:
+    if not rails and cites and len(netlists) != 1:
         problems.append(f"the reports name {len(netlists)} different extracted netlists, expected 1")
     if problems:
         refuse(rec, problems)
-    m.setdefault("evidence", {})["7"] = cites
+    # A run replaces its own group. Keep the other cells' reports and their order.
+    others = [c for c in m["evidence"].get("7", []) if Path(c["file"]).stem not in covers]
+    m["evidence"]["7"] = others + cites if rails else cites + others
     with open(manifest, "w") as f:
         json.dump(m, f, indent=2)
         f.write("\n")

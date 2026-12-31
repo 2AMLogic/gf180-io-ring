@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Re-run the item-5 GPIO spec suite on the netlist extracted from layout/gf180_io_ring.gds (T1 item 7).
 #   sim/gpio-pex/run.sh           cold start: one `klt pex --backend batch` per request; writes records/<UTC stamp>/
+#   sim/gpio-pex/run.sh --rail-clamps   both unpowered supply-pad requests; add --probe for one corner per pad
 #   sim/gpio-pex/run.sh --probe   local single-corner debug probe of one deck (vol_5v, typical, 25 C)
 #   sim/gpio-pex/run.sh --probe-batch   the same single corner on the batch fleet; writes records/<UTC stamp>/
 #   sim/gpio-pex/run.sh --resume RECORD_DIR   finish a record whose run stopped on the fleet (a refused launch,
@@ -26,18 +27,21 @@ SIM="$(dirname "$HERE")"
 REPO="$(dirname "$SIM")"
 KLT_CLIENT="${KLT_CLIENT:-uvx --from klayout-tools==0.10.0 klt}"
 MODE=run
+GRID=()
 BACKEND="batch"
 ONLY=()
 PEX_FLAGS=()
 usage() {
-  echo "usage: run.sh [--probe | --probe-batch | --resume RECORD_DIR | --device-only-leg --only STEM [--only STEM ...]]" >&2
+  echo "usage: run.sh [--rail-clamps] [--probe | --probe-batch | --resume RECORD_DIR | --device-only-leg --only STEM [--only STEM ...]]" >&2
   exit 2
 }
 while [ $# -gt 0 ]; do
   case "$1" in
-    --probe) MODE=probe; BACKEND=local ;;
-    --probe-batch) MODE=probe ;;
+    --rail-clamps) GRID=(--rail-clamps) ;;
+    --probe) [ "$MODE" = run ] || usage; MODE=probe; BACKEND=local ;;
+    --probe-batch) [ "$MODE" = run ] || usage; MODE=probe ;;
     --resume)
+      [ "$MODE" = run ] || usage
       [ $# -ge 2 ] && [ -n "$2" ] && [ -d "$2/requests" ] && [ -d "$2/pex" ] && [ -s "$2/requests.list" ] || usage
       MODE=resume; RESUME_DIR="$2"; shift ;;
     --device-only-leg) PEX_FLAGS+=(--device-only-leg) ;;
@@ -48,10 +52,13 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+if [ ${#GRID[@]} -gt 0 ]; then
+  [ ${#ONLY[@]} -eq 0 ] && [ ${#PEX_FLAGS[@]} -eq 0 ] || usage
+fi
 # One mode per invocation: --resume finishes a record as it was started, and --probe is one local corner.
 case "$MODE" in
   probe) [ ${#ONLY[@]} -eq 0 ] && [ ${#PEX_FLAGS[@]} -eq 0 ] || usage ;;
-  resume) [ ${#ONLY[@]} -eq 0 ] && [ ${#PEX_FLAGS[@]} -eq 0 ] || usage ;;
+  resume) [ ${#GRID[@]} -eq 0 ] && [ ${#ONLY[@]} -eq 0 ] && [ ${#PEX_FLAGS[@]} -eq 0 ] || usage ;;
 esac
 # A launch refused at the fleet's capacity cap waits with backoff inside klt.
 WAIT=(); [ "$BACKEND" = batch ] && WAIT=(--wait-for-capacity 600)
@@ -77,14 +84,12 @@ else
   printf 'date_utc=%s\nrepo_commit=%s\n' "$STAMP" \
     "$(git -C "$REPO" rev-parse --verify HEAD 2>/dev/null || echo unknown)" > "$OUT/origin.txt"
   EXTRA=""; [ "$MODE" = probe ] && EXTRA="--probe"
-  python3 -I "$HERE/gen_requests.py" "$REQ" "$PDK_MODELDIR" "$REPO/design" $EXTRA > "$OUT/requests.list" \
+  python3 -I "$HERE/gen_requests.py" "$REQ" "$PDK_MODELDIR" "$REPO/design" $EXTRA "${GRID[@]}" > "$OUT/requests.list" \
     || { echo "gpio-pex: FAIL: request generation" >&2; exit 1; }
 fi
-# klt 0.9.2 emits the extracted subcircuit in --pins order. Pass the design's own
-# order, from the copied header, so it matches the schematic leg and the Xdut lines.
-PINS=$(python3 -I "$HERE/gen_requests.py" --pins "$REQ/gpio.spice")
-[ -n "$PINS" ] || { echo "gpio-pex: FAIL: missing GPIO .subckt header" >&2; exit 1; }
-[ "$MODE" = probe ] && sed -i '/^vol_5v$/!d' "$OUT/requests.list"
+if [ "$MODE" = probe ] && [ ${#GRID[@]} -eq 0 ]; then
+  sed -i '/^vol_5v$/!d' "$OUT/requests.list"
+fi
 if [ ${#ONLY[@]} -gt 0 ]; then
   # Keep the selected requests; the design includes stay for the record.
   : > "$OUT/requests.selected"
@@ -156,7 +161,9 @@ while read -r stem; do
     fi
   fi
   # rc 0 pass, 4 = a failing or errored unit; the envelope is on stdout either way.
-  $KLT_CLIENT pex --deck gf180mcu --top gpio --pins "$PINS" --tie-declared-pins \
+  target=$(python3 -I "$HERE/gen_requests.py" --target "$REQ/$stem.sp") || exit 1
+  read -r cell PINS <<< "$target"
+  $KLT_CLIENT pex --deck gf180mcu --top "$cell" --pins "$PINS" --tie-declared-pins \
     --pdk "$VARIANT" --pdk-root "$(dirname "$(dirname "$(dirname "$PDK_MODELDIR")")")" \
     -o "$OUT/pex/$stem.spice" --outdir "$OUT/pex/$stem" --backend "$BACKEND" "${WAIT[@]}" "${PEX_FLAGS[@]}" \
     --format json "$REPO/layout/gf180_io_ring.gds" "$REQ/$stem.json" > "$OUT/pex/$stem.json" 2> "$OUT/pex/$stem.stderr"
