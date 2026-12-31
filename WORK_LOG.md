@@ -9,6 +9,15 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #357**: refactor(sim): share the GPIO binding-point margin arithmetic across collectors and characterization
+- **Issue #350** (closed): Share GPIO binding-point margin arithmetic across collectors and characterization
+- **PR #356**: Use the shared chunked hash for the Monte Carlo model
+- **Issue #352** (closed): Reuse gpio_common.sha256_file for the Monte Carlo model digest
+- **PR #355**: Share the routed clamp resistance cards
+- **Issue #345** (closed): Share the routed-clamp resistance cards without loading the rail bench
+
 ### 2026-12-30
 
 - **PR #353**: refactor(gpio-pex): drop the pin-order rewrite now that klt follows --pins
