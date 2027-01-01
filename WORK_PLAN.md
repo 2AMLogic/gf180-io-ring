@@ -4,7 +4,7 @@ Guide generates the backlog snapshot between the markers from GitHub labels.
 For project goals and milestones, see the [roadmap](ROADMAP.md).
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T00:59:30Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T08:23:33Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -23,6 +23,7 @@ _None._
 
 - **#245**: Draw and verify the analog-capable GPIO cell *(held)*
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series
+- **#361**: Cut a tagged release with layout renders and signoff files (Bronze requirement) *(held)*
 
 ## Ready
 
@@ -60,10 +61,11 @@ Issues carrying `loom:curated`.
 
 - **#245**: Draw and verify the analog-capable GPIO cell *(curated)* *(held)*
 - **#275**: GPIO pad clamp diodes exceed the 3 V forward-drop budget with the drawn metal in series *(curated)*
+- **#360**: Bind both rail-clamp post-layout rows to the signoff ring stream *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#359**: Remove the unused measurement argument from the GPIO supply lookup *(hermit)*
 
 ## Epics
 
@@ -75,13 +77,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 4 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 2 |
-| Architect / Hermit proposals | 0 |
+| Curated | 3 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
