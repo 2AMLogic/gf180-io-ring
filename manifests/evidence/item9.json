@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "sim/gpio-corners/collect.py",
         "passed": true,
-        "content_hash": "sha256:977c7112eadd515de7d3ac8f82645793475682eba9df9dc460ddaf8370173f74"
+        "content_hash": "sha256:3353616f5d49689b3217e656368ddbd40088ce37da3984b7a9e45cbb6b7f6564"
       },
       {
         "check": "present",

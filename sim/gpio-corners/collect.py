@@ -178,7 +178,7 @@ def measurement_row(stem, base):
     return rid, label, unit
 
 
-def supply(stem, base, i, j):
+def supply(stem, i, j):
     """(DVDD, VDD) of instance (i, j) for the request `stem`."""
     mode = "3v3" if "3v3" in stem else "5v"
     return DVDD[mode][i], VDD_CORE[j]
@@ -293,7 +293,7 @@ def main():
         ok = (nfail == 0) if has_limit else None
         sp = ""
         if worst["i"] is not None:
-            d, v = supply(stem, base, worst["i"], worst["j"])
+            d, v = supply(stem, worst["i"], worst["j"])
             sp = f"DVDD {d} V, VDD {v} V"
         tgt = " and ".join(([f">= {fmt(lo_bound, unit)}"] if lo_bound is not None else []) +
                            ([f"<= {fmt(hi_bound, unit)}"] if hi_bound is not None else [])) or "report only"
