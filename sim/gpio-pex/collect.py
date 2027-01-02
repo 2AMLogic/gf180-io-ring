@@ -317,7 +317,7 @@ def summarise(points, corners):
         limited = bool(pts[0]["limits"])
 
         def at(p, value):
-            d, v = corners.supply(stem, base, p["i"], p["j"]) if p["i"] is not None else (None, None)
+            d, v = corners.supply(stem, p["i"], p["j"]) if p["i"] is not None else (None, None)
             return {"corner": p["corner"], "supply": f"DVDD {d} V, VDD {v} V" if d else None,
                     "value": value, "measurement": p["name"]}
         worst_s = min(pts, key=lambda p: margin(p["schematic"], p["limits"])) if limited \
