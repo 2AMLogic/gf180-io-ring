@@ -52,6 +52,9 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from pad_diodes import pad_diode_sizes
+
 LAYERS = {"M1": (34, 0), "V1": (35, 0), "M2": (36, 0), "V2": (38, 0), "M3": (42, 0),
           "V3": (40, 0), "M4": (46, 0), "V4": (41, 0), "M5": (81, 0)}
 LABELS = {"M2": (36, 10), "M3": (42, 10), "M4": (46, 10), "M5": (81, 10)}
@@ -74,10 +77,10 @@ CORE = {"supply": "VDD", "ground": "VSS", "gate": "gco",
         "clamp": "XMN_clampco", "pfet": "XMP_ico", "nfet": "XMN_ico"}
 CLAMP = {"dvdd_pad": IO, "dvss_pad": IO, "core_pad": CORE}
 # The pad clamps of gpio, as gen_ring.py CLAMPS draws them: rail of the diode's tap ring, the
-# diode's 10 x 17.8 um, the outer extent of the tap ring 1.5 um around it. drawn_clamps() checks
-# them against the stream.
-PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 16.0, 85.8), (3.5, 65.5, 18.5, 88.3)),
-                       ("DVDD", (46.0, 68.0, 56.0, 85.8), (43.5, 65.5, 58.5, 88.3))]}
+# diode's 17.8 x 17.8 um (DR-0014), the outer extent of the tap ring 1.5 um around it.
+# drawn_clamps() checks them against the stream.
+PAD_CLAMPS = {"gpio": [("DVSS", (6.0, 68.0, 23.8, 85.8), (3.5, 65.5, 26.3, 88.3)),
+                       ("DVDD", (46.0, 68.0, 63.8, 85.8), (43.5, 65.5, 66.3, 88.3))]}
 LANDING = (32.5, 27.0, 42.5, 37.0)    # the middle 10 x 10 um of the landing, where the current enters
 SD = 0.62
 DESIGN = os.path.join(os.path.dirname(HERE), "design")
@@ -284,17 +287,30 @@ def points(region, dbu, step):
     return out
 
 
-def drawn_clamps(lay, cell, clamps):
-    """Fail unless each diode and each tap ring of `clamps` is drawn in `cell` where it says."""
+def drawn_clamps(lay, cell, clamps, sizes):
+    """Check the marked diffusion against the netlist-sized ports, and locate their tap rings."""
     def boxes(layer):
         return [tuple(round(v * lay.dbu, 3) for v in (b.left, b.bottom, b.right, b.top))
-                for b in (s.bbox() for s in cell.shapes(lay.layer(*layer)).each())]
-    marks, comp = boxes(DIODE_MK), boxes(COMP)
+                for b in (s.bbox() for s in cell.shapes(layer).each())]
+
+    comp_layer, marker_layer = lay.layer(*COMP), lay.layer(*DIODE_MK)
+    marks, comp = boxes(marker_layer), boxes(comp_layer)
+    expected = pya.Region()
     for rail, diode, (x0, y0, x1, y1) in clamps:
         assert diode in marks, "%s: no clamp diode at %s" % (rail, diode)
+        port_size = round(diode[2] - diode[0], 3), round(diode[3] - diode[1], 3)
+        assert port_size == sizes[rail], f"{rail}: diode port {port_size} um, {sizes[rail]} in {cell.name}.spice"
+        expected.insert(pya.DBox(*diode).to_itype(lay.dbu))
         # the ring's bottom and top bars run its full width
         assert any((b[0], b[1], b[2]) == (x0, y0, x1) for b in comp) \
             and any((b[0], b[2], b[3]) == (x0, x1, y1) for b in comp), "%s: no tap ring at %s" % (rail, (x0, y0, x1, y1))
+
+    markers = pya.Region(cell.begin_shapes_rec(marker_layer))
+    active = markers & pya.Region(cell.begin_shapes_rec(comp_layer))
+    difference = active ^ expected
+    assert difference.is_empty(), (
+        f"{cell.name}: COMP under DIODE_MK differs from diode ports at {difference.bbox().to_dtype(lay.dbu)} um"
+    )
 
 
 def pad_clamp(lay, shapes, clamps, step, sets):
@@ -357,7 +373,8 @@ def solve_cell(job):
         rec["nets"][pad["gate"]] = {v: resistors(*mesh.network(ports, v)) for v in sets}
         rec["rows"] = len(taps)
     if cname in PAD_CLAMPS:
-        drawn_clamps(lay, cell, PAD_CLAMPS[cname])
+        sizes = pad_diode_sizes(os.path.join(DESIGN, cname + ".spice"))
+        drawn_clamps(lay, cell, PAD_CLAMPS[cname], {"DVSS": sizes["d_dn"], "DVDD": sizes["d_up"]})
         rec["pad_clamp"] = pad_clamp(lay, shapes, PAD_CLAMPS[cname], step, sets)
     return rec
 
@@ -406,6 +423,53 @@ def netlist_selftest():
         assert prm in lines["pfet"], prm
         gap = lines["pfet"].replace(prm, "")
         out.append(("missing %s refused" % prm.split("=")[0], refused(good.replace(lines["pfet"], gap))))
+
+    # the pad clamp diode: its area is read from the netlist as width and length, and a drawn
+    # diode of another size is refused (klt lvs does not compare a diode's area)
+    def diode(text):
+        with tempfile.TemporaryDirectory() as design:
+            path = os.path.join(design, "test_cell.spice")
+            with open(path, "w") as f:
+                f.write("D_dn DVSS PAD diode_nd2ps_06v0 area='9u * 11u'\n" + text)
+            return pad_diode_sizes(path)["d_up"]
+    card = "D_up PAD DVDD diode_pd2nw_06v0 area='17.8u * 17.8u ' pj='2*17.8u + 2*17.8u ' m=1\n"
+    for name, text, want in (("diode area read as width and length", card, (17.8, 17.8)),
+                             ("diode size on a continuation line", card.replace(" area='17.8u", "\n+ area='10u"), (10, 17.8)),
+                             ("duplicate diode refused", card + card.replace("D_up", "d_UP"), None),
+                             ("diode area not written as width times length refused",
+                              card.replace("area='17.8u * 17.8u '", "area=3.16e-10"), None),
+                             ("missing diode refused", card.replace("D_up", "D_x"), None)):
+        try:
+            ok = diode(text) == want
+        except ValueError as exc:
+            ok = want is None and "test_cell.spice" in str(exc)
+        out.append((name, ok))
+    lay = pya.Layout()
+    cell = lay.create_cell("gpio")
+    marker = pya.Box(0, 0, 10000, 17800)
+    cell.shapes(lay.layer(*DIODE_MK)).insert(marker)
+    ring_bars = [pya.Box(-1500, -1500, 11500, -500), pya.Box(-1500, 18300, 11500, 19300)]
+    clamp = [("DVSS", (0.0, 0.0, 10.0, 17.8), (-1.5, -1.5, 11.5, 19.3))]
+    size = (10.0, 17.8)
+    left = pya.Box(0, 0, 6000, 17800)
+    for name, netlist_size, active, want in (
+            ("drawn diode of the netlist's size accepted", size, [marker], True),
+            ("drawn diode of another size than the netlist's refused", (17.8, 17.8), [marker], False),
+            ("narrow COMP under an intact diode marker refused", size, [left], False),
+            ("gap in COMP with the full diode bounding box refused",
+             size, [left, pya.Box(6001, 0, 10000, 17800)], False),
+            ("abutting COMP shapes filling the diode marker accepted",
+             size, [left, pya.Box(6000, 0, 10000, 17800)], True)):
+        comp = cell.shapes(lay.layer(*COMP))
+        comp.clear()
+        for box in ring_bars + active:
+            comp.insert(box)
+        try:
+            drawn_clamps(lay, cell, clamp, {"DVSS": netlist_size})
+            ok = True
+        except AssertionError:
+            ok = False
+        out.append((name, ok == want))
     return out
 
 

@@ -2,11 +2,14 @@
 
 T1 item 7 (post-layout verification): the item-5 GPIO spec suite re-run on the netlist extracted
 from `layout/gf180_io_ring.gds`, reported by `klt pex` as a per-corner, per-row
-schematic-vs-extracted delta. **Status: met.** The grid record is
+schematic-vs-extracted delta. **Status: unmet (#275).** The resized clamp diodes require a
+fresh grid on the current GDS. The previous grid record is
 [`records/20261223T142540Z`](records/20261223T142540Z/record.md): 19 requests, 3034 delta rows,
 none errored, every limited row within its limit on both legs, `body_bias.status` `biased`
 (no anonymous body net). Each row's delta is explained there from the extracted R/C. Pre-silicon
-simulation of a lumped-RC extraction: no cell is ESD-rated or qualified.
+simulation of a lumped-RC extraction: no cell is ESD-rated or qualified. The previous record
+pins `sha256:6d38fffb4df3…`; the resized layout is `sha256:b470e186c690…`. The manifest omits
+item-7 citations until a fresh record on the resized layout passes `cite.py`.
 
 ```console
 sim/gpio-pex/run.sh                     # 19 requests, each a `klt pex --backend batch` (fleet only; no local fallback)

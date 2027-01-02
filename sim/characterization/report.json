@@ -12,80 +12,32 @@
   "block": "gf180-io-ring",
   "evidence_file_count": {
     "5": 17,
-    "6": 30,
-    "7": 19
+    "6": 0,
+    "7": 0
   },
   "kind": "analog",
   "manifest": "manifests/gf180-io-ring.json",
   "post_layout": {
-    "body_bias": [
-      "biased"
-    ],
-    "corner_count": 15,
-    "delta_rows": 3034,
+    "body_bias": [],
+    "corner_count": 0,
+    "delta_rows": 0,
     "limit_disagreements": [],
-    "points": 2734,
-    "processes": [
-      "ff",
-      "fs",
-      "sf",
-      "ss",
-      "typical"
-    ],
-    "record": "sim/gpio-pex/records/20261223T142540Z",
-    "records": {
-      "sim/gpio-pex/records/20261223T142540Z": "sim/gpio-pex/records/20261223T142540Z/record.md"
-    },
-    "report_only_points": 540,
-    "report_only_reports": [
-      "pullup_5v.json",
-      "pulldown_5v.json",
-      "pullup_3v3.json",
-      "pulldown_3v3.json"
-    ],
-    "report_only_rows": [
-      "pull_3v3",
-      "pull_5v"
-    ],
-    "reports": 19,
-    "reports_without_corner_companion": [
-      "pulldown_3v3.json",
-      "pulldown_5v.json",
-      "pullup_3v3.json",
-      "pullup_5v.json"
-    ],
-    "requests": [
-      "sim/gpio-pex/records/20261223T142540Z/requests/cap_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/cap_5v.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/edges_5v.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3_nominal.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v_nominal.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3_nominal.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v_nominal.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/voh_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/voh_5v.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/vol_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/vol_5v.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/xfer_3v3.json",
-      "sim/gpio-pex/records/20261223T142540Z/requests/xfer_5v.json"
-    ],
+    "points": 0,
+    "processes": [],
+    "record": null,
+    "report_only_points": 0,
+    "report_only_reports": [],
+    "report_only_rows": [],
+    "reports": 0,
+    "reports_without_corner_companion": [],
+    "requests": [],
     "schematic_leg": {
-      "compared": 2194,
+      "compared": 0,
       "max_abs_diff_pct": 0.0,
       "unmatched": 0
     },
-    "temperatures": [
-      "-40C",
-      "25C",
-      "125C"
-    ],
-    "with_corner_companion": 15
+    "temperatures": [],
+    "with_corner_companion": 0
   },
   "related_records": [
     {
@@ -99,11 +51,11 @@
           },
           "measurement": "vf_up_hbm",
           "points": 15,
-          "points_over": 5,
-          "status": "fail",
+          "points_over": 0,
+          "status": "pass",
           "unit": "V",
           "worst_corner": "ss/novdd/125C",
-          "worst_value": 3.439244
+          "worst_value": 2.466864
         },
         {
           "label": "pad clamp from DVSS, forward drop at the 1.33 A stress current",
@@ -112,21 +64,21 @@
           },
           "measurement": "vf_dn_hbm",
           "points": 15,
-          "points_over": 3,
-          "status": "fail",
+          "points_over": 0,
+          "status": "pass",
           "unit": "V",
           "worst_corner": "ss/novdd/125C",
-          "worst_value": 3.206825
+          "worst_value": 2.380926
         }
       ],
       "points": 30,
-      "points_over": 8,
-      "record": "sim/pad-clamp-routed/records/20261223T121439Z/record.md",
+      "points_over": 0,
+      "record": "sim/pad-clamp-routed/records/20261223T144313Z/record.md",
       "row": "esd_pad_clamp",
-      "source": "sim/pad-clamp-routed/records/20261223T121439Z/klt/pad_clamp.json",
-      "status": "fail",
-      "stream_is_item2": false,
-      "stream_sha256": "0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd",
+      "source": "sim/pad-clamp-routed/records/20261223T144313Z/klt/pad_clamp.json",
+      "status": "pass",
+      "stream_is_item2": true,
+      "stream_sha256": "b470e186c6904c9d80bab4cb7be62e11eb14bcbf5f852a8db2ff663c694cea53",
       "title": "the drawn metal in series",
       "what": "with the whole 1.33 A in one clamp diode and the resistance of the metal drawn in `layout/gf180_io_ring.gds` in series"
     }
@@ -143,7 +95,7 @@
               "max": 0.4
             },
             "measurement": "vol_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2793278
           },
@@ -153,7 +105,7 @@
               "max": 0.4
             },
             "measurement": "vol_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2793278
           },
@@ -163,7 +115,7 @@
               "max": 0.4
             },
             "measurement": "vol_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2793278
           },
@@ -173,7 +125,7 @@
               "max": 0.4
             },
             "measurement": "vol_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2581025
           },
@@ -183,7 +135,7 @@
               "max": 0.4
             },
             "measurement": "vol_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2581025
           },
@@ -193,7 +145,7 @@
               "max": 0.4
             },
             "measurement": "vol_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2581025
           },
@@ -203,7 +155,7 @@
               "max": 0.4
             },
             "measurement": "vol_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2429308
           },
@@ -213,7 +165,7 @@
               "max": 0.4
             },
             "measurement": "vol_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2429308
           },
@@ -223,7 +175,7 @@
               "max": 0.4
             },
             "measurement": "vol_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
             "status": "pass",
             "value": 0.2429308
           }
@@ -232,214 +184,17 @@
         "limits": {
           "max": 0.4
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_5v.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 0.2793278
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "vol",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/vol_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/vol_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOL at the spec load",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "vol_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.748,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d0v0",
-            "schematic_value": 0.2793278,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.2814165
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.748,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d0v1",
-            "schematic_value": 0.2793278,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.2814165
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.748,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d0v2",
-            "schematic_value": 0.2793278,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.2814165
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.801,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d1v0",
-            "schematic_value": 0.2581025,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.26017
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.801,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d1v1",
-            "schematic_value": 0.2581025,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.26017
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.801,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d1v2",
-            "schematic_value": 0.2581025,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.26017
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.845,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d2v0",
-            "schematic_value": 0.2429308,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.2449842
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.845,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d2v1",
-            "schematic_value": 0.2429308,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.2449842
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.845,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d2v2",
-            "schematic_value": 0.2429308,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-            "status": "pass",
-            "value": 0.2449842
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.748,
-        "label": "VOL at the spec load",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "vol_d2v2",
-        "largest_delta_pct": 2.049,
-        "limits": {
-          "max": 0.4
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/vol_5v.json"
-        ],
-        "schematic_value": 0.2793278,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/vol_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 0.2814165
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "vol_5v",
       "spec": {
@@ -459,7 +214,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.3293884
           },
@@ -469,7 +224,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.3293884
           },
@@ -479,7 +234,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.3293884
           },
@@ -489,7 +244,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.2967982
           },
@@ -499,7 +254,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.2967982
           },
@@ -509,7 +264,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.2967982
           },
@@ -519,7 +274,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.2717598
           },
@@ -529,7 +284,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.2717598
           },
@@ -539,7 +294,7 @@
               "max": 0.5
             },
             "measurement": "voh_drop_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
             "status": "pass",
             "value": 0.2717598
           }
@@ -548,214 +303,17 @@
         "limits": {
           "max": 0.5
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_5v.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 0.3293884
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "voh_drop",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.5
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/voh_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/voh_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOH drop, DVDD - VOH, at the spec load",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "voh_drop_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.137,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d0v0",
-            "schematic_value": 0.3293884,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.3298406
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.137,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d0v1",
-            "schematic_value": 0.3293884,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.3298406
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.137,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d0v2",
-            "schematic_value": 0.3293884,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.3298406
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.151,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d1v0",
-            "schematic_value": 0.2967982,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.297245
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.151,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d1v1",
-            "schematic_value": 0.2967982,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.297245
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.151,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d1v2",
-            "schematic_value": 0.2967982,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.297245
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.163,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d2v0",
-            "schematic_value": 0.2717598,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.272203
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.163,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d2v1",
-            "schematic_value": 0.2717598,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.272203
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.163,
-            "limits": {
-              "max": 0.5
-            },
-            "measurement": "voh_drop_d2v2",
-            "schematic_value": 0.2717598,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-            "status": "pass",
-            "value": 0.272203
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.137,
-        "label": "VOH drop, DVDD - VOH, at the spec load",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "voh_drop_d2v2",
-        "largest_delta_pct": 0.379,
-        "limits": {
-          "max": 0.5
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/voh_5v.json"
-        ],
-        "schematic_value": 0.3293884,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/voh_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 0.3298406
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "voh_5v",
       "spec": {
@@ -767,7 +325,7 @@
     {
       "corner": {
         "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "t_rise_d0v2",
+        "binding_measurement": "t_rise_d0v0",
         "contributions": [
           {
             "binding_corner": "ss/novdd/125C",
@@ -775,9 +333,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.15251e-09
+            "value": 4.20286e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -785,9 +343,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.15251e-09
+            "value": 4.20267e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -795,9 +353,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.1526e-09
+            "value": 4.20263e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -805,9 +363,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.7767e-09
+            "value": 3.82122e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -815,9 +373,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.77666e-09
+            "value": 3.82121e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -825,9 +383,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.7766e-09
+            "value": 3.82115e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -835,9 +393,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.48318e-09
+            "value": 3.52313e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -845,9 +403,9 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.48304e-09
+            "value": 3.52301e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -855,189 +413,26 @@
               "max": 5e-09
             },
             "measurement": "t_rise_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.48295e-09
+            "value": 3.5231e-09
           }
         ],
         "label": "rise 10-90 % into 15 pF",
         "limits": {
           "max": 5e-09
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
         "status": "pass",
         "unit": "s",
-        "worst_value": 4.1526e-09
+        "worst_value": 4.20286e-09
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "rise 10-90 % into 15 pF",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "t_rise_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.967,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d0v0",
-            "schematic_value": 4.15251e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.23419e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.965,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d0v1",
-            "schematic_value": 4.15251e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.23409e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.961,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d0v2",
-            "schematic_value": 4.1526e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.23403e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.99,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d1v0",
-            "schematic_value": 3.7767e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 3.85184e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.998,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d1v1",
-            "schematic_value": 3.77666e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 3.8521e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.998,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d1v2",
-            "schematic_value": 3.7766e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 3.85204e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.029,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d2v0",
-            "schematic_value": 3.48318e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 3.55387e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.034,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d2v1",
-            "schematic_value": 3.48304e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 3.55388e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.027,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_rise_d2v2",
-            "schematic_value": 3.48295e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 3.55355e-09
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 1.967,
-        "label": "rise 10-90 % into 15 pF",
-        "largest_delta_corner": "sf/novdd/125C",
-        "largest_delta_measurement": "t_rise_d2v0",
-        "largest_delta_pct": 2.343,
-        "limits": {
-          "max": 5e-09
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/edges_5v.json"
-        ],
-        "schematic_value": 4.15251e-09,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "s",
-        "worst_value": 4.23419e-09
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "rise_5v",
       "spec": {
@@ -1057,9 +452,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.38423e-09
+            "value": 4.43682e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1067,9 +462,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.38402e-09
+            "value": 4.43659e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1077,9 +472,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.38399e-09
+            "value": 4.43657e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1087,9 +482,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.11791e-09
+            "value": 4.16631e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1097,9 +492,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.11768e-09
+            "value": 4.16601e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1107,9 +502,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 4.11768e-09
+            "value": 4.1661e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1117,9 +512,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.92017e-09
+            "value": 3.96533e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1127,9 +522,9 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.91996e-09
+            "value": 3.96515e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -1137,189 +532,26 @@
               "max": 5e-09
             },
             "measurement": "t_fall_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
             "status": "pass",
-            "value": 3.91985e-09
+            "value": 3.96515e-09
           }
         ],
         "label": "fall 90-10 % into 15 pF",
         "limits": {
           "max": 5e-09
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_5v.json",
         "status": "pass",
         "unit": "s",
-        "worst_value": 4.38423e-09
+        "worst_value": 4.43682e-09
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "fall 90-10 % into 15 pF",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "t_fall_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.427,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d0v0",
-            "schematic_value": 4.38423e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.49062e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.424,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d0v1",
-            "schematic_value": 4.38402e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.49027e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.42,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d0v2",
-            "schematic_value": 4.38399e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.4901e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.374,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d1v0",
-            "schematic_value": 4.11791e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.21567e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.369,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d1v1",
-            "schematic_value": 4.11768e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.21524e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.363,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d1v2",
-            "schematic_value": 4.11768e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.21499e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.343,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d2v0",
-            "schematic_value": 3.92017e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.01202e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.333,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d2v1",
-            "schematic_value": 3.91996e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.01141e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.325,
-            "limits": {
-              "max": 5e-09
-            },
-            "measurement": "t_fall_d2v2",
-            "schematic_value": 3.91985e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-            "status": "pass",
-            "value": 4.011e-09
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 2.427,
-        "label": "fall 90-10 % into 15 pF",
-        "largest_delta_corner": "fs/novdd/125C",
-        "largest_delta_measurement": "t_fall_d0v0",
-        "largest_delta_pct": 2.821,
-        "limits": {
-          "max": 5e-09
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/edges_5v.json"
-        ],
-        "schematic_value": 4.38423e-09,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/edges_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "s",
-        "worst_value": 4.49062e-09
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "fall_5v",
       "spec": {
@@ -1339,7 +571,7 @@
               "min": 1.35
             },
             "measurement": "vt_minus_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.61468
           },
@@ -1349,7 +581,7 @@
               "min": 1.35
             },
             "measurement": "vt_minus_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.61468
           },
@@ -1359,7 +591,7 @@
               "min": 1.35
             },
             "measurement": "vt_minus_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.61468
           },
@@ -1369,7 +601,7 @@
               "min": 1.5
             },
             "measurement": "vt_minus_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.80441
           },
@@ -1379,7 +611,7 @@
               "min": 1.5
             },
             "measurement": "vt_minus_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.80441
           },
@@ -1389,7 +621,7 @@
               "min": 1.5
             },
             "measurement": "vt_minus_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.80441
           },
@@ -1399,7 +631,7 @@
               "min": 1.65
             },
             "measurement": "vt_minus_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.991
           },
@@ -1409,7 +641,7 @@
               "min": 1.65
             },
             "measurement": "vt_minus_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.991
           },
@@ -1419,7 +651,7 @@
               "min": 1.65
             },
             "measurement": "vt_minus_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 1.991
           }
@@ -1428,214 +660,17 @@
         "limits": {
           "min": 1.35
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 1.61468
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_minus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "min": 1.5
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "fs/novdd/125C",
-        "binding_measurement": "vt_minus_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.018,
-            "limits": {
-              "min": 1.35
-            },
-            "measurement": "vt_minus_d0v0",
-            "schematic_value": 1.61468,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.61497
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.018,
-            "limits": {
-              "min": 1.35
-            },
-            "measurement": "vt_minus_d0v1",
-            "schematic_value": 1.61468,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.61497
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.019,
-            "limits": {
-              "min": 1.35
-            },
-            "measurement": "vt_minus_d0v2",
-            "schematic_value": 1.61468,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.61498
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.024,
-            "limits": {
-              "min": 1.5
-            },
-            "measurement": "vt_minus_d1v0",
-            "schematic_value": 1.80441,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.80484
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.024,
-            "limits": {
-              "min": 1.5
-            },
-            "measurement": "vt_minus_d1v1",
-            "schematic_value": 1.80441,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.80484
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.024,
-            "limits": {
-              "min": 1.5
-            },
-            "measurement": "vt_minus_d1v2",
-            "schematic_value": 1.80441,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.80484
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.239,
-            "limits": {
-              "min": 1.65
-            },
-            "measurement": "vt_minus_d2v0",
-            "schematic_value": 1.991,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.99576
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.239,
-            "limits": {
-              "min": 1.65
-            },
-            "measurement": "vt_minus_d2v1",
-            "schematic_value": 1.991,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.99576
-          },
-          {
-            "binding_corner": "fs/novdd/125C",
-            "delta_pct": 0.239,
-            "limits": {
-              "min": 1.65
-            },
-            "measurement": "vt_minus_d2v2",
-            "schematic_value": 1.991,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 1.99576
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.018,
-        "label": "VIL as lower trip Vt- (reads low up to the limit)",
-        "largest_delta_corner": "fs/novdd/125C",
-        "largest_delta_measurement": "vt_minus_d2v2",
-        "largest_delta_pct": 0.239,
-        "limits": {
-          "min": 1.35
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/xfer_5v.json"
-        ],
-        "schematic_value": 1.61468,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 1.61497
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "vil_5v",
       "spec": {
@@ -1655,9 +690,9 @@
               "max": 3.15
             },
             "measurement": "vt_plus_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 2.54692
+            "value": 2.5469
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1665,9 +700,9 @@
               "max": 3.15
             },
             "measurement": "vt_plus_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 2.54691
+            "value": 2.54689
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1675,9 +710,9 @@
               "max": 3.15
             },
             "measurement": "vt_plus_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 2.54688
+            "value": 2.5468
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1685,9 +720,9 @@
               "max": 3.5
             },
             "measurement": "vt_plus_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 2.81565
+            "value": 2.81566
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1695,9 +730,9 @@
               "max": 3.5
             },
             "measurement": "vt_plus_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 2.81563
+            "value": 2.81564
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1705,9 +740,9 @@
               "max": 3.5
             },
             "measurement": "vt_plus_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 2.81561
+            "value": 2.81563
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1715,7 +750,7 @@
               "max": 3.85
             },
             "measurement": "vt_plus_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 3.08803
           },
@@ -1725,9 +760,9 @@
               "max": 3.85
             },
             "measurement": "vt_plus_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 3.08802
+            "value": 3.08801
           },
           {
             "binding_corner": "sf/novdd/-40C",
@@ -1735,223 +770,26 @@
               "max": 3.85
             },
             "measurement": "vt_plus_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 3.08799
+            "value": 3.08798
           }
         ],
         "label": "VIH as upper trip Vt+ (reads high from the limit)",
         "limits": {
           "max": 3.15
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
         "status": "pass",
         "unit": "V",
-        "worst_value": 2.54692
+        "worst_value": 2.5469
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_plus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 3.5
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "sf/novdd/-40C",
-        "binding_measurement": "vt_plus_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.007,
-            "limits": {
-              "max": 3.15
-            },
-            "measurement": "vt_plus_d0v0",
-            "schematic_value": 2.54692,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 2.54673
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.007,
-            "limits": {
-              "max": 3.15
-            },
-            "measurement": "vt_plus_d0v1",
-            "schematic_value": 2.54691,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 2.54672
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.007,
-            "limits": {
-              "max": 3.15
-            },
-            "measurement": "vt_plus_d0v2",
-            "schematic_value": 2.54688,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 2.54671
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.013,
-            "limits": {
-              "max": 3.5
-            },
-            "measurement": "vt_plus_d1v0",
-            "schematic_value": 2.81565,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 2.81527
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.013,
-            "limits": {
-              "max": 3.5
-            },
-            "measurement": "vt_plus_d1v1",
-            "schematic_value": 2.81563,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 2.81525
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.013,
-            "limits": {
-              "max": 3.5
-            },
-            "measurement": "vt_plus_d1v2",
-            "schematic_value": 2.81561,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 2.81523
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.019,
-            "limits": {
-              "max": 3.85
-            },
-            "measurement": "vt_plus_d2v0",
-            "schematic_value": 3.08803,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 3.08744
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.019,
-            "limits": {
-              "max": 3.85
-            },
-            "measurement": "vt_plus_d2v1",
-            "schematic_value": 3.08802,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 3.08743
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": -0.019,
-            "limits": {
-              "max": 3.85
-            },
-            "measurement": "vt_plus_d2v2",
-            "schematic_value": 3.08799,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 3.0874
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": -0.007,
-        "label": "VIH as upper trip Vt+ (reads high from the limit)",
-        "largest_delta_corner": "ss/novdd/25C",
-        "largest_delta_measurement": "vt_plus_d0v2",
-        "largest_delta_pct": 0.131,
-        "limits": {
-          "max": 3.15
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/xfer_5v.json"
-        ],
-        "schematic_value": 2.54692,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 2.54673
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "vih_5v",
       "spec": {
@@ -1971,9 +809,9 @@
               "min": 0.4
             },
             "measurement": "hyst_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 0.584665
+            "value": 0.584743
           },
           {
             "binding_corner": "ff/novdd/125C",
@@ -1981,9 +819,9 @@
               "min": 0.4
             },
             "measurement": "hyst_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 0.584656
+            "value": 0.584734
           },
           {
             "binding_corner": "ff/novdd/125C",
@@ -1991,9 +829,9 @@
               "min": 0.4
             },
             "measurement": "hyst_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 0.584651
+            "value": 0.58473
           },
           {
             "binding_corner": "ff/novdd/125C",
@@ -2001,9 +839,9 @@
               "min": 0.4
             },
             "measurement": "hyst_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 0.633169
+            "value": 0.633185
           },
           {
             "binding_corner": "ff/novdd/125C",
@@ -2011,9 +849,9 @@
               "min": 0.4
             },
             "measurement": "hyst_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 0.633169
+            "value": 0.633181
           },
           {
             "binding_corner": "ff/novdd/125C",
@@ -2021,9 +859,9 @@
               "min": 0.4
             },
             "measurement": "hyst_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
-            "value": 0.633169
+            "value": 0.633177
           },
           {
             "binding_corner": "ff/novdd/125C",
@@ -2031,7 +869,7 @@
               "min": 0.4
             },
             "measurement": "hyst_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 0.682355
           },
@@ -2041,7 +879,7 @@
               "min": 0.4
             },
             "measurement": "hyst_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 0.682318
           },
@@ -2051,7 +889,7 @@
               "min": 0.4
             },
             "measurement": "hyst_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
             "status": "pass",
             "value": 0.682308
           }
@@ -2060,214 +898,17 @@
         "limits": {
           "min": 0.4
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_5v.json",
         "status": "pass",
         "unit": "V",
-        "worst_value": 0.584651
+        "worst_value": 0.58473
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "hyst",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "min": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.hyst-control.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_125C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_25C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_5v_m40C.hyst-control.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "hysteresis Vt+ - Vt-",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ff/novdd/125C",
-        "binding_measurement": "hyst_d0v2",
-        "contributions": [
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.1,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d0v0",
-            "schematic_value": 0.584665,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.584079
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.099,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d0v1",
-            "schematic_value": 0.584656,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.584079
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.098,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d0v2",
-            "schematic_value": 0.584651,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.584078
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.089,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d1v0",
-            "schematic_value": 0.633169,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.632605
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.091,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d1v1",
-            "schematic_value": 0.633169,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.632592
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.094,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d1v2",
-            "schematic_value": 0.633169,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.632575
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.102,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d2v0",
-            "schematic_value": 0.682355,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.681657
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.1,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d2v1",
-            "schematic_value": 0.682318,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.681635
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.1,
-            "limits": {
-              "min": 0.4
-            },
-            "measurement": "hyst_d2v2",
-            "schematic_value": 0.682308,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-            "status": "pass",
-            "value": 0.681627
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": -0.098,
-        "label": "hysteresis Vt+ - Vt-",
-        "largest_delta_corner": "fs/novdd/125C",
-        "largest_delta_measurement": "hyst_d2v2",
-        "largest_delta_pct": -0.617,
-        "limits": {
-          "min": 0.4
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/xfer_5v.json"
-        ],
-        "schematic_value": 0.584651,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/xfer_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 0.584078
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "hyst_5v",
       "spec": {
@@ -2279,7 +920,7 @@
     {
       "corner": {
         "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "c_pad_d2v0",
+        "binding_measurement": "c_pad_d0v0",
         "contributions": [
           {
             "binding_corner": "ss/novdd/125C",
@@ -2287,9 +928,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.005024e-13
+            "value": 5.894476e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2297,9 +938,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.005024e-13
+            "value": 5.894476e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2307,9 +948,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.005024e-13
+            "value": 5.894476e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2317,9 +958,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.04447e-13
+            "value": 5.884972e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2327,9 +968,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.04447e-13
+            "value": 5.884972e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2337,9 +978,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.04447e-13
+            "value": 5.884972e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2347,9 +988,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.050878e-13
+            "value": 5.847472e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2357,9 +998,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.050878e-13
+            "value": 5.847472e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -2367,189 +1008,26 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
             "status": "pass",
-            "value": 4.050878e-13
+            "value": 5.847472e-13
           }
         ],
         "label": "PAD capacitance, input mode, 1 MHz",
         "limits": {
           "max": 3e-12
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_5v.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_5v.json",
         "status": "pass",
         "unit": "F",
-        "worst_value": 4.050878e-13
+        "worst_value": 5.894476e-13
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "PAD capacitance, input mode, 1 MHz",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "fs/novdd/-40C",
-        "binding_measurement": "c_pad_d2v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 49.714,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d0v0",
-            "schematic_value": 4.005024e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 5.996098e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 49.714,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d0v1",
-            "schematic_value": 4.005024e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 5.996098e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 49.714,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d0v2",
-            "schematic_value": 4.005024e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 5.996098e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 49.046,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d1v0",
-            "schematic_value": 4.04447e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 6.028132e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 49.046,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d1v1",
-            "schematic_value": 4.04447e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 6.028132e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 49.046,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d1v2",
-            "schematic_value": 4.04447e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 6.028132e-13
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": 81.128,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d2v0",
-            "schematic_value": 3.33789e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 6.045837e-13
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": 81.128,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d2v1",
-            "schematic_value": 3.33789e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 6.045837e-13
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": 81.128,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d2v2",
-            "schematic_value": 3.33789e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-            "status": "pass",
-            "value": 6.045837e-13
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 81.128,
-        "label": "PAD capacitance, input mode, 1 MHz",
-        "largest_delta_corner": "fs/novdd/25C",
-        "largest_delta_measurement": "c_pad_d2v2",
-        "largest_delta_pct": 89.782,
-        "limits": {
-          "max": 3e-12
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/cap_5v.json"
-        ],
-        "schematic_value": 3.33789e-13,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/cap_5v.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "F",
-        "worst_value": 6.045837e-13
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "cap_5v",
       "spec": {
@@ -2570,7 +1048,7 @@
               "min": 25000.0
             },
             "measurement": "r_pulldown_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/pulldown_5v_nominal.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/pulldown_5v_nominal.json",
             "status": "pass",
             "value": 28921.55
           },
@@ -2581,7 +1059,7 @@
               "min": 25000.0
             },
             "measurement": "r_pullup_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/pullup_5v_nominal.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/pullup_5v_nominal.json",
             "status": "pass",
             "value": 34776.38
           }
@@ -2591,142 +1069,17 @@
           "max": 100000.0,
           "min": 25000.0
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/pulldown_5v_nominal.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/pulldown_5v_nominal.json",
         "status": "pass",
         "unit": "ohm",
         "worst_value": 28921.55
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "r_pulldown",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "max": 100000.0,
-          "min": 25000.0
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.json",
-        "source_corners": [
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/pulldown_5v_25C.r_pulldown-control.json",
-          "sim/mc/records/20261223T105502Z/yield/pullup_5v_25C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "25C"
-        ],
-        "unit": "ohm"
-      },
+      "monte_carlo": null,
       "parameter": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "typical/novdd/25C",
-        "binding_measurement": "r_pulldown_d1v1",
-        "contributions": [
-          {
-            "binding_corner": "typical/novdd/25C",
-            "delta_pct": 0.018,
-            "limits": {
-              "max": 100000.0,
-              "min": 25000.0
-            },
-            "measurement": "r_pulldown_d1v1",
-            "schematic_value": 28921.55,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v_nominal.json",
-            "status": "pass",
-            "value": 28926.89
-          },
-          {
-            "binding_corner": "typical/novdd/25C",
-            "delta_pct": 0.019,
-            "limits": {
-              "max": 100000.0,
-              "min": 25000.0
-            },
-            "measurement": "r_pullup_d1v1",
-            "schematic_value": 34776.38,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v_nominal.json",
-            "status": "pass",
-            "value": 34782.94
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.018,
-        "label": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "r_pulldown_d2v2",
-        "largest_delta_pct": 0.031,
-        "limits": {
-          "max": 100000.0,
-          "min": 25000.0
-        },
-        "point_count": 272,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": {
-          "max_corner": "ss/novdd/125C",
-          "max_value": 60027.27,
-          "min_corner": "ff/novdd/-40C",
-          "min_value": 17043.96,
-          "point_count": 270
-        },
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v.json",
-          "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_5v_nominal.json",
-          "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v.json",
-          "sim/gpio-pex/records/20261223T142540Z/requests/pullup_5v_nominal.json"
-        ],
-        "schematic_value": 28921.55,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v_nominal.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v.json",
-          "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_5v_nominal.json",
-          "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v.json",
-          "sim/gpio-pex/records/20261223T142540Z/pex/pullup_5v_nominal.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "ohm",
-        "worst_value": 28926.89
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "pull_5v",
       "spec": {
@@ -2746,7 +1099,7 @@
               "max": 0.4
             },
             "measurement": "vol_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1956404
           },
@@ -2756,7 +1109,7 @@
               "max": 0.4
             },
             "measurement": "vol_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1956404
           },
@@ -2766,7 +1119,7 @@
               "max": 0.4
             },
             "measurement": "vol_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1956404
           },
@@ -2776,7 +1129,7 @@
               "max": 0.4
             },
             "measurement": "vol_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1739747
           },
@@ -2786,7 +1139,7 @@
               "max": 0.4
             },
             "measurement": "vol_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1739747
           },
@@ -2796,7 +1149,7 @@
               "max": 0.4
             },
             "measurement": "vol_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1739747
           },
@@ -2806,7 +1159,7 @@
               "max": 0.4
             },
             "measurement": "vol_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1582814
           },
@@ -2816,7 +1169,7 @@
               "max": 0.4
             },
             "measurement": "vol_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1582814
           },
@@ -2826,7 +1179,7 @@
               "max": 0.4
             },
             "measurement": "vol_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
             "status": "pass",
             "value": 0.1582814
           }
@@ -2835,214 +1188,17 @@
         "limits": {
           "max": 0.4
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/vol_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/vol_3v3.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 0.1956404
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "vol",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/vol_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/vol_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/vol_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOL at the spec load",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "vol_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.542,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d0v0",
-            "schematic_value": 0.1956404,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.1967001
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.542,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d0v1",
-            "schematic_value": 0.1956404,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.1967001
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.542,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d0v2",
-            "schematic_value": 0.1956404,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.1967001
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.6,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d1v0",
-            "schematic_value": 0.1739747,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.1750184
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.6,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d1v1",
-            "schematic_value": 0.1739747,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.1750184
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.6,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d1v2",
-            "schematic_value": 0.1739747,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.1750184
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.653,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d2v0",
-            "schematic_value": 0.1582814,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.159315
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.653,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d2v1",
-            "schematic_value": 0.1582814,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.159315
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.653,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "vol_d2v2",
-            "schematic_value": 0.1582814,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-            "status": "pass",
-            "value": 0.159315
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.542,
-        "label": "VOL at the spec load",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "vol_d2v2",
-        "largest_delta_pct": 1.626,
-        "limits": {
-          "max": 0.4
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/vol_3v3.json"
-        ],
-        "schematic_value": 0.1956404,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/vol_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 0.1967001
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "vol_3v3",
       "spec": {
@@ -3062,7 +1218,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.2516783
           },
@@ -3072,7 +1228,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.2516783
           },
@@ -3082,7 +1238,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.2516783
           },
@@ -3092,7 +1248,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.2205117
           },
@@ -3102,7 +1258,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.2205117
           },
@@ -3112,7 +1268,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.2205117
           },
@@ -3122,7 +1278,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.1977445
           },
@@ -3132,7 +1288,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.1977445
           },
@@ -3142,7 +1298,7 @@
               "max": 0.4
             },
             "measurement": "voh_drop_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
             "status": "pass",
             "value": 0.1977445
           }
@@ -3151,214 +1307,17 @@
         "limits": {
           "max": 0.4
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/voh_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/voh_3v3.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 0.2516783
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "voh_drop",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 0.4
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/voh_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/voh_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/voh_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "VOH drop, DVDD - VOH, at the spec load",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "voh_drop_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.092,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d0v0",
-            "schematic_value": 0.2516783,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.2519091
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.092,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d0v1",
-            "schematic_value": 0.2516783,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.2519091
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.092,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d0v2",
-            "schematic_value": 0.2516783,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.2519091
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.103,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d1v0",
-            "schematic_value": 0.2205117,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.2207379
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.103,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d1v1",
-            "schematic_value": 0.2205117,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.2207379
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.103,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d1v2",
-            "schematic_value": 0.2205117,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.2207379
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.113,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d2v0",
-            "schematic_value": 0.1977445,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.1979678
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.113,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d2v1",
-            "schematic_value": 0.1977445,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.1979678
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 0.113,
-            "limits": {
-              "max": 0.4
-            },
-            "measurement": "voh_drop_d2v2",
-            "schematic_value": 0.1977445,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-            "status": "pass",
-            "value": 0.1979678
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.092,
-        "label": "VOH drop, DVDD - VOH, at the spec load",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "voh_drop_d2v2",
-        "largest_delta_pct": 0.291,
-        "limits": {
-          "max": 0.4
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/voh_3v3.json"
-        ],
-        "schematic_value": 0.2516783,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/voh_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 0.2519091
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "voh_3v3",
       "spec": {
@@ -3378,9 +1337,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 6.48513e-09
+            "value": 6.57139e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3388,9 +1347,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 6.48517e-09
+            "value": 6.57141e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3398,9 +1357,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 6.48517e-09
+            "value": 6.57139e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3408,9 +1367,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.71809e-09
+            "value": 5.79243e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3418,9 +1377,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.7181e-09
+            "value": 5.79241e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3428,9 +1387,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.71811e-09
+            "value": 5.79234e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3438,9 +1397,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.14499e-09
+            "value": 5.21032e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3448,9 +1407,9 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.14501e-09
+            "value": 5.21032e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3458,189 +1417,26 @@
               "max": 8e-09
             },
             "measurement": "t_rise_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.14498e-09
+            "value": 5.21032e-09
           }
         ],
         "label": "rise 10-90 % into 15 pF",
         "limits": {
           "max": 8e-09
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
         "status": "pass",
         "unit": "s",
-        "worst_value": 6.48517e-09
+        "worst_value": 6.57141e-09
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "rise 10-90 % into 15 pF",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "t_rise_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.85,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d0v0",
-            "schematic_value": 6.48513e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 6.6051e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.849,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d0v1",
-            "schematic_value": 6.48517e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 6.6051e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.849,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d0v2",
-            "schematic_value": 6.48517e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 6.60508e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.874,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d1v0",
-            "schematic_value": 5.71809e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.82526e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.875,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d1v1",
-            "schematic_value": 5.7181e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.82529e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.874,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d1v2",
-            "schematic_value": 5.71811e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.82529e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.892,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d2v0",
-            "schematic_value": 5.14499e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.24235e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.892,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d2v1",
-            "schematic_value": 5.14501e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.24235e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 1.892,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_rise_d2v2",
-            "schematic_value": 5.14498e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.24234e-09
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 1.85,
-        "label": "rise 10-90 % into 15 pF",
-        "largest_delta_corner": "sf/novdd/125C",
-        "largest_delta_measurement": "t_rise_d1v0",
-        "largest_delta_pct": 2.2,
-        "limits": {
-          "max": 8e-09
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.json"
-        ],
-        "schematic_value": 6.48513e-09,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "s",
-        "worst_value": 6.6051e-09
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "rise_3v3",
       "spec": {
@@ -3660,9 +1456,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 6.14608e-09
+            "value": 6.22542e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3670,9 +1466,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 6.14598e-09
+            "value": 6.22532e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3680,9 +1476,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 6.14599e-09
+            "value": 6.22534e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3690,9 +1486,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.55998e-09
+            "value": 5.6306e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3700,9 +1496,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.55998e-09
+            "value": 5.63056e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3710,9 +1506,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.55978e-09
+            "value": 5.63043e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3720,9 +1516,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.12328e-09
+            "value": 5.18737e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3730,9 +1526,9 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.12332e-09
+            "value": 5.18727e-09
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -3740,189 +1536,26 @@
               "max": 8e-09
             },
             "measurement": "t_fall_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
             "status": "pass",
-            "value": 5.12322e-09
+            "value": 5.18728e-09
           }
         ],
         "label": "fall 90-10 % into 15 pF",
         "limits": {
           "max": 8e-09
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/edges_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/edges_3v3.json",
         "status": "pass",
         "unit": "s",
-        "worst_value": 6.14608e-09
+        "worst_value": 6.22542e-09
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "fall 90-10 % into 15 pF",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "t_fall_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.581,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d0v0",
-            "schematic_value": 6.14608e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 6.30473e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.578,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d0v1",
-            "schematic_value": 6.14598e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 6.3044e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.573,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d0v2",
-            "schematic_value": 6.14599e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 6.30413e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.533,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d1v0",
-            "schematic_value": 5.55998e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.70082e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.526,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d1v1",
-            "schematic_value": 5.55998e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.70042e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.528,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d1v2",
-            "schematic_value": 5.55978e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.70033e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.487,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d2v0",
-            "schematic_value": 5.12328e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.25068e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.481,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d2v1",
-            "schematic_value": 5.12332e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.25045e-09
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 2.48,
-            "limits": {
-              "max": 8e-09
-            },
-            "measurement": "t_fall_d2v2",
-            "schematic_value": 5.12322e-09,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-            "status": "pass",
-            "value": 5.25028e-09
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 2.581,
-        "label": "fall 90-10 % into 15 pF",
-        "largest_delta_corner": "fs/novdd/125C",
-        "largest_delta_measurement": "t_fall_d0v0",
-        "largest_delta_pct": 3.151,
-        "limits": {
-          "max": 8e-09
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/edges_3v3.json"
-        ],
-        "schematic_value": 6.14608e-09,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/edges_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "s",
-        "worst_value": 6.30473e-09
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "fall_3v3",
       "spec": {
@@ -3934,7 +1567,7 @@
     {
       "corner": {
         "binding_corner": "fs/novdd/-40C",
-        "binding_measurement": "vt_minus_d0v0",
+        "binding_measurement": "vt_minus_d0v2",
         "contributions": [
           {
             "binding_corner": "fs/novdd/-40C",
@@ -3942,9 +1575,9 @@
               "min": 0.891
             },
             "measurement": "vt_minus_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
-            "value": 1.02356
+            "value": 1.02357
           },
           {
             "binding_corner": "fs/novdd/-40C",
@@ -3952,9 +1585,9 @@
               "min": 0.891
             },
             "measurement": "vt_minus_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
-            "value": 1.02356
+            "value": 1.02357
           },
           {
             "binding_corner": "fs/novdd/-40C",
@@ -3962,9 +1595,9 @@
               "min": 0.891
             },
             "measurement": "vt_minus_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
-            "value": 1.02356
+            "value": 1.02355
           },
           {
             "binding_corner": "fs/novdd/-40C",
@@ -3972,7 +1605,7 @@
               "min": 0.99
             },
             "measurement": "vt_minus_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.15683
           },
@@ -3982,7 +1615,7 @@
               "min": 0.99
             },
             "measurement": "vt_minus_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.15683
           },
@@ -3992,7 +1625,7 @@
               "min": 0.99
             },
             "measurement": "vt_minus_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.15683
           },
@@ -4002,9 +1635,9 @@
               "min": 1.089
             },
             "measurement": "vt_minus_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
-            "value": 1.28502
+            "value": 1.2855
           },
           {
             "binding_corner": "fs/novdd/25C",
@@ -4012,9 +1645,9 @@
               "min": 1.089
             },
             "measurement": "vt_minus_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
-            "value": 1.28502
+            "value": 1.2855
           },
           {
             "binding_corner": "fs/novdd/25C",
@@ -4022,223 +1655,26 @@
               "min": 1.089
             },
             "measurement": "vt_minus_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
-            "value": 1.28502
+            "value": 1.2855
           }
         ],
         "label": "VIL as lower trip Vt- (reads low up to the limit)",
         "limits": {
           "min": 0.891
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
         "status": "pass",
         "unit": "V",
-        "worst_value": 1.02356
+        "worst_value": 1.02355
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_minus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "min": 0.99
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIL as lower trip Vt- (reads low up to the limit)",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "fs/novdd/-40C",
-        "binding_measurement": "vt_minus_d0v1",
-        "contributions": [
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": -0.021,
-            "limits": {
-              "min": 0.891
-            },
-            "measurement": "vt_minus_d0v0",
-            "schematic_value": 1.02356,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.02334
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": -0.023,
-            "limits": {
-              "min": 0.891
-            },
-            "measurement": "vt_minus_d0v1",
-            "schematic_value": 1.02356,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.02332
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": -0.023,
-            "limits": {
-              "min": 0.891
-            },
-            "measurement": "vt_minus_d0v2",
-            "schematic_value": 1.02356,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.02332
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": -0.013,
-            "limits": {
-              "min": 0.99
-            },
-            "measurement": "vt_minus_d1v0",
-            "schematic_value": 1.15683,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.15668
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": -0.015,
-            "limits": {
-              "min": 0.99
-            },
-            "measurement": "vt_minus_d1v1",
-            "schematic_value": 1.15683,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.15666
-          },
-          {
-            "binding_corner": "fs/novdd/-40C",
-            "delta_pct": -0.015,
-            "limits": {
-              "min": 0.99
-            },
-            "measurement": "vt_minus_d1v2",
-            "schematic_value": 1.15683,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.15666
-          },
-          {
-            "binding_corner": "fs/novdd/25C",
-            "delta_pct": 0.037,
-            "limits": {
-              "min": 1.089
-            },
-            "measurement": "vt_minus_d2v0",
-            "schematic_value": 1.28502,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.2855
-          },
-          {
-            "binding_corner": "fs/novdd/25C",
-            "delta_pct": 0.037,
-            "limits": {
-              "min": 1.089
-            },
-            "measurement": "vt_minus_d2v1",
-            "schematic_value": 1.28502,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.2855
-          },
-          {
-            "binding_corner": "fs/novdd/25C",
-            "delta_pct": 0.037,
-            "limits": {
-              "min": 1.089
-            },
-            "measurement": "vt_minus_d2v2",
-            "schematic_value": 1.28502,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.2855
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": -0.023,
-        "label": "VIL as lower trip Vt- (reads low up to the limit)",
-        "largest_delta_corner": "ss/novdd/25C",
-        "largest_delta_measurement": "vt_minus_d2v2",
-        "largest_delta_pct": 0.201,
-        "limits": {
-          "min": 0.891
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/xfer_3v3.json"
-        ],
-        "schematic_value": 1.02356,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 1.02332
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "vil_3v3",
       "spec": {
@@ -4258,7 +1694,7 @@
               "max": 2.079
             },
             "measurement": "vt_plus_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.76395
           },
@@ -4268,7 +1704,7 @@
               "max": 2.079
             },
             "measurement": "vt_plus_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.76395
           },
@@ -4278,7 +1714,7 @@
               "max": 2.079
             },
             "measurement": "vt_plus_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.76396
           },
@@ -4288,7 +1724,7 @@
               "max": 2.31
             },
             "measurement": "vt_plus_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.92559
           },
@@ -4298,7 +1734,7 @@
               "max": 2.31
             },
             "measurement": "vt_plus_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.92558
           },
@@ -4308,7 +1744,7 @@
               "max": 2.31
             },
             "measurement": "vt_plus_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 1.92558
           },
@@ -4318,7 +1754,7 @@
               "max": 2.541
             },
             "measurement": "vt_plus_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 2.09189
           },
@@ -4328,7 +1764,7 @@
               "max": 2.541
             },
             "measurement": "vt_plus_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 2.09188
           },
@@ -4338,7 +1774,7 @@
               "max": 2.541
             },
             "measurement": "vt_plus_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 2.09187
           }
@@ -4347,214 +1783,17 @@
         "limits": {
           "max": 2.079
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 1.76396
       },
       "declared_gap": null,
-      "mc_limits_differ": true,
-      "monte_carlo": {
-        "binding_measurement": "vt_plus",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": false,
-        "limits": {
-          "max": 2.3099999999999996
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "mc_limits_differ": false,
+      "monte_carlo": null,
       "parameter": "VIH as upper trip Vt+ (reads high from the limit)",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "sf/novdd/-40C",
-        "binding_measurement": "vt_plus_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.005,
-            "limits": {
-              "max": 2.079
-            },
-            "measurement": "vt_plus_d0v0",
-            "schematic_value": 1.76395,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.76404
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.005,
-            "limits": {
-              "max": 2.079
-            },
-            "measurement": "vt_plus_d0v1",
-            "schematic_value": 1.76395,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.76404
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.005,
-            "limits": {
-              "max": 2.079
-            },
-            "measurement": "vt_plus_d0v2",
-            "schematic_value": 1.76396,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.76404
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.005,
-            "limits": {
-              "max": 2.31
-            },
-            "measurement": "vt_plus_d1v0",
-            "schematic_value": 1.92559,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.92568
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.005,
-            "limits": {
-              "max": 2.31
-            },
-            "measurement": "vt_plus_d1v1",
-            "schematic_value": 1.92558,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.92567
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.005,
-            "limits": {
-              "max": 2.31
-            },
-            "measurement": "vt_plus_d1v2",
-            "schematic_value": 1.92558,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 1.92567
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.002,
-            "limits": {
-              "max": 2.541
-            },
-            "measurement": "vt_plus_d2v0",
-            "schematic_value": 2.09189,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 2.09194
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.002,
-            "limits": {
-              "max": 2.541
-            },
-            "measurement": "vt_plus_d2v1",
-            "schematic_value": 2.09188,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 2.09193
-          },
-          {
-            "binding_corner": "sf/novdd/-40C",
-            "delta_pct": 0.003,
-            "limits": {
-              "max": 2.541
-            },
-            "measurement": "vt_plus_d2v2",
-            "schematic_value": 2.09187,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 2.09193
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.005,
-        "label": "VIH as upper trip Vt+ (reads high from the limit)",
-        "largest_delta_corner": "ss/novdd/25C",
-        "largest_delta_measurement": "vt_plus_d2v2",
-        "largest_delta_pct": 0.103,
-        "limits": {
-          "max": 2.079
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/xfer_3v3.json"
-        ],
-        "schematic_value": 1.76395,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 1.76404
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "vih_3v3",
       "spec": {
@@ -4574,7 +1813,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.451199
           },
@@ -4584,7 +1823,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.451199
           },
@@ -4594,7 +1833,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.451199
           },
@@ -4604,7 +1843,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.476907
           },
@@ -4614,7 +1853,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.476924
           },
@@ -4624,7 +1863,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.476963
           },
@@ -4634,7 +1873,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.504839
           },
@@ -4644,7 +1883,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.504839
           },
@@ -4654,7 +1893,7 @@
               "min": 0.25
             },
             "measurement": "hyst_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
             "status": "pass",
             "value": 0.504869
           }
@@ -4663,214 +1902,17 @@
         "limits": {
           "min": 0.25
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/xfer_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/xfer_3v3.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 0.451199
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "hyst",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "min": 0.25
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.hyst-control.json",
-        "source_corners": [
-          "statistical/novdd/-40C",
-          "statistical/novdd/125C",
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_125C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_25C.hyst-control.json",
-          "sim/mc/records/20261223T105502Z/yield/xfer_3v3_m40C.hyst-control.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V"
-      },
+      "monte_carlo": null,
       "parameter": "hysteresis Vt+ - Vt-",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ff/novdd/125C",
-        "binding_measurement": "hyst_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.027,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d0v0",
-            "schematic_value": 0.451199,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.451079
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.027,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d0v1",
-            "schematic_value": 0.451199,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.451079
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": -0.027,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d0v2",
-            "schematic_value": 0.451199,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.451079
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": 0.028,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d1v0",
-            "schematic_value": 0.476907,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.477039
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": 0.027,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d1v1",
-            "schematic_value": 0.476924,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.477054
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": 0.033,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d1v2",
-            "schematic_value": 0.476963,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.477122
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": 0.025,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d2v0",
-            "schematic_value": 0.504839,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.504964
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": 0.025,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d2v1",
-            "schematic_value": 0.504839,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.504964
-          },
-          {
-            "binding_corner": "ff/novdd/125C",
-            "delta_pct": 0.019,
-            "limits": {
-              "min": 0.25
-            },
-            "measurement": "hyst_d2v2",
-            "schematic_value": 0.504869,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-            "status": "pass",
-            "value": 0.504963
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": -0.027,
-        "label": "hysteresis Vt+ - Vt-",
-        "largest_delta_corner": "ff/novdd/25C",
-        "largest_delta_measurement": "hyst_d2v2",
-        "largest_delta_pct": 0.534,
-        "limits": {
-          "min": 0.25
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/xfer_3v3.json"
-        ],
-        "schematic_value": 0.451199,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/xfer_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 0.451079
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "hyst_3v3",
       "spec": {
@@ -4890,9 +1932,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d0v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.265827e-13
+            "value": 6.35047e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4900,9 +1942,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d0v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.265827e-13
+            "value": 6.35047e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4910,9 +1952,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d0v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.265827e-13
+            "value": 6.35047e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4920,9 +1962,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d1v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.181148e-13
+            "value": 6.216204e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4930,9 +1972,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.181148e-13
+            "value": 6.216204e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4940,9 +1982,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d1v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.181148e-13
+            "value": 6.216204e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4950,9 +1992,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d2v0",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.106047e-13
+            "value": 6.096227e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4960,9 +2002,9 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d2v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.106047e-13
+            "value": 6.096227e-13
           },
           {
             "binding_corner": "ss/novdd/125C",
@@ -4970,189 +2012,26 @@
               "max": 3e-12
             },
             "measurement": "c_pad_d2v2",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
             "status": "pass",
-            "value": 4.106047e-13
+            "value": 6.096227e-13
           }
         ],
         "label": "PAD capacitance, input mode, 1 MHz",
         "limits": {
           "max": 3e-12
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/cap_3v3.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/cap_3v3.json",
         "status": "pass",
         "unit": "F",
-        "worst_value": 4.265827e-13
+        "worst_value": 6.35047e-13
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "PAD capacitance, input mode, 1 MHz",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/125C",
-        "binding_measurement": "c_pad_d0v0",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 46.843,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d0v0",
-            "schematic_value": 4.265827e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.264054e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 46.843,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d0v1",
-            "schematic_value": 4.265827e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.264054e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 46.843,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d0v2",
-            "schematic_value": 4.265827e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.264054e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 47.596,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d1v0",
-            "schematic_value": 4.181148e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.171221e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 47.596,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d1v1",
-            "schematic_value": 4.181148e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.171221e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 47.596,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d1v2",
-            "schematic_value": 4.181148e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.171221e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 48.287,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d2v0",
-            "schematic_value": 4.106047e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.088748e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 48.287,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d2v1",
-            "schematic_value": 4.106047e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.088748e-13
-          },
-          {
-            "binding_corner": "ss/novdd/125C",
-            "delta_pct": 48.287,
-            "limits": {
-              "max": 3e-12
-            },
-            "measurement": "c_pad_d2v2",
-            "schematic_value": 4.106047e-13,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-            "status": "pass",
-            "value": 6.088748e-13
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 46.843,
-        "label": "PAD capacitance, input mode, 1 MHz",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "c_pad_d1v2",
-        "largest_delta_pct": 60.206,
-        "limits": {
-          "max": 3e-12
-        },
-        "point_count": 135,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/cap_3v3.json"
-        ],
-        "schematic_value": 4.265827e-13,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/cap_3v3.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "F",
-        "worst_value": 6.264054e-13
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "cap_3v3",
       "spec": {
@@ -5173,7 +2052,7 @@
               "min": 25000.0
             },
             "measurement": "r_pulldown_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/pulldown_3v3_nominal.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/pulldown_3v3_nominal.json",
             "status": "pass",
             "value": 42996.32
           },
@@ -5184,7 +2063,7 @@
               "min": 25000.0
             },
             "measurement": "r_pullup_d1v1",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/pullup_3v3_nominal.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/pullup_3v3_nominal.json",
             "status": "pass",
             "value": 55338.57
           }
@@ -5194,142 +2073,17 @@
           "max": 100000.0,
           "min": 25000.0
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/pullup_3v3_nominal.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/pullup_3v3_nominal.json",
         "status": "pass",
         "unit": "ohm",
         "worst_value": 55338.57
       },
       "declared_gap": null,
       "mc_limits_differ": false,
-      "monte_carlo": {
-        "binding_measurement": "r_pulldown",
-        "ci_high": 1.0,
-        "ci_low": 0.987779025305707,
-        "confidence": 0.95,
-        "estimate": 1.0,
-        "has_negative_control": true,
-        "limits": {
-          "max": 100000.0,
-          "min": 25000.0
-        },
-        "method": "clopper-pearson",
-        "n": 300,
-        "processes": [
-          "statistical"
-        ],
-        "source": "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
-        "source_corners": [
-          "statistical/novdd/25C"
-        ],
-        "sources": [
-          "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.json",
-          "sim/mc/records/20261223T105502Z/yield/pulldown_3v3_25C.r_pulldown-control.json",
-          "sim/mc/records/20261223T105502Z/yield/pullup_3v3_25C.json"
-        ],
-        "status": "pass",
-        "target_yield": 0.98,
-        "temperatures": [
-          "25C"
-        ],
-        "unit": "ohm"
-      },
+      "monte_carlo": null,
       "parameter": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "typical/novdd/25C",
-        "binding_measurement": "r_pullup_d1v1",
-        "contributions": [
-          {
-            "binding_corner": "typical/novdd/25C",
-            "delta_pct": 0.012,
-            "limits": {
-              "max": 100000.0,
-              "min": 25000.0
-            },
-            "measurement": "r_pulldown_d1v1",
-            "schematic_value": 42996.32,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3_nominal.json",
-            "status": "pass",
-            "value": 43001.32
-          },
-          {
-            "binding_corner": "typical/novdd/25C",
-            "delta_pct": 0.011,
-            "limits": {
-              "max": 100000.0,
-              "min": 25000.0
-            },
-            "measurement": "r_pullup_d1v1",
-            "schematic_value": 55338.57,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3_nominal.json",
-            "status": "pass",
-            "value": 55344.8
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 0.011,
-        "label": "pull-down equivalent R, PAD at DVDD/2; pull-up equivalent R, PAD at DVDD/2",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "r_pulldown_d2v2",
-        "largest_delta_pct": 0.021,
-        "limits": {
-          "max": 100000.0,
-          "min": 25000.0
-        },
-        "point_count": 272,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": {
-          "max_corner": "ss/novdd/125C",
-          "max_value": 103077.4,
-          "min_corner": "ff/novdd/-40C",
-          "min_value": 23765.86,
-          "point_count": 270
-        },
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3.json",
-          "sim/gpio-pex/records/20261223T142540Z/requests/pulldown_3v3_nominal.json",
-          "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3.json",
-          "sim/gpio-pex/records/20261223T142540Z/requests/pullup_3v3_nominal.json"
-        ],
-        "schematic_value": 55338.57,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3_nominal.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3.json",
-          "sim/gpio-pex/records/20261223T142540Z/pex/pulldown_3v3_nominal.json",
-          "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3.json",
-          "sim/gpio-pex/records/20261223T142540Z/pex/pullup_3v3_nominal.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "ohm",
-        "worst_value": 55344.8
-      },
+      "post_layout": null,
       "related_records": [],
       "row": "pull_3v3",
       "spec": {
@@ -5349,115 +2103,36 @@
               "max": 3.0
             },
             "measurement": "vf_dn_hbm",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_pad.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_pad.json",
             "status": "pass",
-            "value": 1.282563
+            "value": 1.261092
           },
           {
-            "binding_corner": "sf/novdd/-40C",
+            "binding_corner": "ss/novdd/-40C",
             "limits": {
               "max": 3.0
             },
             "measurement": "vf_up_hbm",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_pad.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_pad.json",
             "status": "pass",
-            "value": 1.148948
+            "value": 1.141468
           }
         ],
         "label": "pad clamp from DVSS, forward drop at the 1.33 A stress current; pad clamp to DVDD, forward drop at the 1.33 A stress current",
         "limits": {
           "max": 3.0
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_pad.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_pad.json",
         "status": "pass",
         "unit": "V",
-        "worst_value": 1.282563
+        "worst_value": 1.261092
       },
       "declared_gap": null,
       "mc_limits_differ": false,
       "monte_carlo": null,
       "parameter": "pad clamp from DVSS, forward drop at the 1.33 A stress current; pad clamp to DVDD, forward drop at the 1.33 A stress current",
       "pex_limits_differ": false,
-      "post_layout": {
-        "binding_corner": "ss/novdd/-40C",
-        "binding_measurement": "vf_dn_hbm",
-        "contributions": [
-          {
-            "binding_corner": "ss/novdd/-40C",
-            "delta_pct": 36.202,
-            "limits": {
-              "max": 3.0
-            },
-            "measurement": "vf_dn_hbm",
-            "schematic_value": 1.282563,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json",
-            "status": "pass",
-            "value": 1.746882
-          },
-          {
-            "binding_corner": "ff/novdd/-40C",
-            "delta_pct": 4.215,
-            "limits": {
-              "max": 3.0
-            },
-            "measurement": "vf_up_hbm",
-            "schematic_value": 1.147897,
-            "source": "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json",
-            "status": "pass",
-            "value": 1.196278
-          }
-        ],
-        "corners": [
-          "ff/novdd/-40C",
-          "ff/novdd/125C",
-          "ff/novdd/25C",
-          "fs/novdd/-40C",
-          "fs/novdd/125C",
-          "fs/novdd/25C",
-          "sf/novdd/-40C",
-          "sf/novdd/125C",
-          "sf/novdd/25C",
-          "ss/novdd/-40C",
-          "ss/novdd/125C",
-          "ss/novdd/25C",
-          "typical/novdd/-40C",
-          "typical/novdd/125C",
-          "typical/novdd/25C"
-        ],
-        "delta_pct": 36.202,
-        "label": "pad clamp from DVSS, forward drop at the 1.33 A stress current; pad clamp to DVDD, forward drop at the 1.33 A stress current",
-        "largest_delta_corner": "ff/novdd/-40C",
-        "largest_delta_measurement": "vf_dn_hbm",
-        "largest_delta_pct": 36.757,
-        "limits": {
-          "max": 3.0
-        },
-        "point_count": 30,
-        "processes": [
-          "ff",
-          "fs",
-          "sf",
-          "ss",
-          "typical"
-        ],
-        "report_only": null,
-        "requests": [
-          "sim/gpio-pex/records/20261223T142540Z/requests/esd_pad.json"
-        ],
-        "schematic_value": 1.282563,
-        "source": "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json",
-        "sources": [
-          "sim/gpio-pex/records/20261223T142540Z/pex/esd_pad.json"
-        ],
-        "status": "pass",
-        "temperatures": [
-          "-40C",
-          "25C",
-          "125C"
-        ],
-        "unit": "V",
-        "worst_value": 1.746882
-      },
+      "post_layout": null,
       "related_records": [
         {
           "bench": "sim/pad-clamp-routed",
@@ -5470,11 +2145,11 @@
               },
               "measurement": "vf_up_hbm",
               "points": 15,
-              "points_over": 5,
-              "status": "fail",
+              "points_over": 0,
+              "status": "pass",
               "unit": "V",
               "worst_corner": "ss/novdd/125C",
-              "worst_value": 3.439244
+              "worst_value": 2.466864
             },
             {
               "label": "pad clamp from DVSS, forward drop at the 1.33 A stress current",
@@ -5483,21 +2158,21 @@
               },
               "measurement": "vf_dn_hbm",
               "points": 15,
-              "points_over": 3,
-              "status": "fail",
+              "points_over": 0,
+              "status": "pass",
               "unit": "V",
               "worst_corner": "ss/novdd/125C",
-              "worst_value": 3.206825
+              "worst_value": 2.380926
             }
           ],
           "points": 30,
-          "points_over": 8,
-          "record": "sim/pad-clamp-routed/records/20261223T121439Z/record.md",
+          "points_over": 0,
+          "record": "sim/pad-clamp-routed/records/20261223T144313Z/record.md",
           "row": "esd_pad_clamp",
-          "source": "sim/pad-clamp-routed/records/20261223T121439Z/klt/pad_clamp.json",
-          "status": "fail",
-          "stream_is_item2": false,
-          "stream_sha256": "0d3fb21c7e18a98fde8e0e95207f17bcf1a647e390206128608947d08266a1cd",
+          "source": "sim/pad-clamp-routed/records/20261223T144313Z/klt/pad_clamp.json",
+          "status": "pass",
+          "stream_is_item2": true,
+          "stream_sha256": "b470e186c6904c9d80bab4cb7be62e11eb14bcbf5f852a8db2ff663c694cea53",
           "title": "the drawn metal in series",
           "what": "with the whole 1.33 A in one clamp diode and the resistance of the metal drawn in `layout/gf180_io_ring.gds` in series"
         }
@@ -5520,19 +2195,19 @@
               "max": 6.0
             },
             "measurement": "v_peak",
-            "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_rail.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_rail.json",
             "status": "pass",
-            "value": 5.38995
+            "value": 5.38767
           }
         ],
         "label": "DVDD-DVSS rail clamp, peak DVDD under a 1.33 A / 10 ns-rise pulse",
         "limits": {
           "max": 6.0
         },
-        "source": "sim/gpio-corners/records/20261028T182957Z/klt/esd_rail.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_rail.json",
         "status": "pass",
         "unit": "V",
-        "worst_value": 5.38995
+        "worst_value": 5.38767
       },
       "declared_gap": null,
       "mc_limits_differ": false,
@@ -5559,7 +2234,7 @@
               "max": 4.0
             },
             "measurement": "v_peak",
-            "source": "sim/gpio-corners/records/20261223T101227Z/klt/esd_core_rail.json",
+            "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_core_rail.json",
             "status": "pass",
             "value": 3.49173
           }
@@ -5568,7 +2243,7 @@
         "limits": {
           "max": 4.0
         },
-        "source": "sim/gpio-corners/records/20261223T101227Z/klt/esd_core_rail.json",
+        "source": "sim/gpio-corners/records/20261223T132711Z/klt/esd_core_rail.json",
         "status": "pass",
         "unit": "V",
         "worst_value": 3.49173

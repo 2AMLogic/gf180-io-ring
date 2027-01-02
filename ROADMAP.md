@@ -5,11 +5,11 @@ gf180-io-ring is a 5 V I/O ring with ESD cells on the gf180mcu open PDK, ported 
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) (`klt`), xschem and ngspice.
 The deliverable it is driving toward is T1 (sim-validated) on the klayout-tools
 design-evidence checklist: all 11 items `met` in `manifests/gf180-io-ring.signoff.json`,
-at which point the tracker (#5) closes. All 11 are `met` since the characterization
-report (8) was cited (#21), and the record reports `tier: T1`.
+at which point the tracker (#5) closes. The characterization report (8) completed the
+11-item checklist (#21) before #275 resized the clamp diodes.
 Everything here is pre-silicon evidence; no cell is ESD-rated.
 
-**Status as of 2026-12-23, `main` @ `238f3c0` with the item-8 change (#21).** Tracker: #5
+**Status as of 2026-12-28, PR #284 after merging `main`.** Tracker: #5
 (gap to T1).
 `WORK_PLAN.md` is the machine-generated label view; this file is the reasoned plan. The
 evidence of record is the signoff verdict, `manifests/evidence/`, the append-only
@@ -18,7 +18,7 @@ evidence of record is the signoff verdict, `manifests/evidence/`, the append-onl
 ## Where it stands
 
 The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.9.2, checked by
-`.github/workflows/signoff.yml`), grades **all 11 T1 items `met`**; its `tier` is `T1`.
+`.github/workflows/signoff.yml`), grades **9 of 11 T1 items `met`**. Items 6 and 7 are unmet pending fresh Monte Carlo and post-layout campaigns on the resized clamp diodes (#275).
 
 | Item | Grade | Evidence or open work |
 |---|---|---|
@@ -27,18 +27,18 @@ The verdict of record, `manifests/gf180-io-ring.signoff.json` (klt 0.9.2, checke
 | 3 DRC clean | met | `manifests/evidence/item3/` |
 | 4 LVS clean | met | `manifests/evidence/item4/`; declared `DVSS`/`VSS` substrate join (DR-0004) |
 | 5 Corner verification | met | `sim/gpio-corners/records/`; the two declared ESD gaps closed (#48, PR #50) |
-| 6 Monte Carlo | met | `sim/mc/records/` |
-| 7 Post-layout | met | `sim/gpio-pex/records/20261223T142540Z/`: the 19-request grid on the batch fleet, every row within its limit on the extracted leg, each delta explained from the extracted R/C, `body_bias` `biased` (#20) |
+| 6 Monte Carlo | unmet | rerun on the 17.8 x 17.8 µm clamp diodes outstanding; `sim/mc/README.md` (#275) |
+| 7 Post-layout | unmet | rerun on the resized layout outstanding; the historical 19-request grid `sim/gpio-pex/records/20261223T142540Z/` pins the previous GDS (#275) |
 | 8 Characterization report | met | `sim/characterization/report.md`, cited through `manifests/evidence/item8.json`: one row per spec row across the corner, Monte Carlo and post-layout columns, each number linked to its record (#21) |
 | 9 Testbenches shipped | met | `attest/item9.json`, `manifests/evidence/item9.json` |
 | 10 Repo hygiene | met | `manifests/item10-attestation.json` |
 | 11 Power delivery | met | `manifests/evidence/item11/` |
 
-Decision records on `main`, all Accepted: DR-0001 (ESD structure), DR-0002 (PVT corner
+Accepted decisions: DR-0001 (ESD structure), DR-0002 (PVT corner
 set), DR-0003 (rail clamp devices, three amendments), DR-0004 (merged `DVSS`/`VSS` in
 pex), DR-0005 (`VDD`/`DVDD` coupling retired on the shared substrate), DR-0006 (powered
 rail transient duty), DR-0007 (KLayout version range for layout regeneration), DR-0008
-(4.0 V core rail clamp budget).
+(4.0 V core rail clamp budget), DR-0014 (17.8 × 17.8 µm GPIO pad clamp diodes, accepted on merge of #284).
 
 Delivered since the 2026-11-14 edition of this file:
 
@@ -62,13 +62,13 @@ form in the deck apply 3.3 V limits (`spec/io-ring.md`, klt coverage).
 
 ## Now
 
-Measured 2026-12-23: the item-7 grid has run on the batch fleet at `089d4d3`
+Measured before the diode resize on 2026-12-23: the item-7 grid has run on the batch fleet at `089d4d3`
 (`sim/gpio-pex/records/20261223T142540Z/record.md`). The item-5 GPIO suite re-run by `klt pex`
 on the extracted `gpio` cell gives 3034 delta rows, none errored, every limited row within its
 limit on the extracted leg, `body_bias` `biased`. The largest deltas are the PAD capacitance
 (+47 % to +90 %), the pad clamp drop from `DVSS` (+32 % to +37 %) and the edges (+1.7 % to
 +3.2 %); each row's delta is explained from the extracted R and C in the record, and item 7
-reads `met` in the verdict of record. The run needed `run.sh --resume`: of the twelve archived
+was `met` for that layout. The resized GDS has a different digest, so the old grid is uncited. The run needed `run.sh --resume`: of the twelve archived
 attempts, one launch was refused at the fleet's vCPU budget and eleven (on eight requests)
 lost a leg to the instance-metadata credential flake of 2AMLogic/2am#9953; two resumes
 completed the record.
@@ -78,20 +78,20 @@ spec rows, the corner-matrix figure, the Monte Carlo yield where one is cited, a
 post-layout extracted leg with its shift against the schematic leg, every number linked to
 the record it came from. The manifest cites it through `manifests/evidence/item8.json`, a
 generic envelope whose `status` is derived from the rows rather than asserted, and the
-verdict of record grades the block T1. The report carries one open finding the cited
-evidence does not show: with the drawn metal in series, the pad clamp drop is over the 3 V
-budget (`sim/pad-clamp-routed/records/20261223T121439Z/`, #275), a record the manifest
-cites for no item.
+verdict of record graded the block T1 before the resize. The report now carries the related
+routed-metal record `sim/pad-clamp-routed/records/20261223T144313Z/`: the landing-to-rail
+clamp drop is within the 3 V budget on both paths at every corner. The item-6 and item-7
+columns will be populated when the reruns are complete.
 
 ## Next
 
 In dependency order, each unblocked by the one before it:
 
 - **#275, the pad clamp diodes with the drawn metal in series (PR #284).** The 3 V budget
-  stands and the decision record is in that PR. Whichever of #284 and #21 lands second
-  regenerates the characterization report, the item-8 envelope and the verdict of record
-  against the new records (`sim/characterization/run.sh`, then the pin it prints).
-- **Close the tracker (#5).** `klt signoff` grades the block T1. Recording that and
+  stands and DR-0014 records the new diode size. Complete the 43-report Monte Carlo campaign
+  (14 already collected) and the 19-request post-layout grid, cite both, then regenerate the
+  characterization report, the item-8 envelope and the verdict of record.
+- **Close the tracker (#5).** Once `klt signoff` grades the block T1 again, recording that and
   closing the tracker is an owner step: this repo's checklist does not itself grant a tier
   (`manifests/design-evidence-tiers.md`).
 

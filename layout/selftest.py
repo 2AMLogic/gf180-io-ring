@@ -92,6 +92,7 @@ def make_sandbox(tmp: str, gds_bytes: bytes, envelope: dict) -> tuple[str, str, 
     regen_dst = os.path.join(root, "layout", "regen.sh")
     shutil.copy2(REGEN, regen_dst)
     os.chmod(regen_dst, 0o755)
+    shutil.copy2(os.path.join(HERE, "pad_diodes.py"), os.path.join(root, "layout"))
 
     with open(os.path.join(root, "layout", "gen_ring.py"), "w", encoding="utf-8") as f:
         f.write("# stub placeholder\n")

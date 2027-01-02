@@ -1,0 +1,4 @@
+date_utc=20261223T144313Z
+repo_commit=dfddb037ebed02c338e8e2e5dc7e77d683dfa4cd
+open_pdks=c6d73a35f524070e85faff4a6a9eef49553ebc2b
+variant=gf180mcuD

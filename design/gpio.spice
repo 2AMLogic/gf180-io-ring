@@ -1,4 +1,5 @@
-** sch_path: /home/ubuntu/GitHub/gf180-io-ring/.loom/worktrees/issue-14/design/gpio.sch
+** klt-netlist-inputs: {"pdk_variant": "gf180mcuD", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: /home/ubuntu/GitHub/gf180-io-ring/.loom/worktrees/issue-275/design/gpio.sch
 .subckt gpio A OE IE PU PD Y PAD DVDD VDD DVSS VSS
 *.ipin A
 *.ipin OE
@@ -87,8 +88,8 @@ XMP_pu PAD pu_sb DVDD DVDD pfet_06v0 L=1.5u W=1u nf=1 ad='int((nf+1)/2) * W/nf *
 + ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
 XMN_pd PAD pd_s DVSS DVSS nfet_06v0 L=6u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
 + ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
-D_up PAD DVDD diode_pd2nw_06v0 area='10u * 17.8u ' pj='2*10u + 2*17.8u ' m=1
-D_dn DVSS PAD diode_nd2ps_06v0 area='10u * 17.8u ' pj='2*10u + 2*17.8u ' m=1
+D_up PAD DVDD diode_pd2nw_06v0 area='17.8u * 17.8u ' pj='2*17.8u + 2*17.8u ' m=1
+D_dn DVSS PAD diode_nd2ps_06v0 area='17.8u * 17.8u ' pj='2*17.8u + 2*17.8u ' m=1
 XMP_st1 sa PAD DVDD DVDD pfet_06v0 L=0.55u W=8u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
 + ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
 XMP_st2 sb PAD sa DVDD pfet_06v0 L=0.55u W=8u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'

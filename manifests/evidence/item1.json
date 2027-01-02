@@ -87,7 +87,7 @@
         "role": "source",
         "path": "design/gpio.sch",
         "passed": true,
-        "content_hash": "sha256:e654763d40d55d5ad6541496dc8a973070310e4f0bb4df299481d350d210be3d"
+        "content_hash": "sha256:cbedaff215259c72db38cc0e7d99168aca9e5651aedf96c6ce125d7410dbe553"
       },
       {
         "check": "present",
@@ -150,14 +150,14 @@
         "role": "derived",
         "path": "design/gpio.spice",
         "passed": true,
-        "content_hash": "sha256:238ca88261007cbb21f07d2ff7ee4568ab58661d1102e33bc2adbffd0d814a19"
+        "content_hash": "sha256:c9348baec20d2b79272e1ced5cc79eb5ffba8b69c673e349c371afa851890b11"
       },
       {
         "check": "present",
         "role": "derived",
         "path": "design/io_ring.spice",
         "passed": true,
-        "content_hash": "sha256:9b7c75dadb0a2d5fe9fb09bf90978b5972b124121ef5a2fb08700453776d9fe4"
+        "content_hash": "sha256:05a80925cad5732cf1af0b3efbd02d0bbc8fcedce626061c0499c5a79daa1d9c"
       },
       {
         "check": "command",
@@ -432,14 +432,14 @@
             "path": "design/gpio.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:e654763d40d55d5ad6541496dc8a973070310e4f0bb4df299481d350d210be3d"
+          "content_hash": "sha256:cbedaff215259c72db38cc0e7d99168aca9e5651aedf96c6ce125d7410dbe553"
         },
         {
           "path": {
             "path": "design/gpio.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:238ca88261007cbb21f07d2ff7ee4568ab58661d1102e33bc2adbffd0d814a19"
+          "content_hash": "sha256:c9348baec20d2b79272e1ced5cc79eb5ffba8b69c673e349c371afa851890b11"
         },
         {
           "path": {
@@ -460,7 +460,7 @@
             "path": "design/io_ring.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:9b7c75dadb0a2d5fe9fb09bf90978b5972b124121ef5a2fb08700453776d9fe4"
+          "content_hash": "sha256:05a80925cad5732cf1af0b3efbd02d0bbc8fcedce626061c0499c5a79daa1d9c"
         },
         {
           "path": {
@@ -477,7 +477,7 @@
           "content_hash": "sha256:85b4bc171162225388d3690d09d48218b37a94d0f7a24d21be48e957f63c664a"
         }
       ],
-      "content_hash": "sha256:ad69bac66618d83e55a17d4398d87b1bc6d2c1c09d340e5f50a64eb7b105f726"
+      "content_hash": "sha256:1967c3e10ad9e64db39d9c5fa9c99400b2cdd850ab58470a222ccbff1415782d"
     }
   }
 }

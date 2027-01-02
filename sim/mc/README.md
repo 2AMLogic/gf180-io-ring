@@ -184,6 +184,59 @@ switch that produced the larger one.
 
 ## Results
 
+**Rerun outstanding (#275).** The record below predates the 17.8 × 17.8 µm clamp diodes of
+[DR-0014](../../spec/decisions/0014-pad-clamp-diode-size.md). It does not describe the current
+`design/gpio.spice`, so the signoff manifest does not cite it and T1 item 6 is unmet until a rerun
+on that netlist is complete.
+
+`records/20261223T192602Z/` is that rerun, **incomplete and cited by nothing**: it holds only some of
+the 43 reports (17 collected, 26 missing) and has no `record.txt`, yield or table. Its requests name
+the pinned PDK under `/tmp/pdk284.Ob4s`, which must be installed there first. Use a worker with
+`batch-fleet-provision.sh`, the batch submit profile and AWS CLI. For a short session, submit up to
+8 missing requests with `klt sim --backend batch --submit-only --wait-for-capacity 600`; retain the
+request path, intended report path, and returned job ID in the record so a later session can use
+`--job-status` and `--attach` on those same requests. Commit the collected reports between passes.
+`pending.tsv` in that record lists eight requests of a 2026-12-28 attempt that uploaded their
+inputs but had no launch confirmed when the submitting session ended. At 05:4x UTC that day all
+eight still read `pending` and no running or pending instance carried their `JobId` tag, so
+attaching to them would only wait. Check `--job-status` and the instance tags first: attach to a
+job that has run or has an instance, and submit again otherwise. Install the pinned PDK with
+`uvx volare enable --pdk gf180mcu --pdk-root /tmp/pdk284.Ob4s c6d73a35f524070e85faff4a6a9eef49553ebc2b`.
+A later attempt the same day started the 29 missing requests, 8 at a time, and stopped after about
+17 minutes with none collected: the shared fleet was at its vCPU budget.
+`submitted-20261228T0626Z.tsv` in that record lists a later submit-only pass of eight requests. Its
+three finished jobs are collected; the other five read `pending`, never started, at 07:36 UTC, so
+submit those requests again. A `--batch-set` of the seven missing nominal requests then ran into its
+client's 15-minute limit with no report and no job ID saved, so do not rely on it for IDs.
+A single `--submit-only` call prints the job ID on stderr before it uploads
+(`klt: batch job <id> submitting to ...`): keep that stream. `submitted-20261228T0756Z.tsv` holds the
+one such ID, from a call stopped after 100 s; check its `--job-status` before attaching.
+`submitted-20261229T2048Z.tsv` in that record lists eight requests submitted on 2026-12-29 and not
+collected when the session ended about 19 minutes later. No instance carried their `JobId` tag at
+21:00 UTC, so check `--job-status` before attaching and submit again if they never ran. No report was
+added. A post-layout grid started beside them lost its first six requests to
+`batch-fleet-provision.sh launch timed out after 900.0s`, so run the two campaigns in a session long
+enough to wait for fleet capacity.
+To collect a finished job, run from the request's directory with the client that submitted it,
+send the report on stdout to the exact report path `--resume` looks for, and keep `-o` for the
+receipt (`-o <dir>` alone writes `<dir>/report.json`, which `--resume` does not read). For example,
+from `records/20261223T192602Z/requests/`:
+
+```sh
+uvx --from klayout-tools==0.10.9 klt sim voh_3v3_125C.json --backend batch --attach <job id> \
+  --format json -o ../art/requests/voh_3v3_125C \
+  > ../klt/voh_3v3_125C.json 2> ../klt/voh_3v3_125C.stderr
+```
+
+Exit 0 or 3 is a complete report; on any other exit, move the file away before resuming. The three
+attaches above took 32 to 35 s each.
+`submitted-20261229T2218Z.tsv` lists eight more, submitted on 2026-12-29 with `--wait-for-capacity
+600` and stopped by the submitting script's 1000 s limit while still in the fleet launch step: no
+report was added. Six post-layout requests started at 22:20 UTC had no report after about 17 minutes
+either. Check `--job-status` before attaching to any of them.
+When the 43 reports are present, `--resume` runs the collector and repeat check without resubmitting
+complete reports. Keep the record uncited until validation completes.
+
 Record `records/20261223T105502Z/` (committed, append-only; `meta.txt` has the pins). Design under
 test: `design/gpio.spice` at repo commit `6be166e`, the same netlist as the first campaign;
 `gpio.spice.nominal` in the record is the exact netlist. `klt sim` client 0.10.9 on the batch
@@ -213,7 +266,10 @@ fleet (runner 0.10.0), `klt yield` over every report. All 43 reports name the pi
 
 ### Earlier records (kept, not cited)
 
-- `records/20261028T232951Z/` ran the same netlist with `sw_stat_global=1` over the `typical`
+- `records/20261223T134322Z/` ran the resized GPIO with the earlier campaign's `typical` MOS section.
+  It measures mismatch alone and lacks the switch controls required by DR-0010. The rerun in
+  `records/20261223T192602Z/` requests `statistical` and both controls.
+- `records/20261028T232951Z/` ran the pre-resize netlist with `sw_stat_global=1` over the `typical`
   section, so its samples carry device mismatch only. Its yields and Cpk values (all above 17)
   describe that and nothing wider. `collect.py` now refuses its request shape. It was the item 6
   record until DR-0010.

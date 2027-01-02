@@ -66,7 +66,7 @@ CONTROLS = [
     ("implant type swapped", "dvdd_pad", swap_implant(1.0, 118.5, 16.0, 143.9),
      [SMALL, "wrong type", "(1.00, 118.50)-(16.00, 143.90)"]),
     ("Metal1 gap beside the gpio diode frame", "gpio", cut(M1, 3.5, 80.0, 4.5, 80.5),
-     ["D_dn#1: Metal1 open on the P+ ring at (3.50, 65.50)-(18.50, 88.30)"]),
+     ["D_dn#1: Metal1 open on the P+ ring at (3.50, 65.50)-(26.30, 88.30)"]),
 ]
 
 

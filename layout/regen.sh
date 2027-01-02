@@ -23,6 +23,7 @@ if [ "${1:-}" = "--check" ]; then
   trap 'rm -rf -- "$scratch"' EXIT
   mkdir "$scratch/layout"
   cp layout/gen_ring.py "$scratch/layout/gen_ring.py"
+  cp layout/pad_diodes.py "$scratch/layout/pad_diodes.py"
   ln -s "$PWD/design" "$scratch/design"
   (cd "$scratch" && klayout -b -r layout/gen_ring.py >/dev/null)
   got=$(sha256sum "$scratch/$GDS" | cut -d' ' -f1)

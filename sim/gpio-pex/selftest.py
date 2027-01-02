@@ -28,7 +28,9 @@ written into the repository:
   6. a limited supply point requires a tabulated row even when another point of the same
      measurement base is report-only, in either order.
 
-Standalone citation from an unrelated working directory reproduces the committed manifest.
+Standalone citation from an unrelated working directory reproduces the committed manifest
+when item 7 is cited. When it is uncited after a layout change, the historical grid must be
+refused on the new stream. An isolated synthetic fixture then exercises the successful citation.
 Appending a newline to a saved netlist must make citation refuse the file and preserve the manifest.
 
 Then run.sh --resume against a fake klt client in a scratch tree (a fake PDK store and fake
@@ -43,6 +45,8 @@ whose gpio-corners/gen_requests.py is a test double: it runs the real corner
 generator, then adds or breaks one deck. The production selection and check
 path is what executes.
 """
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -195,7 +199,7 @@ def measurement_gaps(measurements, tabulated, name_pattern):
     return tabulated - declared, limited - tabulated
 
 
-def case_mapping(out, names, name_pattern):
+def case_mapping(out, names, name_pattern, manifest=os.path.join(REPO, "manifests", "gf180-io-ring.json")):
     """grid.py -- the one request-to-row definition collect.py tabulates and cite.py cites -- is the
     grid the generator wrote, request for request and measurement for measurement."""
     grid = load("pex_grid", os.path.join(HERE, "grid.py"))
@@ -221,7 +225,7 @@ def case_mapping(out, names, name_pattern):
     item5_rows = {r for rows in item5.COVERS.values() for r in rows}
     if cited - item5_rows:
         problems.append(f"it cites {sorted(cited - item5_rows)}, which are not item-5 spec rows")
-    with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
+    with open(manifest) as f:
         committed = [(os.path.basename(c["file"])[:-5], c["rows"])
                      for c in json.load(f).get("evidence", {}).get("7") or []]
     if committed != list(grid.COVERS.items()):
@@ -230,8 +234,23 @@ def case_mapping(out, names, name_pattern):
     if problems:
         return fail("mapping", *problems)
     return ok("mapping", f"{len(grid.REQUESTS)} requests, {len(grid.MEMBERS)} tabulated measurements and "
-               f"{len(cited)} cited item-5 spec rows: the definition matches the generated grid and the "
-               "committed item-7 citations")
+              f"{len(cited)} mapped item-5 spec rows match the generated grid; committed item-7 citations match")
+
+
+def case_uncited(tmp, out, names, name_pattern):
+    """A manifest that lost every item-7 citation is a failure, not a skipped comparison."""
+    with open(os.path.join(REPO, "manifests", "gf180-io-ring.json")) as f:
+        data = json.load(f)
+    data["evidence"]["7"] = []
+    manifest = os.path.join(tmp, "uncited.json")
+    with open(manifest, "w") as f:
+        json.dump(data, f)
+    captured = io.StringIO()
+    with contextlib.redirect_stdout(captured):
+        passed = case_mapping(out, names, name_pattern, manifest)
+    if passed or "item-7 citations committed" not in captured.getvalue():
+        return fail("uncited", "the mapping check accepted a manifest with no item-7 citation")
+    return ok("uncited", "a manifest with no item-7 citation fails the mapping check")
 
 
 def case_mixed_limits(name_pattern):
@@ -251,27 +270,57 @@ def case_citation(tmp):
     manifest.parent.mkdir(parents=True)
     original = (repo / "manifests/gf180-io-ring.json").read_bytes()
     data = json.loads(original)
-    report = Path(data["evidence"]["7"][0]["file"])
+    live = data["evidence"].get("7") or []
+    grid = load("pex_citation_grid", os.path.join(HERE, "grid.py"))
+    record_path = (Path(live[0]["file"]).parent.parent if live
+                   else Path("sim/gpio-pex/records/20261223T142540Z"))
     data["evidence"]["7"] = []
     uncited = (json.dumps(data, indent=2) + "\n").encode()
     manifest.write_bytes(uncited)
-    record = root / report.parent.parent
-    source = repo / report.parent.parent
+    record = root / record_path
+    source = repo / record_path
     record.mkdir(parents=True)
     (root / "layout").symlink_to(repo / "layout")
     (root / "sim/pdk.json").symlink_to(repo / "sim/pdk.json")
-    (record / "pex").symlink_to(source / "pex")
     (record / "requests.list").symlink_to(source / "requests.list")
     shutil.copytree(source / "requests", record / "requests")
+    shutil.copytree(source / "pex", record / "pex")
 
     command = [sys.executable, "-I", Path(HERE) / "cite.py", record, manifest]
+    if not live:
+        # A historical report must be refused when the current stream has a different hash.
+        # Keep actual evidence immutable: only the temporary report copies below are changed.
+        first = record / "pex" / (next(iter(grid.COVERS)) + ".json")
+        historical = json.loads(first.read_text())["provenance"]["input"]["content_hash"]
+        layout_hash = data["evidence"]["2"]["content_hash"]
+        if historical != layout_hash:
+            proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
+            if proc.returncode != 1 or "is not the sha256 of layout/gf180_io_ring.gds" not in proc.stderr:
+                return fail("citation", f"expected historical layout refusal, rc={proc.returncode}: {proc.stderr}")
+            if manifest.read_bytes() != uncited:
+                return fail("citation", "stale grid changed the manifest")
+            ok("stale citation", "the historical grid is refused on the resized stream")
+
+        # Synthetic positive fixture: exercise the citation logic on the archived reports
+        # with matching stream pins in temporary files. These are never citable evidence.
+        expected = []
+        for stem, rows in grid.COVERS.items():
+            report = record / "pex" / (stem + ".json")
+            envelope = json.loads(report.read_text())
+            envelope["provenance"]["input"]["content_hash"] = layout_hash
+            report.write_text(json.dumps(envelope))
+            expected.append({"file": str(report.relative_to(root)),
+                             "content_hash": layout_hash, "rows": rows})
+        data["evidence"]["7"] = expected
+        original = (json.dumps(data, indent=2) + "\n").encode()
+
     proc = subprocess.run(command, cwd=tmp, capture_output=True, text=True)
     if proc.returncode:
-        return fail("citation", f"committed grid refused: {proc.stderr}")
+        return fail("citation", f"grid refused: {proc.stderr}")
     if manifest.read_bytes() != original:
-        return fail("citation", "committed grid did not reproduce the manifest")
+        return fail("citation", "grid did not reproduce the expected manifest")
 
-    netlist = record / "requests" / (report.stem + ".sp")
+    netlist = record / "requests" / (next(iter(grid.COVERS)) + ".sp")
     with netlist.open("ab") as f:
         f.write(b"\n")
     manifest.write_bytes(uncited)
@@ -281,7 +330,7 @@ def case_citation(tmp):
         return fail("citation", f"expected a digest refusal for {netlist.name}, rc={proc.returncode}: {proc.stderr}")
     if manifest.read_bytes() != uncited:
         return fail("citation", "refused grid changed the manifest")
-    return ok("citation", "the saved grid reproduces the manifest and a changed netlist is refused")
+    return ok("citation", "the fixture reproduces the expected manifest and a changed netlist is refused")
 
 
 TMP = None
@@ -557,6 +606,8 @@ def main():
             return 1
         collect = load("pex_collect", os.path.join(HERE, "collect.py"))
         if not case_mapping(out, proc.stdout.split(), collect.KEY):
+            return 1
+        if not case_uncited(tmp, out, proc.stdout.split(), collect.KEY):
             return 1
         if not case_mixed_limits(collect.KEY):
             return 1
